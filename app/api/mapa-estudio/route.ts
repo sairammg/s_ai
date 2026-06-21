@@ -1,74 +1,91 @@
 import { NextRequest, NextResponse } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
 import { createServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 60; // Hobby corta a 10s; por eso abortamos la IA a 8.5s y caemos a fallback.
 
-// Forma de entrada: el resultado del diagnóstico determinista (conteo por concepto).
 type Concepto = { concepto: string; pct: number; estado: "danger" | "warn" | "ok"; asesino?: boolean };
 type Body = { materia?: string; dominio?: number; conceptos: Concepto[] };
 
+// Mapa determinista (instantáneo) — garantiza que el alumno SIEMPRE reciba un plan.
+function mapaDeterminista(body: Body) {
+  const orden = body.conceptos
+    .filter((c) => c.estado !== "ok")
+    .sort((a, b) => (Number(!!b.asesino) - Number(!!a.asesino)) || a.pct - b.pct)
+    .slice(0, 4)
+    .map((c) => ({
+      concepto: c.concepto,
+      prioridad: c.estado === "danger" ? "alta" : "media",
+      porque_truena: `Vas en ${c.pct}%. ${c.asesino ? "Es tema asesino: pesa fuerte en el examen." : "Te falta afianzarlo antes del examen."}`,
+      que_estudiar: [
+        "Repasa el mecanismo y la indicación principal.",
+        "Clava el efecto adverso clave y su antídoto.",
+        "Haz las flashcards y los casos de este tema.",
+      ],
+      tiempo_sugerido_min: c.estado === "danger" ? 40 : 25,
+    }));
+  const top = orden[0];
+  return {
+    titular: top ? `Empieza por ${top.concepto}. Es donde más vas a tronar.` : "Vas sólido. Solo repaso ligero antes del examen.",
+    orden,
+    cierre: "Ataca primero lo rojo; cuando lo domines, sube a lo amarillo.",
+  };
+}
+
 export async function POST(req: NextRequest) {
-  // 1) Sesión + entitlement (la IA es solo del plan de pago)
   const supabase = createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   const { data: acceso } = await supabase
-    .from("accesos")
-    .select("tipo")
-    .eq("user_id", user.id)
-    .eq("tipo", "deep")
-    .maybeSingle();
+    .from("accesos").select("tipo").eq("user_id", user.id).eq("tipo", "deep").maybeSingle();
   if (!acceso) return NextResponse.json({ error: "Requiere s_ai profundo" }, { status: 402 });
 
-  // 2) Validación de entrada
   let body: Body;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "JSON inválido" }, { status: 400 }); }
   if (!Array.isArray(body?.conceptos) || body.conceptos.length === 0)
     return NextResponse.json({ error: "Faltan conceptos" }, { status: 400 });
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "Falta ANTHROPIC_API_KEY" }, { status: 500 });
+  if (!apiKey) return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });
 
-  // 3) Prompt — voz de marca s_ai, salida estructurada
   const rojos = body.conceptos.filter((c) => c.estado === "danger");
   const amarillos = body.conceptos.filter((c) => c.estado === "warn");
-  const resumen = body.conceptos
-    .map((c) => `- ${c.concepto}: ${c.pct}% (${c.estado}${c.asesino ? ", asesino" : ""})`)
-    .join("\n");
+  const resumen = body.conceptos.map((c) => `- ${c.concepto}: ${c.pct}% (${c.estado}${c.asesino ? ", asesino" : ""})`).join("\n");
 
   const system = [
-    "Eres s_ai, tutor de Farmacología para estudiantes de Medicina de México. Voz directa, cálida, tuteo MX (tú/tienes), CERO relleno, de quien escribe el examen.",
-    "Tu trabajo: a partir del diagnóstico por concepto, generar un MAPA DE ESTUDIO accionable y priorizado.",
-    "REGLAS CLÍNICAS BLOQUEADAS (nunca las contradigas): efectos atropínicos/antimuscarínicos = sequedad, midriasis, rubicundez (NO miosis/diaforesis/sialorrea). Dicloxacilina = MSSA (NO MRSA; MRSA = vancomicina). Gana la farmacología estándar de pregrado.",
-    "Prioriza los conceptos 'asesino' en rojo. Sé concreto: qué estudiar, en qué orden, y el gancho de por qué le va a tronar si no.",
-    "Responde SOLO con JSON válido, sin markdown, con esta forma exacta:",
-    `{"titular": string, "orden": [{"concepto": string, "prioridad": "alta"|"media"|"baja", "porque_truena": string, "que_estudiar": [string, string, string], "tiempo_sugerido_min": number}], "cierre": string}`,
+    "Eres s_ai, tutor de Farmacología para Medicina (México). Voz directa, cálida, tuteo MX, CERO relleno, de quien escribe el examen.",
+    "REGLAS CLÍNICAS BLOQUEADAS: atropínico = sequedad, midriasis, rubicundez (NO miosis/diaforesis/sialorrea). Dicloxacilina = MSSA (NO MRSA; MRSA = vancomicina).",
+    "Responde SOLO JSON válido EN UNA SOLA LÍNEA (sin saltos de línea dentro de los textos, sin markdown):",
+    `{"titular":string,"orden":[{"concepto":string,"prioridad":"alta"|"media"|"baja","porque_truena":string,"que_estudiar":[string,string],"tiempo_sugerido_min":number}],"cierre":string}`,
   ].join("\n");
-
   const userMsg = [
-    `Materia: ${body.materia ?? "Teoría"}. Dominio general: ${body.dominio ?? "?"}%.`,
-    `Conceptos (estado por desempeño):\n${resumen}`,
-    `Focos rojos: ${rojos.map((r) => r.concepto).join(", ") || "ninguno"}.`,
-    `A repasar: ${amarillos.map((a) => a.concepto).join(", ") || "ninguno"}.`,
-    "Genera el mapa. El 'titular' debe doler un poco (ej. 'Vas a tronar en Antídotos. Empieza por ahí.'). Máximo 6 conceptos en 'orden', los más urgentes primero.",
+    `Materia: ${body.materia ?? "Teoría"}. Dominio: ${body.dominio ?? "?"}%.`,
+    `Conceptos:\n${resumen}`,
+    `Focos rojos: ${rojos.map((r) => r.concepto).join(", ") || "ninguno"}. A repasar: ${amarillos.map((a) => a.concepto).join(", ") || "ninguno"}.`,
+    "Genera el mapa. Titular que duela un poco. MÁXIMO 3 conceptos, 'que_estudiar' con 2 puntos MUY breves. Sé conciso para responder rápido.",
   ].join("\n\n");
 
-  const anthropic = new Anthropic({ apiKey });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 9000); // aborta antes del corte de 10s de Hobby
   try {
-    const msg = await anthropic.messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 1500,
-      system,
-      messages: [{ role: "user", content: userMsg }],
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 500, system, messages: [{ role: "user", content: userMsg }] }),
+      signal: ctrl.signal,
     });
-    const text = msg.content.filter((b) => b.type === "text").map((b: any) => b.text).join("");
-    const jsonStr = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+    clearTimeout(timer);
+    if (!resp.ok) return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });
+    const data = await resp.json();
+    const text = (data.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
+    const limpio = text.replace(/```json/gi, "").replace(/```/g, "");
+    let jsonStr = limpio.slice(limpio.indexOf("{"), limpio.lastIndexOf("}") + 1).replace(/[\u0000-\u001F]+/g, " ");
     const mapa = JSON.parse(jsonStr);
-    return NextResponse.json({ mapa });
-  } catch (e: any) {
-    return NextResponse.json({ error: "Error de IA", detalle: String(e?.message ?? e) }, { status: 502 });
+    return NextResponse.json({ mapa, fuente: "ia" });
+  } catch (e) {
+    clearTimeout(timer);
+    // timeout / error de IA → el alumno igual recibe su mapa (determinista)
+    return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });
   }
 }

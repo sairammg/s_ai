@@ -1315,6 +1315,7 @@ body.app-nav .tabbar{ display:flex }
        <input placeholder="¿Qué reforzamos hoy?" aria-label="Prioridad de hoy">
        <button class="icon-btn mic" aria-label="Dictar"><i class="ph ph-microphone"></i></button>
      </div>
+     <button class="btn btn-accent btn-block" style="margin-bottom:24px" onclick="show('s-dx')"><i class="ph ph-stethoscope"></i> Hacer mi diagnóstico &amp; mapa con IA <i class="ph ph-arrow-right"></i></button>
      <div class="seg" id="materiaSeg" style="--n:2;margin-bottom:24px" role="tablist" aria-label="Materia">
        <button class="on" data-mat="teoria" onclick="setMateria('teoria')">Teoría</button>
        <button data-mat="lab" onclick="setMateria('lab')">Lab</button>
@@ -2075,7 +2076,25 @@ function openWhats(){
   try{ const {overall,list}=computeDx(); dom=overall+"%"; const r=list.find(x=>x.st==="danger")||list[0]; if(r)foco=r.c; }catch(e){}
   const msg=`Hola, quiero mi s_ai profundo de Farmacología 🧠\n\nMi diagnóstico gratis salió así:\n• Dominio general: ${dom}\n• Foco rojo principal: ${foco}\n\nQuiero desbloquear el plan completo (Pase Parcial $149).\nPago por transferencia — ¿me pasas tu cuenta/CLABE?\n\n— Enviado desde s_ai`;
   window.open(`https://wa.me/${WHATS_NUMBER}?text=`+encodeURIComponent(msg),"_blank");}
-let accesoDeep=false;
+let accesoDeep=false, usuarioAuth=false;
+const FREE_LIMIT=5;            // probadita: 5 casos / 5 tarjetas para el plan gratis
+let freeCapped=false;         // marca que la ronda actual quedó recortada por ser free
+// pregunta al servidor si el alumno es free o deep (en producción)
+async function cargarAcceso(){
+  if(location.protocol==="file:") return; // demo local: sin backend
+  try{
+    const r=await fetch("/api/me",{cache:"no-store"});
+    if(r.ok){ const d=await r.json();
+      if(!d.auth){ location.href="/"; return; } // sin sesión → a la página de login
+      usuarioAuth=true; accesoDeep=!!d.deep; if(accesoDeep) aplicarAccesoDeep();
+    }
+  }catch(e){ /* si el endpoint falla, deja usar como free para no bloquear */ }
+}
+// recorta un arreglo a la probadita si el alumno NO tiene deep
+function limitarFree(arr){
+  if(accesoDeep || arr.length<=FREE_LIMIT){ freeCapped=false; return arr; }
+  freeCapped=true; return arr.slice(0,FREE_LIMIT);
+}
 async function redeem(){
   const inp=document.getElementById("codeInput"); const v=inp.value.trim();
   if(!v){toast('Pega tu código.');return;}
@@ -3247,11 +3266,11 @@ function startCasos(){
     let set = (ts&&ts.length) ? CASOS_TEORIA.filter(c=>ts.includes(c.tema)) : CASOS_TEORIA.slice();
     set = casoShuffle(set);
     if(!ts) set = set.slice(0,12); // ronda mixta corta; por tema(s) va el set completo
-    casoSet=set; cIdx=0; iIdx=0;
+    casoSet=limitarFree(set); cIdx=0; iIdx=0;
     if(!casoSet.length){ toast("Pronto habrá casos de este tema"); show("s-doctor"); return; }
     renderCaso(); return; }
   const temas=pendingCasoTemas; pendingCasoTemas=null;
-  casoSet = (temas&&temas.length) ? CASOS.filter(c=>temas.includes(c.tema)) : CASOS.slice();
+  casoSet = limitarFree((temas&&temas.length) ? CASOS.filter(c=>temas.includes(c.tema)) : CASOS.slice());
   cIdx=0; iIdx=0;
   if(!casoSet.length){ toast("Pronto habrá problemas de este tema"); show("s-temario"); return; }
   renderCaso();
@@ -3315,7 +3334,7 @@ function drBegin(){
   if(drMode==="multiple"){ openTeoriaCasos([...drSel]); return; }
   let set=DR_CASOS.filter(c=>drSel.has(c.tema));
   if(!set.length){ toast("Elige al menos un tema"); return; }
-  drSet=casoShuffle(set); drIdx=0; drDone=false;
+  drSet=limitarFree(casoShuffle(set)); drIdx=0; drDone=false;
   document.getElementById("drPick").style.display="none";
   document.getElementById("drPlay").style.display="";
   drRenderCase();
@@ -3395,7 +3414,7 @@ function drFinish(c,ok){
   nx.style.display="";
 }
 function drNextCase(){
-  if(drIdx>=drSet.length-1){ show("s-dash"); toast("Lo dominaste. Vuelve por más casos."); return; }
+  if(drIdx>=drSet.length-1){ if(freeCapped){ openPaywall(); toast("Probaste 5 casos. Desbloquea todos."); return; } show("s-dash"); toast("Lo dominaste. Vuelve por más casos."); return; }
   drIdx++; drRenderCase();
 }
 
@@ -3423,7 +3442,7 @@ function nextInciso(){ const c=casoSet[cIdx];
   document.getElementById("casoBar").style.width=((casoDone()+1)/casoTotal()*100)+"%";
   if(iIdx<c.incisos.length-1){ iIdx++; renderInciso(); }
   else if(cIdx<casoSet.length-1){ cIdx++; iIdx=0; renderCaso(); }
-  else{ const msg = casoSet.length && casoSet[0].concepto ? "Lo dominaste. Vuelve por más casos." : "¡Casos completados!"; show("s-dash"); toast(msg); } }
+  else{ if(freeCapped){ openPaywall(); toast("Probaste 5 casos. Desbloquea todos."); return; } const msg = casoSet.length && casoSet[0].concepto ? "Lo dominaste. Vuelve por más casos." : "¡Casos completados!"; show("s-dash"); toast(msg); } }
 
 /* ===================== FLASHCARDS · por tema (Teoría) ===================== */
 const TEMA_ICONS={ "Sistema autónomo":"brain","Sistema nervioso central":"moon-stars","Dolor e inflamación":"fire-simple",
@@ -3610,7 +3629,11 @@ const FLASHCARDS=[
  {p:"3P",tema:"Medicamentos en el embarazo",q:"Hipertensión en el embarazo: ¿qué antihipertensivos son seguros y cuáles están prohibidos?",a:"Seguros: alfametildopa, labetalol, hidralazina, nifedipino. Prohibidos: IECA y ARA-II.",exp:"Los IECA/ARA causan daño renal fetal, oligohidramnios y malformaciones en el 2º-3er trimestre. La alfametildopa es de las más usadas por su seguridad. Para la preeclampsia grave se usa además sulfato de magnesio (prevención de convulsiones), cuyo antídoto es el gluconato de calcio.",trampa:"Continuar un IECA en una paciente que se embaraza. Hay que cambiarlo a un antihipertensivo seguro de inmediato."}
 ];
 let deckCards=[], deckTema="", ci=0;
-function openDeck(tema){ deckCards=FLASHCARDS.filter(c=>c.tema===tema); deckTema=tema; ci=0; show("s-deck"); }
+let deckCapped=false;
+function openDeck(tema){ let all=FLASHCARDS.filter(c=>c.tema===tema);
+  deckCapped = !accesoDeep && all.length>FREE_LIMIT;
+  deckCards = deckCapped ? all.slice(0,FREE_LIMIT) : all;
+  deckTema=tema; ci=0; show("s-deck"); }
 function renderFlashIndex(){
   const labels={"1P":"1er Parcial","2P":"2º Parcial","3P":"3er Parcial"};
   const byP={},pOrder=[];
@@ -3663,7 +3686,7 @@ function gotoCard(target,dir){
 }
 function nextCard(){
   if(deckCompleted) return;
-  if(ci>=deckCards.length-1){ finishDeck(); return; }
+  if(ci>=deckCards.length-1){ if(deckCapped){ openPaywall(); toast("Probaste 5 tarjetas. Desbloquea el mazo completo."); return; } finishDeck(); return; }
   gotoCard(ci+1,+1);
 }
 function prevCard(){ if(deckCompleted||ci<=0) return; gotoCard(ci-1,-1); }
@@ -3966,7 +3989,10 @@ function toggleRemember(){document.getElementById('cbox').classList.toggle('off'
 function loginPrimary(){const cr=document.getElementById('codeRow'),btn=document.getElementById('loginPrimary');
   if(getComputedStyle(cr).display==='none'){cr.style.display='flex';btn.textContent='Entrar';}else{show('s-dx');}}
 applyTheme("noir"); // nuevo look negro-plano por defecto
-show("s-hero");
+// En producción se llega a /app YA autenticado, así que arrancamos en el dashboard.
+// Si se abre el archivo suelto (file://), mostramos el hero de marketing.
+show(location.protocol==="file:" ? "s-hero" : "s-dash");
+cargarAcceso(); // detecta free/deep desde el servidor; si no hay sesión, manda a login
 
 /* Wordmark s_ai arrastrable (clamp al viewport) */
 (function(){ const bm=document.getElementById('brandmark'); if(!bm) return;
