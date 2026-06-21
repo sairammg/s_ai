@@ -6,6 +6,10 @@ const PROTEGIDAS = ["/app", "/api/mapa-estudio"];
 
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
+  // Sin llaves de Supabase (antes de configurar env) → no protejas, deja pasar sin crashear.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return res;
+  }
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
