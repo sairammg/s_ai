@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     const resp = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 500, system, messages: [{ role: "user", content: userMsg }] }),
+      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 850, system, messages: [{ role: "user", content: userMsg }] }),
       signal: ctrl.signal,
     });
     clearTimeout(timer);
@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
     let jsonStr = limpio.slice(limpio.indexOf("{"), limpio.lastIndexOf("}") + 1).replace(/[\u0000-\u001F]+/g, " ");
     const mapa = JSON.parse(jsonStr);
     return NextResponse.json({ mapa, fuente: "ia" });
-  } catch (e) {
+  } catch (e: any) {
     clearTimeout(timer);
     // timeout / error de IA → el alumno igual recibe su mapa (determinista)
     return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });

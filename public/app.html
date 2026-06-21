@@ -1974,19 +1974,29 @@ async function generarMapaIA(){
   const btn=document.getElementById("aiMapBtn"), out=document.getElementById("aiMapOut");
   const {overall,list}=computeDx();
   const conceptos=list.map(x=>({concepto:x.c,pct:x.pct,estado:x.st,asesino:!!x.killer}));
-  btn.disabled=true; const orig=btn.innerHTML; btn.innerHTML='<i class="ph ph-circle-notch"></i> Generando con IA…';
+  btn.disabled=true; const orig=btn.innerHTML; btn.style.display="none";
+  // estado de carga: círculo girando + mensaje, para que el alumno no se desespere
+  out.innerHTML='<div class="glass bloom ai-loading" style="border-radius:var(--r-xl);padding:28px 20px;text-align:center">'
+    +'<div class="spinner"></div>'
+    +'<div class="h3" style="margin-top:16px;font-size:17px">Armando tu mapa con IA…</div>'
+    +'<div class="ai-load-step body" style="color:var(--label);margin-top:6px;font-size:13px">Analizando tus focos rojos</div></div>';
+  // rota mensajes mientras espera (sensación de progreso)
+  const pasos=["Analizando tus focos rojos","Priorizando por lo que más pesa en el examen","Escribiendo tu plan de estudio"];
+  let pi=0; const stepEl=()=>document.querySelector(".ai-load-step");
+  const tick=setInterval(()=>{ pi=(pi+1)%pasos.length; const s=stepEl(); if(s)s.textContent=pasos[pi]; },1800);
   try{
     const r=await fetch("/api/mapa-estudio",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({materia:materiaActiva||"teoria",dominio:overall,conceptos})});
-    if(r.status===402){ btn.disabled=false; btn.innerHTML=orig; openPaywall(); toast("El mapa con IA es del plan profundo"); return; }
-    if(r.status===401){ btn.disabled=false; btn.innerHTML=orig; toast("Inicia sesión para usar la IA"); return; }
+    if(r.status===402){ clearInterval(tick); btn.disabled=false; btn.style.display=""; btn.innerHTML=orig; out.innerHTML=""; openPaywall(); toast("El mapa con IA es del plan profundo"); return; }
+    if(r.status===401){ clearInterval(tick); btn.disabled=false; btn.style.display=""; btn.innerHTML=orig; out.innerHTML=""; toast("Inicia sesión para usar la IA"); return; }
     if(!r.ok) throw new Error("status "+r.status);
     const {mapa}=await r.json();
+    clearInterval(tick);
     out.innerHTML=renderMapaIA(mapa);
-    btn.style.display="none";
   }catch(e){
+    clearInterval(tick);
     // fallback: abriste el HTML como archivo local (sin backend) o sin deploy
-    btn.disabled=false; btn.innerHTML=orig;
+    btn.disabled=false; btn.style.display=""; btn.innerHTML=orig;
     out.innerHTML='<div class="glass" style="border-radius:var(--r-xl);padding:16px;margin-top:4px;font-size:13px;color:var(--label)">'
       +'<b>La IA se activa en producción.</b><br>Este botón llama a <code>/api/mapa-estudio</code> (Anthropic) cuando la app está deployada en Vercel con tu API key. Abriendo el archivo local no hay servidor. Sigue <code>s_ai/README-DEPLOY.md</code>.</div>';
   }
@@ -2017,50 +2027,94 @@ function exportPlanPDF(){
   const {overall,list}=computeDx();
   const rojos=list.filter(x=>x.st==="danger"), amarillos=list.filter(x=>x.st==="warn"), solidos=list.filter(x=>x.st==="ok");
   const doc=new jspdf.jsPDF({unit:"pt",format:"a4"});
-  const W=doc.internal.pageSize.getWidth(), M=48; let y=64;
-  const ink=[18,18,20], soft=[120,120,128], red=[200,70,60], amber=[200,140,40], ok=[70,150,90];
-  // encabezado marca
-  doc.setFont("helvetica","bold"); doc.setFontSize(22); doc.setTextColor(...ink);
-  doc.text("s_ai", M, y);
-  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(...soft);
-  doc.text("Tu plan de estudio · Farmacología (Teoría)", M, y+16);
+  const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=44;
+  const ink=[26,24,28], soft=[128,124,132], faint=[176,172,180], line=[230,226,221], cardBg=[247,245,242];
+  const noir=[22,20,26], white=[255,255,255];
+  const red=[201,74,61], amber=[201,148,46], green=[74,150,96];
+  const col={danger:red,warn:amber,ok:green};
   const hoy=new Date().toLocaleDateString("es-MX",{day:"2-digit",month:"long",year:"numeric"});
-  doc.text(hoy, W-M, y+16, {align:"right"});
-  doc.setDrawColor(225,221,213); doc.setLineWidth(1); doc.line(M, y+30, W-M, y+30);
-  y+=64;
-  // dominio
-  doc.setFont("helvetica","bold"); doc.setFontSize(40); doc.setTextColor(...ink);
-  doc.text(overall+"%", M, y);
+
+  // ===== banner superior (noir) =====
+  doc.setFillColor(...noir); doc.rect(0,0,W,104,"F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(26); doc.setTextColor(...white);
+  doc.text("s_ai", M, 50);
+  doc.setFont("helvetica","normal"); doc.setFontSize(10.5); doc.setTextColor(205,200,212);
+  doc.text("Tu plan de estudio · Farmacología", M, 70);
+  doc.setFontSize(9.5); doc.setTextColor(168,162,178);
+  doc.text(hoy.toUpperCase(), W-M, 50, {align:"right"});
+  doc.text("PARA: SAIRAM", W-M, 66, {align:"right"});
+
+  // ===== bloque dominio + barra =====
+  let y=150;
+  doc.setFont("helvetica","bold"); doc.setFontSize(46); doc.setTextColor(...ink);
+  const pctStr=overall+"%"; doc.text(pctStr, M, y);
+  const pctW=doc.getTextWidth(pctStr); // ancho real del % en bold/46
   doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...soft);
-  doc.text("dominio general", M+ (overall>=10?70:50), y-4);
-  doc.text(`${rojos.length} focos rojos  ·  ${amarillos.length} a repasar  ·  ${solidos.length} sólidos`, M, y+18);
-  y+=52;
-  function section(titulo, items, color, nota){
-    if(!items.length) return;
-    doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(...color);
-    doc.text(titulo, M, y); y+=6;
-    doc.setDrawColor(...color); doc.setLineWidth(2); doc.line(M, y, M+150, y); y+=22;
-    items.forEach(x=>{
-      if(y>760){ doc.addPage(); y=64; }
-      doc.setFillColor(...color); doc.circle(M+4, y-4, 3, "F");
-      doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(...ink);
-      doc.text(x.c, M+16, y);
-      doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...soft);
-      doc.text(x.pct+"% de dominio"+(x.killer?"  · ALTO RENDIMIENTO":""), W-M, y, {align:"right"});
-      y+=22;
-    });
-    if(nota){ doc.setFont("helvetica","italic"); doc.setFontSize(9.5); doc.setTextColor(...soft);
-      doc.text(nota, M, y); y+=10; }
-    y+=18;
+  doc.text("dominio general", M+pctW+16, y-6);
+  // barra de dominio
+  const bx=M, bw=W-2*M, bh=9, by=y+12;
+  doc.setFillColor(236,233,228); doc.roundedRect(bx,by,bw,bh,4.5,4.5,"F");
+  doc.setFillColor(...(overall<40?red:overall<70?amber:green)); doc.roundedRect(bx,by,Math.max(bw*overall/100,8),bh,4.5,4.5,"F");
+  y=by+bh+26;
+  // pills de conteo
+  function pill(x,w,color,n,lbl){
+    doc.setFillColor(color[0],color[1],color[2]); doc.roundedRect(x,y,w,40,9,9,"F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(17); doc.setTextColor(...white);
+    doc.text(String(n),x+14,y+19);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+    doc.text(lbl,x+14,y+31);
   }
-  section("VAS A TRONAR — empieza aquí", rojos, red, "Prioridad máxima: dedícale el primer bloque de estudio.");
+  const pw=(bw-2*12)/3;
+  pill(M, pw, red, rojos.length, "FOCOS ROJOS");
+  pill(M+pw+12, pw, amber, amarillos.length, "A REPASAR");
+  pill(M+2*(pw+12), pw, green, solidos.length, "SÓLIDOS");
+  y+=64;
+
+  // ===== secciones con tarjetas =====
+  function nuevaPagina(){ doc.addPage(); doc.setFillColor(...noir); doc.rect(0,0,W,8,"F"); y=48; }
+  function section(titulo, items, c, nota){
+    if(!items.length) return;
+    if(y>H-120) nuevaPagina();
+    doc.setFillColor(c[0],c[1],c[2]); doc.roundedRect(M,y-9,4,13,2,2,"F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(...ink);
+    doc.text(titulo, M+12, y);
+    if(nota){ doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(...faint);
+      doc.text(nota, M+12, y+13); }
+    y+=28;
+    items.forEach(x=>{
+      if(y>H-70) nuevaPagina();
+      const ch=48;
+      doc.setFillColor(...cardBg); doc.roundedRect(M,y,bw,ch,8,8,"F");
+      doc.setFillColor(c[0],c[1],c[2]); doc.roundedRect(M,y,4.5,ch,2,2,"F"); // acento izquierdo
+      // nombre: UNA línea, truncado para no chocar con la zona del %
+      doc.setFont("helvetica","bold"); doc.setFontSize(11.5); doc.setTextColor(...ink);
+      const nmW=bw-150; const lns=doc.splitTextToSize(x.c, nmW); let nm=lns[0]; if(lns.length>1) nm+="…";
+      doc.text(nm, M+16, y+(x.killer?19:28));
+      if(x.killer){ doc.setFillColor(c[0],c[1],c[2]); doc.roundedRect(M+16,y+27,50,12,3,3,"F");
+        doc.setFont("helvetica","bold"); doc.setFontSize(6.5); doc.setTextColor(...white); doc.text("ASESINO",M+20,y+35); }
+      // zona derecha (fija): % arriba, mini-barra abajo
+      doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(c[0],c[1],c[2]);
+      doc.text(x.pct+"%", W-M-14, y+22, {align:"right"});
+      const mbw=78, mbx=W-M-14-mbw, mby=y+30;
+      doc.setFillColor(232,229,224); doc.roundedRect(mbx,mby,mbw,6,3,3,"F");
+      doc.setFillColor(c[0],c[1],c[2]); doc.roundedRect(mbx,mby,Math.max(mbw*x.pct/100,5),6,3,3,"F");
+      y+=ch+10;
+    });
+    y+=8;
+  }
+  section("VAS A TRONAR — empieza aquí", rojos, red, "Prioridad máxima: tu primer bloque de estudio.");
   section("A REPASAR", amarillos, amber, "Lo medio dominas; refuérzalo para no fallar bajo presión.");
-  section("YA LO DOMINAS", solidos, ok, "Solo un repaso ligero antes del examen.");
-  // pie
-  const py=doc.internal.pageSize.getHeight()-40;
-  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...soft);
-  doc.text("Generado por s_ai · Por la que escribe el examen", M, py);
-  doc.text("Sairam · copia personal", W-M, py, {align:"right"});
+  section("YA LO DOMINAS", solidos, green, "Solo un repaso ligero antes del examen.");
+
+  // ===== pie en todas las páginas =====
+  const tot=doc.getNumberOfPages();
+  for(let p=1;p<=tot;p++){ doc.setPage(p);
+    doc.setDrawColor(...line); doc.setLineWidth(0.7); doc.line(M,H-34,W-M,H-34);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(...faint);
+    doc.text("Generado con s_ai", M, H-20);
+    doc.text("Copia personal · Sairam", W/2, H-20, {align:"center"});
+    doc.text(p+" / "+tot, W-M, H-20, {align:"right"});
+  }
   doc.save("Plan_s_ai_"+hoy.replace(/\s/g,"_")+".pdf");
   toast("PDF descargado");
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "s_ai · Farmacología",
-  description: "Por la que escribe el examen. Diagnóstico, práctica y mapa de estudio con IA.",
+  description: "Diagnóstico, práctica con casos clínicos y mapa de estudio con IA para Farmacología.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

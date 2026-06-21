@@ -39,7 +39,7 @@ export default function Landing() {
           s<span style={{ color: "#9b948a" }}>_</span>ai
         </div>
         <p style={{ color: "#b9b2a8", marginTop: 8, lineHeight: 1.5 }}>
-          Por la que escribe el examen. Haz tu diagnóstico, practica con casos clínicos y
+          Haz tu diagnóstico, practica con casos clínicos y
           desbloquea tu <b>mapa de estudio con IA</b>.
         </p>
 
