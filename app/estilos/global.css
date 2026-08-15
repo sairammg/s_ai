@@ -1,0 +1,17 @@
+@import "./tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { @apply border-filo; }
+  body {
+    @apply bg-superficie text-texto-medio font-sans text-cuerpo;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Un solo anillo de foco en todo el sistema. */
+  :where(a, button, input, select, textarea):focus-visible {
+    @apply outline-none shadow-foco rounded-xs;
+  }
+  .sai-num { font-variant-numeric: tabular-nums lining-nums; }
+}

@@ -12,44 +12,177 @@
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
+.modo-grupo{display:flex;gap:var(--s-2);flex-wrap:wrap}
+.modo-op{
+  display:inline-flex;align-items:center;gap:var(--s-2);
+  min-height:44px;padding-inline:var(--s-4);
+  border:1px solid var(--sai-color-borde);border-radius:var(--sai-radio-pildora);
+  background:var(--sai-color-papel);color:var(--sai-color-apagado);
+  font-family:var(--sai-tipo-familia);font-size:15px;
+  font-weight:var(--sai-tipo-peso-cuerpo);cursor:pointer;
+  transition:border-color var(--sai-tiempo-hover) var(--sai-curva),
+             color var(--sai-tiempo-hover) var(--sai-curva);
+}
+.modo-op:hover{border-color:var(--sai-color-lavanda-300);color:var(--sai-color-tinta)}
+.modo-simbolo{width:20px;height:20px;color:var(--sai-color-apagado-claro);flex:none}
+.modo-simbolo svg{width:100%;height:100%;display:block}
+.modo-op[aria-pressed="true"]{
+  border-color:var(--sai-color-lavanda-600);
+  color:var(--sai-color-tinta);
+  font-weight:var(--sai-tipo-peso-titulo);
+}
+.modo-op[aria-pressed="true"] .modo-simbolo{color:var(--sai-color-lavanda-600)}
+
+/* ══════════════════════════════════════════════════════════════════
+   s.ai · sistema de diseño V3.6 — tokens del sistema, sin modificar.
+   Debajo, la capa de mapeo traduce las variables propias de la app
+   a estos tokens: el CSS de consumo no cambia, los valores sí.
+   ══════════════════════════════════════════════════════════════════ */
+@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Light.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Light.ttf") format("truetype");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Regular.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Medium.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
+
+:root{
+--sai-color-tinta:#0E1113; --sai-color-papel:#FFFFFF;
+--sai-color-superficie:#F6F7F8; --sai-color-superficie-alta:#FBFCFC;
+--sai-color-relleno:#F4F5F6; --sai-color-borde:#E8EBEC;
+--sai-color-apagado:#6B7479; --sai-color-apagado-claro:#9AA2A6;
+--sai-color-texto-medio:#2C3336; --sai-color-filo:#EEF1F2; --sai-color-filo-fila:#F1F3F4;
+--sai-color-azul-050:#EEF3FD; --sai-color-azul-100:#D6E2F8; --sai-color-azul-300:#8CAAE8;
+--sai-color-azul-600:#2E5FD0; --sai-color-azul-900:#1B3B85;
+--sai-color-menta-050:#EDF6F3; --sai-color-menta-100:#D2EAE2; --sai-color-menta-300:#84C3B0;
+--sai-color-menta-600:#2E8A72; --sai-color-menta-900:#1A5546;
+--sai-color-lavanda-050:#F1F0FB; --sai-color-lavanda-100:#DFDCF7; --sai-color-lavanda-300:#A29AE0;
+--sai-color-lavanda-600:#6155C4; --sai-color-lavanda-900:#3B3382;
+--sai-color-terracota-050:#FBF6F1; --sai-color-terracota-100:#FBF0EA; --sai-color-terracota-fondo:#FDF6F2;
+--sai-color-terracota-300:#D0A87F; --sai-color-terracota-600:#B08056;
+--sai-color-terracota-900:#7A4A32; --sai-color-terracota-tinta:#5E3624;
+
+--sai-tipo-familia:"Suisse Intl","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+--sai-tipo-familia-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+--sai-tipo-peso-display:400; --sai-tipo-peso-dato:300;
+--sai-tipo-peso-cuerpo:400; --sai-tipo-peso-titulo:500;
+--sai-tipo-cifras:tabular-nums lining-nums;
+
+--sai-radio-xs:8px; --sai-radio-campo-lista:18px; --sai-radio-tile:22px;
+--sai-radio-card:26px; --sai-radio-campo:28px; --sai-radio-fila:14px; --sai-radio-pildora:999px;
+
+--sai-sombra-1:0 2px 12px rgba(14,17,19,.03);
+--sai-sombra-2:0 8px 28px rgba(14,17,19,.04);
+--sai-sombra-3:0 24px 60px rgba(14,17,19,.05);
+--sai-sombra-4:0 40px 96px rgba(14,17,19,.07);
+--sai-sombra-foco:0 0 0 1px #B7C9EE,0 0 0 4px rgba(46,95,208,.09);
+
+--sai-curva:cubic-bezier(.2,.6,.2,1);
+--sai-tiempo-presion:160ms; --sai-tiempo-hover:180ms;
+--sai-tiempo-entrada:220ms; --sai-tiempo-profundidad:240ms;
+--sai-luz-desenfoque-card:42px;
+}
+
+[data-modo="nocturno"]{
+--sai-color-tinta:#ECEFF1; --sai-color-papel:#0A0B0C;
+--sai-color-superficie:#121416; --sai-color-superficie-alta:#1B1D1F;
+--sai-color-relleno:#1B1D1F; --sai-color-borde:#2A2D30;
+--sai-color-apagado:#8E979C; --sai-color-apagado-claro:#6E777C;
+--sai-color-texto-medio:#C7CDD1;
+--sai-color-filo:rgba(255,255,255,.06); --sai-color-filo-fila:#1E2123;
+--sai-color-azul-600:#8CAAE8; --sai-color-menta-600:#84C3B0; --sai-color-lavanda-600:#A29AE0;
+--sai-color-terracota-600:#D0A87F; --sai-color-terracota-fondo:#1F1A16;
+--sai-color-terracota-tinta:#E4C7AA; --sai-color-terracota-900:#E4C7AA;
+--sai-color-menta-050:#121D1A; --sai-color-menta-900:#9FD4C2;
+--sai-color-azul-900:#D6E2F8;
+--sai-sombra-1:none; --sai-sombra-2:none;
+--sai-sombra-3:0 30px 70px -30px rgba(0,0,0,.9);
+--sai-sombra-4:0 30px 70px -30px rgba(0,0,0,.9);
+--sai-sombra-foco:inset 0 0 0 1px #8CAAE8,0 0 0 4px rgba(140,170,232,.14);
+}
+
 /* ============================================================
    Dx — Sistema de diseño Apple-clean (prototipo)
    Tokens y temas refinados del mockup.
    ============================================================ */
 :root{
-  /* defaults = ATARDECER (el JS los sobreescribe) */
-  --bg:radial-gradient(120% 55% at 50% 12%, rgba(255,138,42,.5), transparent 55%), linear-gradient(180deg,#46688f 0%,#c0461b 26%,#7a2d12 42%,#140d12 64%,#0a0709 100%);
-  --panel:rgba(22,15,12,.50); --panel-2:rgba(22,15,12,.36);
-  --bd:rgba(255,255,255,.10); --bd-strong:rgba(255,255,255,.18);
-  --text:#fff; --label:rgba(255,255,255,.55); --faint:rgba(255,255,255,.4);
-  --accent:#ff7a1a; --accent-grad:linear-gradient(90deg,#ff7a1a,#ff5a3c);
-  --blue:#5b9bd5; --ok:#6fd3a0; --warn:#ffb347;--none:#3A3F44; --danger:#ff5a3c;
-  --fix:#c98bd6;
-  --meter:linear-gradient(90deg,#1a1206,#b8541e 35%,#ff8a2a 58%,#ffd089 78%,#5b9bd5);
-  --mask:rgba(8,6,7,.66);
-  --head:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+/* ── Capa de mapeo ────────────────────────────────────────────────
+   Las 65 variables propias de la app conservan su nombre, así que los
+   ~95 KB de CSS de consumo siguen funcionando tal cual. Lo que cambia
+   es de dónde salen sus valores: ahora de los tokens v3.6.
+   ───────────────────────────────────────────────────────────────── */
 
-  /* materials */
-  --mat-thick:blur(40px) saturate(1.6); --mat-reg:blur(26px) saturate(1.4);
-  --mat-thin:blur(16px) saturate(1.3); --mat-ultra:blur(8px) saturate(1.2);
-  /* radii */
-  --r-xl:28px; --r-lg:22px; --r-md:16px; --r-sm:12px; --r-xs:9px; --pill:999px;
-  /* spacing */
-  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-8:32px;--s-10:40px;--s-12:48px;
-  /* shadow */
-  --sh-1:0 1px 2px rgba(0,0,0,.06),0 1px 1px rgba(0,0,0,.04);
-  --sh-2:0 6px 16px rgba(0,0,0,.12);
-  --sh-3:0 20px 50px rgba(0,0,0,.28);
-  --sh-4:-20px 0 60px rgba(0,0,0,.30);
-  --sh-accent:0 10px 30px color-mix(in srgb,var(--accent) 36%,transparent);
-  /* motion */
-  --ease-out:cubic-bezier(.2,.7,.2,1); --ease-spring:cubic-bezier(.3,.9,.3,1); --ease-std:cubic-bezier(.4,0,.2,1);
-  --ease-emph:cubic-bezier(.2,.9,.1,1);
-  --dur-micro:90ms; --dur-fast:140ms; --dur-base:240ms; --dur-slow:400ms; --dur-theme:450ms;
-  /* SF families forced (dashboard only) */
-  --sf-text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
-  --sf-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;
+/* superficies · sin degradados: v3.6 es papel, no atardecer */
+--bg:var(--sai-color-superficie);
+--panel:var(--sai-color-superficie-alta);
+--panel-2:var(--sai-color-relleno);
+--bd:var(--sai-color-filo);
+--bd-strong:var(--sai-color-borde);
+
+/* texto */
+--text:var(--sai-color-tinta);
+--label:var(--sai-color-apagado);
+--faint:var(--sai-color-apagado-claro);
+
+/* acento único · el selector de 8 colores salió del producto */
+--accent:var(--sai-color-azul-600);
+--accent-grad:linear-gradient(100deg,
+  var(--sai-color-azul-600) 0%,
+  var(--sai-color-lavanda-600) 38%,
+  var(--sai-color-menta-600) 78%,
+  var(--sai-color-terracota-600) 100%);
+
+/* estados · menta = verificado, lavanda = inferido, terracota = atención.
+   v3.6 no tiene rojo: terracota señala, nunca alarma. */
+--blue:var(--sai-color-azul-600);
+--ok:var(--sai-color-menta-600);
+--warn:var(--sai-color-terracota-600);
+--danger:var(--sai-color-terracota-900);
+--none:var(--sai-color-apagado-claro);
+--fix:var(--sai-color-lavanda-600);
+
+--meter:linear-gradient(90deg,
+  var(--sai-color-azul-300) 0%,
+  var(--sai-color-lavanda-600) 45%,
+  var(--sai-color-menta-600) 100%);
+--mask:color-mix(in srgb, var(--sai-color-superficie) 88%, transparent);
+
+/* tipografía · una sola familia, como manda el sistema */
+--head:var(--sai-tipo-familia);
+--font:var(--sai-tipo-familia);
+--sf-text:var(--sai-tipo-familia);
+--sf-display:var(--sai-tipo-familia);
+
+/* materiales · el vidrio se calma; v3.6 separa con filo, no con capas */
+--mat-thick:blur(var(--sai-luz-desenfoque-card));
+--mat-reg:blur(26px);
+--mat-thin:blur(16px);
+--mat-ultra:blur(8px);
+
+/* radios */
+--r-xl:var(--sai-radio-campo);
+--r-lg:var(--sai-radio-tile);
+--r-md:var(--sai-radio-campo-lista);
+--r-sm:var(--sai-radio-fila);
+--r-xs:var(--sai-radio-xs);
+--pill:var(--sai-radio-pildora);
+
+/* espaciado · se queda como estaba, a propósito.
+   La escala de v3.6 salta de 12 a 20 y de 20 a 32; forzarla sobre un
+   tablero denso rompería layouts que no puedo verificar a ojo. El color
+   y la tipografía son lo que hacía que esto se viera de otro producto. */
+--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;
+--s-6:24px;--s-8:32px;--s-10:40px;--s-12:48px;
+
+/* sombras · atmosféricas, nunca caídas */
+--sh-1:var(--sai-sombra-1);
+--sh-2:var(--sai-sombra-2);
+--sh-3:var(--sai-sombra-3);
+--sh-4:var(--sai-sombra-4);
+--sh-accent:var(--sai-sombra-2);
+
+/* movimiento · una sola curva */
+--ease-out:var(--sai-curva); --ease-spring:var(--sai-curva);
+--ease-std:var(--sai-curva); --ease-emph:var(--sai-curva);
+--dur-micro:var(--sai-tiempo-presion); --dur-fast:var(--sai-tiempo-hover);
+--dur-base:var(--sai-tiempo-entrada); --dur-slow:var(--sai-tiempo-profundidad);
+--dur-theme:var(--sai-tiempo-profundidad);
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -438,83 +571,71 @@ i[class^="ph"]{display:inline-block;line-height:1}
 .swatch.sel{box-shadow:0 0 0 2.5px var(--panel),0 0 0 5px var(--c)}
 
 /* ===== TEMA DUNA: el look del login en toda la app ===== */
-[data-theme="duna"] .btn-accent{
-  background:rgba(38,33,29,.90);color:#fff;border:1px solid rgba(255,255,255,.14);
-  box-shadow:0 10px 26px rgba(30,24,20,.32),inset 0 1px 0 rgba(255,255,255,.14)}
-[data-theme="duna"] .btn-ghost{
-  background:rgba(255,255,255,.92);color:#26221f;border:1px solid rgba(255,255,255,.5);
-  box-shadow:0 8px 22px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.6)}
-[data-theme="duna"] .pill.active{background:rgba(38,33,29,.9);color:#fff;border-color:transparent}
-[data-theme="duna"] .bloom::before{opacity:.15;filter:blur(46px)}
-[data-theme="duna"] .nav a.active::before{background:#fff}
-[data-theme="duna"] #s-dash .content.glass,[data-theme="duna"] .side.glass{
-  box-shadow:0 1px 1px rgba(20,16,12,.06),0 12px 30px rgba(20,16,12,.14),inset 0 1px 0 rgba(255,255,255,.20)}
+
+
+
+
+
+
 
 /* ===== DUNA · sistema de color ===== */
-[data-theme="duna"]{
-  --brand:#2A2521; --brand-ink:rgba(255,255,255,.96);
-  --brand-soft:rgba(255,255,255,.16); --brand-soft-strong:rgba(255,255,255,.26);
-  --sh-accent:0 10px 26px rgba(30,24,20,.30);
-}
+
 /* vidrio espresso frosted: oscuro y semi-sólido para que el blanco resalte */
-[data-theme="duna"] .glass,[data-theme="duna"] .face{
-  -webkit-backdrop-filter:blur(28px) saturate(1.3);backdrop-filter:blur(28px) saturate(1.3);
-  box-shadow:0 20px 50px rgba(28,22,18,.26),inset 0 1px 0 rgba(255,255,255,.18);
-}
+
 /* tag FOCO ROJO más legible sobre el vidrio claro */
-[data-theme="duna"] .ccard .tag{ background:color-mix(in srgb,var(--danger) 22%,transparent); color:color-mix(in srgb,var(--danger) 60%,#fff); }
+
 
 /* ===== MAREA · teal/petróleo, CTA blanco, vidrio frosted ===== */
-[data-theme="marea"]{ --brand:#0e3b3d; --brand-ink:rgba(255,255,255,.96); --brand-soft:rgba(255,255,255,.16); --brand-soft-strong:rgba(255,255,255,.26); --sh-accent:0 10px 26px rgba(8,40,42,.32); }
-[data-theme="marea"] .glass,[data-theme="marea"] .face{ -webkit-backdrop-filter:blur(28px) saturate(1.3);backdrop-filter:blur(28px) saturate(1.3); box-shadow:0 20px 50px rgba(8,34,36,.26),inset 0 1px 0 rgba(255,255,255,.18); }
+
+
 /* primario = pill blanco (como "START FOR FREE"); secundario = vidrio */
-[data-theme="marea"] .btn-accent{ background:rgba(255,255,255,.95); color:#0e3b3d; border:1px solid rgba(255,255,255,.6); box-shadow:0 10px 26px rgba(8,40,42,.30),inset 0 1px 0 rgba(255,255,255,.7); }
-[data-theme="marea"] .btn-ghost{ background:rgba(255,255,255,.10); color:#fff; border:1px solid var(--bd-strong); box-shadow:inset 0 1px 0 rgba(255,255,255,.20); }
-[data-theme="marea"] .pill.active{ background:rgba(255,255,255,.92); color:#0e3b3d; border-color:transparent; }
+
+
+
 /* chrome neutro (sin acento crudo) */
-[data-theme="marea"] .brand .logo{ background:var(--brand-soft-strong); color:var(--brand-ink); border:1px solid var(--bd-strong); box-shadow:inset 0 1px 0 rgba(255,255,255,.25); }
-[data-theme="marea"] .user .av{ background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.12)); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); }
-[data-theme="marea"] .progress > i{ background:linear-gradient(90deg,rgba(255,255,255,.9),rgba(255,255,255,.72)); }
-[data-theme="marea"] .opt.sel{ border-color:var(--brand-soft-strong); background:rgba(255,255,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px rgba(255,255,255,.18); }
-[data-theme="marea"] .opt.sel .key{ background:#fff; color:#0e3b3d; border-color:#fff; }
-[data-theme="marea"] #s-dash .meterwrap .meter .fill{ background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.88)); }
-[data-theme="marea"] :focus-visible{ outline-color:rgba(255,255,255,.85); }
-[data-theme="marea"] .field:focus{ border-color:rgba(255,255,255,.7); box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 3px rgba(255,255,255,.18); }
-[data-theme="marea"] .link,[data-theme="marea"] .done{ color:var(--brand-ink); }
-[data-theme="marea"] .nav a.active::before{ background:#fff; }
-[data-theme="marea"] .theme.sel .tpv{ outline-color:rgba(255,255,255,.9); }
-[data-theme="marea"] .theme.sel .tpv .check{ background:#0e3b3d; }
-[data-theme="marea"] .swatch.sel{ box-shadow:0 0 0 2.5px var(--panel),0 0 0 5px rgba(255,255,255,.85); }
-[data-theme="marea"] .badge.killer{ color:color-mix(in srgb,var(--warn) 80%,#fff); }
-[data-theme="marea"] .ccard .tag{ background:color-mix(in srgb,var(--danger) 22%,transparent); color:color-mix(in srgb,var(--danger) 60%,#fff); }
-[data-theme="marea"] #s-dash .content.glass,[data-theme="marea"] .side.glass{ box-shadow:0 1px 1px rgba(8,34,36,.06),0 12px 30px rgba(8,34,36,.18),inset 0 1px 0 rgba(255,255,255,.20); }
-[data-theme="marea"] .bloom::before{ opacity:.14; filter:blur(46px); }
-[data-theme="marea"] .proto button.active{ background:rgba(255,255,255,.92); color:#0e3b3d; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ===== COBALTO · navy→cian "aurora", CTA blanco, vidrio frosted azul ===== */
-[data-theme="cobalto"]{ --brand:#0b2e7a; --brand-ink:rgba(255,255,255,.96); --brand-soft:rgba(255,255,255,.16); --brand-soft-strong:rgba(255,255,255,.28); --sh-accent:0 10px 26px rgba(8,38,92,.36); }
-[data-theme="cobalto"] .glass,[data-theme="cobalto"] .face{ -webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4); box-shadow:0 20px 50px rgba(6,24,64,.30),inset 0 1px 0 rgba(255,255,255,.20); }
-[data-theme="cobalto"] .btn-accent{ background:rgba(255,255,255,.95); color:#0b2e7a; border:1px solid rgba(255,255,255,.6); box-shadow:0 10px 26px rgba(8,38,92,.32),inset 0 1px 0 rgba(255,255,255,.7); }
-[data-theme="cobalto"] .btn-ghost{ background:rgba(255,255,255,.10); color:#fff; border:1px solid var(--bd-strong); box-shadow:inset 0 1px 0 rgba(255,255,255,.20); }
-[data-theme="cobalto"] .pill.active{ background:rgba(255,255,255,.92); color:#0b2e7a; border-color:transparent; }
-[data-theme="cobalto"] .brand .logo{ background:var(--brand-soft-strong); color:var(--brand-ink); border:1px solid var(--bd-strong); box-shadow:inset 0 1px 0 rgba(255,255,255,.25); }
-[data-theme="cobalto"] .user .av{ background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.12)); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); }
-[data-theme="cobalto"] .progress > i{ background:linear-gradient(90deg,rgba(255,255,255,.9),rgba(255,255,255,.72)); }
-[data-theme="cobalto"] .opt.sel{ border-color:var(--brand-soft-strong); background:rgba(255,255,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px rgba(255,255,255,.18); }
-[data-theme="cobalto"] .opt.sel .key{ background:#fff; color:#0b2e7a; border-color:#fff; }
-[data-theme="cobalto"] #s-dash .meterwrap .meter .fill{ background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.90)); }
-[data-theme="cobalto"] :focus-visible{ outline-color:rgba(255,255,255,.85); }
-[data-theme="cobalto"] .field:focus{ border-color:rgba(255,255,255,.7); box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 3px rgba(255,255,255,.18); }
-[data-theme="cobalto"] .link,[data-theme="cobalto"] .done{ color:var(--brand-ink); }
-[data-theme="cobalto"] .nav a.active::before{ background:#fff; }
-[data-theme="cobalto"] .theme.sel .tpv{ outline-color:rgba(255,255,255,.9); }
-[data-theme="cobalto"] .theme.sel .tpv .check{ background:#0b2e7a; }
-[data-theme="cobalto"] .swatch.sel{ box-shadow:0 0 0 2.5px var(--panel),0 0 0 5px rgba(255,255,255,.85); }
-[data-theme="cobalto"] .badge.killer{ color:color-mix(in srgb,var(--warn) 80%,#fff); }
-[data-theme="cobalto"] .ccard .tag{ background:color-mix(in srgb,var(--danger) 22%,transparent); color:color-mix(in srgb,var(--danger) 60%,#fff); }
-[data-theme="cobalto"] #s-dash .content.glass,[data-theme="cobalto"] .side.glass{ box-shadow:0 1px 1px rgba(6,24,64,.06),0 12px 30px rgba(6,24,64,.20),inset 0 1px 0 rgba(255,255,255,.20); }
-[data-theme="cobalto"] .bloom::before{ opacity:.16; filter:blur(46px); }
-[data-theme="cobalto"] .proto button.active{ background:rgba(255,255,255,.92); color:#0b2e7a; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ===== FILAS GLASS INTERACTIVAS (look de la referencia: pill que aparece en hover/selección) ===== */
 /* Sidebar nav → pill de vidrio */
@@ -542,20 +663,20 @@ i[class^="ph"]{display:inline-block;line-height:1}
 @keyframes pillPop{0%{transform:scale(.96)}55%{transform:scale(1.015)}100%{transform:scale(1)}}
 #s-dash .nav a.active::after{ animation:pillPop var(--dur-base) var(--ease-spring); }
 /* fixes elemento por elemento */
-[data-theme="duna"] .brand .logo{ background:var(--brand-soft-strong); color:var(--brand-ink); border:1px solid var(--bd-strong); box-shadow:inset 0 1px 0 rgba(255,255,255,.25); }
-[data-theme="duna"] .user .av{ background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.12)); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); }
-[data-theme="duna"] .progress > i{ background:linear-gradient(90deg,rgba(255,255,255,.9),rgba(255,255,255,.72)); }
-[data-theme="duna"] .opt.sel{ border-color:var(--brand-soft-strong); background:rgba(255,255,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px rgba(255,255,255,.18); }
-[data-theme="duna"] .opt.sel .key{ background:var(--brand); color:#fff; border-color:var(--brand); }
-[data-theme="duna"] #s-dash .meterwrap .meter .fill{ background:linear-gradient(90deg,rgba(58,50,45,.85),rgba(255,255,255,.55)); }
-[data-theme="duna"] :focus-visible{ outline-color:rgba(255,255,255,.85); }
-[data-theme="duna"] .field:focus{ border-color:rgba(255,255,255,.7); box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 3px rgba(255,255,255,.18); }
-[data-theme="duna"] .link,[data-theme="duna"] .done{ color:var(--brand-ink); }
-[data-theme="duna"] .theme.sel .tpv{ outline-color:rgba(255,255,255,.9); }
-[data-theme="duna"] .theme.sel .tpv .check{ background:var(--brand); }
-[data-theme="duna"] .swatch.sel{ box-shadow:0 0 0 2.5px var(--panel),0 0 0 5px rgba(255,255,255,.85); }
-[data-theme="duna"] .topic .bar[style*="--accent"]{ background:rgba(255,255,255,.7)!important; }
-[data-theme="duna"] .proto button.active{ background:rgba(38,33,29,.92); color:#fff; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ===== ANIMACIONES ===== */
 /* entrada de pantalla + stagger */
@@ -738,8 +859,8 @@ html.fx-vt .screen.on .mobile > *, html.fx-vt .screen.on .app > *{ animation:non
 #s-hero .btn{ position:relative; overflow:hidden; isolation:isolate;
   transition:transform 260ms var(--ease-spring), box-shadow 200ms var(--ease-out), filter 140ms, color .3s cubic-bezier(.16,1,.3,1); }
 #s-hero .btn-accent, #s-hero .btn-ghost{ --ofill:#fff; --ofill-text:#15110d; }
-[data-theme="marea"] #s-hero .btn-accent{ --ofill:#0e3b3d; --ofill-text:#fff; }
-[data-theme="cobalto"] #s-hero .btn-accent{ --ofill:#0b2e7a; --ofill-text:#fff; }
+
+
 #s-hero .btn .ofill{ position:absolute; z-index:-1; border-radius:50%; background:var(--ofill,#fff);
   transform:translate(-50%,-50%) scale(0); pointer-events:none; transition:transform .5s cubic-bezier(.16,1,.3,1); }
 #s-hero .btn.filled .ofill{ transform:translate(-50%,-50%) scale(1); }
@@ -787,12 +908,12 @@ body::before{ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;o
 .bloom.bloom-tr::before{ opacity:.08 }
 .ccard,.tri .cell,.price-card,.rcard,.panel{ background:var(--panel-2); border:0.5px solid var(--bd);
   box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 4%,transparent), 0 4px 14px rgba(0,0,0,.35); }
-[data-theme="noir"] #s-dash .panel.bloom::after{ opacity:0 }
+
 .field{ background:color-mix(in srgb,var(--text) 5%,transparent); border:0.5px solid var(--bd-strong);
   -webkit-backdrop-filter:none;backdrop-filter:none; box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 5%,transparent); }
 /* botones: primario BLANCO, secundario oscuro (global) */
 .btn{ -webkit-backdrop-filter:none;backdrop-filter:none;font-weight:600; }
-.btn-accent{ background:#ffffff;color:#101114;border:0.5px solid rgba(255,255,255,.7);
+.btn-accent{ background:var(--accent-grad);color:var(--sai-color-papel);border:0; /* el blanco fijo pisaba el acento del sistema */
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 6px 18px rgba(0,0,0,.35); }
 .btn-accent .ph{ color:#101114 }
 @media(hover:hover){ .btn-accent:hover{ filter:none;background:#f1f2f4;transform:translateY(-1px) } }
@@ -803,7 +924,7 @@ body::before{ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;o
 #s-hero .btn-accent{ --ofill:#101114; --ofill-text:#fff; }
 #s-hero .btn-ghost{ --ofill:#ffffff; --ofill-text:#101114; }
 /* spotlight atenuado en Noir (el highlight blanco se nota mucho en negro) */
-[data-theme="noir"].fx-pointer .glass::after{ background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.06), transparent 60%); }
+
 
 /* ── componentes de estado ── */
 .ring-check{ width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;
@@ -865,9 +986,9 @@ body::before{ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;o
 .td-nm{ flex:1;font:500 15px var(--sf-text) }
 .ring-check.done + .td-nm{ color:var(--label);text-decoration:line-through }
 .td-time{ display:inline-flex;align-items:center;gap:7px;font:600 13px var(--sf-text);color:var(--label);font-variant-numeric:tabular-nums }
-[data-theme="noir"] #s-dash .nav a::after{ background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);box-shadow:none;backdrop-filter:none }
-[data-theme="noir"] #s-dash .nav a.active::after{ background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.14) }
-[data-theme="noir"] #s-dash .nav a.active::before{ background:var(--text) }
+
+
+
 @media(max-width:880px){ #s-dash .app{ grid-template-columns:1fr } #s-dash .side{ display:none!important } #s-dash .main{ padding:4px 2px 24px } }
 @media(max-width:480px){ .ev-card{ width:86% } .cb-momentum{ flex-direction:column;align-items:stretch;gap:12px } .cbm-txt{ min-width:0 } .dx-priority{ padding:7px 7px 7px 16px } }
 @media(min-width:881px){ .dx-events{ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;overflow:visible } .ev-card{ width:auto } }
@@ -1617,9 +1738,22 @@ body.app-nav .tabbar{ display:flex }
 <aside class="drawer" id="drawer">
   <div class="dhead"><div class="h3">Apariencia</div><button class="done" onclick="closeDrawer()">Listo</button></div>
   <div class="sub">Personaliza cómo se ve tu s_ai.</div>
-  <div class="dlbl">Tema</div><div class="themes" id="themes"></div>
-  <div class="dlbl">Color de acento</div><div class="swatches" id="swatches"></div>
-  <div class="cap" style="margin-top:24px">Se aplica a todos tus diagnósticos.</div>
+  <div class="dlbl">Modo</div>
+  <div class="modo-grupo">
+    <button class="modo-op" data-modo-btn="claro" aria-pressed="false" onclick="aplicarModo('claro')">
+      <span class="modo-simbolo" aria-hidden="true">
+        <svg viewBox="3.80 3.80 32.40 32.40" fill="none"><circle cx="20" cy="20" r="15.4" stroke="currentColor" stroke-width="1.6"/></svg>
+      </span>
+      Claro
+    </button>
+    <button class="modo-op" data-modo-btn="nocturno" aria-pressed="false" onclick="aplicarModo('nocturno')">
+      <span class="modo-simbolo" aria-hidden="true">
+        <svg viewBox="3.80 3.80 32.40 32.40" fill="none"><circle cx="20" cy="20" r="15.4" stroke="currentColor" stroke-width="1.6"/><path d="M14.81 5.5C17.72 7.10 19.17 7.00 20 6.40C21.25 5.70 23.11 6.20 25.19 5.5A15.4 15.4 0 1 1 14.81 5.5Z" fill="currentColor"/></svg>
+      </span>
+      Nocturno
+    </button>
+  </div>
+  <div class="cap" style="margin-top:24px">Los dos modos usan la misma paleta del sistema. Se guarda en este dispositivo.</div>
 </aside>
 
 <!-- ============ PROTOTYPE SWITCHER ============ -->
@@ -1699,29 +1833,29 @@ const ACCENTS=[["#ff7a1a","linear-gradient(90deg,#ff7a1a,#ff5a3c)"],["#e0a23a","
   ["#2bb6a3","linear-gradient(90deg,#3fcab6,#1f9b8c)"],["#8fd14f","linear-gradient(90deg,#a6e060,#6fb83a)"]];
 
 const root=document.documentElement.style;
-function applyTheme(k){const t=THEMES[k];document.body.setAttribute("data-theme",k);
-  for(const[p,v]of Object.entries(t.vars))root.setProperty(p,v);
-  document.querySelectorAll(".theme").forEach(e=>e.classList.toggle("sel",e.dataset.k===k));
-  setAccent(t.vars["--accent"],t.vars["--accent-grad"]);}
+/* El selector de 8 acentos y los temas por color salieron del producto:
+   v3.6 tiene una sola paleta. Queda un interruptor claro/nocturno, que
+   son dos modos del mismo sistema, no dos paletas distintas. */
+function aplicarModo(m){
+  if(m==="nocturno") document.documentElement.setAttribute("data-modo","nocturno");
+  else document.documentElement.removeAttribute("data-modo");
+  document.querySelectorAll("[data-modo-btn]").forEach(b=>
+    b.setAttribute("aria-pressed", b.dataset.modoBtn===m ? "true" : "false"));
+  try{ localStorage.setItem("sai-modo", m); }catch(e){}
+}
+function modoGuardado(){
+  try{ const v=localStorage.getItem("sai-modo"); if(v) return v; }catch(e){}
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "nocturno" : "claro";
+}
+function applyTheme(){}   // conservada por compatibilidad con llamadas viejas
+function setAccent(){}
 function setAccent(c,g){root.setProperty("--accent",c);root.setProperty("--accent-grad",g);
   document.querySelectorAll(".swatch").forEach(e=>e.classList.toggle("sel",e.dataset.c===c));}
-/* cross-fade de tema: envuelve applyTheme sin romper la llamada inicial */
-const _applyTheme=applyTheme;
-applyTheme=function(k){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){_applyTheme(k);return;}
-  document.body.classList.add('theme-fading');
-  _applyTheme(k);
-  setTimeout(()=>document.body.classList.remove('theme-fading'),460);
-};
+/* El cross-fade de tema se retiró junto con el selector de paletas. */
 const tw=document.getElementById("themes");
-for(const[k,t]of Object.entries(THEMES)){const b=document.createElement("button");b.className="theme";b.dataset.k=k;const v=t.vars;
-  b.innerHTML=`<div class="tpv" style="background:${v['--bg']}"><div class="mini" style="background:${v['--panel']}"></div>
-    <div class="mbar" style="background:${v['--accent']}"></div>
-    <div class="check"><i class="ph ph-check" style="color:#fff;font-size:12px"></i></div></div><div class="nm">${t.name}</div>`;
-  b.onclick=()=>applyTheme(k);tw.appendChild(b);}
+/* tarjetas de tema retiradas */
 const sw=document.getElementById("swatches");
-ACCENTS.forEach(([c,g])=>{const s=document.createElement("button");s.className="swatch";s.dataset.c=c;s.style.background=g;s.style.setProperty('--c',c);
-  s.onclick=()=>setAccent(c,g);sw.appendChild(s);});
+/* swatches de acento retirados */
 function openDrawer(){drawer.classList.add("open");scrim.classList.add("open")}
 function closeDrawer(){drawer.classList.remove("open");scrim.classList.remove("open")}
 const drawer=document.getElementById("drawer"),scrim=document.getElementById("scrim");
@@ -2780,6 +2914,7 @@ applyTheme("noir"); // nuevo look negro-plano por defecto
 // En producción se llega a /app YA autenticado, así que arrancamos en el dashboard.
 // Si se abre el archivo suelto (file://), mostramos el hero de marketing.
 show(location.protocol==="file:" ? "s-hero" : "s-dash");
+aplicarModo(modoGuardado());
 cargarAcceso(); // detecta free/deep desde el servidor; si no hay sesión, manda a login
 
 /* Wordmark s_ai arrastrable (clamp al viewport) */
