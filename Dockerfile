@@ -31,6 +31,9 @@ RUN useradd -u 10001 -m sai
 COPY --from=build --chown=sai:sai /srv/.next/standalone ./
 COPY --from=build --chown=sai:sai /srv/.next/static ./.next/static
 COPY --from=build --chown=sai:sai /srv/public ./public
+# El banco de contenido: vive fuera de /public a propósito, para que solo se
+# entregue a través de /api/contenido y nunca por descarga directa.
+COPY --from=build --chown=sai:sai /srv/data ./data
 
 USER sai
 EXPOSE 3000
