@@ -15,3 +15,29 @@
   }
   .sai-num { font-variant-numeric: tabular-nums lining-nums; }
 }
+
+/* Marco de la app. Los componentes del sistema traen sus estilos en línea; lo
+   único que no cabe ahí son las consultas de medio, así que el responsivo del
+   armazón vive aquí y en ningún otro lado. Medidas: los tokens del sistema. */
+.sai-columnas {
+  display: grid;
+  grid-template-columns: var(--sai-espacio-lateral) 1fr;
+  gap: var(--sai-espacio-6);
+  align-items: start;
+}
+.sai-zonas { display: flex; }
+.sai-movil { display: none; }
+
+@media (max-width: 900px) {
+  .sai-columnas { grid-template-columns: 1fr; }
+  .sai-lateral,
+  .sai-zonas { display: none; }
+  .sai-movil {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+  }
+}

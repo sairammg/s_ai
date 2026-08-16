@@ -1,0 +1,258 @@
+"use client";
+
+import * as React from "react";
+import { Badge, Button, Card, Chip, EmptyState, Tabs } from "@/components/sai";
+import {
+  ATRIBUTOS,
+  INTENTOS_MAXIMOS,
+  buscarFarmaco,
+  compararCelda,
+  construirPozo,
+  elegirObjetivo,
+  type Celda,
+} from "@/lib/farmadle";
+import type { Farmaco } from "@/lib/farmacos";
+
+/**
+ * s-farmadle. Seis intentos para adivinar el fármaco; cada intento devuelve una
+ * fila de atributos comparados. Verde es igual, amarillo es de la misma familia
+ * o de un sistema emparentado, gris no comparte nada.
+ *
+ * En v3.6 el color no puede cargar el sentido solo, así que cada celda lleva
+ * además su marca: ● igual · ◐ cerca · ○ lejos.
+ */
+
+const MARCA: Record<Celda["estado"], string> = { verde: "●", amarillo: "◐", gris: "○" };
+const COLOR: Record<Celda["estado"], string> = {
+  verde: "var(--sai-color-menta-600)",
+  amarillo: "var(--sai-color-lavanda-600)",
+  gris: "var(--sai-color-apagado-claro)",
+};
+const FONDO: Record<Celda["estado"], string> = {
+  verde: "var(--sai-color-menta-050)",
+  amarillo: "var(--sai-color-lavanda-050)",
+  gris: "var(--sai-color-relleno)",
+};
+
+const MODOS = ["Del día", "Libre"] as const;
+
+export function Farmadle() {
+  const [modo, setModo] = React.useState<(typeof MODOS)[number]>("Del día");
+  const [parcial, setParcial] = React.useState(0);
+  const [soloAsesinos, setSoloAsesinos] = React.useState(false);
+  const [intentos, setIntentos] = React.useState<Farmaco[]>([]);
+  const [valor, setValor] = React.useState("");
+  const [objetivo, setObjetivo] = React.useState<Farmaco | null>(null);
+
+  const nuevaPartida = React.useCallback(() => {
+    let pozo = construirPozo(parcial, soloAsesinos);
+    // Si los filtros dejan el pozo vacío, se sueltan — igual que en producción.
+    if (!pozo.length) { setParcial(0); setSoloAsesinos(false); pozo = construirPozo(0, false); }
+    setObjetivo(elegirObjetivo(pozo, modo === "Del día" ? "diario" : "libre"));
+    setIntentos([]);
+    setValor("");
+  }, [modo, parcial, soloAsesinos]);
+
+  React.useEffect(() => { nuevaPartida(); }, [nuevaPartida]);
+
+  const sugerencias = React.useMemo(() => buscarFarmaco(valor, intentos), [valor, intentos]);
+  const gano = !!objetivo && intentos.some((f) => f.nombre === objetivo.nombre);
+  const acabado = gano || intentos.length >= INTENTOS_MAXIMOS;
+
+  function intentar(f: Farmaco) {
+    if (acabado) return;
+    setIntentos([...intentos, f]);
+    setValor("");
+  }
+
+  if (!objetivo) return <EmptyState level={0} title="Preparando la partida" />;
+
+  return (
+    <>
+      <header style={{ marginBottom: 20 }}>
+        <div className="sai-eyebrow">farmadle</div>
+        <h1
+          style={{
+            margin: "8px 0 0",
+            fontFamily: "var(--sai-tipo-familia)",
+            fontSize: "var(--sai-tipo-display-m)",
+            fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
+            letterSpacing: "var(--sai-tipo-interletra-display-m)",
+            color: "var(--sai-color-tinta)",
+          }}
+        >
+          Adivina el fármaco
+        </h1>
+        <p className="sai-medida" style={{ margin: "10px 0 0", fontSize: 14.5, color: "var(--sai-color-apagado)" }}>
+          Seis intentos. Cada uno te dice qué comparte con el correcto:
+          ● igual · ◐ cerca (misma familia o sistema vecino) · ○ lejos.
+        </p>
+      </header>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 18 }}>
+        <Tabs
+          items={MODOS as unknown as string[]}
+          value={modo}
+          onChange={(m: string) => setModo(m as (typeof MODOS)[number])}
+          variant="pildora"
+        />
+        {/* El contrato de Chip no declara onClick (aunque el .jsx lo propague),
+            así que el clic va en la envoltura y el sistema queda sin tocar. */}
+        <span style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
+          {[0, 1, 2, 3].map((p) => (
+            <span key={p} onClick={() => setParcial(p)} style={{ display: "inline-flex" }}>
+              <Chip active={parcial === p}>{p === 0 ? "Todos" : `${p}P`}</Chip>
+            </span>
+          ))}
+          <span onClick={() => setSoloAsesinos(!soloAsesinos)} style={{ display: "inline-flex" }}>
+            <Chip active={soloAsesinos}>Asesinos</Chip>
+          </span>
+        </span>
+      </div>
+
+      {!acabado && (
+        <div style={{ position: "relative", marginBottom: 18 }}>
+          <input
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && sugerencias[0]) { e.preventDefault(); intentar(sugerencias[0]); }
+            }}
+            placeholder={`Intento ${intentos.length + 1} de ${INTENTOS_MAXIMOS}`}
+            autoComplete="off"
+            style={{
+              width: "100%",
+              height: 52,
+              boxSizing: "border-box",
+              padding: "0 18px",
+              border: 0,
+              borderRadius: "var(--sai-radio-campo)",
+              background: "var(--sai-color-relleno)",
+              fontFamily: "var(--sai-tipo-familia)",
+              fontSize: 15,
+              color: "var(--sai-color-tinta)",
+            }}
+          />
+          {sugerencias.length > 0 && (
+            <div
+              style={{
+                position: "absolute",
+                top: 56,
+                left: 0,
+                right: 0,
+                zIndex: 10,
+                background: "var(--sai-color-papel)",
+                borderRadius: "var(--sai-radio-campo)",
+                boxShadow: "var(--sai-sombra-3)",
+                padding: 6,
+                display: "grid",
+                gap: 2,
+              }}
+            >
+              {sugerencias.map((f) => (
+                <button
+                  key={f.nombre}
+                  onMouseDown={(e) => { e.preventDefault(); intentar(f); }}
+                  style={{
+                    border: 0,
+                    background: "transparent",
+                    textAlign: "left",
+                    padding: "10px 12px",
+                    borderRadius: "var(--sai-radio-xs)",
+                    fontFamily: "var(--sai-tipo-familia)",
+                    fontSize: 14,
+                    color: "var(--sai-color-tinta)",
+                    cursor: "pointer",
+                  }}
+                >
+                  {f.nombre}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {intentos.length > 0 && (
+        <div style={{ overflowX: "auto", marginBottom: 18 }}>
+          <div style={{ minWidth: 720, display: "grid", gap: 6 }}>
+            <div style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 6 }}>
+              <span className="sai-eyebrow">Fármaco</span>
+              {ATRIBUTOS.map(([, etiqueta]) => (
+                <span key={etiqueta} className="sai-eyebrow">{etiqueta}</span>
+              ))}
+            </div>
+
+            {intentos.map((f) => (
+              <div
+                key={f.nombre}
+                style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 6 }}
+              >
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "10px 12px",
+                    borderRadius: "var(--sai-radio-fila)",
+                    background: "var(--sai-color-relleno)",
+                    fontSize: 13.5,
+                    fontWeight: 500,
+                    color: "var(--sai-color-tinta)",
+                  }}
+                >
+                  {f.nombre}
+                </span>
+                {ATRIBUTOS.map(([clave]) => {
+                  const c = compararCelda(clave, f, objetivo);
+                  return (
+                    <span
+                      key={clave}
+                      style={{
+                        padding: "10px 12px",
+                        borderRadius: "var(--sai-radio-fila)",
+                        background: FONDO[c.estado],
+                        fontSize: 12,
+                        lineHeight: 1.4,
+                        color: "var(--sai-color-tinta)",
+                      }}
+                    >
+                      <span style={{ color: COLOR[c.estado], marginRight: 6 }}>{MARCA[c.estado]}</span>
+                      {c.texto}
+                      {c.flecha && <span style={{ marginLeft: 4 }}>{c.flecha}</span>}
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {acabado && (
+        <Card level={0} padding={24}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+            <Badge tone={gano ? "verificado" : "revision"} dot>
+              {gano ? `Le atinaste en ${intentos.length}` : "Se acabaron los intentos"}
+            </Badge>
+          </div>
+          <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+            {objetivo.nombre}
+          </p>
+          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.62, color: "var(--sai-color-apagado)" }}>
+            {objetivo.clase} · {objetivo.mecanismo}. {objetivo.indicacion}. Vía {objetivo.via}.
+            Reacción adversa: {objetivo.efectoAdverso.toLowerCase()}.
+          </p>
+          <div style={{ marginTop: 18 }}>
+            {/* El del día es uno por día: la única partida nueva es la libre. */}
+            <Button
+              size="medio"
+              onClick={() => (modo === "Del día" ? setModo("Libre") : nuevaPartida())}
+            >
+              {modo === "Del día" ? "Jugar en modo libre" : "Otra partida"}
+            </Button>
+          </div>
+        </Card>
+      )}
+    </>
+  );
+}

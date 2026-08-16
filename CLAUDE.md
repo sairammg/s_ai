@@ -19,12 +19,18 @@ después de esa fecha sirve para esta ventana de venta.
 
 | Ruta | Qué es | Estado |
 |---|---|---|
-| `/` | Login por enlace mágico | **migrado** a React + Tailwind |
-| `/v2` | Pantalla de muestra del sistema nuevo | referencia de estilo |
-| `/app` | La aplicación real (`public/app.html`) | HTML a mano, **pendiente de migrar** |
+| `/` | Login con contraseña, con enlace mágico como salida | migrado |
+| `/app` | La aplicación, sobre el sistema de diseño | migrado |
+| `/app-clasico` | `public/app.html`, la versión de HTML a mano | respaldo, **no se toca** |
+| `/auth/salir` · `/auth/recuperar` | Cerrar sesión y poner contraseña | listo |
+| `/v2` · `/v3` | Bancos de prueba (temario suelto y alias de `/app`) | referencia |
 | `/api/contenido` | Muro de pago del lado del servidor | listo |
 | `/api/canjear` | Canje de códigos | listo |
 | `/api/me` | Estado free/deep | listo |
+
+`/app-clasico` es el camino de vuelta: si la app nueva falla en producción, se
+cambia el `source` del rewrite en `next.config.mjs` de `/app-clasico` a `/app` y
+vuelve la de antes. Por eso `public/app.html` sigue en el repo.
 
 ---
 
@@ -82,51 +88,73 @@ valores quemados en el código; no vuelvan.
 
 ---
 
-## Componentes disponibles
+## Componentes
 
-```
-components/ui/
-  boton.tsx         principal | sobrio | fantasma
-  card.tsx          Card, CardTitulo, CardTexto
-  campo.tsx         input con etiqueta y pista
-  aviso.tsx         bien | atencion
-  distintivo.tsx    píldora de estado
-  escala.tsx        leyenda de los seis niveles
-  menisco.tsx       isotipo + nivelDesde()
-  rotulo.tsx        marcador de sección
-  tarjeta-tema.tsx  tarjeta de tema con dominio
+### El sistema de diseño: `components/sai/`
 
-components/app/
-  shell.tsx         Shell (riel + barra móvil) y useModo()
+Los 40 componentes del paquete V3.6, copiados sin modificar. Son React con
+estilos en línea sobre `var(--sai-*)`: no usan Tailwind ni dependen de nada.
+Cada uno trae su `.d.ts` (contrato de props) y su `.prompt.md` (cuándo usarlo
+y cuándo no) — **léelos antes de inventar un componente nuevo**.
+
+```ts
+import { Button, Card, LevelSymbol, Banner } from "@/components/sai";
 ```
 
-`lib/cn.ts` combina clases con `tailwind-merge`.
+Importando sin extensión, TypeScript resuelve el `.d.ts` y webpack el `.jsx`.
+
+**Nunca edites nada dentro de `components/sai/`.** Si un contrato se queda
+corto — le pasó a `Chip`, que no declara `onClick` aunque el `.jsx` lo
+propague — compón encima. Así el paquete se vuelve a copiar cuando salga la
+V3.7 sin perder nada. La especificación completa está en
+`docs/sistema-diseno.md`; el paquete original, en
+`~/Downloads/s.ai design system webapp/`.
+
+### Las pantallas: `components/app/`
+
+```
+aplicacion.tsx   el enrutado por zonas (lo que monta /app)
+marco.tsx        encabezado, columna lateral, pie y barra móvil
+temario.tsx      índice de temas con dominio
+practica.tsx     s-doctor: escribir el fármaco
+casos.tsx        opción múltiple, para CASOS y CASOS_TEORIA
+progreso.tsx     dominio ponderado + mapa de estudio con IA
+flashcards.tsx   mazos y repaso
+farmadle.tsx     el juego
+cuenta.tsx       plan, canje y salida
+muro.tsx         el modal de pago
+```
+
+`components/ui/` es el sistema propio anterior; solo lo usa `/`. Cuando el
+login se migre al sistema de diseño, esa carpeta se elimina.
+
+### La lógica, separada de la vista
+
+`lib/practica.ts` (normalización y respuestas), `lib/dominio.ts` (ponderación
+×1.6), `lib/farmadle.ts`, `lib/progreso.ts` (intentos por tema),
+`lib/temario.ts`, `lib/farmacos.ts`. Todo portado de `app.html` sin cambiar
+una regla.
 
 ---
 
-## Migración pendiente de `/app`
+## Qué falta de la migración
 
-`public/app.html`: 11 pantallas, 121 funciones, 1371 líneas de JS.
+Todas las pantallas están migradas. Quedan dos cosas:
 
-Orden recomendado, de mayor a menor valor:
-
-1. **`s-temario`** — lo primero que ve el alumno. Hay referencia en `/v2`.
-2. **`s-doctor` / `s-casos`** — el flujo de práctica: donde está el valor.
-3. **`s-result`** — diagnóstico. Ojo: `computeDx()` calcula dominio ponderado,
-   los temas "asesinos" pesan ×1.6. Esa lógica se conserva tal cual.
-4. **`s-deck` / `s-cards`** — flashcards.
-5. **`s-farmadle`** — juego. Puede esperar.
-6. **`s-hero`** — pantalla de marketing local; probablemente se elimina.
+- **`s-hero`** no se portó: es marketing local y estaba marcada para eliminar.
+- **El progreso vive en `localStorage`**, no en Supabase. `lib/progreso.ts` es
+  el único archivo que cambia el día que exista una tabla de intentos: el
+  alumno que cambia de dispositivo hoy empieza de cero.
 
 ### Cómo migrar una pantalla
 
 1. Lee la sección en `public/app.html` y las funciones que la manejan.
-2. Crea `components/app/<pantalla>.tsx` usando **solo** los componentes de arriba.
-3. La lógica de negocio se copia sin cambios. Lo que cambia es la presentación.
+2. Crea `components/app/<pantalla>.tsx` con los componentes de `components/sai/`.
+3. La lógica de negocio se copia sin cambios, y va a `lib/`. Lo que cambia es
+   la presentación.
 4. El contenido llega de `/api/contenido`, nunca embebido.
-5. Cuando la pantalla esté lista, engánchala en el `Shell`.
-6. No borres nada de `app.html` hasta que la nueva tenga paridad: esa es la
-   app que se está vendiendo hoy.
+5. Engánchala como zona en `aplicacion.tsx`.
+6. No borres nada de `app.html`: es el respaldo servido en `/app-clasico`.
 
 ---
 

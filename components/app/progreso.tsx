@@ -1,0 +1,267 @@
+"use client";
+
+import * as React from "react";
+import {
+  Badge,
+  Banner,
+  Button,
+  Card,
+  DomainMap,
+  EmptyState,
+  NumericValue,
+  ProgressBar,
+  Table,
+} from "@/components/sai";
+import { calcularDominio, type FilaDominio } from "@/lib/dominio";
+import { leerProgreso, type Progreso as Registro } from "@/lib/progreso";
+
+/**
+ * s-result / s-dash: el diagnóstico, pero con lo que el alumno resolvió de
+ * verdad. El original inventaba las respuestas cuando no había sesión
+ * (`computeDx` simulaba «un patrón realista»); aquí, sin práctica, la pantalla
+ * lo dice y no dibuja nada.
+ */
+
+const PALABRA: Record<FilaDominio["estado"], string> = {
+  atencion: "foco rojo",
+  repasar: "a repasar",
+  solido: "sólido",
+};
+
+const TONO: Record<FilaDominio["estado"], "revision" | "inferido" | "verificado"> = {
+  atencion: "revision",
+  repasar: "inferido",
+  solido: "verificado",
+};
+
+type Mapa = {
+  titular: string;
+  orden: Array<{
+    concepto: string;
+    prioridad: string;
+    porque_truena: string;
+    que_estudiar: string[];
+    tiempo_sugerido_min: number;
+  }>;
+  cierre: string;
+};
+
+export function Progreso({ onPracticar }: { onPracticar: () => void }) {
+  const [registro, setRegistro] = React.useState<Registro>({});
+  const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
+  const [mapa, setMapa] = React.useState<Mapa | null>(null);
+  const [fuente, setFuente] = React.useState<"ia" | "fallback" | null>(null);
+  const [armando, setArmando] = React.useState(false);
+  const [avisoMapa, setAvisoMapa] = React.useState<string | null>(null);
+
+  React.useEffect(() => setRegistro(leerProgreso()), []);
+
+  // Qué temas son asesinos sale del banco, no de una lista escrita a mano.
+  React.useEffect(() => {
+    let vivo = true;
+    fetch("/api/contenido")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((datos) => {
+        if (!vivo || !datos) return;
+        const marcados = new Set<string>();
+        for (const nombre of ["DR_CASOS", "CASOS_TEORIA"]) {
+          for (const c of datos.contenido?.[nombre] ?? []) {
+            if (c?.asesino && c?.tema) marcados.add(c.tema);
+          }
+        }
+        setAsesinos(marcados);
+      })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, []);
+
+  const { general, filas } = React.useMemo(
+    () => calcularDominio(registro, asesinos),
+    [registro, asesinos]
+  );
+
+  /**
+   * El mapa se arma con el dominio real, no con conceptos de ejemplo. El
+   * servidor responde `fuente: "fallback"` cuando no hay llave de Anthropic o
+   * la IA tarda: el alumno siempre recibe un plan.
+   */
+  async function armarMapa() {
+    setArmando(true);
+    setAvisoMapa(null);
+    try {
+      const r = await fetch("/api/mapa-estudio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          materia: "teoria",
+          dominio: general,
+          conceptos: filas.map((f) => ({
+            concepto: f.tema,
+            pct: f.pct,
+            estado: f.estado === "atencion" ? "danger" : f.estado === "repasar" ? "warn" : "ok",
+            asesino: f.asesino,
+          })),
+        }),
+      });
+      if (r.status === 402) { setAvisoMapa("El mapa con IA es del plan profundo."); return; }
+      if (r.status === 401) { setAvisoMapa("Inicia sesión para usar la IA."); return; }
+      if (!r.ok) { setAvisoMapa("No se pudo armar el mapa. Intenta de nuevo."); return; }
+      const d = await r.json();
+      setMapa(d.mapa);
+      setFuente(d.fuente ?? null);
+    } catch {
+      setAvisoMapa("No se pudo conectar. Intenta de nuevo.");
+    } finally {
+      setArmando(false);
+    }
+  }
+
+  if (general == null) {
+    return (
+      <EmptyState
+        level={0}
+        title="Sin práctica todavía"
+        description="Tu dominio se arma con lo que resuelves. Abre un tema y contesta unos reactivos: aquí aparece en cuanto haya con qué medirlo."
+        action={<Button variant="secundaria" size="medio" onClick={onPracticar}>Ir al temario</Button>}
+      />
+    );
+  }
+
+  // El mapa tiene seis ejes fijos: los seis temas con más práctica.
+  const ejes = filas.slice().sort((a, b) => b.intentos - a.intentos).slice(0, 6);
+  const faltan = 6 - ejes.length;
+
+  return (
+    <>
+      <header style={{ marginBottom: 24 }}>
+        <div className="sai-eyebrow">diagnóstico</div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginTop: 8 }}>
+          <NumericValue value={general} unit="%" size={46} decimals={0} />
+          <span style={{ fontSize: 14, color: "var(--sai-color-apagado)" }}>
+            de dominio ponderado
+          </span>
+        </div>
+        <p className="sai-medida" style={{ margin: "10px 0 0", fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
+          Los temas asesinos pesan ×1.6: fallar ahí baja más que fallar en el
+          resto, igual que en el examen.
+        </p>
+      </header>
+
+      {ejes.length >= 3 && (
+        <Card level={0} padding={20} style={{ marginBottom: 24 }}>
+          <DomainMap
+            axes={[
+              ...ejes.map((f) => f.tema),
+              ...Array.from({ length: Math.max(0, faltan) }, () => "—"),
+            ]}
+            values={[
+              ...ejes.map((f) => f.pct),
+              ...Array.from({ length: Math.max(0, faltan) }, () => 0),
+            ]}
+            kinds={[
+              ...ejes.map(() => "motor" as const),
+              ...Array.from({ length: Math.max(0, faltan) }, () => "sinDatos" as const),
+            ]}
+          />
+        </Card>
+      )}
+
+      <div style={{ display: "grid", gap: 14, marginBottom: 24 }}>
+        {filas.map((f) => (
+          <div key={f.tema}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+              <span style={{ fontSize: 14, color: "var(--sai-color-tinta)" }}>{f.tema}</span>
+              {f.asesino && (
+                <span style={{ fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+                  asesino · ×1.6
+                </span>
+              )}
+              <span style={{ marginLeft: "auto" }}>
+                <Badge tone={TONO[f.estado]} dot plain>{PALABRA[f.estado]}</Badge>
+              </span>
+            </div>
+            <ProgressBar value={f.pct} valueLabel={`${f.pct} %`} height={3} />
+          </div>
+        ))}
+      </div>
+
+      {/* Mapa de estudio con IA: el plan de ataque sobre el dominio real. */}
+      <Card level={0} padding={24} style={{ marginBottom: 24 }}>
+        <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+          Mapa de estudio
+        </h2>
+        <p style={{ margin: "6px 0 16px", fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
+          Qué atacar primero, con tu dominio de ahora.
+        </p>
+
+        {!mapa && (
+          <Button size="medio" onClick={armarMapa} disabled={armando}>
+            {armando ? "Armando tu mapa…" : "Armar mi mapa"}
+          </Button>
+        )}
+        {avisoMapa && <Banner tone="aviso" style={{ marginTop: 14 }}>{avisoMapa}</Banner>}
+
+        {mapa && (
+          <>
+            <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+              {mapa.titular}
+            </p>
+            {fuente === "fallback" && (
+              <p style={{ margin: "0 0 14px", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+                Plan determinista: la IA no respondió y este se arma con tus números.
+              </p>
+            )}
+            <div style={{ display: "grid", gap: 12, margin: "14px 0" }}>
+              {mapa.orden.map((paso) => (
+                <div
+                  key={paso.concepto}
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: "var(--sai-radio-fila)",
+                    background: "var(--sai-color-relleno)",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+                    <span style={{ fontSize: 14.5, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+                      {paso.concepto}
+                    </span>
+                    <Badge tone={paso.prioridad === "alta" ? "revision" : "inferido"} dot plain>
+                      {paso.prioridad}
+                    </Badge>
+                    <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
+                      {paso.tiempo_sugerido_min} min
+                    </span>
+                  </div>
+                  <p style={{ margin: "0 0 8px", fontSize: 13, color: "var(--sai-color-apagado)" }}>
+                    {paso.porque_truena}
+                  </p>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--sai-color-texto-medio)" }}>
+                    {paso.que_estudiar.map((q) => <li key={q}>{q}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p style={{ margin: 0, fontSize: 13.5, color: "var(--sai-color-apagado)" }}>{mapa.cierre}</p>
+          </>
+        )}
+      </Card>
+
+      <Table
+        dense
+        columns={[
+          { key: "tema", label: "Tema" },
+          { key: "aciertos", label: "Aciertos", align: "right" },
+          { key: "intentos", label: "Intentos", align: "right" },
+          { key: "dominio", label: "Dominio", align: "right" },
+        ]}
+        rows={filas.map((f) => ({
+          id: f.tema,
+          tema: f.tema,
+          aciertos: f.aciertos,
+          intentos: f.intentos,
+          dominio: `${f.pct} %`,
+        }))}
+      />
+    </>
+  );
+}

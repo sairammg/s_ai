@@ -1,0 +1,135 @@
+"use client";
+
+import * as React from "react";
+import { Marco, type Zona } from "@/components/app/marco";
+import { Temario, type DestinoPractica } from "@/components/app/temario";
+import { Practica } from "@/components/app/practica";
+import { Casos } from "@/components/app/casos";
+import { Progreso } from "@/components/app/progreso";
+import { Flashcards } from "@/components/app/flashcards";
+import { Cuenta } from "@/components/app/cuenta";
+import { Farmadle } from "@/components/app/farmadle";
+import { Muro } from "@/components/app/muro";
+import { calcularDominio } from "@/lib/dominio";
+import { leerProgreso } from "@/lib/progreso";
+import { EmptyState, Button, Tabs } from "@/components/sai";
+import type { Materia } from "@/lib/temario";
+
+/**
+ * La app, sobre el sistema de diseño. Se monta en /app; la versión de HTML a
+ * mano sigue viva y servida en /app-clasico por si hay que volver.
+ *
+ * El enrutado es el mismo que el `show()` de app.html: una zona a la vez, sin
+ * historial ni URL propia por pantalla.
+ */
+
+/** Los tres modos de practicar teoría, como en app.html: escribir el fármaco,
+ *  resolver de opción múltiple, o el juego. */
+const MODOS = ["Escribir", "Opción múltiple", "Farmadle"] as const;
+type Modo = (typeof MODOS)[number];
+
+export function Aplicacion() {
+  const [zona, setZona] = React.useState<Zona>("Temario");
+  const [materia, setMateria] = React.useState<Materia>("teoria");
+  const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
+  const [modo, setModo] = React.useState<Modo>("Escribir");
+  const [muro, setMuro] = React.useState(false);
+
+  // Para el mensaje de WhatsApp del muro: el promedio simple de lo practicado.
+  // El ponderado (asesinos ×1.6) vive en Progreso, que sí consulta el banco.
+  const abrirMuro = React.useCallback(() => setMuro(true), []);
+  const resumen = React.useMemo(() => {
+    const { general, filas } = calcularDominio(leerProgreso(), new Set<string>());
+    return { general, foco: filas[0]?.tema ?? null };
+  }, [muro]);
+
+  function irA(z: Zona) {
+    setZona(z);
+    if (z !== "Práctica") setDestino(null);
+  }
+
+  let cuerpo: React.ReactNode;
+
+  if (zona === "Temario") {
+    cuerpo = (
+      <Temario
+        materia={materia}
+        onPracticar={(d) => { setDestino(d); setZona("Práctica"); }}
+      />
+    );
+  } else if (zona === "Práctica") {
+    if (!destino) {
+      cuerpo = (
+        <EmptyState
+          level={0}
+          title="Elige un tema"
+          description="Abre un tema desde el temario para practicar sus reactivos."
+          action={<Button variant="secundaria" size="medio" onClick={() => irA("Temario")}>Ver el temario</Button>}
+        />
+      );
+    } else if (destino.materia === "lab") {
+      // Lab es cálculo: siempre casos con incisos, no hay modo de escribir.
+      cuerpo = (
+        <Casos
+          key={`lab-${destino.titulo}`}
+          banco="CASOS"
+          temas={destino.temas}
+          titulo={destino.titulo}
+          onSalir={() => irA("Temario")}
+          onMuro={abrirMuro}
+        />
+      );
+    } else {
+      cuerpo = (
+        <>
+          <div style={{ marginBottom: 20 }}>
+            <Tabs
+              items={MODOS as unknown as string[]}
+              value={modo}
+              onChange={(m: string) => setModo(m as Modo)}
+              variant="pildora"
+            />
+          </div>
+          {modo === "Escribir" && (
+            <Practica
+              key={`esc-${destino.titulo}`}
+              temas={destino.temas}
+              titulo={destino.titulo}
+              onSalir={() => irA("Temario")}
+              onMuro={abrirMuro}
+            />
+          )}
+          {modo === "Opción múltiple" && (
+            <Casos
+              key={`mul-${destino.titulo}`}
+              banco="CASOS_TEORIA"
+              temas={destino.temas}
+              titulo={destino.titulo}
+              onSalir={() => irA("Temario")}
+              onMuro={abrirMuro}
+            />
+          )}
+          {modo === "Farmadle" && <Farmadle />}
+        </>
+      );
+    }
+  } else if (zona === "Flashcards") {
+    cuerpo = <Flashcards onMuro={abrirMuro} />;
+  } else if (zona === "Progreso") {
+    cuerpo = <Progreso onPracticar={() => irA("Temario")} />;
+  } else {
+    cuerpo = <Cuenta onMuro={abrirMuro} />;
+  }
+
+  return (
+    <Marco zona={zona} onZona={irA} materia={materia} onMateria={setMateria}>
+      {cuerpo}
+      <Muro
+        abierto={muro}
+        onCerrar={() => setMuro(false)}
+        dominio={resumen.general}
+        foco={resumen.foco}
+      />
+    </Marco>
+  );
+}

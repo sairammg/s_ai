@@ -1,0 +1,132 @@
+"use client";
+
+import * as React from "react";
+import { Badge, Button, FeedbackState, Modal, TextField } from "@/components/sai";
+
+/**
+ * El muro: aparece cuando la ronda se recortó por ser plan gratis.
+ *
+ * Copia y precios vienen de `#s-paywall` de app.html. Lo que cambia es el
+ * mensaje de WhatsApp: el original lo armaba con `computeDx()`, que inventa un
+ * diagnóstico cuando el alumno no ha contestado — aquí, sin práctica, se dice
+ * «sin practicar» en vez de mandarle al vendedor un número falso.
+ *
+ * El Modal del sistema se posiciona en absoluto, así que la envoltura fija es
+ * de esta capa. El componente no se toca.
+ */
+
+const WHATSAPP = "528110094890";
+
+const PLANES = [
+  ["Early-bird", "$99"],
+  ["Pase parcial", "$149"],
+  ["Semestre", "$299"],
+] as const;
+
+export function Muro({
+  abierto,
+  onCerrar,
+  dominio,
+  foco,
+}: {
+  abierto: boolean;
+  onCerrar: () => void;
+  /** Dominio real, o `null` si todavía no practica. */
+  dominio: number | null;
+  /** Tema más flojo, si lo hay. */
+  foco: string | null;
+}) {
+  const [codigo, setCodigo] = React.useState("");
+  const [enviando, setEnviando] = React.useState(false);
+  const [resultado, setResultado] = React.useState<{ ok: boolean; mensaje: string } | null>(null);
+
+  if (!abierto) return null;
+
+  function pedirPorWhatsApp() {
+    const msg =
+      `Hola, quiero mi s_ai profundo de Farmacología 🧠\n\n` +
+      `Así voy hasta ahora:\n` +
+      `• Dominio general: ${dominio == null ? "sin practicar" : dominio + "%"}\n` +
+      `• Foco principal: ${foco ?? "—"}\n\n` +
+      `Quiero desbloquear el plan completo (Pase Parcial $149).\n` +
+      `Pago por transferencia — ¿me pasas tu cuenta/CLABE?\n\n— Enviado desde s_ai`;
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  async function canjear() {
+    if (!codigo.trim()) return;
+    setEnviando(true);
+    setResultado(null);
+    try {
+      const r = await fetch("/api/canjear", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codigo: codigo.trim() }),
+      });
+      const d = await r.json();
+      setResultado({ ok: !!d.ok, mensaje: d.mensaje ?? d.error ?? "No se pudo canjear." });
+      // Al canjear cambia lo que entrega el servidor: la app se recarga entera.
+      if (d.ok) setTimeout(() => window.location.reload(), 1200);
+    } catch {
+      setResultado({ ok: false, mensaje: "No se pudo conectar. Intenta de nuevo." });
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 60 }}>
+      <Modal
+        title="Tu plan completo, sin adivinar"
+        width={480}
+        footer={
+          <>
+            <Button variant="texto" size="medio" onClick={onCerrar}>Ahora no</Button>
+            <Button size="medio" onClick={pedirPorWhatsApp}>Pídelo por WhatsApp</Button>
+          </>
+        }
+      >
+        <p style={{ margin: 0 }}>
+          825 elementos, desglose por concepto, plan ordenado por lo que más pesa
+          en el examen y flashcards con la trampa de cada tema.
+        </p>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "18px 0" }}>
+          {PLANES.map(([nombre, precio]) => (
+            <Badge key={nombre} tone={precio === "$149" ? "verificado" : "activo"} dot>
+              {nombre} {precio}
+            </Badge>
+          ))}
+        </div>
+
+        <div style={{ borderTop: "1px solid var(--sai-color-filo)", paddingTop: 18 }}>
+          <p style={{ margin: "0 0 12px", fontSize: 13.5 }}>
+            ¿Ya tienes código? Canjéalo aquí.
+          </p>
+          <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
+            <div style={{ flex: 1 }}>
+              <TextField
+                label="Código"
+                value={codigo}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCodigo(e.target.value)}
+                placeholder="SAI-XXXX"
+                autoComplete="off"
+              />
+            </div>
+            <Button variant="secundaria" size="medio" onClick={canjear} disabled={enviando || !codigo.trim()}>
+              {enviando ? "…" : "Canjear"}
+            </Button>
+          </div>
+          {resultado && (
+            <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 14 }}>
+              {resultado.mensaje}
+            </FeedbackState>
+          )}
+          <p style={{ margin: "14px 0 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+            Pago manual por transferencia. El código llega por WhatsApp.
+          </p>
+        </div>
+      </Modal>
+    </div>
+  );
+}
