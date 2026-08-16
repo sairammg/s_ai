@@ -37,7 +37,7 @@ export type Seccion = {
 export const TEMARIO: Record<Materia, Seccion> = {
   teoria: {
     nombre: "Teoría · Farmacología",
-    sub: "materia · cronograma ene–jul 2026",
+    sub: "materia · cronograma ago–dic 2026",
     desc: "Temario por parcial. Toca un tema para practicar sus preguntas de concepto.",
     banco: "DR_CASOS",
     topicos: [

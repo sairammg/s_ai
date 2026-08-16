@@ -6,10 +6,14 @@ import { Badge, Button, FeedbackState, Modal, TextField } from "@/components/sai
 /**
  * El muro: aparece cuando la ronda se recortó por ser plan gratis.
  *
- * Copia y precios vienen de `#s-paywall` de app.html. Lo que cambia es el
- * mensaje de WhatsApp: el original lo armaba con `computeDx()`, que inventa un
- * diagnóstico cuando el alumno no ha contestado — aquí, sin práctica, se dice
- * «sin practicar» en vez de mandarle al vendedor un número falso.
+ * La copia viene de `#s-paywall` de app.html; el precio ya no: aquel ofrecía
+ * tres planes ($99 · $149 · $299) y hoy hay uno solo, el semestre completo por
+ * $199 de apertura. La landing dice lo mismo.
+ *
+ * El mensaje de WhatsApp también cambia: el original lo armaba con
+ * `computeDx()`, que inventa un diagnóstico cuando el alumno no ha contestado
+ * — aquí, sin práctica, se dice «sin practicar» en vez de mandarle al vendedor
+ * un número falso.
  *
  * El Modal del sistema se posiciona en absoluto, así que la envoltura fija es
  * de esta capa. El componente no se toca.
@@ -17,11 +21,8 @@ import { Badge, Button, FeedbackState, Modal, TextField } from "@/components/sai
 
 const WHATSAPP = "528110094890";
 
-const PLANES = [
-  ["Early-bird", "$99"],
-  ["Pase parcial", "$149"],
-  ["Semestre", "$299"],
-] as const;
+/** Un solo plan desde la oferta de apertura: el semestre completo por $199. */
+const PRECIO = "$199 MXN";
 
 export function Muro({
   abierto,
@@ -48,7 +49,7 @@ export function Muro({
       `Así voy hasta ahora:\n` +
       `• Dominio general: ${dominio == null ? "sin practicar" : dominio + "%"}\n` +
       `• Foco principal: ${foco ?? "—"}\n\n` +
-      `Quiero desbloquear el plan completo (Pase Parcial $149).\n` +
+      `Quiero el acceso al semestre completo ($199, precio de apertura).\n` +
       `Pago por transferencia — ¿me pasas tu cuenta/CLABE?\n\n— Enviado desde s_ai`;
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
   }
@@ -91,12 +92,15 @@ export function Muro({
           en el examen y flashcards con la trampa de cada tema.
         </p>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "18px 0" }}>
-          {PLANES.map(([nombre, precio]) => (
-            <Badge key={nombre} tone={precio === "$149" ? "verificado" : "activo"} dot>
-              {nombre} {precio}
-            </Badge>
-          ))}
+        <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12, margin: "18px 0" }}>
+          <span style={{ fontSize: 30, fontWeight: 400, color: "var(--sai-color-tinta)", fontVariantNumeric: "tabular-nums" }}>
+            {PRECIO}
+          </span>
+          <Badge tone="verificado" dot>oferta de apertura</Badge>
+          <span style={{ width: "100%", fontSize: 13, color: "var(--sai-color-apagado)" }}>
+            El semestre completo: los tres parciales y el ordinario. Un pago, sin
+            suscripción.
+          </span>
         </div>
 
         <div style={{ borderTop: "1px solid var(--sai-color-filo)", paddingTop: 18 }}>
