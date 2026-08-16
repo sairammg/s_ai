@@ -1772,6 +1772,9 @@ body.app-nav .tabbar{ display:flex }
     </div>
   </nav>
   <div class="user" style="margin-top:auto"><div class="av"></div><div style="flex:1"><div style="font-size:13px;font-weight:600">Sairam</div><div class="cap">sailab@correo.com</div></div></div>
+  <!-- Fuera de .nav a propósito: el riel engancha navRoute(a.dataset.go) a todo
+       <a> dentro de .nav, y sin data-go apagaría todas las pantallas. -->
+  <a class="link" href="/auth/salir" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--label);text-decoration:none"><i class="ph ph-sign-out"></i> Cerrar sesión</a>
 </aside>
 
 <!-- ============ TAB BAR (navegación persistente en móvil) ============ -->
