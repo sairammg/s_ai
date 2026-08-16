@@ -9,7 +9,7 @@ import {
   FeedbackState,
   Icon,
   Skeleton,
-  Slider,
+  Stepper,
   Switch,
   TextField,
 } from "@/components/sai";
@@ -264,23 +264,21 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
         }`}
       >
         <div style={{ display: "grid", gap: 18, maxWidth: 420 }}>
-          <Slider
-            label="Meta diaria"
-            value={meta}
-            min={5}
-            max={50}
-            valueLabel={`${meta} reactivos`}
-            onChange={(v: number) => { setMeta(v); guardarMeta(v); }}
-          />
+          {/* Stepper y no Slider: el Slider del sistema es para rangos cortos
+              (su default es 1 a 4) y con 5–50 dibuja 46 números apretados. */}
           <div>
-            <Slider
-              label="Hora del recordatorio"
-              value={hora}
-              min={6}
-              max={23}
-              valueLabel={`${String(hora).padStart(2, "0")}:00`}
-              onChange={setHora}
+            <div className="sai-eyebrow" style={{ marginBottom: 10 }}>Meta diaria</div>
+            <Stepper
+              value={meta}
+              unit="reactivos"
+              min={5}
+              max={50}
+              onChange={(v: number) => { setMeta(v); guardarMeta(v); }}
             />
+          </div>
+          <div>
+            <div className="sai-eyebrow" style={{ marginBottom: 10 }}>Hora del recordatorio</div>
+            <Stepper value={hora} unit={`:00 h`} min={6} max={23} onChange={setHora} />
             <div style={{ marginTop: 14 }}>
               <Button variant="secundaria" size="medio" onClick={descargarRecordatorio}>
                 Agregar recordatorio a mi calendario
