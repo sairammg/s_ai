@@ -1,84 +1,26 @@
-/* s.ai · sistema de diseño V3.6 — tokens, sin modificar. */
+/* s.ai · sistema de diseño V3.6 — punto de entrada de tokens.
+   Los valores ya no viven aquí: son los archivos de `sai/`, copiados del
+   paquete de entrega sin tocar un solo número. Este archivo solo los ordena
+   y resuelve las dos cosas que dependen de cómo servimos la app.
 
+   Orden del paquete: color · luz · tipo · espacio · radio · sombra · tiempo ·
+   nocturno · base. `fonts.css` no se importa: sus rutas son relativas a la
+   carpeta del sistema y jala Inter desde Google. Las declaramos abajo contra
+   /assets/fonts, que es donde el Dockerfile las deja. */
+
+@import "./sai/color.css";
+@import "./sai/luz.css";
+@import "./sai/tipo.css";
+@import "./sai/espacio.css";
+@import "./sai/radio.css";
+@import "./sai/sombra.css";
+@import "./sai/tiempo.css";
+@import "./sai/nocturno.css";
+@import "./sai/base.css";
+
+/* Suisse Intl · Swiss Typefaces, licencia comercial. Cuatro cortes.
+   woff2 primero (un tercio del peso), ttf como respaldo. */
 @font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Light.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Light.ttf") format("truetype");font-weight:300;font-style:normal;font-display:swap}
 @font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Regular.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Medium.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
-
-:root{
-color-scheme:light;
---sai-color-tinta:#0E1113; --sai-color-papel:#FFFFFF;
---sai-color-superficie:#F6F7F8; --sai-color-superficie-alta:#FBFCFC;
---sai-color-relleno:#F4F5F6; --sai-color-borde:#E8EBEC;
---sai-color-apagado:#6B7479; --sai-color-apagado-claro:#9AA2A6;
---sai-color-texto-medio:#2C3336; --sai-color-filo:#EEF1F2; --sai-color-filo-fila:#F1F3F4;
---sai-color-azul-050:#EEF3FD; --sai-color-azul-100:#D6E2F8; --sai-color-azul-300:#8CAAE8;
---sai-color-azul-600:#2E5FD0; --sai-color-azul-900:#1B3B85;
---sai-color-menta-050:#EDF6F3; --sai-color-menta-100:#D2EAE2; --sai-color-menta-300:#84C3B0;
---sai-color-menta-600:#2E8A72; --sai-color-menta-900:#1A5546;
---sai-color-lavanda-050:#F1F0FB; --sai-color-lavanda-100:#DFDCF7; --sai-color-lavanda-300:#A29AE0;
---sai-color-lavanda-600:#6155C4; --sai-color-lavanda-900:#3B3382;
---sai-color-terracota-050:#FBF6F1; --sai-color-terracota-100:#FBF0EA;
---sai-color-terracota-fondo:#FDF6F2; --sai-color-terracota-300:#D0A87F;
---sai-color-terracota-600:#B08056; --sai-color-terracota-900:#7A4A32;
---sai-color-terracota-tinta:#5E3624;
-
---sai-tipo-familia:"Suisse Intl","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
---sai-tipo-familia-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
---sai-tipo-display-xl:88px; --sai-tipo-display-xl-interlinea:1.02;
---sai-tipo-display-l:56px;  --sai-tipo-display-l-interlinea:1.06;
---sai-tipo-display-m:34px;  --sai-tipo-display-m-interlinea:1.14;
---sai-tipo-titulo:20px;     --sai-tipo-titulo-interlinea:1.3;
---sai-tipo-cuerpo-l:19px;   --sai-tipo-cuerpo-l-interlinea:1.55;
---sai-tipo-cuerpo:15px;     --sai-tipo-cuerpo-interlinea:1.62;
---sai-tipo-cuerpo-s:13px;   --sai-tipo-cuerpo-s-interlinea:1.55;
---sai-tipo-dato:34px;       --sai-tipo-dato-interlinea:1;
---sai-tipo-eyebrow:11px;    --sai-tipo-eyebrow-interlinea:1.3;
---sai-tipo-peso-display:400; --sai-tipo-peso-dato:300;
---sai-tipo-peso-cuerpo:400;  --sai-tipo-peso-titulo:500;
---sai-tipo-interletra-display:-.026em; --sai-tipo-interletra-display-l:-.024em;
---sai-tipo-interletra-display-m:-.022em; --sai-tipo-interletra-titulo:-.016em;
---sai-tipo-interletra-cuerpo:-.006em; --sai-tipo-interletra-dato:-.024em;
---sai-tipo-interletra-eyebrow:.11em;
---sai-tipo-cifras:tabular-nums lining-nums; --sai-tipo-medida:58ch;
-
---sai-espacio-1:4px; --sai-espacio-2:8px; --sai-espacio-3:12px; --sai-espacio-4:20px;
---sai-espacio-5:32px; --sai-espacio-6:44px; --sai-espacio-7:56px; --sai-espacio-8:72px;
---sai-espacio-9:96px; --sai-espacio-10:120px;
---sai-espacio-columna:1120px; --sai-espacio-tactil:44px;
-
---sai-radio-xs:8px; --sai-radio-campo-lista:18px; --sai-radio-tile:22px;
---sai-radio-card:26px; --sai-radio-campo:28px; --sai-radio-fila:14px; --sai-radio-pildora:999px;
-
---sai-sombra-1:0 2px 12px rgba(14,17,19,.03);
---sai-sombra-2:0 8px 28px rgba(14,17,19,.04);
---sai-sombra-3:0 24px 60px rgba(14,17,19,.05);
---sai-sombra-4:0 40px 96px rgba(14,17,19,.07);
---sai-sombra-foco:0 0 0 1px #B7C9EE,0 0 0 4px rgba(46,95,208,.09);
-
---sai-curva:cubic-bezier(.2,.6,.2,1);
---sai-tiempo-presion:160ms; --sai-tiempo-hover:180ms;
---sai-tiempo-entrada:220ms; --sai-tiempo-profundidad:240ms;
-}
-
-[data-modo="nocturno"]{
-color-scheme:dark;
---sai-color-tinta:#ECEFF1; --sai-color-papel:#0A0B0C;
---sai-color-superficie:#121416; --sai-color-superficie-alta:#1B1D1F;
---sai-color-relleno:#1B1D1F; --sai-color-borde:#2A2D30;
---sai-color-apagado:#8E979C; --sai-color-apagado-claro:#6E777C;
---sai-color-texto-medio:#C7CDD1;
---sai-color-filo:rgba(255,255,255,.06); --sai-color-filo-fila:#1E2123;
---sai-color-azul-600:#8CAAE8; --sai-color-menta-600:#84C3B0;
---sai-color-lavanda-600:#A29AE0; --sai-color-terracota-600:#D0A87F;
---sai-color-terracota-fondo:#1F1A16; --sai-color-terracota-tinta:#E4C7AA;
---sai-color-terracota-900:#E4C7AA; --sai-color-menta-050:#121D1A;
---sai-color-menta-900:#9FD4C2; --sai-color-azul-900:#D6E2F8;
---sai-sombra-1:none; --sai-sombra-2:none;
---sai-sombra-3:0 30px 70px -30px rgba(0,0,0,.9);
---sai-sombra-4:0 30px 70px -30px rgba(0,0,0,.9);
---sai-sombra-foco:inset 0 0 0 1px #8CAAE8,0 0 0 4px rgba(140,170,232,.14);
-}
-
-@media (prefers-reduced-motion:reduce){
-:root{--sai-tiempo-presion:0ms;--sai-tiempo-hover:0ms;--sai-tiempo-entrada:0ms;--sai-tiempo-profundidad:0ms}
-}
+@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}

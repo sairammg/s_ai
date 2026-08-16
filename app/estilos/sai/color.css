@@ -1,0 +1,45 @@
+/* color · seis neutros sostienen la interfaz, tres acentos solo señalan.
+   Un valor, un nombre. Sin alias: nada de --primary apuntando a --sai-color-tinta. */
+:root{
+/* base */
+--sai-color-tinta:#0E1113;              /* todo el texto · 18.9:1 AAA */
+--sai-color-papel:#FFFFFF;              /* fondo de contenido */
+--sai-color-superficie:#F6F7F8;         /* marco de app, pozos */
+--sai-color-superficie-alta:#FBFCFC;    /* cards, hojas, menús */
+--sai-color-relleno:#F4F5F6;            /* relleno de control y fila */
+--sai-color-borde:#E8EBEC;              /* solo filos de 1px */
+--sai-color-apagado:#6B7479;            /* texto secundario · 5.2:1 AA */
+--sai-color-apagado-claro:#9AA2A6;      /* overline, metadatos */
+--sai-color-texto-medio:#2C3336;        /* prosa larga */
+--sai-color-filo:#EEF1F2;               /* filo de card a 0/1px */
+--sai-color-filo-fila:#F1F3F4;          /* separador de fila */
+
+/* azul clínico · señal principal */
+--sai-color-azul-050:#EEF3FD;
+--sai-color-azul-100:#D6E2F8;
+--sai-color-azul-300:#8CAAE8;
+--sai-color-azul-600:#2E5FD0;           /* 6.1:1 sobre papel */
+--sai-color-azul-900:#1B3B85;
+
+/* menta biológica · verificado, en rango */
+--sai-color-menta-050:#EDF6F3;
+--sai-color-menta-100:#D2EAE2;
+--sai-color-menta-300:#84C3B0;
+--sai-color-menta-600:#2E8A72;           /* 4.7:1 sobre papel */
+--sai-color-menta-900:#1A5546;
+
+/* lavanda neural · inferido por el modelo */
+--sai-color-lavanda-050:#F1F0FB;
+--sai-color-lavanda-100:#DFDCF7;
+--sai-color-lavanda-300:#A29AE0;
+--sai-color-lavanda-600:#6155C4;         /* 6.4:1 sobre papel */
+--sai-color-lavanda-900:#3B3382;
+
+/* terracota · atención, nunca rojo */
+--sai-color-terracota-050:#FBF6F1;
+--sai-color-terracota-100:#FBF0EA;
+--sai-color-terracota-fondo:#FDF6F2;
+--sai-color-terracota-600:#B08056;
+--sai-color-terracota-900:#7A4A32;
+--sai-color-terracota-tinta:#5E3624;
+}

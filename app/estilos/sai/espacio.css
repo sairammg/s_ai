@@ -1,0 +1,21 @@
+/* espacio · base 4, diez pasos. Por encima de 20 cada paso crece cerca de un tercio.
+   Aquí la densidad no es una virtud. */
+:root{
+--sai-espacio-1:4px;
+--sai-espacio-2:8px;
+--sai-espacio-3:12px;
+--sai-espacio-4:20px;
+--sai-espacio-5:32px;
+--sai-espacio-6:44px;
+--sai-espacio-7:56px;
+--sai-espacio-8:72px;
+--sai-espacio-9:96px;
+--sai-espacio-10:120px;
+
+--sai-espacio-columna:1120px; /* @kind spacing */
+--sai-espacio-canaleta:40px;
+--sai-espacio-canaleta-compacta:24px;
+--sai-espacio-lateral:260px;
+--sai-espacio-barra-inferior:56px;
+--sai-espacio-tactil:44px;
+}

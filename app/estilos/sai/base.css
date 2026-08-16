@@ -1,0 +1,6 @@
+/* base · lo mínimo. El sistema no impone reset global a los consumidores. */
+:root{color-scheme:light}
+[data-modo="nocturno"]{color-scheme:dark}
+.sai-num,[data-numerico]{font-variant-numeric:tabular-nums lining-nums}
+.sai-medida{max-width:var(--sai-tipo-medida);text-wrap:pretty}
+.sai-eyebrow{font-size:var(--sai-tipo-eyebrow);font-weight:var(--sai-tipo-peso-titulo);letter-spacing:var(--sai-tipo-interletra-eyebrow);text-transform:uppercase;color:var(--sai-color-apagado-claro)}

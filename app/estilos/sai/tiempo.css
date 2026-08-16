@@ -1,0 +1,13 @@
+/* tiempo · cinco duraciones, una curva, sin excepciones.
+   Arranca rápido y asienta despacio, como un líquido que encuentra su nivel. */
+:root{
+--sai-curva:cubic-bezier(.2,.6,.2,1); /* @kind other */
+--sai-tiempo-presion:160ms; /* @kind other */
+--sai-tiempo-hover:180ms; /* @kind other */
+--sai-tiempo-entrada:220ms; /* @kind other */
+--sai-tiempo-profundidad:240ms; /* @kind other */
+--sai-tiempo-atmosfera:26s; /* @kind other */
+}
+@media (prefers-reduced-motion:reduce){
+:root{--sai-tiempo-presion:0ms; /* @kind other */--sai-tiempo-hover:0ms; /* @kind other */--sai-tiempo-entrada:0ms; /* @kind other */--sai-tiempo-profundidad:0ms /* @kind other */}
+}

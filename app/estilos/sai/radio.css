@@ -1,0 +1,11 @@
+/* radio · la silueta es redonda porque la marca es redonda.
+   26 es la card y nada la rebasa; los anidados quedan concéntricos por el padding. */
+:root{
+--sai-radio-xs:8px;          /* chips, distintivos, filas de menú */
+--sai-radio-campo-lista:18px;/* filas densas, selects compactos */
+--sai-radio-tile:22px;       /* popovers, desplegables, navegación */
+--sai-radio-card:26px;       /* el valor por defecto y el máximo */
+--sai-radio-campo:28px;      /* campos de respuesta y consulta */
+--sai-radio-fila:14px;       /* fila rellena dentro de una card */
+--sai-radio-pildora:999px;   /* botones, chips, puntos de estado */
+}
