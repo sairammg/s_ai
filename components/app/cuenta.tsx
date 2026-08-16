@@ -15,11 +15,10 @@ import {
 } from "@/components/sai";
 import { GlifoApariencia, GlifoCuenta, GlifoSalir } from "@/components/app/glifos";
 import { useModo } from "@/components/app/shell";
-import { borrarProgreso, leerProgreso } from "@/lib/progreso";
+import { borrarProgreso, leerDias, leerProgreso } from "@/lib/progreso";
 import {
   diasParaParcial,
   guardarMeta,
-  leerActividad,
   leerMeta,
   racha,
   recordatorioICS,
@@ -86,7 +85,7 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
       .catch(() => setYo({ auth: false, deep: false }));
     setPracticados(Object.keys(leerProgreso()).length);
     setMeta(leerMeta());
-    setDiasSeguidos(racha(leerActividad()));
+    setDiasSeguidos(racha(leerDias()));
   }, []);
 
   /**
@@ -297,21 +296,21 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
         titulo="Tu avance"
         descripcion={
           practicados === 0
-            ? "Todavía no has practicado ningún tema en este navegador."
-            : `${practicados} ${practicados === 1 ? "tema practicado" : "temas practicados"} en este navegador. El avance vive aquí, no en tu cuenta: en otro dispositivo empiezas de cero.`
+            ? "Todavía no has practicado ningún tema."
+            : `${practicados} ${practicados === 1 ? "tema practicado" : "temas practicados"}. Tu avance vive en tu cuenta: lo ves igual en el celular y en la laptop.`
         }
       >
         <Button
           variant="texto"
           size="chico"
           disabled={practicados === 0}
-          onClick={() => { borrarProgreso(); setPracticados(0); setBorrado(true); }}
+          onClick={() => { void borrarProgreso(); setPracticados(0); setBorrado(true); }}
         >
-          Borrar mi avance de este navegador
+          Borrar todo mi avance
         </Button>
         {borrado && (
           <FeedbackState tone="correcto" style={{ marginTop: 14 }}>
-            Listo, el registro de este navegador quedó en blanco.
+            Listo, tu avance quedó en blanco.
           </FeedbackState>
         )}
       </Seccion>

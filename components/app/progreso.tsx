@@ -13,7 +13,7 @@ import {
   Table,
 } from "@/components/sai";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
-import { leerProgreso, type Progreso as Registro } from "@/lib/progreso";
+import { AVISO_PROGRESO, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
 
 /**
  * s-result / s-dash: el diagnóstico, pero con lo que el alumno resolvió de
@@ -54,7 +54,12 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
   const [armando, setArmando] = React.useState(false);
   const [avisoMapa, setAvisoMapa] = React.useState<string | null>(null);
 
-  React.useEffect(() => setRegistro(leerProgreso()), []);
+  React.useEffect(() => {
+    const refrescar = () => setRegistro({ ...leerProgreso() });
+    refrescar();
+    window.addEventListener(AVISO_PROGRESO, refrescar);
+    return () => window.removeEventListener(AVISO_PROGRESO, refrescar);
+  }, []);
 
   // Qué temas son asesinos sale del banco, no de una lista escrita a mano.
   React.useEffect(() => {

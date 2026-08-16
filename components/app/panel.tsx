@@ -6,13 +6,12 @@ import { Calendario } from "@/components/app/calendario";
 import {
   claveDia,
   diasParaParcial,
-  leerActividad,
   leerMeta,
   racha,
   type Actividad,
 } from "@/lib/agenda";
 import { calcularDominio } from "@/lib/dominio";
-import { AVISO_PROGRESO, leerProgreso } from "@/lib/progreso";
+import { AVISO_PROGRESO, leerDias, leerProgreso } from "@/lib/progreso";
 import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
 
 /**
@@ -59,7 +58,7 @@ export function Panel({
 
   React.useEffect(() => {
     const refrescar = () => {
-      setActividad(leerActividad());
+      setActividad({ ...leerDias() });
       setMeta(leerMeta());
     };
     refrescar();

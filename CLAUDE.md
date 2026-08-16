@@ -154,9 +154,10 @@ una regla.
 Todas las pantallas están migradas. Quedan dos cosas:
 
 - **`s-hero`** no se portó: es marketing local y estaba marcada para eliminar.
-- **El progreso vive en `localStorage`**, no en Supabase. `lib/progreso.ts` es
-  el único archivo que cambia el día que exista una tabla de intentos: el
-  alumno que cambia de dispositivo hoy empieza de cero.
+- **El progreso ya vive en la cuenta** (tabla `intentos`). `lib/progreso.ts`
+  mantiene una copia local que sirve para pintar al instante, aguantar sin
+  conexión y no perder respuestas: lo que no se pueda subir queda en una cola y
+  se reintenta al siguiente arranque.
 
 ### Cómo migrar una pantalla
 
@@ -187,6 +188,14 @@ devuelve 500 en producción aunque el contenedor arranque sano.
 
 ## Datos
 
+- `intentos` — una fila por respuesta: `tema`, `acierto`, `dia` y `importado`.
+  De aquí salen el dominio, la racha y el calendario. El `dia` lo manda el
+  navegador en hora local: si se dedujera de `creado_en` en UTC, practicar a las
+  siete de la noche en Monterrey caería en el día siguiente y la racha se
+  rompería sola. Las filas con `importado = true` y `dia` nulo son el histórico
+  que se subió del localStorage al migrar: cuentan para el dominio, no para el
+  calendario, porque el registro viejo no guardaba qué tema fue qué día.
+  Se crea con `supabase/intentos.sql`.
 - `codigos` — un código, un uso, con caducidad. Canje por RPC `canjear_codigo`.
 - `accesos` — `free` se otorga al registrarse; `deep` al canjear.
 - `profiles.theme` y `profiles.accent` — **muertas**. El selector de 8 acentos

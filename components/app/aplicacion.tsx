@@ -13,7 +13,7 @@ import { Muro } from "@/components/app/muro";
 import { Panel } from "@/components/app/panel";
 import { Guia, guiaPendiente } from "@/components/app/guia";
 import { calcularDominio } from "@/lib/dominio";
-import { leerProgreso } from "@/lib/progreso";
+import { cargarProgreso, leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button, Tabs } from "@/components/sai";
 import type { Materia } from "@/lib/temario";
 
@@ -40,6 +40,10 @@ export function Aplicacion() {
 
   // La guía se abre sola la primera vez y nunca más.
   React.useEffect(() => { if (guiaPendiente()) setGuia(true); }, []);
+
+  // El progreso viene de la cuenta. También sube lo que quedara pendiente y
+  // migra, una sola vez, lo que este navegador tuviera de antes.
+  React.useEffect(() => { void cargarProgreso(); }, []);
 
   // Cambiar de zona arranca desde arriba, como el show() de app.html. Sin
   // esto, entrar a practicar desde el panel abría la viñeta a media pantalla.

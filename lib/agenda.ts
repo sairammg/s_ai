@@ -1,13 +1,10 @@
 /**
- * La agenda del alumno: qué días practicó, cuánto falta para el parcial y si
- * cumplió su meta de hoy.
+ * Fechas y metas: cuánto falta para el parcial, cómo se cuenta la racha, y el
+ * recordatorio para el calendario del teléfono.
  *
- * Todo sale de lo que resuelve. La racha del `app.html` original era un número
- * escrito a mano (`racha: 4`); esta se cuenta de días reales, y si no ha
- * practicado, es cero y lo dice.
- *
- * Vive en el navegador, como el resto del progreso. Cuando exista la tabla de
- * intentos en Supabase, esto se lee de ahí y el resto del código no cambia.
+ * Aquí no se guarda nada de progreso. Los días practicados salen de
+ * `leerDias()` en `progreso.ts`, que los trae de la cuenta. Este módulo son
+ * funciones puras más la meta diaria, que sí es preferencia del dispositivo.
  */
 
 /** El parcial. Está en CLAUDE.md como fecha dura del negocio. */
@@ -16,14 +13,10 @@ export const FECHA_PARCIAL = "2026-09-11";
 /** Cuántos reactivos al día. Se puede cambiar desde Cuenta. */
 export const META_POR_DEFECTO = 10;
 
-const CLAVE_ACTIVIDAD = "sai-actividad";
 const CLAVE_META = "sai-meta-diaria";
-const VERSION = 1;
 
-/** Un día: cuántos reactivos y cuántos salieron bien. */
-export type Dia = { intentos: number; aciertos: number };
 /** Clave `YYYY-MM-DD` en hora local, que es la que el alumno vive. */
-export type Actividad = Record<string, Dia>;
+export type Actividad = Record<string, { intentos: number; aciertos: number }>;
 
 export function claveDia(f = new Date()): string {
   const mm = String(f.getMonth() + 1).padStart(2, "0");
@@ -41,35 +34,6 @@ export function diasParaParcial(hoy = new Date()): number {
   const parcial = fechaDesde(FECHA_PARCIAL);
   const cero = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
   return Math.round((parcial.getTime() - cero.getTime()) / 86400000);
-}
-
-export function leerActividad(): Actividad {
-  if (typeof window === "undefined") return {};
-  try {
-    const crudo = localStorage.getItem(CLAVE_ACTIVIDAD);
-    if (!crudo) return {};
-    const g = JSON.parse(crudo) as { v: number; dias: Actividad };
-    if (!g || g.v !== VERSION || typeof g.dias !== "object") return {};
-    return g.dias;
-  } catch {
-    return {};
-  }
-}
-
-/** Suma un reactivo al día de hoy. La llama `registrarIntento`. */
-export function registrarDia(acierto: boolean): Actividad {
-  if (typeof window === "undefined") return {};
-  const dias = leerActividad();
-  const hoy = claveDia();
-  const previo = dias[hoy] ?? { intentos: 0, aciertos: 0 };
-  dias[hoy] = {
-    intentos: previo.intentos + 1,
-    aciertos: previo.aciertos + (acierto ? 1 : 0),
-  };
-  try {
-    localStorage.setItem(CLAVE_ACTIVIDAD, JSON.stringify({ v: VERSION, dias }));
-  } catch {}
-  return dias;
 }
 
 /**

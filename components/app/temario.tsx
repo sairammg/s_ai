@@ -11,7 +11,7 @@ import {
   SearchField,
 } from "@/components/sai";
 import { TEMARIO, PARCIALES, porParcial, type Materia, type Topico } from "@/lib/temario";
-import { dominio, leerProgreso, type Progreso } from "@/lib/progreso";
+import { AVISO_PROGRESO, dominio, leerProgreso, type Progreso } from "@/lib/progreso";
 
 /** Lo que la pantalla pide cuando el alumno toca un tema. */
 export type DestinoPractica = {
@@ -56,7 +56,14 @@ export function Temario({
   // El progreso vive en el navegador: se lee después de montar para que el
   // servidor y el cliente rendericen lo mismo (todo "sin practicar").
   const [progreso, setProgreso] = React.useState<Progreso>({});
-  React.useEffect(() => setProgreso(leerProgreso()), []);
+  React.useEffect(() => {
+    // El progreso llega de la cuenta después del primer render: hay que
+    // repintar cuando aterrice, no quedarse con lo que había al montar.
+    const refrescar = () => setProgreso({ ...leerProgreso() });
+    refrescar();
+    window.addEventListener(AVISO_PROGRESO, refrescar);
+    return () => window.removeEventListener(AVISO_PROGRESO, refrescar);
+  }, []);
 
   // El banco no se embebe: se pregunta al servidor, que ya aplicó el muro.
   // Aquí solo se cuentan elementos por tema, nunca se guarda el contenido.
