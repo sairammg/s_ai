@@ -9,12 +9,21 @@ import {
   FeedbackState,
   Icon,
   Skeleton,
+  Slider,
   Switch,
   TextField,
 } from "@/components/sai";
 import { GlifoApariencia, GlifoCuenta, GlifoSalir } from "@/components/app/glifos";
 import { useModo } from "@/components/app/shell";
 import { borrarProgreso, leerProgreso } from "@/lib/progreso";
+import {
+  diasParaParcial,
+  guardarMeta,
+  leerActividad,
+  leerMeta,
+  racha,
+  recordatorioICS,
+} from "@/lib/agenda";
 
 /**
  * Cuenta y ajustes: quién está adentro, cómo se ve la app, qué plan tiene y
@@ -58,7 +67,7 @@ function Seccion({
   );
 }
 
-export function Cuenta({ onMuro }: { onMuro?: () => void }) {
+export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () => void }) {
   const { modo, setModo } = useModo();
   const [yo, setYo] = React.useState<Estado>(null);
   const [codigo, setCodigo] = React.useState("");
@@ -66,6 +75,9 @@ export function Cuenta({ onMuro }: { onMuro?: () => void }) {
   const [resultado, setResultado] = React.useState<{ ok: boolean; mensaje: string } | null>(null);
   const [practicados, setPracticados] = React.useState(0);
   const [borrado, setBorrado] = React.useState(false);
+  const [meta, setMeta] = React.useState(10);
+  const [hora, setHora] = React.useState(20);
+  const [diasSeguidos, setDiasSeguidos] = React.useState(0);
 
   React.useEffect(() => {
     fetch("/api/me")
@@ -73,7 +85,24 @@ export function Cuenta({ onMuro }: { onMuro?: () => void }) {
       .then(setYo)
       .catch(() => setYo({ auth: false, deep: false }));
     setPracticados(Object.keys(leerProgreso()).length);
+    setMeta(leerMeta());
+    setDiasSeguidos(racha(leerActividad()));
   }, []);
+
+  /**
+   * Se descarga un .ics en vez de pedir permiso de notificaciones: una
+   * notificación web solo llega con el navegador abierto, y en un celular casi
+   * nunca. Esto entra al calendario del teléfono y suena solo.
+   */
+  function descargarRecordatorio() {
+    const blob = new Blob([recordatorioICS(hora)], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "recordatorio-farmacologia.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function canjear(e: React.FormEvent) {
     e.preventDefault();
@@ -211,6 +240,58 @@ export function Cuenta({ onMuro }: { onMuro?: () => void }) {
             Tienes el banco completo. El código ya se canjeó y no se puede volver a usar.
           </Banner>
         )}
+      </Seccion>
+
+      {onGuia && (
+        <Seccion
+          glifo={<Icon name="revisar" size={20} />}
+          titulo="Cómo se usa"
+          descripcion="Qué hace cada zona, cómo se lee tu nivel y qué entrega cada plan."
+        >
+          <Button variant="secundaria" size="medio" onClick={onGuia}>
+            Ver la guía
+          </Button>
+        </Seccion>
+      )}
+
+      <Seccion
+        glifo={<Icon name="vidaMedia" size={20} />}
+        titulo="Rutina de estudio"
+        descripcion={`Faltan ${Math.max(0, diasParaParcial())} días para el parcial. ${
+          diasSeguidos > 0
+            ? `Llevas ${diasSeguidos} ${diasSeguidos === 1 ? "día seguido" : "días seguidos"}.`
+            : "Todavía no arrancas tu racha."
+        }`}
+      >
+        <div style={{ display: "grid", gap: 18, maxWidth: 420 }}>
+          <Slider
+            label="Meta diaria"
+            value={meta}
+            min={5}
+            max={50}
+            valueLabel={`${meta} reactivos`}
+            onChange={(v: number) => { setMeta(v); guardarMeta(v); }}
+          />
+          <div>
+            <Slider
+              label="Hora del recordatorio"
+              value={hora}
+              min={6}
+              max={23}
+              valueLabel={`${String(hora).padStart(2, "0")}:00`}
+              onChange={setHora}
+            />
+            <div style={{ marginTop: 14 }}>
+              <Button variant="secundaria" size="medio" onClick={descargarRecordatorio}>
+                Agregar recordatorio a mi calendario
+              </Button>
+            </div>
+            <p style={{ margin: "10px 0 0", fontSize: 12, color: "var(--sai-color-apagado-claro)" }}>
+              Se descarga un evento diario hasta el 11 de septiembre. Ábrelo y tu
+              calendario lo agenda: suena aunque no tengas la app abierta.
+            </p>
+          </div>
+        </div>
       </Seccion>
 
       <Seccion

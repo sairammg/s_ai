@@ -17,6 +17,8 @@
  * cambia.
  */
 
+import { registrarDia } from "./agenda";
+
 export type Intentos = { intentos: number; aciertos: number };
 export type Progreso = Record<string, Intentos>;
 
@@ -64,7 +66,13 @@ function guardar(p: Progreso) {
   }
 }
 
-/** Suma una respuesta al tema y devuelve el progreso ya actualizado. */
+/**
+ * Suma una respuesta al tema y devuelve el progreso ya actualizado.
+ *
+ * También la anota en la agenda del día, que es de donde salen la racha y el
+ * calendario. Un solo lugar que escribe: si esto se llama, las dos cosas
+ * quedan al día.
+ */
 export function registrarIntento(tema: string, acierto: boolean): Progreso {
   const p = leerProgreso();
   const previo = p[tema] ?? { intentos: 0, aciertos: 0 };
@@ -73,8 +81,17 @@ export function registrarIntento(tema: string, acierto: boolean): Progreso {
     aciertos: previo.aciertos + (acierto ? 1 : 0),
   };
   guardar(p);
+  registrarDia(acierto);
+  // Quien muestre progreso se entera solo. Sin esto, el panel lateral seguía
+  // diciendo «0 de 10» después de contestar, porque lee al montarse.
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(AVISO_PROGRESO));
+  }
   return p;
 }
+
+/** Nombre del aviso que se dispara cuando el progreso cambia. */
+export const AVISO_PROGRESO = "sai-progreso-cambio";
 
 /**
  * Dominio de un tópico: aciertos entre intentos de todos sus temas juntos.

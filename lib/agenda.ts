@@ -1,0 +1,169 @@
+/**
+ * La agenda del alumno: qué días practicó, cuánto falta para el parcial y si
+ * cumplió su meta de hoy.
+ *
+ * Todo sale de lo que resuelve. La racha del `app.html` original era un número
+ * escrito a mano (`racha: 4`); esta se cuenta de días reales, y si no ha
+ * practicado, es cero y lo dice.
+ *
+ * Vive en el navegador, como el resto del progreso. Cuando exista la tabla de
+ * intentos en Supabase, esto se lee de ahí y el resto del código no cambia.
+ */
+
+/** El parcial. Está en CLAUDE.md como fecha dura del negocio. */
+export const FECHA_PARCIAL = "2026-09-11";
+
+/** Cuántos reactivos al día. Se puede cambiar desde Cuenta. */
+export const META_POR_DEFECTO = 10;
+
+const CLAVE_ACTIVIDAD = "sai-actividad";
+const CLAVE_META = "sai-meta-diaria";
+const VERSION = 1;
+
+/** Un día: cuántos reactivos y cuántos salieron bien. */
+export type Dia = { intentos: number; aciertos: number };
+/** Clave `YYYY-MM-DD` en hora local, que es la que el alumno vive. */
+export type Actividad = Record<string, Dia>;
+
+export function claveDia(f = new Date()): string {
+  const mm = String(f.getMonth() + 1).padStart(2, "0");
+  const dd = String(f.getDate()).padStart(2, "0");
+  return `${f.getFullYear()}-${mm}-${dd}`;
+}
+
+function fechaDesde(clave: string): Date {
+  const [a, m, d] = clave.split("-").map(Number);
+  return new Date(a, m - 1, d);
+}
+
+/** Días entre hoy y el parcial. Negativo si ya pasó. */
+export function diasParaParcial(hoy = new Date()): number {
+  const parcial = fechaDesde(FECHA_PARCIAL);
+  const cero = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  return Math.round((parcial.getTime() - cero.getTime()) / 86400000);
+}
+
+export function leerActividad(): Actividad {
+  if (typeof window === "undefined") return {};
+  try {
+    const crudo = localStorage.getItem(CLAVE_ACTIVIDAD);
+    if (!crudo) return {};
+    const g = JSON.parse(crudo) as { v: number; dias: Actividad };
+    if (!g || g.v !== VERSION || typeof g.dias !== "object") return {};
+    return g.dias;
+  } catch {
+    return {};
+  }
+}
+
+/** Suma un reactivo al día de hoy. La llama `registrarIntento`. */
+export function registrarDia(acierto: boolean): Actividad {
+  if (typeof window === "undefined") return {};
+  const dias = leerActividad();
+  const hoy = claveDia();
+  const previo = dias[hoy] ?? { intentos: 0, aciertos: 0 };
+  dias[hoy] = {
+    intentos: previo.intentos + 1,
+    aciertos: previo.aciertos + (acierto ? 1 : 0),
+  };
+  try {
+    localStorage.setItem(CLAVE_ACTIVIDAD, JSON.stringify({ v: VERSION, dias }));
+  } catch {}
+  return dias;
+}
+
+/**
+ * Días seguidos practicando, contando hacia atrás.
+ *
+ * Si hoy todavía no practica, la racha no se rompe: se cuenta desde ayer. Una
+ * racha que se cae a las 00:01 castiga por no haber madrugado, no por no
+ * estudiar.
+ */
+export function racha(actividad: Actividad, hoy = new Date()): number {
+  let n = 0;
+  const cursor = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  if (!actividad[claveDia(cursor)]) cursor.setDate(cursor.getDate() - 1);
+  while (actividad[claveDia(cursor)]) {
+    n++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return n;
+}
+
+export function leerMeta(): number {
+  if (typeof window === "undefined") return META_POR_DEFECTO;
+  const n = Number(localStorage.getItem(CLAVE_META));
+  return Number.isFinite(n) && n > 0 ? n : META_POR_DEFECTO;
+}
+
+export function guardarMeta(n: number) {
+  try {
+    localStorage.setItem(CLAVE_META, String(Math.max(1, Math.round(n))));
+  } catch {}
+}
+
+/** Las semanas del mes, con domingo primero, para pintar el calendario. */
+export function semanasDelMes(ancla: Date): (string | null)[][] {
+  const primero = new Date(ancla.getFullYear(), ancla.getMonth(), 1);
+  const ultimo = new Date(ancla.getFullYear(), ancla.getMonth() + 1, 0);
+  const celdas: (string | null)[] = Array(primero.getDay()).fill(null);
+  for (let d = 1; d <= ultimo.getDate(); d++) {
+    celdas.push(claveDia(new Date(ancla.getFullYear(), ancla.getMonth(), d)));
+  }
+  while (celdas.length % 7) celdas.push(null);
+  const semanas: (string | null)[][] = [];
+  for (let i = 0; i < celdas.length; i += 7) semanas.push(celdas.slice(i, i + 7));
+  return semanas;
+}
+
+/**
+ * Un archivo .ics con un recordatorio diario hasta el día del parcial.
+ *
+ * Se eligió calendario y no notificaciones del navegador a propósito: una
+ * notificación web solo llega si el navegador está abierto, y en un celular no
+ * llega casi nunca. El .ics entra al calendario del teléfono y suena aunque la
+ * app esté cerrada.
+ */
+export function recordatorioICS(hora: number, minuto = 0): string {
+  const parcial = fechaDesde(FECHA_PARCIAL);
+  const hasta = `${FECHA_PARCIAL.replace(/-/g, "")}T235900Z`;
+  const inicio = new Date();
+  inicio.setDate(inicio.getDate() + (inicio.getHours() >= hora ? 1 : 0));
+  const y = inicio.getFullYear();
+  const m = String(inicio.getMonth() + 1).padStart(2, "0");
+  const d = String(inicio.getDate()).padStart(2, "0");
+  const hh = String(hora).padStart(2, "0");
+  const mm = String(minuto).padStart(2, "0");
+  const dias = Math.max(0, diasParaParcial());
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//s.ai lab//Farmacología//ES",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:sai-estudio-${y}${m}${d}@sailab.com.mx`,
+    `DTSTART;TZID=America/Monterrey:${y}${m}${d}T${hh}${mm}00`,
+    `DTEND;TZID=America/Monterrey:${y}${m}${d}T${hh}${mm}00`,
+    `RRULE:FREQ=DAILY;UNTIL=${hasta}`,
+    "SUMMARY:Practicar Farmacología · s.ai",
+    `DESCRIPTION:Tu sesión de hoy. Faltan ${dias} días para el parcial del 11 de septiembre.`,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT10M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Practicar Farmacología",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+}
+
+/**
+ * El nombre del mes en español. Se capitaliza solo la primera letra: dejarlo a
+ * `text-transform: capitalize` daba «Agosto De 2026», con la preposición en
+ * mayúscula.
+ */
+export function nombreMes(f: Date): string {
+  const t = f.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}

@@ -10,6 +10,8 @@ import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
 import { Muro } from "@/components/app/muro";
+import { Panel } from "@/components/app/panel";
+import { Guia, guiaPendiente } from "@/components/app/guia";
 import { calcularDominio } from "@/lib/dominio";
 import { leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button, Tabs } from "@/components/sai";
@@ -34,6 +36,16 @@ export function Aplicacion() {
   const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
   const [modo, setModo] = React.useState<Modo>("Escribir");
   const [muro, setMuro] = React.useState(false);
+  const [guia, setGuia] = React.useState(false);
+
+  // La guía se abre sola la primera vez y nunca más.
+  React.useEffect(() => { if (guiaPendiente()) setGuia(true); }, []);
+
+  // Cambiar de zona arranca desde arriba, como el show() de app.html. Sin
+  // esto, entrar a practicar desde el panel abría la viñeta a media pantalla.
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [zona, destino]);
 
   // Para el mensaje de WhatsApp del muro: el promedio simple de lo practicado.
   // El ponderado (asesinos ×1.6) vive en Progreso, que sí consulta el banco.
@@ -118,12 +130,31 @@ export function Aplicacion() {
   } else if (zona === "Progreso") {
     cuerpo = <Progreso onPracticar={() => irA("Temario")} />;
   } else {
-    cuerpo = <Cuenta onMuro={abrirMuro} />;
+    cuerpo = <Cuenta onMuro={abrirMuro} onGuia={() => setGuia(true)} />;
+  }
+
+  /** El «qué sigue» del panel abre la práctica igual que una fila del temario. */
+  function practicarTopico(t: { titulo: string; temas: string[] }) {
+    setDestino({ materia, titulo: t.titulo, temas: t.temas, disponibles: null });
+    setZona("Práctica");
   }
 
   return (
-    <Marco zona={zona} onZona={irA} materia={materia} onMateria={setMateria}>
+    <Marco
+      zona={zona}
+      onZona={irA}
+      materia={materia}
+      onMateria={setMateria}
+      panel={
+        <Panel
+          materia={materia}
+          onPracticar={practicarTopico}
+          onGuia={() => setGuia(true)}
+        />
+      }
+    >
       {cuerpo}
+      <Guia abierta={guia} onCerrar={() => setGuia(false)} />
       <Muro
         abierto={muro}
         onCerrar={() => setMuro(false)}

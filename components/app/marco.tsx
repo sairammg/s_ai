@@ -36,6 +36,7 @@ export function Marco({
   materia,
   onMateria,
   banner,
+  panel,
   children,
 }: {
   zona: Zona;
@@ -43,6 +44,8 @@ export function Marco({
   materia: Materia;
   onMateria: (m: Materia) => void;
   banner?: React.ReactNode;
+  /** Módulos de la columna lateral: parcial, meta, qué sigue, calendario. */
+  panel?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const materias = (Object.keys(TEMARIO) as Materia[]).map((id) => ({
@@ -125,8 +128,8 @@ export function Marco({
               value={materia}
               onChange={(id: string) => onMateria(id as Materia)}
               items={materias}
-              footer="Parcial: 11 de septiembre"
             />
+            {panel}
           </div>
           <div style={{ minWidth: 0 }}>{children}</div>
         </div>

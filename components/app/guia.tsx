@@ -1,0 +1,146 @@
+"use client";
+
+import * as React from "react";
+import { Button, Icon, LevelSymbol, Modal } from "@/components/sai";
+import { GlifoFlashcards, GlifoTemario } from "@/components/app/glifos";
+
+/**
+ * Cómo se usa la app, en una pantalla.
+ *
+ * Se abre sola la primera vez y después vive en la columna lateral y en
+ * Cuenta. Lo que explica es lo que la gente no adivina: que el nivel sale de
+ * lo que resuelve, que el plan gratis entrega una probadita, y para qué sirve
+ * cada zona.
+ */
+
+const CLAVE_VISTA = "sai-guia-vista";
+
+/** ¿Es la primera vez de este alumno en este navegador? */
+export function guiaPendiente(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(CLAVE_VISTA) !== "1";
+  } catch {
+    return false;
+  }
+}
+
+export function marcarGuiaVista() {
+  try {
+    localStorage.setItem(CLAVE_VISTA, "1");
+  } catch {}
+}
+
+const PASOS = [
+  {
+    glifo: <GlifoTemario size={20} />,
+    titulo: "Temario",
+    texto:
+      "Todos los temas de la materia, por parcial. Cada uno muestra cuántos reactivos tienes disponibles y tu dominio. Toca uno para practicarlo.",
+  },
+  {
+    glifo: <Icon name="diagnostico" size={20} />,
+    titulo: "Práctica",
+    texto:
+      "Tres formas: escribir el fármaco de una viñeta clínica, resolver casos de opción múltiple, o el farmadle. En lab son casos de cálculo con incisos.",
+  },
+  {
+    glifo: <GlifoFlashcards size={20} />,
+    titulo: "Flashcards",
+    texto:
+      "Mazos por tema para active recall. Contesta de memoria antes de voltear. Varias traen la «trampa de redacción»: dónde el banco de la facultad se contradice.",
+  },
+  {
+    glifo: <Icon name="progreso" size={20} />,
+    titulo: "Progreso",
+    texto:
+      "Tu dominio ponderado y el mapa de estudio. Los temas asesinos pesan ×1.6: fallar ahí baja más, igual que en el examen.",
+  },
+];
+
+export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => void }) {
+  if (!abierta) return null;
+
+  function cerrar() {
+    marcarGuiaVista();
+    onCerrar();
+  }
+
+  return (
+    /* `backdrop={false}`: el Modal del sistema centra su caja con inset 0, y una
+       guía más alta que la ventana quedaba recortada arriba y abajo. Aquí el
+       fondo y el desplazamiento los pone esta capa; la caja no se toca. */
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 60,
+        overflowY: "auto",
+        background: "rgba(14,17,19,.22)",
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        padding: "clamp(16px, 6vh, 64px) 20px",
+        boxSizing: "border-box",
+      }}
+      onClick={cerrar}
+    >
+      {/* El contrato de Modal tampoco declara onClick: el clic se detiene en la
+          envoltura para que el fondo cierre y la caja no. */}
+      <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 520 }}>
+      <Modal
+        backdrop={false}
+        title="Cómo funciona s.ai"
+        width={520}
+        footer={<Button size="medio" onClick={cerrar}>Entendido</Button>}
+      >
+        <p style={{ margin: "0 0 18px" }}>
+          Practicas, y tu nivel se mueve solo. No hay porcentajes de adorno: si
+          un tema dice «sin practicar», es porque no lo has tocado.
+        </p>
+
+        <div style={{ display: "grid", gap: 14, marginBottom: 18 }}>
+          {PASOS.map((p) => (
+            <div key={p.titulo} style={{ display: "flex", gap: 12 }}>
+              <span style={{ color: "var(--sai-color-apagado)", marginTop: 2 }}>{p.glifo}</span>
+              <span>
+                <b style={{ display: "block", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+                  {p.titulo}
+                </b>
+                <span style={{ fontSize: 13.5 }}>{p.texto}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div
+          style={{
+            padding: "14px 16px",
+            borderRadius: "var(--sai-radio-fila)",
+            background: "var(--sai-color-relleno)",
+          }}
+        >
+          <b style={{ display: "block", fontWeight: 500, color: "var(--sai-color-tinta)", marginBottom: 8 }}>
+            Los seis niveles
+          </b>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+            {[0, 25, 50, 65, 75, 100].map((n) => (
+              <LevelSymbol key={n} level={n as 0} size={22} />
+            ))}
+          </div>
+          <span style={{ fontSize: 13 }}>
+            El disco se llena conforme dominas el tema. Vacío es sin practicar;
+            lleno es que lo resuelves bien y seguido.
+          </span>
+        </div>
+
+        <p style={{ margin: "18px 0 0", fontSize: 13 }}>
+          Con el plan gratis recibes unos reactivos por tema y cinco por ronda.
+          El banco completo son 825 elementos y se desbloquea con un código,
+          desde <b style={{ fontWeight: 500 }}>Cuenta</b>.
+        </p>
+      </Modal>
+      </div>
+    </div>
+  );
+}
