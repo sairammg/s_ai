@@ -55,8 +55,17 @@ export default function Landing() {
   const [estado, setEstado] = useState<Estado>("idle");
   const [fallo, setFallo] = useState<string | null>(null);
   const [salio, setSalio] = useState(false);
-  // `null` mientras se revisa; después, el correo de la sesión o `""` si no hay.
-  const [cuenta, setCuenta] = useState<string | null>(null);
+  /**
+   * El correo de la sesión, o `""` si no hay.
+   *
+   * Arranca en `""` a propósito: así el formulario existe en el HTML que manda
+   * el servidor. Antes esperaba a saber si había sesión, y eso dejaba la
+   * pantalla de entrada en blanco hasta que respondiera Supabase — o para
+   * siempre, si el JavaScript no cargaba. Quien sí tenga sesión ve el
+   * formulario un instante antes de que aparezca su panel; ese es el caso raro
+   * en una pantalla de login, y es el barato de los dos.
+   */
+  const [cuenta, setCuenta] = useState("");
 
   // Supabase manda el error del enlace en el fragmento (#error=...), que nunca
   // llega al servidor; el callback lo repite en ?error=... cuando sí lo ve.
@@ -179,10 +188,7 @@ export default function Landing() {
           </Aviso>
         )}
 
-        {cuenta === null ? (
-          // Revisando si hay sesión: nada todavía, para no parpadear.
-          <div className="mt-7 min-h-tactil" />
-        ) : cuenta ? (
+        {cuenta ? (
           <div className="mt-7 grid gap-3">
             <p className="text-center text-cuerpo-s text-apagado">
               Ya iniciaste sesión como{" "}
