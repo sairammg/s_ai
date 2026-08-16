@@ -192,18 +192,7 @@ export function Practica({
               if (e.key === "Enter") { e.preventDefault(); comprobar(); }
               else if (e.key === "Escape") setAbierto(false);
             }}
-            style={{
-              width: "100%",
-              height: 52,
-              boxSizing: "border-box",
-              padding: "0 18px",
-              border: 0,
-              borderRadius: "var(--sai-radio-campo)",
-              background: "var(--sai-color-relleno)",
-              fontFamily: "var(--sai-tipo-familia)",
-              fontSize: 15,
-              color: "var(--sai-color-tinta)",
-            }}
+            className="sai-campo"
           />
           {opciones.length > 0 && (
             <div

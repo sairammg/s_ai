@@ -70,6 +70,18 @@ Vocabulario disponible:
 
 Si necesitas un valor que no existe, **no lo inventes**: pregunta.
 
+### 2b. Hay una desviación aprobada: la forma
+
+`app/estilos/ajustes.css` sobrescribe los radios. El sistema dice «campo =
+recuadro de 28, botón = píldora»; Sairam pidió la convención de Instagram, con
+esquinas suaves de 12 en los dos. **No lo regreses a píldora**: es una decisión
+tomada, no un descuido.
+
+Se hace sobrescribiendo tokens, nunca editando `components/sai/`. Ese archivo
+también parcha el `#F2F5FB` que `Sidebar.jsx` trae escrito a mano y que en
+nocturno deja un bloque blanco ilegible — el arreglo de raíz va en la V3.7 del
+paquete.
+
 ### 3. El color va en filos y trazos, no en rellenos
 
 Único momento cromático pleno: el botón principal (`<Boton variante="principal">`),

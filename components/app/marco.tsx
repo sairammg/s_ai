@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Wordmark, Sidebar, IconButton, BottomNav } from "@/components/sai";
+import { Wordmark, Sidebar, BottomNav, Icon } from "@/components/sai";
+import { GlifoCuenta, GlifoFlashcards, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
 
 /**
@@ -9,17 +10,25 @@ import { TEMARIO, type Materia } from "@/lib/temario";
  * sin atmósfera — la luz vive en campaña, no en la pantalla de trabajo.
  *
  * Cambia respecto al kit: las zonas y la columna lateral son las de esta app
- * (dos materias con su temario), no las del prototipo. La estructura, el
- * encabezado de vidrio y el pie de credibilidad se copian tal cual.
+ * (dos materias con su temario), no las del prototipo.
  */
 
 /**
  * Cuatro destinos, ni tres ni cinco: es la regla de la barra inferior del
- * sistema. Cuenta no es un destino de la barra — se llega por el botón de
- * icono del encabezado, que existe en los dos tamaños.
+ * sistema. Cuenta va aparte, con su nombre visible en el encabezado — antes era
+ * un icono sin etiqueta y no se entendía que ahí se cerraba la sesión.
  */
 export const ZONAS = ["Temario", "Práctica", "Flashcards", "Progreso"] as const;
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
+
+/** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
+function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
+  if (zona === "Temario") return <GlifoTemario size={size} />;
+  if (zona === "Práctica") return <Icon name="diagnostico" size={size} />;
+  if (zona === "Flashcards") return <GlifoFlashcards size={size} />;
+  if (zona === "Progreso") return <Icon name="progreso" size={size} />;
+  return <GlifoCuenta size={size} />;
+}
 
 export function Marco({
   zona,
@@ -42,18 +51,27 @@ export function Marco({
     meta: `${TEMARIO[id].topicos.length} temas`,
   }));
 
+  const enlace = (z: Zona, compacto = false): React.CSSProperties => ({
+    border: 0,
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    height: 34,
+    padding: compacto ? "0 12px" : "0 14px",
+    borderRadius: "var(--sai-radio-xs)",
+    fontFamily: "var(--sai-tipo-familia)",
+    fontSize: 14,
+    letterSpacing: "-.014em",
+    cursor: "pointer",
+    // Relleno del sistema, no un azul escrito a mano: en nocturno se invierte solo.
+    background: zona === z ? "var(--sai-color-relleno)" : "transparent",
+    color: zona === z ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
+    transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
+  });
+
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 20,
-          background: "rgba(246,247,248,.86)",
-          backdropFilter: "blur(20px)",
-          borderBottom: "1px solid var(--sai-color-borde)",
-        }}
-      >
+      <header className="sai-encabezado" style={{ position: "sticky", top: 0, zIndex: 20 }}>
         <div
           style={{
             maxWidth: "var(--sai-espacio-columna)",
@@ -62,44 +80,30 @@ export function Marco({
             height: 56,
             display: "flex",
             alignItems: "center",
-            gap: 20,
+            gap: 16,
           }}
         >
           <Wordmark size={16} />
+
           {/* En móvil las zonas viven abajo, en la BottomNav. */}
-          <nav className="sai-zonas" style={{ gap: 4, marginLeft: 12 }}>
+          <nav className="sai-zonas" style={{ gap: 4, marginLeft: 8 }}>
             {ZONAS.map((z) => (
-              <button
-                key={z}
-                onClick={() => onZona(z)}
-                style={{
-                  border: 0,
-                  padding: "0 14px",
-                  height: 34,
-                  display: "flex",
-                  alignItems: "center",
-                  borderRadius: "var(--sai-radio-xs)",
-                  fontFamily: "var(--sai-tipo-familia)",
-                  fontSize: 14,
-                  letterSpacing: "-.014em",
-                  cursor: "pointer",
-                  background: zona === z ? "#F2F5FB" : "transparent",
-                  color: zona === z ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
-                }}
-              >
+              <button key={z} onClick={() => onZona(z)} style={enlace(z)}>
+                <GlifoZona zona={z} />
                 {z}
               </button>
             ))}
           </nav>
-          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14 }}>
-            <IconButton
-              name="reporte"
-              size={34}
-              variant={zona === "Cuenta" ? "primaria" : "relleno"}
-              label="Cuenta"
-              onClick={() => onZona("Cuenta")}
-            />
-          </div>
+
+          {/* Cuenta se lee siempre, en escritorio y en móvil: es donde se sale. */}
+          <button
+            onClick={() => onZona("Cuenta")}
+            aria-label="Cuenta y ajustes"
+            style={{ ...enlace("Cuenta", true), marginLeft: "auto" }}
+          >
+            <GlifoCuenta size={18} />
+            Cuenta
+          </button>
         </div>
         {banner}
       </header>

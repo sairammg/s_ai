@@ -15,18 +15,31 @@ const NAV = [
 
 export function useModo() {
   const [modo, setModo] = React.useState<"claro" | "nocturno">("claro");
+  // Sin esta bandera, el efecto que guarda corría en el primer render con el
+  // valor por defecto y pisaba la preferencia guardada: el nocturno no
+  // sobrevivía a una recarga.
+  const [leido, setLeido] = React.useState(false);
+
   React.useEffect(() => {
     let g: string | null = null;
     try { g = localStorage.getItem("sai-modo"); } catch {}
-    const inicial = (g as "claro" | "nocturno") ??
-      (matchMedia("(prefers-color-scheme: dark)").matches ? "nocturno" : "claro");
-    setModo(inicial);
+    setModo(
+      g === "nocturno" || g === "claro"
+        ? g
+        : matchMedia("(prefers-color-scheme: dark)").matches
+          ? "nocturno"
+          : "claro"
+    );
+    setLeido(true);
   }, []);
+
   React.useEffect(() => {
+    if (!leido) return;
     if (modo === "nocturno") document.documentElement.setAttribute("data-modo", "nocturno");
     else document.documentElement.removeAttribute("data-modo");
     try { localStorage.setItem("sai-modo", modo); } catch {}
-  }, [modo]);
+  }, [modo, leido]);
+
   return { modo, setModo };
 }
 

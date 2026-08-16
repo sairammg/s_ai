@@ -7,13 +7,21 @@ import {
   Button,
   Card,
   FeedbackState,
+  Icon,
   Skeleton,
+  Switch,
   TextField,
 } from "@/components/sai";
+import { GlifoApariencia, GlifoCuenta, GlifoSalir } from "@/components/app/glifos";
+import { useModo } from "@/components/app/shell";
 import { borrarProgreso, leerProgreso } from "@/lib/progreso";
 
 /**
- * La pantalla de cuenta: qué plan tiene el alumno, canje de código y salida.
+ * Cuenta y ajustes: quién está adentro, cómo se ve la app, qué plan tiene y
+ * cómo salir.
+ *
+ * Cerrar sesión vive arriba del todo y con su nombre completo. Antes era un
+ * botón al final de la pantalla, debajo del canje, y no se encontraba.
  *
  * El plan lo dice el servidor (`/api/me`), nunca una bandera del navegador: es
  * la misma regla del muro. El canje va a `/api/canjear`, que valida en la RPC.
@@ -21,12 +29,43 @@ import { borrarProgreso, leerProgreso } from "@/lib/progreso";
 
 type Estado = { auth: boolean; deep: boolean; email?: string } | null;
 
+function Seccion({
+  glifo,
+  titulo,
+  descripcion,
+  children,
+}: {
+  glifo: React.ReactNode;
+  titulo: string;
+  descripcion?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card level={0} padding={24} style={{ marginBottom: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: descripcion ? 4 : 16 }}>
+        <span style={{ color: "var(--sai-color-apagado)" }}>{glifo}</span>
+        <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+          {titulo}
+        </h2>
+      </div>
+      {descripcion && (
+        <p style={{ margin: "0 0 16px 30px", fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
+          {descripcion}
+        </p>
+      )}
+      <div style={{ marginLeft: 30 }}>{children}</div>
+    </Card>
+  );
+}
+
 export function Cuenta({ onMuro }: { onMuro?: () => void }) {
+  const { modo, setModo } = useModo();
   const [yo, setYo] = React.useState<Estado>(null);
   const [codigo, setCodigo] = React.useState("");
   const [enviando, setEnviando] = React.useState(false);
   const [resultado, setResultado] = React.useState<{ ok: boolean; mensaje: string } | null>(null);
   const [practicados, setPracticados] = React.useState(0);
+  const [borrado, setBorrado] = React.useState(false);
 
   React.useEffect(() => {
     fetch("/api/me")
@@ -65,8 +104,8 @@ export function Cuenta({ onMuro }: { onMuro?: () => void }) {
 
   return (
     <>
-      <header style={{ marginBottom: 24 }}>
-        <div className="sai-eyebrow">cuenta</div>
+      <header style={{ marginBottom: 22 }}>
+        <div className="sai-eyebrow">cuenta y ajustes</div>
         <h1
           style={{
             margin: "8px 0 0",
@@ -81,85 +120,122 @@ export function Cuenta({ onMuro }: { onMuro?: () => void }) {
         </h1>
       </header>
 
-      <Card level={0} padding={24} style={{ marginBottom: 18 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      {/* Sesión primero: es lo que la gente viene a buscar aquí. */}
+      <Seccion
+        glifo={<GlifoCuenta size={20} />}
+        titulo="Sesión"
+        descripcion={
+          yo.auth
+            ? "Estás dentro en este dispositivo. Al salir, tu avance guardado aquí se conserva."
+            : "No hay sesión abierta en este dispositivo."
+        }
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          {yo.auth ? (
+            <Button
+              variant="secundaria"
+              size="medio"
+              onClick={() => { window.location.href = "/auth/salir"; }}
+            >
+              <GlifoSalir size={18} />
+              Cerrar sesión
+            </Button>
+          ) : (
+            <Button size="medio" onClick={() => { window.location.href = "/"; }}>
+              Iniciar sesión
+            </Button>
+          )}
+        </div>
+      </Seccion>
+
+      <Seccion
+        glifo={<GlifoApariencia size={20} />}
+        titulo="Apariencia"
+        descripcion="El modo nocturno usa los mismos tokens: cambia el valor, no el diseño."
+      >
+        <Switch
+          checked={modo === "nocturno"}
+          label="Modo nocturno"
+          note={modo === "nocturno" ? "Encendido" : "Apagado"}
+          onChange={(v: boolean) => setModo(v ? "nocturno" : "claro")}
+        />
+      </Seccion>
+
+      <Seccion
+        glifo={<Icon name="reporte" size={20} />}
+        titulo="Plan"
+        descripcion={
+          yo.deep
+            ? "Banco completo: 825 elementos."
+            : "Probadita: unos reactivos por tema y cinco por ronda."
+        }
+      >
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: yo.deep ? 0 : 18 }}>
           <Badge tone={yo.deep ? "verificado" : "activo"} dot>
             {yo.deep ? "s_ai profundo" : "plan gratis"}
           </Badge>
-          <span style={{ fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
-            {yo.deep
-              ? "Banco completo: 825 elementos."
-              : "Probadita: unos reactivos por tema y cinco por ronda."}
-          </span>
+          {!yo.deep && onMuro && (
+            <Button variant="texto" size="chico" onClick={onMuro}>
+              Ver planes y precios
+            </Button>
+          )}
         </div>
-        <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--sai-color-apagado-claro)" }}>
-          {practicados === 0
-            ? "Todavía no has practicado ningún tema."
-            : `Llevas ${practicados} ${practicados === 1 ? "tema practicado" : "temas practicados"} en este navegador.`}
-        </p>
-      </Card>
 
-      {!yo.deep && (
-        <Card level={0} padding={24} style={{ marginBottom: 18 }}>
-          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
-            Canjear un código
-          </h2>
-          <p style={{ margin: "6px 0 16px", fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
-            Un código, un uso. Desbloquea el banco completo.
-          </p>
-          {onMuro && (
-            <div style={{ marginBottom: 16 }}>
-              <Button variant="texto" size="chico" onClick={onMuro}>
-                Ver planes y precios
-              </Button>
-            </div>
-          )}
-          <form onSubmit={canjear} style={{ display: "grid", gap: 14, maxWidth: 360 }}>
-            <TextField
-              label="Código"
-              value={codigo}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCodigo(e.target.value)}
-              placeholder="SAI-XXXX"
-              autoComplete="off"
-            />
-            <div>
-              <Button type="submit" size="medio" disabled={enviando || !codigo.trim()}>
-                {enviando ? "Canjeando…" : "Canjear"}
-              </Button>
-            </div>
-          </form>
-          {resultado && (
-            <FeedbackState
-              tone={resultado.ok ? "correcto" : "revisar"}
-              style={{ marginTop: 16 }}
-            >
-              {resultado.mensaje}
-            </FeedbackState>
-          )}
-        </Card>
-      )}
+        {!yo.deep && (
+          <>
+            <form onSubmit={canjear} style={{ display: "grid", gap: 14, maxWidth: 360 }}>
+              <TextField
+                label="Código"
+                value={codigo}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCodigo(e.target.value)}
+                placeholder="SAI-XXXX"
+                help="Un código, un uso."
+                autoComplete="off"
+              />
+              <div>
+                <Button type="submit" size="medio" disabled={enviando || !codigo.trim()}>
+                  {enviando ? "Canjeando…" : "Canjear código"}
+                </Button>
+              </div>
+            </form>
+            {resultado && (
+              <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 16 }}>
+                {resultado.mensaje}
+              </FeedbackState>
+            )}
+          </>
+        )}
 
-      {yo.deep && (
-        <Banner tone="info" style={{ marginBottom: 18 }}>
-          Tienes el banco completo. El código ya se canjeó y no se puede volver a usar.
-        </Banner>
-      )}
+        {yo.deep && (
+          <Banner tone="info" style={{ marginTop: 14 }}>
+            Tienes el banco completo. El código ya se canjeó y no se puede volver a usar.
+          </Banner>
+        )}
+      </Seccion>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-        <Button variant="secundaria" onClick={() => { window.location.href = "/auth/salir"; }}>
-          Cerrar sesión
-        </Button>
+      <Seccion
+        glifo={<Icon name="progreso" size={20} />}
+        titulo="Tu avance"
+        descripcion={
+          practicados === 0
+            ? "Todavía no has practicado ningún tema en este navegador."
+            : `${practicados} ${practicados === 1 ? "tema practicado" : "temas practicados"} en este navegador. El avance vive aquí, no en tu cuenta: en otro dispositivo empiezas de cero.`
+        }
+      >
         <Button
           variant="texto"
-          onClick={() => {
-            // Solo borra el registro local de práctica; la cuenta no se toca.
-            borrarProgreso();
-            setPracticados(0);
-          }}
+          size="chico"
+          disabled={practicados === 0}
+          onClick={() => { borrarProgreso(); setPracticados(0); setBorrado(true); }}
         >
           Borrar mi avance de este navegador
         </Button>
-      </div>
+        {borrado && (
+          <FeedbackState tone="correcto" style={{ marginTop: 14 }}>
+            Listo, el registro de este navegador quedó en blanco.
+          </FeedbackState>
+        )}
+      </Seccion>
     </>
   );
 }

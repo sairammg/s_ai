@@ -1,0 +1,47 @@
+/**
+ * Desviaciones deliberadas de v3.6.
+ *
+ * El sistema dice «campo = recuadro de 28, botón = píldora»: la forma separa lo
+ * que se escribe de lo que se pulsa. Sairam pidió la convención de las apps que
+ * sus alumnos usan a diario (Instagram, WhatsApp), donde las dos cosas llevan
+ * esquinas suaves y lo que las distingue es el color.
+ *
+ * Se hace sobrescribiendo los tokens, no editando componentes: los 40 del
+ * paquete leen `var(--sai-radio-*)`, así que cambian todos a la vez y
+ * `components/sai/` queda intacto para la V3.7.
+ *
+ * Para volver al sistema puro: borrar este archivo y su @import en global.css.
+ */
+
+:root {
+  /* Botones y chips: de píldora a esquina suave. */
+  --sai-radio-pildora: 12px;
+  /* Campos: de 28 a la misma esquina, para que la familia se lea pareja. */
+  --sai-radio-campo: 12px;
+  /* Las filas y los distintivos bajan un paso para no verse más redondos
+     que el botón que tienen al lado. */
+  --sai-radio-fila: 12px;
+  --sai-radio-xs: 10px;
+}
+
+/* Los puntos de estado y el interruptor siguen redondos: el sistema los dibuja
+   con 999 fijo, no con el token de píldora. No hay nada que corregir ahí. */
+
+/**
+ * Parche a un color escrito a mano dentro del paquete.
+ *
+ * `components/sai/navigation/Sidebar.jsx` pinta el elemento activo con
+ * `#F2F5FB` fijo en vez de un token, así que en nocturno queda un bloque
+ * blanco con texto gris encima: ilegible. Como no se edita el paquete, se
+ * corrige aquí y solo ahí — en claro no cambia nada.
+ *
+ * Para la V3.7: el arreglo de raíz es que esa línea use
+ * `var(--sai-color-relleno)`, que ya se invierte solo.
+ */
+[data-modo="nocturno"] .sai-lateral [style*="F2F5FB"],
+[data-modo="nocturno"] .sai-lateral [style*="rgb(242, 245, 251)"] {
+  /* `relleno` en nocturno es el mismo valor que la card, así que el activo
+     desaparecía. Un velo de tinta al 12% marca la selección en los dos modos. */
+  background: color-mix(in srgb, var(--sai-color-tinta) 12%, transparent) !important;
+  color: var(--sai-color-tinta) !important;
+}
