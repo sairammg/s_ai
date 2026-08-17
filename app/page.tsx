@@ -29,8 +29,12 @@ function traducir(mensaje: string): string {
     return "Ese correo ya tiene cuenta. Entra con tu contraseña, o pide una nueva desde «Olvidé mi contraseña».";
   if (m.includes("password should be"))
     return "La contraseña es muy corta: mínimo 8 caracteres.";
-  if (m.includes("rate limit") || m.includes("too many"))
+  if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes"))
     return "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.";
+  if (m.includes("token has expired") || m.includes("expired"))
+    return "Ese código ya venció. Pide uno nuevo.";
+  if (m.includes("invalid") && m.includes("token"))
+    return "Ese código no es. Revísalo o pide uno nuevo.";
   return mensaje;
 }
 
@@ -44,9 +48,12 @@ const MINIMO = 8;
 type Estado =
   | "idle"
   | "trabajando"
-  | "enlace-enviado"
+  | "codigo-enviado"
   | "reset-enviado"
   | "confirma-correo";
+
+/** Segundos antes de poder pedir otro código. Evita machacar el correo. */
+const ESPERA_REENVIO = 45;
 
 export default function Landing() {
   const [modo, setModo] = useState<"entrar" | "crear">("entrar");
@@ -55,6 +62,8 @@ export default function Landing() {
   const [estado, setEstado] = useState<Estado>("idle");
   const [fallo, setFallo] = useState<string | null>(null);
   const [salio, setSalio] = useState(false);
+  const [codigo, setCodigo] = useState("");
+  const [espera, setEspera] = useState(0);
   /**
    * El correo de la sesión, o `""` si no hay.
    *
@@ -80,6 +89,14 @@ export default function Landing() {
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, []);
+
+  // Cuenta atrás del reenvío. Sin esto, el botón invita a pedir cinco códigos
+  // seguidos y solo el último sirve.
+  useEffect(() => {
+    if (espera <= 0) return;
+    const t = setTimeout(() => setEspera(espera - 1), 1000);
+    return () => clearTimeout(t);
+  }, [espera]);
 
   // Con sesión abierta se dice quién está adentro y se deja elegir, en vez de
   // rebotar a /app sin forma de volver.
@@ -125,17 +142,48 @@ export default function Landing() {
     else setEstado("confirma-correo");
   }
 
-  /** Para quien ya tiene cuenta pero nunca puso contraseña. */
-  async function mandarEnlace() {
+  /**
+   * Manda un código de seis dígitos al correo.
+   *
+   * Reemplaza al enlace mágico, que era la fuente de casi todos los problemas
+   * de entrada: se abre en otro navegador, se vence, o llega al correo del
+   * celular mientras la app está en la laptop. El código se escribe donde ya
+   * estás. `emailRedirectTo` se manda igual por si el correo del alumno trae
+   * la plantilla vieja con enlace: así los dos caminos funcionan.
+   */
+  async function mandarCodigo() {
     const sb = getSB();
     if (!sb || !email) { setFallo("Escribe tu correo primero."); return; }
     empezar();
     const { error } = await sb.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${sitio()}/auth/callback` },
+      options: { shouldCreateUser: true, emailRedirectTo: `${sitio()}/auth/callback` },
     });
     if (error) { setFallo(traducir(error.message)); setEstado("idle"); return; }
-    setEstado("enlace-enviado");
+    setCodigo("");
+    setEspera(ESPERA_REENVIO);
+    setEstado("codigo-enviado");
+  }
+
+  /** Canjea el código por una sesión. */
+  async function verificarCodigo(e: React.FormEvent) {
+    e.preventDefault();
+    const sb = getSB();
+    const token = codigo.replace(/\D/g, "");
+    if (!sb || token.length < 6) { setFallo("El código son seis dígitos."); return; }
+    empezar();
+
+    // `email` cubre a quien ya tenía cuenta; `signup` a quien se está creando
+    // en este momento. Supabase distingue los dos tipos y no hay forma de
+    // saber cuál toca desde aquí, así que se intenta el segundo si el primero
+    // no aplica — en vez de dejar al alumno con un error que no explica nada.
+    let { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    if (error) {
+      const alterno = await sb.auth.verifyOtp({ email, token, type: "signup" });
+      error = alterno.error;
+    }
+    if (error) { setFallo(traducir(error.message)); setEstado("codigo-enviado"); return; }
+    window.location.href = "/app";
   }
 
   async function recuperar() {
@@ -169,12 +217,7 @@ export default function Landing() {
 
         {fallo && <Aviso className="mt-7">{fallo}</Aviso>}
         {salio && <Aviso tono="bien" className="mt-7">Cerraste sesión.</Aviso>}
-        {estado === "enlace-enviado" && (
-          <Aviso tono="bien" className="mt-7">
-            Te mandamos un enlace a <b className="font-titulo">{email}</b>. Ábrelo en
-            este dispositivo para entrar.
-          </Aviso>
-        )}
+
         {estado === "reset-enviado" && (
           <Aviso tono="bien" className="mt-7">
             Te mandamos un correo a <b className="font-titulo">{email}</b> para poner
@@ -205,6 +248,51 @@ export default function Landing() {
               Salir y usar otro correo
             </Boton>
           </div>
+        ) : estado === "codigo-enviado" || estado === "trabajando" && codigo ? (
+          /* Paso del código. Ocupa la pantalla completa: pedir seis dígitos y
+             al mismo tiempo mostrar el formulario de contraseña sería ruido. */
+          <form onSubmit={verificarCodigo} className="mt-7 grid gap-4">
+            <Aviso tono="bien">
+              Te mandé un código de seis dígitos a{" "}
+              <b className="font-titulo">{email}</b>. Escríbelo aquí.
+            </Aviso>
+
+            <Campo
+              etiqueta="Código"
+              // `one-time-code` es lo que hace que iOS lo ofrezca solo desde
+              // el correo, sin salir de la app.
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={6}
+              required
+              autoFocus
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
+              placeholder="000000"
+              className="text-center text-display-m font-dato tracking-[.32em]"
+            />
+
+            <Boton type="submit" ancho="completo" disabled={trabajando || codigo.length < 6}>
+              {trabajando ? "Entrando…" : "Entrar"}
+            </Boton>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Boton
+                variante="fantasma"
+                disabled={espera > 0 || trabajando}
+                onClick={mandarCodigo}
+              >
+                {espera > 0 ? `Reenviar en ${espera}s` : "Reenviar código"}
+              </Boton>
+              <Boton
+                variante="fantasma"
+                onClick={() => { setEstado("idle"); setCodigo(""); setFallo(null); }}
+              >
+                Usar contraseña
+              </Boton>
+            </div>
+          </form>
         ) : (
           <>
             <div className="mt-7 flex gap-2">
@@ -258,8 +346,8 @@ export default function Landing() {
               <Boton variante="fantasma" disabled={trabajando} onClick={recuperar}>
                 Olvidé mi contraseña
               </Boton>
-              <Boton variante="fantasma" disabled={trabajando} onClick={mandarEnlace}>
-                Entrar con un enlace
+              <Boton variante="fantasma" disabled={trabajando} onClick={mandarCodigo}>
+                Entrar con un código
               </Boton>
             </div>
           </>
