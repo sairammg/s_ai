@@ -48,8 +48,7 @@ const MINIMO = 8;
 type Estado =
   | "idle"
   | "trabajando"
-  | "codigo-enviado"
-  | "reset-enviado";
+  | "codigo-enviado";
 
 /** Segundos antes de poder pedir otro código. Evita machacar el correo. */
 const ESPERA_REENVIO = 45;
@@ -63,6 +62,8 @@ export default function Landing() {
   const [salio, setSalio] = useState(false);
   const [codigo, setCodigo] = useState("");
   const [espera, setEspera] = useState(0);
+  /** Para qué se pidió el código: entrar, o poner contraseña nueva. */
+  const [proposito, setProposito] = useState<"entrar" | "recuperar">("entrar");
   /**
    * El correo de la sesión, o `""` si no hay.
    *
@@ -142,6 +143,7 @@ export default function Landing() {
     // existe. `verificarCodigo` prueba el tipo `signup`, que es el que le
     // toca a una cuenta recién creada.
     if (data.session) { window.location.href = "/app"; return; }
+    setProposito("entrar");
     setCodigo("");
     setEspera(ESPERA_REENVIO);
     setEstado("codigo-enviado");
@@ -165,6 +167,7 @@ export default function Landing() {
       options: { shouldCreateUser: true, emailRedirectTo: `${sitio()}/auth/callback` },
     });
     if (error) { setFallo(traducir(error.message)); setEstado("idle"); return; }
+    setProposito("entrar");
     setCodigo("");
     setEspera(ESPERA_REENVIO);
     setEstado("codigo-enviado");
@@ -184,8 +187,14 @@ export default function Landing() {
     // de saber cuál toca, así que se prueban los tres en vez de dejar al
     // alumno con un error que no explica nada. Un tipo que no aplica falla sin
     // consumir el código, así que reintentar es seguro.
+    // Recuperar usa su propio tipo: el código nace de `resetPasswordForEmail`
+    // y solo `recovery` lo encuentra.
+    const tipos = proposito === "recuperar"
+      ? (["recovery"] as const)
+      : (["email", "magiclink", "signup"] as const);
+
     let error = null as { message: string } | null;
-    for (const tipo of ["email", "magiclink", "signup"] as const) {
+    for (const tipo of tipos) {
       const intento = await sb.auth.verifyOtp({ email, token, type: tipo });
       if (!intento.error) { error = null; break; }
       error = intento.error;
@@ -195,7 +204,7 @@ export default function Landing() {
       console.error(`[otp] tipo=${tipo}`, intento.error);
     }
     if (error) { setFallo(traducir(error.message)); setEstado("codigo-enviado"); return; }
-    window.location.href = "/app";
+    window.location.href = proposito === "recuperar" ? "/auth/recuperar" : "/app";
   }
 
   async function recuperar() {
@@ -206,7 +215,10 @@ export default function Landing() {
       redirectTo: `${sitio()}/auth/callback?next=/auth/recuperar`,
     });
     if (error) { setFallo(traducir(error.message)); setEstado("idle"); return; }
-    setEstado("reset-enviado");
+    setProposito("recuperar");
+    setCodigo("");
+    setEspera(ESPERA_REENVIO);
+    setEstado("codigo-enviado");
   }
 
   const trabajando = estado === "trabajando";
@@ -230,13 +242,6 @@ export default function Landing() {
         {fallo && <Aviso className="mt-7">{fallo}</Aviso>}
         {salio && <Aviso tono="bien" className="mt-7">Cerraste sesión.</Aviso>}
 
-        {estado === "reset-enviado" && (
-          <Aviso tono="bien" className="mt-7">
-            Te mandamos un correo a <b className="font-titulo">{email}</b> para poner
-            una contraseña nueva.
-          </Aviso>
-        )}
-
         {cuenta ? (
           <div className="mt-7 grid gap-3">
             <p className="text-center text-cuerpo-s text-apagado">
@@ -259,7 +264,11 @@ export default function Landing() {
              al mismo tiempo mostrar el formulario de contraseña sería ruido. */
           <form onSubmit={verificarCodigo} className="mt-7 grid gap-4">
             <Aviso tono="bien">
-              {modo === "crear" ? "Cuenta creada. Para confirmar tu correo te mandé un código de seis dígitos a " : "Te mandé un código de seis dígitos a "}
+              {proposito === "recuperar"
+                ? "Para poner contraseña nueva te mandé un código de seis dígitos a "
+                : modo === "crear"
+                ? "Cuenta creada. Para confirmar tu correo te mandé un código de seis dígitos a "
+                : "Te mandé un código de seis dígitos a "}
               <b className="font-titulo">{email}</b>. Escríbelo aquí.
             </Aviso>
 
@@ -280,20 +289,22 @@ export default function Landing() {
             />
 
             <Boton type="submit" ancho="completo" disabled={trabajando || codigo.length < 6}>
-              {trabajando ? "Entrando…" : "Entrar"}
+              {trabajando
+                ? (proposito === "recuperar" ? "Comprobando…" : "Entrando…")
+                : (proposito === "recuperar" ? "Continuar" : "Entrar")}
             </Boton>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Boton
                 variante="fantasma"
                 disabled={espera > 0 || trabajando}
-                onClick={mandarCodigo}
+                onClick={proposito === "recuperar" ? recuperar : mandarCodigo}
               >
                 {espera > 0 ? `Reenviar en ${espera}s` : "Reenviar código"}
               </Boton>
               <Boton
                 variante="fantasma"
-                onClick={() => { setEstado("idle"); setCodigo(""); setFallo(null); }}
+                onClick={() => { setEstado("idle"); setCodigo(""); setFallo(null); setProposito("entrar"); }}
               >
                 Usar contraseña
               </Boton>
