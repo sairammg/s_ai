@@ -32,7 +32,7 @@ function traducir(mensaje: string): string {
   if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes"))
     return "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.";
   if (m.includes("token has expired") || m.includes("expired"))
-    return "Ese código ya venció. Pide uno nuevo.";
+    return "Ese código no sirve: o ya venció, o no coincide, o ya se usó. Pide uno nuevo y usa el del último correo.";
   if (m.includes("invalid") && m.includes("token"))
     return "Ese código no es. Revísalo o pide uno nuevo.";
   return mensaje;
@@ -173,14 +173,21 @@ export default function Landing() {
     if (!sb || token.length < 6) { setFallo("El código son seis dígitos."); return; }
     empezar();
 
-    // `email` cubre a quien ya tenía cuenta; `signup` a quien se está creando
-    // en este momento. Supabase distingue los dos tipos y no hay forma de
-    // saber cuál toca desde aquí, así que se intenta el segundo si el primero
-    // no aplica — en vez de dejar al alumno con un error que no explica nada.
-    let { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
-    if (error) {
-      const alterno = await sb.auth.verifyOtp({ email, token, type: "signup" });
-      error = alterno.error;
+    // Supabase guarda el código bajo un tipo distinto según cómo nació: quien
+    // ya tenía cuenta recibe uno de `magiclink`, quien se está creando uno de
+    // `signup`, y `email` es el alias genérico. Desde el cliente no hay forma
+    // de saber cuál toca, así que se prueban los tres en vez de dejar al
+    // alumno con un error que no explica nada. Un tipo que no aplica falla sin
+    // consumir el código, así que reintentar es seguro.
+    let error = null as { message: string } | null;
+    for (const tipo of ["email", "magiclink", "signup"] as const) {
+      const intento = await sb.auth.verifyOtp({ email, token, type: tipo });
+      if (!intento.error) { error = null; break; }
+      error = intento.error;
+      // Deja rastro en la consola: el mensaje que ve el alumno es el mismo
+      // para «venció», «no coincide» y «ya se usó», y sin esto no hay forma
+      // de distinguirlos cuando alguien reporta que no puede entrar.
+      console.error(`[otp] tipo=${tipo}`, intento.error);
     }
     if (error) { setFallo(traducir(error.message)); setEstado("codigo-enviado"); return; }
     window.location.href = "/app";
