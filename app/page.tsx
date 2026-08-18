@@ -24,7 +24,7 @@ function traducir(mensaje: string): string {
   if (m.includes("invalid login credentials"))
     return "Correo o contraseña incorrectos. Si nunca creaste contraseña, usa «Entrar con un enlace».";
   if (m.includes("email not confirmed"))
-    return "Falta confirmar tu correo: abre el enlace que te mandamos.";
+    return "Falta confirmar tu correo. Toca «Entrar con un código» y escribe el que te llegue.";
   if (m.includes("already registered") || m.includes("already been registered"))
     return "Ese correo ya tiene cuenta. Entra con tu contraseña, o pide una nueva desde «Olvidé mi contraseña».";
   if (m.includes("password should be"))
