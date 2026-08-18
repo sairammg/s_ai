@@ -118,6 +118,8 @@ export default function Landing() {
     e.preventDefault();
     const sb = getSB();
     if (!sb) { setFallo("Al sitio le faltan las llaves de Supabase."); return; }
+    const email = leer("correo");
+    const clave = leer("clave");
     if (clave.length < MINIMO) {
       setFallo(`La contraseña debe tener al menos ${MINIMO} caracteres.`);
       return;
@@ -160,6 +162,7 @@ export default function Landing() {
    */
   async function mandarCodigo() {
     const sb = getSB();
+    const email = leer("correo");
     if (!sb || !email) { setFallo("Escribe tu correo primero."); return; }
     empezar();
     const { error } = await sb.auth.signInWithOtp({
@@ -209,6 +212,7 @@ export default function Landing() {
 
   async function recuperar() {
     const sb = getSB();
+    const email = leer("correo");
     if (!sb || !email) { setFallo("Escribe tu correo primero."); return; }
     empezar();
     const { error } = await sb.auth.resetPasswordForEmail(email, {
@@ -219,6 +223,24 @@ export default function Landing() {
     setCodigo("");
     setEspera(ESPERA_REENVIO);
     setEstado("codigo-enviado");
+  }
+
+  /**
+   * Lo que hay escrito en un campo, venga de React o del autorrelleno.
+   *
+   * Chrome rellena correo y contraseña sin disparar `change`, así que el
+   * estado se queda vacío mientras la pantalla muestra el dato. Sin esto, el
+   * alumno ve su correo escrito y la app le contesta «Escribe tu correo
+   * primero». Se lee del DOM y de paso se sincroniza el estado.
+   */
+  function leer(id: "correo" | "clave"): string {
+    const campo = typeof document !== "undefined"
+      ? (document.getElementById(id) as HTMLInputElement | null)
+      : null;
+    const valor = (campo?.value ?? "").trim();
+    if (id === "correo") { if (valor && valor !== email) setEmail(valor); return valor || email.trim(); }
+    if (valor && valor !== clave) setClave(valor);
+    return valor || clave;
   }
 
   const trabajando = estado === "trabajando";
@@ -331,6 +353,7 @@ export default function Landing() {
 
             <form onSubmit={enviar} className="mt-5 grid gap-4">
               <Campo
+                id="correo"
                 etiqueta="Correo"
                 type="email"
                 required
@@ -340,6 +363,7 @@ export default function Landing() {
                 autoComplete="email"
               />
               <Campo
+                id="clave"
                 etiqueta="Contraseña"
                 type="password"
                 required
@@ -359,14 +383,26 @@ export default function Landing() {
               </Boton>
             </form>
 
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
-              <Boton variante="fantasma" disabled={trabajando} onClick={recuperar}>
-                Olvidé mi contraseña
-              </Boton>
-              <Boton variante="fantasma" disabled={trabajando} onClick={mandarCodigo}>
-                Entrar con un código
-              </Boton>
-            </div>
+            {/* El código no es un pie de página: un alumno que entró por
+                código nunca puso contraseña, y llega a esta pantalla sin nada
+                que escribir. Va como botón, al mismo peso que el formulario. */}
+            <Boton
+              variante="sobrio"
+              ancho="completo"
+              className="mt-3"
+              disabled={trabajando}
+              onClick={mandarCodigo}
+            >
+              {modo === "crear" ? "Crear cuenta con un código" : "Entrar con un código"}
+            </Boton>
+
+            {modo === "entrar" && (
+              <div className="mt-3 flex justify-center">
+                <Boton variante="fantasma" disabled={trabajando} onClick={recuperar}>
+                  Olvidé mi contraseña
+                </Boton>
+              </div>
+            )}
           </>
         )}
 
