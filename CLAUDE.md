@@ -177,12 +177,18 @@ Coolify en el VPS. Variables en el panel:
 
 | Variable | Build | Runtime |
 |---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | sí | sí |
 | `NEXT_PUBLIC_SUPABASE_URL` | sí | sí |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | sí | sí |
 | `ANTHROPIC_API_KEY` | **no** | sí |
 
 El `Dockerfile` copia `data/` al runtime. Sin esa línea, `/api/contenido`
 devuelve 500 en producción aunque el contenedor arranque sano.
+
+Todo lo que empieza con `NEXT_PUBLIC_` se hornea en el bundle al construir: si
+la variable no está marcada como de build, el navegador no la ve. Y `SITE_URL`
+tiene que apuntar al dominio público — sin ella, el callback cae en el host
+interno del contenedor y los correos mandan al alumno a `0.0.0.0:3000`.
 
 ---
 
