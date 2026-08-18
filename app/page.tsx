@@ -65,6 +65,14 @@ export default function Landing() {
   /** Para qué se pidió el código: entrar, o poner contraseña nueva. */
   const [proposito, setProposito] = useState<"entrar" | "recuperar">("entrar");
   /**
+   * Si se muestra el campo de contraseña.
+   *
+   * Arranca apagado: el camino normal es el código. Quien se dio de alta por
+   * código no tiene contraseña, y pedírsela de entrada es enseñarle un
+   * formulario que no puede llenar. El que sí la tiene la pide en un toque.
+   */
+  const [conClave, setConClave] = useState(false);
+  /**
    * El correo de la sesión, o `""` si no hay.
    *
    * Arranca en `""` a propósito: así el formulario existe en el HTML que manda
@@ -338,20 +346,23 @@ export default function Landing() {
               <Boton
                 variante={modo === "entrar" ? "sobrio" : "fantasma"}
                 ancho="completo"
-                onClick={() => { setModo("entrar"); setFallo(null); }}
+                onClick={() => { setModo("entrar"); setFallo(null); setConClave(false); }}
               >
                 Entrar
               </Boton>
               <Boton
                 variante={modo === "crear" ? "sobrio" : "fantasma"}
                 ancho="completo"
-                onClick={() => { setModo("crear"); setFallo(null); }}
+                onClick={() => { setModo("crear"); setFallo(null); setConClave(false); }}
               >
                 Crear cuenta
               </Boton>
             </div>
 
-            <form onSubmit={enviar} className="mt-5 grid gap-4">
+            <form
+              onSubmit={conClave ? enviar : (e) => { e.preventDefault(); mandarCodigo(); }}
+              className="mt-5 grid gap-4"
+            >
               <Campo
                 id="correo"
                 etiqueta="Correo"
@@ -361,19 +372,22 @@ export default function Landing() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="tu@correo.com"
                 autoComplete="email"
+                pista={conClave ? undefined : "Te mando un código de seis dígitos. No necesitas contraseña."}
               />
-              <Campo
-                id="clave"
-                etiqueta="Contraseña"
-                type="password"
-                required
-                minLength={MINIMO}
-                value={clave}
-                onChange={(e) => setClave(e.target.value)}
-                placeholder="••••••••"
-                autoComplete={modo === "entrar" ? "current-password" : "new-password"}
-                pista={modo === "crear" ? `Mínimo ${MINIMO} caracteres.` : undefined}
-              />
+              {conClave && (
+                <Campo
+                  id="clave"
+                  etiqueta="Contraseña"
+                  type="password"
+                  required
+                  minLength={MINIMO}
+                  value={clave}
+                  onChange={(e) => setClave(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete={modo === "entrar" ? "current-password" : "new-password"}
+                  pista={modo === "crear" ? `Mínimo ${MINIMO} caracteres.` : undefined}
+                />
+              )}
               <Boton type="submit" ancho="completo" disabled={trabajando}>
                 {trabajando
                   ? "Un momento…"
@@ -383,26 +397,32 @@ export default function Landing() {
               </Boton>
             </form>
 
-            {/* El código no es un pie de página: un alumno que entró por
-                código nunca puso contraseña, y llega a esta pantalla sin nada
-                que escribir. Va como botón, al mismo peso que el formulario. */}
-            <Boton
-              variante="sobrio"
-              ancho="completo"
-              className="mt-3"
-              disabled={trabajando}
-              onClick={mandarCodigo}
-            >
-              {modo === "crear" ? "Crear cuenta con un código" : "Entrar con un código"}
-            </Boton>
-
-            {modo === "entrar" && (
-              <div className="mt-3 flex justify-center">
-                <Boton variante="fantasma" disabled={trabajando} onClick={recuperar}>
-                  Olvidé mi contraseña
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {conClave ? (
+                <>
+                  <Boton
+                    variante="fantasma"
+                    disabled={trabajando}
+                    onClick={() => { setConClave(false); setClave(""); setFallo(null); }}
+                  >
+                    Mejor mándame un código
+                  </Boton>
+                  {modo === "entrar" && (
+                    <Boton variante="fantasma" disabled={trabajando} onClick={recuperar}>
+                      Olvidé mi contraseña
+                    </Boton>
+                  )}
+                </>
+              ) : (
+                <Boton
+                  variante="fantasma"
+                  disabled={trabajando}
+                  onClick={() => { setConClave(true); setFallo(null); }}
+                >
+                  {modo === "entrar" ? "Tengo contraseña" : "Prefiero poner una contraseña"}
                 </Boton>
-              </div>
-            )}
+              )}
+            </div>
           </>
         )}
 
