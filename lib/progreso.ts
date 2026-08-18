@@ -163,26 +163,64 @@ export async function cargarProgreso(): Promise<void> {
   if (typeof window === "undefined") return;
 
   // Lo local primero: la pantalla no espera a la red para mostrar algo.
-  memoria.temas = leerCache<Progreso>(CLAVE) ?? {};
+  const localAlArrancar = leerCache<Progreso>(CLAVE) ?? {};
+  memoria.temas = localAlArrancar;
   memoria.dias = leerCache<Actividad>(CLAVE_DIAS) ?? {};
   avisar();
 
-  await migrarHistorico();
   await subirCola();
 
+  let d = await pedirProgreso();
+  if (!d) return; // sin sesión o sin red: se sigue con la copia local
+
+  /**
+   * La migración va aquí y no antes, y solo si la cuenta está en blanco.
+   *
+   * El orden importaba: `sai-progreso` deja de ser «lo que había en este
+   * navegador» en cuanto la cuenta responde una vez, porque se sobrescribe
+   * con los totales del servidor. Migrando a ciegas, un POST fallido dejaba
+   * la marca sin poner y al siguiente arranque se volvía a subir el historial
+   * entero —ya con los datos del servidor dentro—, duplicando el dominio.
+   *
+   * Preguntar primero corta eso de raíz: si la cuenta ya tiene intentos, no
+   * hay nada que migrar, y la marca se pone igual. Lo que se pierde es el
+   * caso raro del navegador con historial viejo cuya cuenta ya sincronizó en
+   * otro lado; perder eso es mejor que contar doble.
+   */
+  if (!yaMigro()) {
+    if ((d.total ?? 0) === 0 && Object.keys(localAlArrancar).length) {
+      if (await migrarHistorico(localAlArrancar)) d = (await pedirProgreso()) ?? d;
+    }
+    marcarMigrado();
+  }
+
+  memoria.temas = d.temas ?? {};
+  memoria.dias = d.dias ?? {};
+  memoria.cargado = true;
+  escribirCache(CLAVE, memoria.temas);
+  escribirCache(CLAVE_DIAS, memoria.dias);
+  avisar();
+}
+
+type Respuesta = { temas?: Progreso; dias?: Actividad; total?: number };
+
+/** El progreso de la cuenta, o `null` si no se pudo preguntar. */
+async function pedirProgreso(): Promise<Respuesta | null> {
   try {
     const r = await fetch("/api/progreso", { cache: "no-store" });
-    if (!r.ok) return; // sin sesión o error: se sigue con la copia local
-    const d = await r.json();
-    memoria.temas = d.temas ?? {};
-    memoria.dias = d.dias ?? {};
-    memoria.cargado = true;
-    escribirCache(CLAVE, memoria.temas);
-    escribirCache(CLAVE_DIAS, memoria.dias);
-    avisar();
+    if (!r.ok) return null;
+    return (await r.json()) as Respuesta;
   } catch {
-    // Sin conexión: la copia local ya está puesta.
+    return null;
   }
+}
+
+function yaMigro(): boolean {
+  try { return localStorage.getItem(CLAVE_MIGRADO) === "1"; } catch { return true; }
+}
+
+function marcarMigrado() {
+  try { localStorage.setItem(CLAVE_MIGRADO, "1"); } catch {}
 }
 
 /**
@@ -194,31 +232,23 @@ export async function cargarProgreso(): Promise<void> {
  * dibujaría días de estudio que nunca ocurrieron. Así el dominio se conserva
  * exacto y el calendario arranca limpio.
  */
-async function migrarHistorico(): Promise<void> {
+async function migrarHistorico(viejos: Progreso): Promise<boolean> {
+  const filas: { tema: string; acierto: boolean; importado: true }[] = [];
+  for (const [tema, d] of Object.entries(viejos)) {
+    for (let i = 0; i < d.aciertos; i++) filas.push({ tema, acierto: true, importado: true });
+    for (let i = 0; i < d.intentos - d.aciertos; i++) filas.push({ tema, acierto: false, importado: true });
+  }
+  if (!filas.length) return false;
+
   try {
-    if (localStorage.getItem(CLAVE_MIGRADO) === "1") return;
-
-    const viejos = leerCache<Progreso>(CLAVE) ?? {};
-    const filas: { tema: string; acierto: boolean; importado: true }[] = [];
-    for (const [tema, d] of Object.entries(viejos)) {
-      for (let i = 0; i < d.aciertos; i++) filas.push({ tema, acierto: true, importado: true });
-      for (let i = 0; i < d.intentos - d.aciertos; i++) filas.push({ tema, acierto: false, importado: true });
-    }
-
-    if (!filas.length) {
-      localStorage.setItem(CLAVE_MIGRADO, "1");
-      return;
-    }
-
     const r = await fetch("/api/progreso", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ intentos: filas.slice(0, 500) }),
     });
-    // Solo se marca migrado si la cuenta lo aceptó; si no, se reintenta.
-    if (r.ok) localStorage.setItem(CLAVE_MIGRADO, "1");
+    return r.ok;
   } catch {
-    // Se reintenta en el siguiente arranque.
+    return false;
   }
 }
 

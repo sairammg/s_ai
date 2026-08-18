@@ -19,14 +19,17 @@ después de esa fecha sirve para esta ventana de venta.
 
 | Ruta | Qué es | Estado |
 |---|---|---|
-| `/` | Login con contraseña, con enlace mágico como salida | migrado |
-| `/app` | La aplicación, sobre el sistema de diseño | migrado |
+| `/` | Login por código de seis dígitos; la contraseña es la salida opcional | migrado |
+| `/app` | La aplicación, sobre el sistema de diseño. **Exige sesión en el servidor**: sin ella, `redirect("/")` | migrado |
 | `/app-clasico` | `public/app.html`, la versión de HTML a mano | respaldo, **no se toca** |
 | `/auth/salir` · `/auth/recuperar` | Cerrar sesión y poner contraseña | listo |
-| `/v2` · `/v3` | Bancos de prueba (temario suelto y alias de `/app`) | referencia |
 | `/api/contenido` | Muro de pago del lado del servidor | listo |
 | `/api/canjear` | Canje de códigos | listo |
 | `/api/me` | Estado free/deep | listo |
+
+Los bancos de prueba `/v2` y `/v3` se borraron: quedaron publicados en
+producción sin candado, y `/v3` montaba la aplicación entera. Si alguna vez se
+necesitan para comparar, están en el historial de git.
 
 `/app-clasico` es el camino de vuelta: si la app nueva falla en producción, se
 cambia el `source` del rewrite en `next.config.mjs` de `/app-clasico` a `/app` y

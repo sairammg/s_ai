@@ -74,6 +74,8 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
   const [resultado, setResultado] = React.useState<{ ok: boolean; mensaje: string } | null>(null);
   const [practicados, setPracticados] = React.useState(0);
   const [borrado, setBorrado] = React.useState(false);
+  /** El borrado pide confirmación: es definitivo y vive junto a los ajustes. */
+  const [confirmando, setConfirmando] = React.useState(false);
   const [meta, setMeta] = React.useState(10);
   const [hora, setHora] = React.useState(20);
   const [diasSeguidos, setDiasSeguidos] = React.useState(0);
@@ -300,14 +302,42 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
             : `${practicados} ${practicados === 1 ? "tema practicado" : "temas practicados"}. Tu avance vive en tu cuenta: lo ves igual en el celular y en la laptop.`
         }
       >
-        <Button
-          variant="texto"
-          size="chico"
-          disabled={practicados === 0}
-          onClick={() => { void borrarProgreso(); setPracticados(0); setBorrado(true); }}
-        >
-          Borrar todo mi avance
-        </Button>
+        {!confirmando ? (
+          <Button
+            variant="texto"
+            size="chico"
+            disabled={practicados === 0 || borrado}
+            onClick={() => { setConfirmando(true); setBorrado(false); }}
+          >
+            Borrar todo mi avance
+          </Button>
+        ) : (
+          <div>
+            <Banner tone="aviso">
+              Se borra de tu cuenta, no solo de este dispositivo: {practicados}{" "}
+              {practicados === 1 ? "tema practicado" : "temas practicados"}, tu
+              racha y tu calendario. No se puede deshacer.
+            </Banner>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
+              <Button
+                variant="secundaria"
+                size="medio"
+                onClick={() => {
+                  void borrarProgreso();
+                  setPracticados(0);
+                  setDiasSeguidos(0);
+                  setConfirmando(false);
+                  setBorrado(true);
+                }}
+              >
+                Sí, borrar todo
+              </Button>
+              <Button variant="texto" size="medio" onClick={() => setConfirmando(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        )}
         {borrado && (
           <FeedbackState tone="correcto" style={{ marginTop: 14 }}>
             Listo, tu avance quedó en blanco.
