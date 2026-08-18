@@ -49,8 +49,7 @@ type Estado =
   | "idle"
   | "trabajando"
   | "codigo-enviado"
-  | "reset-enviado"
-  | "confirma-correo";
+  | "reset-enviado";
 
 /** Segundos antes de poder pedir otro código. Evita machacar el correo. */
 const ESPERA_REENVIO = 45;
@@ -137,9 +136,15 @@ export default function Landing() {
       options: { emailRedirectTo: `${sitio()}/auth/callback` },
     });
     if (error) { setFallo(traducir(error.message)); setEstado("idle"); return; }
-    // Con confirmación de correo activada no hay sesión todavía.
-    if (data.session) window.location.href = "/app";
-    else setEstado("confirma-correo");
+    // Con confirmación de correo activada no hay sesión todavía: hay que
+    // confirmar el correo. Eso llega como código, igual que al entrar, así
+    // que se manda al mismo paso en vez de anunciar un enlace que ya no
+    // existe. `verificarCodigo` prueba el tipo `signup`, que es el que le
+    // toca a una cuenta recién creada.
+    if (data.session) { window.location.href = "/app"; return; }
+    setCodigo("");
+    setEspera(ESPERA_REENVIO);
+    setEstado("codigo-enviado");
   }
 
   /**
@@ -231,12 +236,6 @@ export default function Landing() {
             una contraseña nueva.
           </Aviso>
         )}
-        {estado === "confirma-correo" && (
-          <Aviso tono="bien" className="mt-7">
-            Cuenta creada. Confirma tu correo con el enlace que te mandamos a{" "}
-            <b className="font-titulo">{email}</b> y luego entra con tu contraseña.
-          </Aviso>
-        )}
 
         {cuenta ? (
           <div className="mt-7 grid gap-3">
@@ -260,7 +259,7 @@ export default function Landing() {
              al mismo tiempo mostrar el formulario de contraseña sería ruido. */
           <form onSubmit={verificarCodigo} className="mt-7 grid gap-4">
             <Aviso tono="bien">
-              Te mandé un código de seis dígitos a{" "}
+              {modo === "crear" ? "Cuenta creada. Para confirmar tu correo te mandé un código de seis dígitos a " : "Te mandé un código de seis dígitos a "}
               <b className="font-titulo">{email}</b>. Escríbelo aquí.
             </Aviso>
 
