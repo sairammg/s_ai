@@ -199,7 +199,9 @@ export function Casos({
                   color: "var(--sai-color-apagado-claro)",
                 }}
               >
-                {"ABCD"[i]}
+                {/* Se calcula, no se lee de "ABCD": un inciso con cinco
+                    opciones dejaba la última sin letra. */}
+                {String.fromCharCode(65 + i)}
               </span>
               <span style={{ flex: 1 }}>{o.t}</span>
               {esCorrecta && (

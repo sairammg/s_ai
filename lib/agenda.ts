@@ -14,6 +14,10 @@ export const FECHA_PARCIAL = "2026-09-11";
 export const META_POR_DEFECTO = 10;
 
 const CLAVE_META = "sai-meta-diaria";
+const CLAVE_HORA = "sai-hora-recordatorio";
+
+/** A qué hora suena el recordatorio, si no se ha elegido otra. */
+export const HORA_POR_DEFECTO = 20;
 
 /** Clave `YYYY-MM-DD` en hora local, que es la que el alumno vive. */
 export type Actividad = Record<string, { intentos: number; aciertos: number }>;
@@ -63,6 +67,19 @@ export function leerMeta(): number {
 export function guardarMeta(n: number) {
   try {
     localStorage.setItem(CLAVE_META, String(Math.max(1, Math.round(n))));
+  } catch {}
+}
+
+/** La hora elegida para el recordatorio. Preferencia del dispositivo, como la meta. */
+export function leerHora(): number {
+  if (typeof window === "undefined") return HORA_POR_DEFECTO;
+  const n = Number(localStorage.getItem(CLAVE_HORA));
+  return Number.isInteger(n) && n >= 6 && n <= 23 ? n : HORA_POR_DEFECTO;
+}
+
+export function guardarHora(h: number) {
+  try {
+    localStorage.setItem(CLAVE_HORA, String(Math.min(23, Math.max(6, Math.round(h)))));
   } catch {}
 }
 

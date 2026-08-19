@@ -39,6 +39,26 @@ const LIMITES: Record<string, { modo: "porTema" | "temasCompletos"; n: number }>
 
 const tema = (x: any) => String(x?.tema ?? "_");
 
+/**
+ * Los temas asesinos del banco COMPLETO, aunque el alumno reciba la probadita.
+ *
+ * El dominio los pondera ×1.6. Si la lista se dedujera del contenido recortado,
+ * un asesino cuyos reactivos quedaron fuera del plan gratis no se marcaría, y
+ * el mismo alumno con las mismas respuestas vería un porcentaje distinto antes
+ * y después de pagar. El peso de un tema es información del temario, no
+ * producto de pago: va completa siempre.
+ */
+function temasAsesinos(b: Banco): string[] {
+  const marcados = new Set<string>();
+  for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS"]) {
+    for (const it of b[nombre] ?? []) {
+      if ((it as any)?.asesino || (it as any)?.killer) marcados.add(tema(it));
+    }
+  }
+  marcados.delete("_");
+  return [...marcados];
+}
+
 /** Deja n elementos por cada tema. */
 function porTema(arr: any[], n: number): any[] {
   const vistos = new Map<string, number>();
@@ -99,7 +119,7 @@ export async function GET() {
   }
 
   return NextResponse.json(
-    { deep, contenido: cuerpo },
+    { deep, asesinos: temasAsesinos(b), contenido: cuerpo },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }

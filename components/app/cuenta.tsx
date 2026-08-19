@@ -18,7 +18,9 @@ import { useModo } from "@/components/app/shell";
 import { borrarProgreso, leerDias, leerProgreso } from "@/lib/progreso";
 import {
   diasParaParcial,
+  guardarHora,
   guardarMeta,
+  leerHora,
   leerMeta,
   racha,
   recordatorioICS,
@@ -87,6 +89,7 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
       .catch(() => setYo({ auth: false, deep: false }));
     setPracticados(Object.keys(leerProgreso()).length);
     setMeta(leerMeta());
+    setHora(leerHora());
     setDiasSeguidos(racha(leerDias()));
   }, []);
 
@@ -279,7 +282,13 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
           </div>
           <div>
             <div className="sai-eyebrow" style={{ marginBottom: 10 }}>Hora del recordatorio</div>
-            <Stepper value={hora} unit={`:00 h`} min={6} max={23} onChange={setHora} />
+            <Stepper
+              value={hora}
+              unit={`:00 h`}
+              min={6}
+              max={23}
+              onChange={(v: number) => { setHora(v); guardarHora(v); }}
+            />
             <div style={{ marginTop: 14 }}>
               <Button variant="secundaria" size="medio" onClick={descargarRecordatorio}>
                 Agregar recordatorio a mi calendario

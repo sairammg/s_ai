@@ -61,20 +61,17 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
     return () => window.removeEventListener(AVISO_PROGRESO, refrescar);
   }, []);
 
-  // Qué temas son asesinos sale del banco, no de una lista escrita a mano.
+  // Qué temas son asesinos lo dice el servidor, sobre el banco completo. Antes
+  // se deducía del contenido recibido, que en plan gratis viene recortado: un
+  // asesino sin reactivos en la probadita no se marcaba y su ×1.6 no se
+  // aplicaba, así que el dominio subía al pagar sin haber contestado nada.
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
       .then((r) => (r.ok ? r.json() : null))
       .then((datos) => {
         if (!vivo || !datos) return;
-        const marcados = new Set<string>();
-        for (const nombre of ["DR_CASOS", "CASOS_TEORIA"]) {
-          for (const c of datos.contenido?.[nombre] ?? []) {
-            if (c?.asesino && c?.tema) marcados.add(c.tema);
-          }
-        }
-        setAsesinos(marcados);
+        setAsesinos(new Set<string>(datos.asesinos ?? []));
       })
       .catch(() => {});
     return () => { vivo = false; };

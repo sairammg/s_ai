@@ -2,7 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 60; // Hobby corta a 10s; por eso abortamos la IA a 8.5s y caemos a fallback.
+export const maxDuration = 60;
+
+/**
+ * Cuánto se le da a la IA antes de servir el plan determinista.
+ *
+ * Eran 9 segundos por el corte de 10s de Vercel Hobby. Ya no corremos ahí:
+ * en Coolify el contenedor es nuestro y no hay corte. Con 9s se abortaban
+ * respuestas que iban a llegar bien, y el alumno de pago recibía el plan de
+ * respaldo habiendo pagado por el de la IA.
+ */
+const ESPERA_IA_MS = 45_000;
 
 type Concepto = { concepto: string; pct: number; estado: "danger" | "warn" | "ok"; asesino?: boolean };
 type Body = { materia?: string; dominio?: number; conceptos: Concepto[] };
@@ -63,16 +73,16 @@ export async function POST(req: NextRequest) {
     `Materia: ${body.materia ?? "Teoría"}. Dominio: ${body.dominio ?? "?"}%.`,
     `Conceptos:\n${resumen}`,
     `Focos rojos: ${rojos.map((r) => r.concepto).join(", ") || "ninguno"}. A repasar: ${amarillos.map((a) => a.concepto).join(", ") || "ninguno"}.`,
-    "Genera el mapa. Titular que duela un poco. MÁXIMO 3 conceptos, 'que_estudiar' con 2 puntos MUY breves. Sé conciso para responder rápido.",
+    "Genera el mapa. Titular que duela un poco. MÁXIMO 4 conceptos, 'que_estudiar' con 2 o 3 puntos breves y concretos.",
   ].join("\n\n");
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 9000); // aborta antes del corte de 10s de Hobby
+  const timer = setTimeout(() => ctrl.abort(), ESPERA_IA_MS);
   try {
     const resp = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 850, system, messages: [{ role: "user", content: userMsg }] }),
+      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 1400, system, messages: [{ role: "user", content: userMsg }] }),
       signal: ctrl.signal,
     });
     clearTimeout(timer);

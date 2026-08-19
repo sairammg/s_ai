@@ -12,6 +12,7 @@ import {
   type Celda,
 } from "@/lib/farmadle";
 import type { Farmaco } from "@/lib/farmacos";
+import { registrarIntento } from "@/lib/progreso";
 
 /**
  * s-farmadle. Seis intentos para adivinar el fármaco; cada intento devuelve una
@@ -36,6 +37,30 @@ const FONDO: Record<Celda["estado"], string> = {
 
 const MODOS = ["Del día", "Libre"] as const;
 
+/**
+ * De qué tema del temario cuenta cada sistema del juego.
+ *
+ * El banco del farmadle tiene su propio vocabulario («Autónomo», «SNC») y el
+ * temario el suyo («Sistema autónomo», «Sistema nervioso central»). Sin esta
+ * tabla, una partida no le sumaba a nada: ni a la meta del día, ni a la racha,
+ * ni al dominio del tema, aunque es una de las tres formas de practicar.
+ *
+ * La equivalencia es explícita a propósito. Adivinarla por parecido metería
+ * intentos en temas que no existen y ensuciaría el dominio, que es el número
+ * que el alumno usa para decidir qué estudiar.
+ */
+const TEMA_DE_SISTEMA: Record<string, string> = {
+  "Autónomo": "Sistema autónomo",
+  "SNC": "Sistema nervioso central",
+  "Dolor/Inflamación": "Dolor e inflamación",
+  "Cardiovascular": "Cardiovascular",
+  "Sangre": "Sangre y hemostasia",
+  "Endocrino": "Endocrino y metabolismo",
+  "Respiratorio": "Respiratorio y digestivo",
+  "Antimicrobiano": "Antibióticos",
+  "Toxicología": "Toxicología general",
+};
+
 export function Farmadle() {
   const [modo, setModo] = React.useState<(typeof MODOS)[number]>("Del día");
   const [parcial, setParcial] = React.useState(0);
@@ -51,6 +76,7 @@ export function Farmadle() {
     setObjetivo(elegirObjetivo(pozo, modo === "Del día" ? "diario" : "libre"));
     setIntentos([]);
     setValor("");
+    registrada.current = null;
   }, [modo, parcial, soloAsesinos]);
 
   React.useEffect(() => { nuevaPartida(); }, [nuevaPartida]);
@@ -58,6 +84,22 @@ export function Farmadle() {
   const sugerencias = React.useMemo(() => buscarFarmaco(valor, intentos), [valor, intentos]);
   const gano = !!objetivo && intentos.some((f) => f.nombre === objetivo.nombre);
   const acabado = gano || intentos.length >= INTENTOS_MAXIMOS;
+
+  /**
+   * Una partida cuenta como un reactivo del tema del fármaco: acierto si lo
+   * sacó, fallo si se le acabaron los seis intentos. Se registra una sola vez,
+   * al cerrar la partida, no en cada intento — seis tiros a la misma respuesta
+   * no son seis reactivos.
+   */
+  const registrada = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (!acabado || !objetivo) return;
+    const firma = `${objetivo.nombre}·${intentos.length}`;
+    if (registrada.current === firma) return;
+    registrada.current = firma;
+    const tema = TEMA_DE_SISTEMA[objetivo.sistema];
+    if (tema) registrarIntento(tema, gano);
+  }, [acabado, objetivo, gano, intentos.length]);
 
   function intentar(f: Farmaco) {
     if (acabado) return;
