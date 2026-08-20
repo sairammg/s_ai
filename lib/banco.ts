@@ -9,4 +9,4 @@
  * Para recalcularlo tras editar el banco:
  *   node -e 'const b=require("./data/contenido.json");console.log(Object.values(b).reduce((a,v)=>a+v.length,0))'
  */
-export const TOTAL_ELEMENTOS = 851;
+export const TOTAL_ELEMENTOS = 864;

@@ -33,7 +33,7 @@ function banco(): Banco {
 const LIMITES: Record<string, { modo: "porTema" | "temasCompletos"; n: number }> = {
   CASOS:        { modo: "temasCompletos", n: 2 }, //  3 gratis de  22 · 86% tras el muro
   CASOS_TEORIA: { modo: "porTema",        n: 3 }, // 54 gratis de 553 · 90%
-  DR_CASOS:     { modo: "porTema",        n: 2 }, // 28 gratis de 122 · 77%
+  DR_CASOS:     { modo: "porTema",        n: 2 }, // 30 gratis de 135 · 78%
   FLASHCARDS:   { modo: "porTema",        n: 2 }, // 36 gratis de 154 · 77%
 };
 
