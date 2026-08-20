@@ -24,6 +24,17 @@ import { registrarIntento } from "@/lib/progreso";
  */
 
 const MARCA: Record<Celda["estado"], string> = { verde: "●", amarillo: "◐", gris: "○" };
+/** El color nunca va solo: cada estado lleva su glifo y su palabra (§3 del sistema). */
+const PALABRA: Record<Celda["estado"], string> = {
+  verde: "igual",
+  amarillo: "cerca",
+  gris: "distinto",
+};
+const BORDE: Record<Celda["estado"], string> = {
+  verde: "var(--sai-color-menta-600)",
+  amarillo: "var(--sai-color-lavanda-600)",
+  gris: "transparent",
+};
 const COLOR: Record<Celda["estado"], string> = {
   verde: "var(--sai-color-menta-600)",
   amarillo: "var(--sai-color-lavanda-600)",
@@ -132,8 +143,9 @@ export function Farmadle() {
           Adivina el fármaco
         </h1>
         <p className="sai-medida" style={{ margin: "10px 0 0", fontSize: 14.5, color: "var(--sai-color-apagado)" }}>
-          Seis intentos. Cada uno te dice qué comparte con el correcto:
-          ● igual · ◐ cerca (misma familia o sistema vecino) · ○ lejos.
+          Hay un fármaco secreto. Tira con el que quieras y te digo, atributo por
+          atributo, qué tiene en común con él. Con esas pistas vas cerrando el
+          cerco: tienes seis tiros.
         </p>
       </header>
 
@@ -220,6 +232,41 @@ export function Farmadle() {
         </div>
       )}
 
+      {/* La leyenda vive junto al tablero y no en el encabezado: es donde se
+          necesita, mientras se lee una fila. */}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 14,
+          marginBottom: 10,
+          fontSize: 12.5,
+          color: "var(--sai-color-apagado)",
+        }}
+      >
+        {(["verde", "amarillo", "gris"] as const).map((e) => (
+          <span key={e} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <span
+              style={{
+                display: "inline-block",
+                width: 22,
+                height: 14,
+                borderRadius: 4,
+                background: FONDO[e],
+                border: `1px solid ${
+                  BORDE[e] === "transparent" ? "var(--sai-color-filo)" : BORDE[e]
+                }`,
+              }}
+            />
+            <span style={{ color: COLOR[e] }}>{MARCA[e]}</span>
+            {PALABRA[e]}
+            {e === "amarillo" && " (misma familia o sistema vecino)"}
+          </span>
+        ))}
+        <span>↑↓ el secreto es de un parcial posterior o anterior</span>
+      </div>
+
       {/* El tablero se pinta desde el primer render, con los intentos que faltan
           en blanco. Antes solo aparecía después de tirar, así que quien abría
           Farmadle veía una página vacía y no sabía qué se esperaba de él. */}
@@ -256,13 +303,18 @@ export function Farmadle() {
                   return (
                     <span
                       key={clave}
+                      title={`${PALABRA[c.estado]}: ${c.texto}`}
                       style={{
-                        padding: "10px 12px",
+                        padding: "9px 11px",
                         borderRadius: "var(--sai-radio-fila)",
                         background: FONDO[c.estado],
+                        border: `1px solid ${BORDE[c.estado]}`,
                         fontSize: 12,
                         lineHeight: 1.4,
-                        color: "var(--sai-color-tinta)",
+                        color:
+                          c.estado === "gris"
+                            ? "var(--sai-color-apagado)"
+                            : "var(--sai-color-tinta)",
                       }}
                     >
                       <span style={{ color: COLOR[c.estado], marginRight: 6 }}>{MARCA[c.estado]}</span>
