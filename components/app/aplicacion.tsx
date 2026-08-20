@@ -11,6 +11,7 @@ import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
 import { Muro } from "@/components/app/muro";
 import { Panel } from "@/components/app/panel";
+import { Repaso } from "@/components/app/repaso";
 import { Guia, guiaPendiente } from "@/components/app/guia";
 import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso } from "@/lib/progreso";
@@ -75,12 +76,14 @@ export function Aplicacion() {
     );
   } else if (zona === "Práctica") {
     if (!destino) {
+      // Entrar a Práctica sin tema era un callejón sin salida: un cartel que
+      // mandaba de vuelta al temario. Ahora es el repaso, que es la pantalla
+      // que de verdad conviene a tres semanas del parcial.
       cuerpo = (
-        <EmptyState
-          level={0}
-          title="Elige un tema"
-          description="Abre un tema desde el temario para practicar sus reactivos."
-          action={<Button variant="secundaria" size="medio" onClick={() => irA("Temario")}>Ver el temario</Button>}
+        <Repaso
+          materia={materia}
+          onTemario={() => irA("Temario")}
+          onMuro={abrirMuro}
         />
       );
     } else if (destino.materia === "lab") {

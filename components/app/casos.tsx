@@ -29,6 +29,8 @@ type Inciso = { q: string; opts: Opcion[] };
 export type CasoMultiple = {
   parcial: string;
   tema: string;
+  /** Los temas asesinos pesan ×1.6 en el dominio y en el mazo del repaso. */
+  asesino?: boolean;
   vineta: string;
   incisos: Inciso[];
 };
