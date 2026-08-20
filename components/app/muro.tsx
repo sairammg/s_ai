@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Badge, Button, FeedbackState, Modal, TextField } from "@/components/sai";
+import { TOTAL_ELEMENTOS } from "@/lib/banco";
 
 /**
  * El muro: aparece cuando la ronda se recortó por ser plan gratis.
@@ -88,7 +89,7 @@ export function Muro({
         }
       >
         <p style={{ margin: 0 }}>
-          825 elementos, desglose por concepto, plan ordenado por lo que más pesa
+          {TOTAL_ELEMENTOS} elementos, desglose por concepto, plan ordenado por lo que más pesa
           en el examen y flashcards con la trampa de cada tema.
         </p>
 

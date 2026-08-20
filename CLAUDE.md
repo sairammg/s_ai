@@ -41,8 +41,9 @@ vuelve la de antes. Por eso `public/app.html` sigue en el repo.
 
 ### 1. El muro de pago vive en el servidor
 
-`data/contenido.json` está **fuera de `/public`** a propósito. Contiene 825
-elementos; un usuario free solo recibe 118. Nunca:
+`data/contenido.json` está **fuera de `/public`** a propósito. Contiene 851
+elementos; un usuario free solo recibe 121. El total se le promete al alumno
+en tres pantallas: vive en `lib/banco.ts`, no escrito a mano en cada una. Nunca:
 
 - muevas ese archivo a `/public`
 - lo importes desde un componente cliente

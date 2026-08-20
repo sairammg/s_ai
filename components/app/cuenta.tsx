@@ -25,6 +25,7 @@ import {
   racha,
   recordatorioICS,
 } from "@/lib/agenda";
+import { TOTAL_ELEMENTOS } from "@/lib/banco";
 
 /**
  * Cuenta y ajustes: quién está adentro, cómo se ve la app, qué plan tiene y
@@ -199,7 +200,7 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
         titulo="Plan"
         descripcion={
           yo.deep
-            ? "Banco completo: 825 elementos."
+            ? `Banco completo: ${TOTAL_ELEMENTOS} elementos.`
             : "Probadita: unos reactivos por tema y cinco por ronda."
         }
       >
