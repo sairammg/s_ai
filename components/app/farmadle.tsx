@@ -82,6 +82,12 @@ export function Farmadle() {
   React.useEffect(() => { nuevaPartida(); }, [nuevaPartida]);
 
   const sugerencias = React.useMemo(() => buscarFarmaco(valor, intentos), [valor, intentos]);
+  /** Cuántos fármacos caben en los filtros de ahora: el alumno no puede
+   *  adivinar si no sabe si el universo son 9 o 27. */
+  const pozo = React.useMemo(
+    () => construirPozo(parcial, soloAsesinos),
+    [parcial, soloAsesinos]
+  );
   const gano = !!objetivo && intentos.some((f) => f.nombre === objetivo.nombre);
   const acabado = gano || intentos.length >= INTENTOS_MAXIMOS;
 
@@ -150,7 +156,17 @@ export function Farmadle() {
             <Chip active={soloAsesinos}>Asesinos</Chip>
           </span>
         </span>
+        <span style={{ width: "100%", fontSize: 12.5, color: "var(--sai-color-apagado)" }}>
+          {pozo.length} {pozo.length === 1 ? "fármaco posible" : "fármacos posibles"} con
+          estos filtros. Puedes tirar con cualquier otro para descartar.
+        </span>
       </div>
+
+      {!acabado && (
+        <div className="sai-eyebrow" style={{ marginBottom: 8 }}>
+          intento {intentos.length + 1} de {INTENTOS_MAXIMOS}
+        </div>
+      )}
 
       {!acabado && (
         <div style={{ position: "relative", marginBottom: 18 }}>
@@ -160,7 +176,7 @@ export function Farmadle() {
             onKeyDown={(e) => {
               if (e.key === "Enter" && sugerencias[0]) { e.preventDefault(); intentar(sugerencias[0]); }
             }}
-            placeholder={`Intento ${intentos.length + 1} de ${INTENTOS_MAXIMOS}`}
+            placeholder="Escribe un fármaco y elige de la lista"
             autoComplete="off"
             className="sai-campo"
           />
@@ -204,9 +220,11 @@ export function Farmadle() {
         </div>
       )}
 
-      {intentos.length > 0 && (
-        <div style={{ overflowX: "auto", marginBottom: 18 }}>
-          <div style={{ minWidth: 720, display: "grid", gap: 6 }}>
+      {/* El tablero se pinta desde el primer render, con los intentos que faltan
+          en blanco. Antes solo aparecía después de tirar, así que quien abría
+          Farmadle veía una página vacía y no sabía qué se esperaba de él. */}
+      <div style={{ overflowX: "auto", marginBottom: 18 }}>
+        <div style={{ minWidth: 720, display: "grid", gap: 6 }}>
             <div style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 6 }}>
               <span className="sai-eyebrow">Fármaco</span>
               {ATRIBUTOS.map(([, etiqueta]) => (
@@ -255,9 +273,33 @@ export function Farmadle() {
                 })}
               </div>
             ))}
-          </div>
+
+            {!acabado && Array.from(
+              { length: INTENTOS_MAXIMOS - intentos.length },
+              (_, i) => (
+                <div
+                  key={`vacio-${i}`}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`,
+                    gap: 6,
+                  }}
+                >
+                  {Array.from({ length: ATRIBUTOS.length + 1 }, (_, j) => (
+                    <span
+                      key={j}
+                      style={{
+                        height: 38,
+                        borderRadius: "var(--sai-radio-fila)",
+                        border: "1px dashed var(--sai-color-filo)",
+                      }}
+                    />
+                  ))}
+                </div>
+              )
+            )}
         </div>
-      )}
+      </div>
 
       {acabado && (
         <Card level={0} padding={24}>
