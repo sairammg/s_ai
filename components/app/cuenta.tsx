@@ -14,6 +14,7 @@ import {
   TextField,
 } from "@/components/sai";
 import { GlifoApariencia, GlifoCuenta, GlifoSalir } from "@/components/app/glifos";
+import { createClient } from "@/lib/supabase/client";
 import { useModo } from "@/components/app/shell";
 import { borrarProgreso, leerDias, leerProgreso } from "@/lib/progreso";
 import {
@@ -82,6 +83,10 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
   const [meta, setMeta] = React.useState(10);
   const [hora, setHora] = React.useState(20);
   const [diasSeguidos, setDiasSeguidos] = React.useState(0);
+  /** Poner o cambiar la contraseña. Quien entró por código no tiene ninguna. */
+  const [clave, setClave] = React.useState("");
+  const [guardandoClave, setGuardandoClave] = React.useState(false);
+  const [claveLista, setClaveLista] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     fetch("/api/me")
@@ -134,6 +139,31 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
     }
   }
 
+  const MINIMO_CLAVE = 8;
+
+  async function guardarClave(e: React.FormEvent) {
+    e.preventDefault();
+    if (clave.length < MINIMO_CLAVE) return;
+    setGuardandoClave(true);
+    setClaveLista(null);
+    try {
+      const { error } = await createClient().auth.updateUser({
+        password: clave,
+        data: { tiene_clave: true },
+      });
+      setClaveLista(
+        error
+          ? "No se pudo guardar. Intenta de nuevo."
+          : "Listo. Ya puedes entrar con tu correo y esta contraseña."
+      );
+      if (!error) setClave("");
+    } catch {
+      setClaveLista("No se pudo conectar. Intenta de nuevo.");
+    } finally {
+      setGuardandoClave(false);
+    }
+  }
+
   if (!yo) return <div style={{ display: "grid", gap: 14 }}><Skeleton /><Skeleton /></div>;
 
   return (
@@ -181,6 +211,39 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
           )}
         </div>
       </Seccion>
+
+      {yo.auth && (
+        <Seccion
+          glifo={<Icon name="revisar" size={20} />}
+          titulo="Contraseña"
+          descripcion="Entrar con código siempre funciona. La contraseña es un atajo: te ahorra esperar el correo cada vez."
+        >
+          <form onSubmit={guardarClave} style={{ display: "grid", gap: 14, maxWidth: 360 }}>
+            <TextField
+              label="Nueva contraseña"
+              type="password"
+              value={clave}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setClave(e.target.value)}
+              placeholder="••••••••"
+              help={`Mínimo ${MINIMO_CLAVE} caracteres.`}
+              autoComplete="new-password"
+            />
+            <div>
+              <Button type="submit" size="medio" disabled={guardandoClave || clave.length < MINIMO_CLAVE}>
+                {guardandoClave ? "Guardando…" : "Guardar contraseña"}
+              </Button>
+            </div>
+          </form>
+          {claveLista && (
+            <FeedbackState
+              tone={claveLista.startsWith("Listo") ? "correcto" : "revisar"}
+              style={{ marginTop: 16 }}
+            >
+              {claveLista}
+            </FeedbackState>
+          )}
+        </Seccion>
+      )}
 
       <Seccion
         glifo={<GlifoApariencia size={20} />}

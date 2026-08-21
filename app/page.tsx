@@ -48,7 +48,35 @@ const MINIMO = 8;
 type Estado =
   | "idle"
   | "trabajando"
-  | "codigo-enviado";
+  | "codigo-enviado"
+  | "poner-clave";
+
+/**
+ * A quién ya se le ofreció poner contraseña en este dispositivo.
+ *
+ * Quien entra por código no tiene contraseña, y hasta ahora la única forma de
+ * conseguir una era «Olvidé mi contraseña» — un camino absurdo para alguien
+ * que nunca tuvo ninguna. Ahora se ofrece justo después de confirmar el
+ * código, que es el momento en que el alumno ya demostró que el correo es
+ * suyo. Si dice que no, no se le vuelve a preguntar aquí: lo tiene en Cuenta.
+ */
+const CLAVE_OFRECIDA = "sai-clave-ofrecida";
+
+function yaSeOfrecio(correo: string): boolean {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLAVE_OFRECIDA) || "[]");
+    return Array.isArray(v) && v.includes(correo.toLowerCase());
+  } catch { return false; }
+}
+
+function marcarOfrecida(correo: string) {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLAVE_OFRECIDA) || "[]");
+    const lista = Array.isArray(v) ? v : [];
+    lista.push(correo.toLowerCase());
+    localStorage.setItem(CLAVE_OFRECIDA, JSON.stringify(lista.slice(-20)));
+  } catch {}
+}
 
 /** Segundos antes de poder pedir otro código. Evita machacar el correo. */
 const ESPERA_REENVIO = 45;
@@ -62,6 +90,10 @@ export default function Landing() {
   const [salio, setSalio] = useState(false);
   const [codigo, setCodigo] = useState("");
   const [espera, setEspera] = useState(0);
+  /** Guardando la contraseña recién elegida. Separado de `trabajando`: ese
+   *  estado saca de la pantalla, y además se enciende al entrar con
+   *  contraseña, que también tiene `clave` llena. */
+  const [guardando, setGuardando] = useState(false);
   /** Para qué se pidió el código: entrar, o poner contraseña nueva. */
   const [proposito, setProposito] = useState<"entrar" | "recuperar">("entrar");
   /**
@@ -215,7 +247,49 @@ export default function Landing() {
       console.error(`[otp] tipo=${tipo}`, intento.error);
     }
     if (error) { setFallo(traducir(error.message)); setEstado("codigo-enviado"); return; }
-    window.location.href = proposito === "recuperar" ? "/auth/recuperar" : "/app";
+
+    if (proposito === "recuperar") { window.location.href = "/auth/recuperar"; return; }
+
+    // Ya está dentro: la sesión existe pase lo que pase de aquí en adelante.
+    // Si ya tiene contraseña, o ya dijo que no en este dispositivo, se va
+    // directo; si no, se le ofrece ponerla ahora que el correo está
+    // confirmado y no hace falta pedírselo otra vez.
+    const { data } = await sb.auth.getUser();
+    if (data.user?.user_metadata?.tiene_clave || yaSeOfrecio(email)) {
+      window.location.href = "/app";
+      return;
+    }
+    setClave("");
+    setFallo(null);
+    setEstado("poner-clave");
+  }
+
+  /** Guarda la contraseña recién elegida y entra. */
+  async function guardarClave(e: React.FormEvent) {
+    e.preventDefault();
+    const sb = getSB();
+    if (!sb) return;
+    if (clave.length < MINIMO) {
+      setFallo(`La contraseña debe tener al menos ${MINIMO} caracteres.`);
+      return;
+    }
+    setFallo(null);
+    setGuardando(true);
+    // `tiene_clave` es lo que evita volver a ofrecerlo desde cualquier
+    // dispositivo: vive en la cuenta, no en este navegador.
+    const { error } = await sb.auth.updateUser({
+      password: clave,
+      data: { tiene_clave: true },
+    });
+    if (error) { setFallo(traducir(error.message)); setGuardando(false); return; }
+    marcarOfrecida(email);
+    window.location.href = "/app";
+  }
+
+  /** Entra sin poner contraseña. No se vuelve a ofrecer en este dispositivo. */
+  function saltarClave() {
+    marcarOfrecida(email);
+    window.location.href = "/app";
   }
 
   async function recuperar() {
@@ -289,6 +363,41 @@ export default function Landing() {
               Salir y usar otro correo
             </Boton>
           </div>
+        ) : estado === "poner-clave" ? (
+          /* El correo ya quedó confirmado con el código, así que aquí no se
+             vuelve a validar nada: solo se elige contraseña. Es opcional a
+             propósito — obligarla convierte un alta de dos pasos en una de
+             tres y el código por sí solo ya sirve para entrar siempre. */
+          <form onSubmit={guardarClave} className="mt-7 grid gap-4">
+            <Aviso tono="bien">
+              Listo, ya estás dentro. ¿Quieres una contraseña para la próxima?
+              Así entras sin esperar el correo.
+            </Aviso>
+
+            <Campo
+              id="clave-nueva"
+              etiqueta="Contraseña"
+              type="password"
+              minLength={MINIMO}
+              required
+              autoFocus
+              value={clave}
+              onChange={(e) => setClave(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="new-password"
+              pista={`Mínimo ${MINIMO} caracteres. Tu correo seguirá funcionando igual.`}
+            />
+
+            <Boton type="submit" ancho="completo" disabled={guardando || clave.length < MINIMO}>
+              {guardando ? "Guardando…" : "Guardar y entrar"}
+            </Boton>
+
+            <div className="flex justify-center">
+              <Boton variante="fantasma" disabled={guardando} onClick={saltarClave}>
+                Ahora no, entrar directo
+              </Boton>
+            </div>
+          </form>
         ) : estado === "codigo-enviado" || estado === "trabajando" && codigo ? (
           /* Paso del código. Ocupa la pantalla completa: pedir seis dígitos y
              al mismo tiempo mostrar el formulario de contraseña sería ruido. */
