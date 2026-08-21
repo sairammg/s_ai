@@ -96,6 +96,8 @@ export default function Landing() {
   const [guardando, setGuardando] = useState(false);
   /** Para qué se pidió el código: entrar, o poner contraseña nueva. */
   const [proposito, setProposito] = useState<"entrar" | "recuperar">("entrar");
+  /** El correo del alta ya tenía cuenta: se le manda código de entrada, no de alta. */
+  const [yaTeniaCuenta, setYaTeniaCuenta] = useState(false);
   /**
    * Si se muestra el campo de contraseña.
    *
@@ -211,11 +213,39 @@ export default function Landing() {
     const email = leer("correo");
     if (!sb || !email) { setFallo("Escribe tu correo primero."); return; }
     empezar();
-    const { error } = await sb.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true, emailRedirectTo: `${sitio()}/auth/callback` },
-    });
-    if (error) { setFallo(traducir(error.message)); setEstado("idle"); return; }
+    const opciones = { emailRedirectTo: `${sitio()}/auth/callback` };
+    let existia = false;
+
+    /**
+     * Al crear cuenta se pregunta primero SIN permitir alta.
+     *
+     * `signInWithOtp` no distingue: a un correo ya registrado le manda un
+     * código de entrada tan campante, y la pantalla acababa diciendo «cuenta
+     * creada» sobre una cuenta que ya existía. Con `shouldCreateUser: false`
+     * la llamada falla si el correo no existe —sin mandar nada— y funciona si
+     * existe, que es justo la señal que hacía falta. El alta de verdad se hace
+     * en el segundo intento.
+     *
+     * Esto revela si un correo tiene cuenta. Es un intercambio consciente:
+     * para un grupo de compañeros de clase pesa más que el alumno entienda
+     * qué está pasando que esconder quién está registrado.
+     */
+    if (modo === "crear") {
+      const sonda = await sb.auth.signInWithOtp({
+        email,
+        options: { ...opciones, shouldCreateUser: false },
+      });
+      existia = !sonda.error;
+    }
+
+    if (!existia) {
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { ...opciones, shouldCreateUser: true },
+      });
+      if (error) { setFallo(traducir(error.message)); setEstado("idle"); return; }
+    }
+    setYaTeniaCuenta(existia);
     setProposito("entrar");
     setCodigo("");
     setEspera(ESPERA_REENVIO);
@@ -411,6 +441,8 @@ export default function Landing() {
             <Aviso tono="bien">
               {proposito === "recuperar"
                 ? "Para poner contraseña nueva te mandé un código de seis dígitos a "
+                : yaTeniaCuenta
+                ? "Ese correo ya tiene cuenta, así que no creé otra. Te mandé un código de seis dígitos a "
                 : modo === "crear"
                 ? "Cuenta creada. Para confirmar tu correo te mandé un código de seis dígitos a "
                 : "Te mandé un código de seis dígitos a "}
@@ -449,7 +481,10 @@ export default function Landing() {
               </Boton>
               <Boton
                 variante="fantasma"
-                onClick={() => { setEstado("idle"); setCodigo(""); setFallo(null); setProposito("entrar"); }}
+                onClick={() => {
+                  setEstado("idle"); setCodigo(""); setFallo(null);
+                  setProposito("entrar"); setYaTeniaCuenta(false);
+                }}
               >
                 Usar contraseña
               </Boton>
