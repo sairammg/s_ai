@@ -176,7 +176,13 @@ export default function Landing() {
     const { data, error } = await sb.auth.signUp({
       email,
       password: clave,
-      options: { emailRedirectTo: `${sitio()}/auth/callback` },
+      options: {
+        emailRedirectTo: `${sitio()}/auth/callback`,
+        // Se marca desde el alta: esta cuenta nace CON contraseña, así que al
+        // confirmar el código no hay que volver a pedirla. Sin esto, quien se
+        // registraba eligiendo contraseña la escribía dos veces seguidas.
+        data: { tiene_clave: true },
+      },
     });
     if (error) { setFallo(traducir(error.message)); setEstado("idle"); return; }
     // Con confirmación de correo activada no hay sesión todavía: hay que
