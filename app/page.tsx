@@ -22,7 +22,7 @@ function motivo(codigo: string): string {
 function traducir(mensaje: string): string {
   const m = mensaje.toLowerCase();
   if (m.includes("invalid login credentials"))
-    return "Correo o contraseña incorrectos. Si nunca creaste contraseña, usa «Entrar con un enlace».";
+    return "Correo o contraseña incorrectos. Si nunca pusiste una, toca «Mejor mándame un código» y entra por correo.";
   if (m.includes("email not confirmed"))
     return "Falta confirmar tu correo. Toca «Entrar con un código» y escribe el que te llegue.";
   if (m.includes("already registered") || m.includes("already been registered"))
