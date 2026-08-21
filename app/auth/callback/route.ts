@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
+import { origenPublico } from "@/lib/origen";
 
 /**
  * Intercambia el código del magic link por una sesión y entra a la app.
@@ -11,16 +12,7 @@ import { createServerClient } from "@/lib/supabase/server";
  */
 export async function GET(req: NextRequest) {
   const { searchParams, origin } = new URL(req.url);
-  // Detrás del proxy de Coolify, `origin` es la dirección interna donde el
-  // contenedor escucha (`0.0.0.0:3000`), que como destino no existe: el
-  // navegador acaba en un enlace muerto. La cabecera que pone el proxy dice
-  // el host real; la variable de entorno manda sobre las dos.
-  const reenviado = req.headers.get("x-forwarded-host");
-  const protocolo = req.headers.get("x-forwarded-proto") || "https";
-  const base = (
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (reenviado ? `${protocolo}://${reenviado}` : origin)
-  ).replace(/\/+$/, "");
+  const base = origenPublico(req, origin);
   const alLogin = (motivo: string) =>
     NextResponse.redirect(`${base}/?error=${encodeURIComponent(motivo)}`);
 

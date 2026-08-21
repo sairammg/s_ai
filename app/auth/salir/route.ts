@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
+import { origenPublico } from "@/lib/origen";
 
 /**
  * Cierra la sesión y regresa al login.
@@ -9,8 +10,7 @@ import { createServerClient } from "@/lib/supabase/server";
  * y el muro de pago seguiría viendo al mismo usuario.
  */
 export async function GET(req: NextRequest) {
-  const { origin } = new URL(req.url);
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || origin).replace(/\/+$/, "");
+  const base = origenPublico(req, new URL(req.url).origin);
 
   const supabase = createServerClient();
   await supabase.auth.signOut();
