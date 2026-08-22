@@ -148,7 +148,10 @@ export async function POST(req: NextRequest) {
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        model: "claude-haiku-4-5",
+        // El mismo identificador que usa `mapa-estudio`, que sí funciona en
+        // producción: no vale la pena tener dos variables sueltas mientras se
+        // depura esto.
+        model: "claude-haiku-4-5-20251001",
         max_tokens: 600,
         system: SISTEMA,
         messages: [{ role: "user", content: mensaje }],
@@ -157,7 +160,19 @@ export async function POST(req: NextRequest) {
     });
     clearTimeout(timer);
     if (!r.ok) {
-      return NextResponse.json({ error: "ia", mensaje: "La IA no respondió. Intenta de nuevo." }, { status: 502 });
+      // Lo que dijo Anthropic, no una paráfrasis. La mitad de las veces el
+      // motivo es concreto y accionable —saldo agotado, modelo mal escrito,
+      // llave revocada— y esconderlo detrás de «no respondió» obliga a
+      // adivinar.
+      const detalle = await r.text().catch(() => "");
+      console.error("[explicar] anthropic", r.status, detalle.slice(0, 500));
+      return NextResponse.json(
+        {
+          error: "ia",
+          mensaje: `La IA respondió ${r.status}: ${detalle.slice(0, 200) || "sin detalle"}`,
+        },
+        { status: 502 }
+      );
     }
     const d = await r.json();
     const texto = (d.content || [])
@@ -183,8 +198,13 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ texto, restantes });
-  } catch {
+  } catch (e) {
     clearTimeout(timer);
-    return NextResponse.json({ error: "ia", mensaje: "No se pudo conectar con la IA." }, { status: 502 });
+    const causa = e instanceof Error ? e.message : String(e);
+    console.error("[explicar] fetch a anthropic falló:", causa);
+    return NextResponse.json(
+      { error: "ia", mensaje: `No se pudo conectar con la IA: ${causa}` },
+      { status: 502 }
+    );
   }
 }
