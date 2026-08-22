@@ -105,7 +105,15 @@ export default function Landing() {
    * código no tiene contraseña, y pedírsela de entrada es enseñarle un
    * formulario que no puede llenar. El que sí la tiene la pide en un toque.
    */
-  const [conClave, setConClave] = useState(false);
+  /**
+   * Si se pide la contraseña en el formulario.
+   *
+   * Entrar arranca CON ella: quien vuelve ya tiene cuenta y la contraseña es
+   * más rápida que esperar un correo. Crear cuenta arranca sin ella y siempre
+   * confirma con código — la contraseña se ofrece después, cuando el correo ya
+   * quedó verificado y no hay que pedirla dos veces.
+   */
+  const [conClave, setConClave] = useState(true);
   /**
    * El correo de la sesión, o `""` si no hay.
    *
@@ -496,7 +504,7 @@ export default function Landing() {
               <Boton
                 variante={modo === "entrar" ? "sobrio" : "fantasma"}
                 ancho="completo"
-                onClick={() => { setModo("entrar"); setFallo(null); setConClave(false); }}
+                onClick={() => { setModo("entrar"); setFallo(null); setConClave(true); }}
               >
                 Entrar
               </Boton>
@@ -522,7 +530,13 @@ export default function Landing() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="tu@correo.com"
                 autoComplete="email"
-                pista={conClave ? undefined : "Te mando un código de seis dígitos. No necesitas contraseña."}
+                pista={
+                  conClave
+                    ? undefined
+                    : modo === "crear"
+                      ? "Te mando un código de seis dígitos para confirmar que el correo es tuyo."
+                      : "Te mando un código de seis dígitos. No necesitas contraseña."
+                }
               />
               {conClave && (
                 <Campo
@@ -563,15 +577,15 @@ export default function Landing() {
                     </Boton>
                   )}
                 </>
-              ) : (
+              ) : modo === "entrar" ? (
                 <Boton
                   variante="fantasma"
                   disabled={trabajando}
                   onClick={() => { setConClave(true); setFallo(null); }}
                 >
-                  {modo === "entrar" ? "Tengo contraseña" : "Prefiero poner una contraseña"}
+                  Tengo contraseña
                 </Boton>
-              )}
+              ) : null}
             </div>
           </>
         )}
