@@ -15,6 +15,24 @@ import { Button, Card, Skeleton } from "@/components/sai";
  * consola abierta, y cada llamada cuesta dinero real.
  */
 
+/**
+ * La IA escribe negritas con asteriscos. Pintadas como texto plano se ven
+ * literales —`**Regla para el examen:**`— y una función de pago no puede
+ * verse a medio terminar.
+ *
+ * Se resuelve aquí y no pidiéndole a la IA que no use markdown: los modelos
+ * enfatizan de todos modos, y una instrucción que se desobedece a veces deja
+ * el defecto vivo justo cuando el alumno está más perdido. Solo negritas: es
+ * lo único que la IA usa en 150 palabras, y cada regla de más es otra forma
+ * de que el texto salga raro.
+ */
+function conNegritas(parrafo: string): React.ReactNode[] {
+  return parrafo.split(/\*\*(.+?)\*\*/gs).map((trozo, i) =>
+    // Los índices impares son lo que venía entre asteriscos.
+    i % 2 ? <strong key={i} style={{ fontWeight: 500 }}>{trozo}</strong> : trozo
+  );
+}
+
 export type Contexto = {
   tema?: string;
   vineta?: string;
@@ -105,7 +123,7 @@ export function Explicame({
             color: "var(--sai-color-tinta)",
           }}
         >
-          {p}
+          {conNegritas(p)}
         </p>
       ))}
       <p style={{ margin: "14px 0 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>

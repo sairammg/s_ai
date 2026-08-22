@@ -34,6 +34,12 @@ const SISTEMA = [
   "- Tuteo mexicano, cálido y directo. Sin relleno, sin «¡Excelente pregunta!».",
   "- Máximo 150 palabras. Es un aclarón, no una clase.",
   "",
+  "CÓMO SE ESCRIBEN LOS NÚMEROS (esto importa tanto como el contenido):",
+  "- NADA de fórmulas con subíndices ni cadenas con flechas. `C1V1 = C2V2 -> 200 x 10 = C2 x 100` no explica: cifra. El alumno que llegó aquí ya se perdió una vez.",
+  "- Una operación por renglón, y cada número dice qué es antes de usarse: «Traías 10 mL a 200 mg/mL, o sea 2 000 mg de fármaco.»",
+  "- Si al final quieres nombrar la fórmula del libro, va al cierre y en una línea, como etiqueta de lo que acaba de entender — nunca como el camino para entenderlo.",
+  "- Sin LaTeX, sin tablas, sin encabezados. Párrafos y, si hace falta recalcar algo, **negritas**.",
+  "",
   "REGLAS QUE NO SE ROMPEN:",
   "- Efectos atropínicos/antimuscarínicos = sequedad, midriasis, rubicundez. NUNCA miosis, sialorrea ni diaforesis: eso es colinérgico.",
   "- Dicloxacilina cubre MSSA, NO MRSA. El MRSA se trata con vancomicina.",
@@ -51,6 +57,26 @@ type Cuerpo = {
   /** Repregunta del alumno sobre la misma explicación. */
   duda?: string;
 };
+
+/**
+ * Devuelve el cupo que se apartó, cuando la llamada terminó sin explicación.
+ *
+ * El cupo se aparta antes de llamar para que veinte pestañas no se cuelen
+ * todas mientras la primera va en vuelo. El costo de esa decisión es que un
+ * fallo nuestro le come un uso al alumno — pasó de verdad: con la llave de
+ * producción inválida, catorce intentos fallidos se llevaron catorce de sus
+ * treinta explicaciones del día.
+ *
+ * No se espera ni se propaga: si soltar el cupo falla, el alumno ya está
+ * viendo su error y sumarle una caída no arregla nada.
+ */
+function soltarCupo(sb: ReturnType<typeof createServerClient>, usoId: number | null) {
+  if (usoId == null) return;
+  sb.rpc("soltar_ia", { p_uso_id: usoId }).then(
+    ({ error }) => error && console.error("[explicar] soltar_ia:", error.message),
+    (e) => console.error("[explicar] soltar_ia:", e)
+  );
+}
 
 export async function POST(req: NextRequest) {
   const supabase = createServerClient();
@@ -166,6 +192,7 @@ export async function POST(req: NextRequest) {
       // adivinar.
       const detalle = await r.text().catch(() => "");
       console.error("[explicar] anthropic", r.status, detalle.slice(0, 500));
+      soltarCupo(supabase, usoId);
       return NextResponse.json(
         {
           error: "ia",
@@ -182,6 +209,7 @@ export async function POST(req: NextRequest) {
       .trim();
 
     if (!texto) {
+      soltarCupo(supabase, usoId);
       return NextResponse.json({ error: "ia", mensaje: "La IA respondió vacío. Intenta de nuevo." }, { status: 502 });
     }
 
@@ -209,6 +237,7 @@ export async function POST(req: NextRequest) {
     clearTimeout(timer);
     const causa = e instanceof Error ? e.message : String(e);
     console.error("[explicar] fetch a anthropic falló:", causa);
+    soltarCupo(supabase, usoId);
     return NextResponse.json(
       { error: "ia", mensaje: `No se pudo conectar con la IA: ${causa}` },
       { status: 502 }

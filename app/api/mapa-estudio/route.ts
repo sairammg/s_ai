@@ -57,7 +57,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Faltan conceptos" }, { status: 400 });
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });
+  // El respaldo determinista es correcto —el alumno siempre recibe un plan—,
+  // pero cuando cae en silencio tapa que la IA lleva días muerta: la llave de
+  // producción quedó inválida el 13 de agosto y nadie se enteró en nueve días,
+  // porque desde afuera un plan determinista se ve igual de sano que uno de IA.
+  // Cada caída deja su motivo en los Runtime Logs. El alumno no ve nada nuevo.
+  if (!apiKey) {
+    console.error("[mapa] fallback: ANTHROPIC_API_KEY no está puesta");
+    return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });
+  }
 
   const rojos = body.conceptos.filter((c) => c.estado === "danger");
   const amarillos = body.conceptos.filter((c) => c.estado === "warn");
@@ -86,16 +94,22 @@ export async function POST(req: NextRequest) {
       signal: ctrl.signal,
     });
     clearTimeout(timer);
-    if (!resp.ok) return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });
+    if (!resp.ok) {
+      const detalle = await resp.text().catch(() => "");
+      console.error("[mapa] fallback: anthropic", resp.status, detalle.slice(0, 500));
+      return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });
+    }
     const data = await resp.json();
     const text = (data.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
     const limpio = text.replace(/```json/gi, "").replace(/```/g, "");
     let jsonStr = limpio.slice(limpio.indexOf("{"), limpio.lastIndexOf("}") + 1).replace(/[\u0000-\u001F]+/g, " ");
     const mapa = JSON.parse(jsonStr);
     return NextResponse.json({ mapa, fuente: "ia" });
-  } catch (e: any) {
+  } catch (e) {
     clearTimeout(timer);
-    // timeout / error de IA → el alumno igual recibe su mapa (determinista)
+    // Timeout, red caída o JSON que no se pudo leer. El alumno igual recibe su
+    // mapa; el motivo queda escrito para que no vuelva a pasar desapercibido.
+    console.error("[mapa] fallback:", e instanceof Error ? `${e.name}: ${e.message}` : String(e));
     return NextResponse.json({ mapa: mapaDeterminista(body), fuente: "fallback" });
   }
 }

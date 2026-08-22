@@ -127,3 +127,38 @@ begin
      and user_id = auth.uid();
 end;
 $$;
+
+-- ============================================================
+-- Devolver el cupo cuando la llamada no sirvió.
+--
+-- El cupo se aparta ANTES de llamar a Anthropic —si se apartara después,
+-- veinte peticiones simultáneas pasarían todas mientras la primera va en
+-- vuelo—. El precio de esa decisión es que un fallo nuestro le cuesta un uso
+-- al alumno: cuando la llave de producción quedó inválida, catorce intentos
+-- fallidos le comieron catorce de sus treinta explicaciones del día.
+--
+-- Se borra el renglón en vez de marcarlo: `consumir_ia` cuenta filas, así que
+-- una fila marcada seguiría ocupando lugar. Lo que se pierde es el registro de
+-- que hubo un intento fallido, y eso no se estaba usando para nada.
+--
+-- El `where user_id` impide soltar el renglón de otro alumno.
+-- ============================================================
+drop function if exists public.soltar_ia(bigint);
+
+create or replace function public.soltar_ia(p_uso_id bigint)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then return; end if;
+  delete from public.uso_ia
+   where id = p_uso_id
+     and user_id = auth.uid()
+     -- Solo si nunca se anotó un costo: si ya tiene tokens, la llamada sí se
+     -- pagó y devolver el cupo sería regalar dinero.
+     and tokens_entrada = 0
+     and tokens_salida = 0;
+end;
+$$;
