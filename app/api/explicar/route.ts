@@ -20,6 +20,9 @@ export const maxDuration = 60;
 /** Cuántas explicaciones al día. Con Haiku son centavos, pero sin tope no hay piso. */
 const TOPE_DIARIO = 30;
 
+/** El mismo que usa `mapa-estudio`. Se nombra aquí para que la sonda lo reporte. */
+const MODELO = "claude-haiku-4-5-20251001";
+
 const SISTEMA = [
   "Eres el tutor de s.ai lab, para estudiantes de Farmacología de sexto semestre de Medicina (UANL, México).",
   "Un alumno acaba de fallar un reactivo y la explicación del banco no le aterrizó. Explícasela DE OTRA FORMA.",
@@ -48,6 +51,23 @@ type Cuerpo = {
   /** Repregunta del alumno sobre la misma explicación. */
   duda?: string;
 };
+
+/**
+ * Sonda de despliegue. Sin sesión y sin secretos: solo dice qué versión del
+ * código está corriendo y si la llave existe.
+ *
+ * Existe porque depurar «no sirve la IA» sin saber si el despliegue entró es
+ * adivinar. No revela la llave, solo si está puesta y de qué largo, que basta
+ * para distinguir «no está» de «está pero es la vieja».
+ */
+export async function GET() {
+  const k = process.env.ANTHROPIC_API_KEY || "";
+  return NextResponse.json({
+    version: "explicar-4",
+    llave: k ? { puesta: true, largo: k.length, cola: k.slice(-4) } : { puesta: false },
+    modelo: MODELO,
+  });
+}
 
 export async function POST(req: NextRequest) {
   const supabase = createServerClient();
@@ -148,10 +168,7 @@ export async function POST(req: NextRequest) {
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        // El mismo identificador que usa `mapa-estudio`, que sí funciona en
-        // producción: no vale la pena tener dos variables sueltas mientras se
-        // depura esto.
-        model: "claude-haiku-4-5-20251001",
+        model: MODELO,
         max_tokens: 600,
         system: SISTEMA,
         messages: [{ role: "user", content: mensaje }],
@@ -190,11 +207,18 @@ export async function POST(req: NextRequest) {
     // Se anota sobre el renglón exacto que se apartó, no sobre «el más
     // reciente»: con dos llamadas en vuelo, las dos escribirían sobre el mismo.
     if (usoId != null) {
-      void supabase.rpc("anotar_costo_ia", {
+      // Con `.catch()` y no con `void`: una promesa que se rompe sin quien la
+      // atrape es un rechazo sin manejar, y en Node eso puede tumbar el
+      // proceso entero. El alumno ya tiene su explicación; que falle el
+      // conteo no vale una caída.
+      supabase.rpc("anotar_costo_ia", {
         p_uso_id: usoId,
         p_entrada: d.usage?.input_tokens ?? 0,
         p_salida: d.usage?.output_tokens ?? 0,
-      });
+      }).then(
+        ({ error }) => error && console.error("[explicar] anotar_costo_ia:", error.message),
+        (e) => console.error("[explicar] anotar_costo_ia:", e)
+      );
     }
 
     return NextResponse.json({ texto, restantes });
