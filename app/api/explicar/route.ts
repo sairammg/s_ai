@@ -60,13 +60,51 @@ type Cuerpo = {
  * adivinar. No revela la llave, solo si está puesta y de qué largo, que basta
  * para distinguir «no está» de «está pero es la vieja».
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   const k = process.env.ANTHROPIC_API_KEY || "";
-  return NextResponse.json({
-    version: "explicar-4",
+  const base = {
+    version: "explicar-5",
     llave: k ? { puesta: true, largo: k.length, cola: k.slice(-4) } : { puesta: false },
     modelo: MODELO,
-  });
+  };
+
+  // Con `?ping=<clave>`, el servidor le pregunta a Anthropic y devuelve la
+  // respuesta TAL CUAL. Es la única forma de ver el error real cuando el
+  // navegador solo alcanza a ver un 502 del proxy.
+  //
+  // Un token guardado aparte para que no lo dispare cualquiera, y un solo
+  // token de salida para que, si alguien lo adivinara, no haya nada que
+  // gastar. Esto se borra en cuanto quede resuelto.
+  if (req.nextUrl.searchParams.get("ping") !== process.env.PING_IA) {
+    return NextResponse.json(base);
+  }
+  if (!k) return NextResponse.json({ ...base, ping: "sin llave" });
+
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": k,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODELO,
+        max_tokens: 1,
+        messages: [{ role: "user", content: "hola" }],
+      }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    return NextResponse.json({
+      ...base,
+      ping: { estado: r.status, cuerpo: (await r.text()).slice(0, 400) },
+    });
+  } catch (e) {
+    return NextResponse.json({
+      ...base,
+      ping: { estado: 0, cuerpo: e instanceof Error ? `${e.name}: ${e.message}` : String(e) },
+    });
+  }
 }
 
 export async function POST(req: NextRequest) {
