@@ -52,7 +52,12 @@ type Cuerpo = {
 export async function POST(req: NextRequest) {
   const supabase = createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "no_auth" }, { status: 401 });
+  if (!user) {
+    return NextResponse.json(
+      { error: "no_auth", mensaje: "Tu sesión expiró. Vuelve a entrar." },
+      { status: 401 }
+    );
+  }
 
   const { data: acceso } = await supabase
     .from("accesos").select("tipo").eq("user_id", user.id).eq("tipo", "deep").maybeSingle();
@@ -64,9 +69,26 @@ export async function POST(req: NextRequest) {
   }
 
   let c: Cuerpo;
-  try { c = await req.json(); } catch { return NextResponse.json({ error: "json_invalido" }, { status: 400 }); }
-  if (!c?.pregunta || !c?.correcta) {
-    return NextResponse.json({ error: "faltan_datos" }, { status: 400 });
+  try {
+    c = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "json_invalido", mensaje: "La petición llegó mal formada." },
+      { status: 400 }
+    );
+  }
+  // Cada campo se nombra: «faltan datos» a secas no dice cuál, y este es
+  // justo el error que aparece cuando la pantalla que llama arma mal el
+  // contexto — que es un bug nuestro, no del alumno.
+  const faltan = [!c?.pregunta && "la pregunta", !c?.correcta && "la respuesta correcta"]
+    .filter(Boolean)
+    .join(" y ");
+  if (faltan) {
+    console.error("[explicar] contexto incompleto:", JSON.stringify(c).slice(0, 300));
+    return NextResponse.json(
+      { error: "faltan_datos", mensaje: `Falta ${faltan} en el contexto.` },
+      { status: 400 }
+    );
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
