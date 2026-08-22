@@ -84,7 +84,16 @@ export async function POST(req: NextRequest) {
     p_funcion: "explicar",
     p_tope: TOPE_DIARIO,
   });
-  if (errCupo) return NextResponse.json({ error: "cupo" }, { status: 500 });
+  if (errCupo) {
+    // El detalle sube al cliente a propósito: sin él, un fallo aquí se ve como
+    // «no se pudo» y no hay forma de saber si falta la tabla, si la RPC no
+    // existe o si es otra cosa.
+    console.error("[explicar] consumir_ia:", errCupo);
+    return NextResponse.json(
+      { error: "cupo", mensaje: `No se pudo apartar el cupo: ${errCupo.message}` },
+      { status: 500 }
+    );
+  }
   const fila = Array.isArray(cupo) ? cupo[0] : cupo;
   const restantes: number = fila?.restantes ?? -1;
   const usoId: number | null = fila?.uso_id ?? null;
