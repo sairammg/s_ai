@@ -47,6 +47,15 @@ create policy "uso propio (select)" on public.uso_ia
 -- Devuelve el id del renglón y cuántas llamadas quedan. Si ya no cabía,
 -- devuelve id nulo y restantes -1.
 -- ============================================================
+-- Se borran las firmas anteriores primero: `create or replace` NO puede
+-- cambiar el tipo de retorno («cannot change return type of existing
+-- function»), y un cambio de parámetros crearía una sobrecarga en vez de
+-- reemplazar. Así este archivo se puede volver a correr las veces que haga
+-- falta sin dejar basura ni errores.
+drop function if exists public.consumir_ia(text, int, interval);
+drop function if exists public.anotar_costo_ia(text, int, int);
+drop function if exists public.anotar_costo_ia(bigint, int, int);
+
 create or replace function public.consumir_ia(
   p_funcion text,
   p_tope int,
