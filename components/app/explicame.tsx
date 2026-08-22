@@ -1,0 +1,118 @@
+"use client";
+
+import * as React from "react";
+import { Button, Card, Skeleton } from "@/components/sai";
+
+/**
+ * «Explícamelo de otra forma».
+ *
+ * Aparece cuando el alumno ya contestó y la explicación del banco no le
+ * aterrizó. Manda la viñeta, lo que eligió y la explicación oficial al
+ * servidor, que le pide a la IA una reformulación — no una respuesta nueva.
+ *
+ * El tope diario lo cuenta la base de datos. Aquí solo se pinta lo que el
+ * servidor conteste: un contador del navegador lo brinca cualquiera con la
+ * consola abierta, y cada llamada cuesta dinero real.
+ */
+
+export type Contexto = {
+  tema?: string;
+  vineta?: string;
+  pregunta: string;
+  eligio?: string;
+  correcta: string;
+  explicacion?: string;
+};
+
+export function Explicame({
+  contexto,
+  onMuro,
+}: {
+  contexto: Contexto;
+  /** El muro de pago: la IA es del plan profundo. */
+  onMuro?: () => void;
+}) {
+  const [estado, setEstado] = React.useState<"idle" | "pensando" | "listo" | "error">("idle");
+  const [texto, setTexto] = React.useState("");
+  const [aviso, setAviso] = React.useState<string | null>(null);
+  const [restantes, setRestantes] = React.useState<number | null>(null);
+
+  // Cada reactivo empieza de cero: si no, la explicación del anterior se queda
+  // pegada debajo de una pregunta que ya no es la suya.
+  React.useEffect(() => {
+    setEstado("idle"); setTexto(""); setAviso(null);
+  }, [contexto.pregunta]);
+
+  async function pedir() {
+    setEstado("pensando");
+    setAviso(null);
+    try {
+      const r = await fetch("/api/explicar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(contexto),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 402) { setEstado("idle"); onMuro?.(); return; }
+      if (!r.ok) {
+        setAviso(d?.mensaje ?? "No se pudo pedir la explicación. Intenta de nuevo.");
+        setEstado("error");
+        return;
+      }
+      setTexto(d.texto ?? "");
+      setRestantes(typeof d.restantes === "number" ? d.restantes : null);
+      setEstado("listo");
+    } catch {
+      setAviso("No se pudo conectar. Intenta de nuevo.");
+      setEstado("error");
+    }
+  }
+
+  if (estado === "idle" || estado === "error") {
+    return (
+      <div style={{ marginBottom: 18 }}>
+        <Button variant="texto" size="chico" onClick={pedir}>
+          No me quedó claro · explícamelo de otra forma
+        </Button>
+        {aviso && (
+          <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--sai-color-apagado)" }}>
+            {aviso}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (estado === "pensando") {
+    return (
+      <Card level={0} padding={20} style={{ marginBottom: 18 }}>
+        <div className="sai-eyebrow" style={{ marginBottom: 12 }}>explicándotelo…</div>
+        <Skeleton />
+      </Card>
+    );
+  }
+
+  return (
+    <Card level={0} padding={20} style={{ marginBottom: 18 }}>
+      <div className="sai-eyebrow" style={{ marginBottom: 12 }}>otra forma de verlo</div>
+      {texto.split(/\n{2,}/).map((p, i) => (
+        <p
+          key={i}
+          style={{
+            margin: i ? "10px 0 0" : 0,
+            fontSize: 14,
+            lineHeight: 1.62,
+            color: "var(--sai-color-tinta)",
+          }}
+        >
+          {p}
+        </p>
+      ))}
+      <p style={{ margin: "14px 0 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+        Generado con IA a partir de la explicación del banco. Si algo no cuadra con
+        tu clase, gana tu clase.
+        {restantes != null && ` · Te quedan ${restantes} hoy.`}
+      </p>
+    </Card>
+  );
+}

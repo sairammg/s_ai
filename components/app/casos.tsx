@@ -13,6 +13,7 @@ import {
 } from "@/components/sai";
 import { barajar, limitarGratis } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
+import { Explicame } from "@/components/app/explicame";
 
 /**
  * s-casos: caso clínico con incisos de opción múltiple. Sirve a los dos bancos
@@ -237,6 +238,20 @@ export function Casos({
         >
           {acerto ? "Correcto" : "Esa no"}
         </FeedbackState>
+      )}
+
+      {elegida != null && (
+        <Explicame
+          onMuro={onMuro}
+          contexto={{
+            tema: caso.tema,
+            vineta: caso.vineta,
+            pregunta: inciso.q,
+            eligio: orden[elegida]?.t,
+            correcta: orden[correcta]?.t ?? "",
+            explicacion: orden[correcta]?.why,
+          }}
+        />
       )}
 
       <div style={{ display: "flex", gap: 12 }}>

@@ -18,6 +18,7 @@ import { barajar, esCorrecta, pista, sugerencias, type Caso } from "@/lib/practi
 import { leerProgreso, registrarIntento } from "@/lib/progreso";
 import { TEMARIO, type Materia } from "@/lib/temario";
 import type { CasoMultiple } from "@/components/app/casos";
+import { Explicame } from "@/components/app/explicame";
 
 /**
  * Repaso: una sesión mezclada de todo el temario, no la ronda de un tema.
@@ -436,6 +437,30 @@ export function Repaso({
             ? orden[elegida!]?.ok ? "Correcto" : "Esa no"
             : acertoEscrito ? `Correcto: ${actual.caso.ans}` : `La respuesta era ${actual.caso.ans}`}
         </FeedbackState>
+      )}
+
+      {contestado && (
+        <Explicame
+          onMuro={onMuro}
+          contexto={
+            actual.tipo === "opcion"
+              ? {
+                  tema: actual.tema,
+                  vineta: actual.caso.vineta,
+                  pregunta: actual.caso.incisos[0].q,
+                  eligio: orden[elegida!]?.t,
+                  correcta: orden.find((o) => o.ok)?.t ?? "",
+                  explicacion: orden.find((o) => o.ok)?.why,
+                }
+              : {
+                  tema: actual.tema,
+                  vineta: actual.caso.vineta,
+                  pregunta: actual.caso.q || "¿Qué fármaco corresponde?",
+                  correcta: actual.caso.ans,
+                  explicacion: actual.caso.exp,
+                }
+          }
+        />
       )}
 
       <div style={{ display: "flex", gap: 12 }}>

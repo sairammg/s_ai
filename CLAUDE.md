@@ -26,6 +26,7 @@ después de esa fecha sirve para esta ventana de venta.
 | `/api/contenido` | Muro de pago del lado del servidor | listo |
 | `/api/canjear` | Canje de códigos | listo |
 | `/api/me` | Estado free/deep | listo |
+| `/api/explicar` | «Explícamelo de otra forma» con IA, con tope por alumno | listo |
 
 Los bancos de prueba `/v2` y `/v3` se borraron: quedaron publicados en
 producción sin candado, y `/v3` montaba la aplicación entera. Si alguna vez se
@@ -193,6 +194,29 @@ Todo lo que empieza con `NEXT_PUBLIC_` se hornea en el bundle al construir: si
 la variable no está marcada como de build, el navegador no la ve. Y `SITE_URL`
 tiene que apuntar al dominio público — sin ella, el callback cae en el host
 interno del contenedor y los correos mandan al alumno a `0.0.0.0:3000`.
+
+---
+
+## La IA
+
+Dos funciones, las dos detrás del plan `deep` y las dos con Haiku:
+
+- `/api/mapa-estudio` — el plan de ataque sobre el dominio real. Cae a un mapa
+  determinista si la IA no responde: el alumno siempre recibe algo.
+- `/api/explicar` — reformula la explicación de un reactivo que el alumno
+  falló. Recibe la viñeta, lo que eligió y la explicación del banco **ya en el
+  contexto**: la IA reformula lo que se le da, no recuerda farmacología. Esa es
+  la diferencia entre un aclarón confiable y una alucinación con bata.
+
+**El tope de uso se cuenta en la base, nunca en el navegador.** `consumir_ia`
+aparta el cupo y valida en la misma transacción; leer el conteo y después
+insertar deja una ventana en la que dos pestañas se pasan del límite las dos. Y
+el cupo se aparta ANTES de llamar a Anthropic, para que veinte peticiones
+simultáneas no pasen todas mientras la primera va en vuelo.
+
+Las reglas clínicas bloqueadas van en el prompt de sistema, no solo en el
+contenido: si la IA se inventa que lo atropínico da miosis, el muro de calidad
+del banco no sirve de nada.
 
 ---
 
