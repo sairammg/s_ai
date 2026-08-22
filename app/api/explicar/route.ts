@@ -79,11 +79,15 @@ export async function POST(req: NextRequest) {
 
   // El cupo se aparta ANTES de llamar: si se apartara después, veinte
   // peticiones simultáneas pasarían todas mientras la primera va en vuelo.
-  const { data: restantes, error: errCupo } = await supabase.rpc("consumir_ia", {
+  // La RPC devuelve una fila: el id del renglón apartado y cuántas quedan.
+  const { data: cupo, error: errCupo } = await supabase.rpc("consumir_ia", {
     p_funcion: "explicar",
     p_tope: TOPE_DIARIO,
   });
   if (errCupo) return NextResponse.json({ error: "cupo" }, { status: 500 });
+  const fila = Array.isArray(cupo) ? cupo[0] : cupo;
+  const restantes: number = fila?.restantes ?? -1;
+  const usoId: number | null = fila?.uso_id ?? null;
   if (restantes === -1) {
     return NextResponse.json(
       { error: "sin_cupo", mensaje: `Llegaste a ${TOPE_DIARIO} explicaciones hoy. Mañana se reinicia.` },
@@ -137,11 +141,15 @@ export async function POST(req: NextRequest) {
 
     // Lo que costó de verdad, no una estimación nuestra. Si falla, ni modo:
     // el cupo ya está apartado y el alumno ya tiene su explicación.
-    void supabase.rpc("anotar_costo_ia", {
-      p_funcion: "explicar",
-      p_entrada: d.usage?.input_tokens ?? 0,
-      p_salida: d.usage?.output_tokens ?? 0,
-    });
+    // Se anota sobre el renglón exacto que se apartó, no sobre «el más
+    // reciente»: con dos llamadas en vuelo, las dos escribirían sobre el mismo.
+    if (usoId != null) {
+      void supabase.rpc("anotar_costo_ia", {
+        p_uso_id: usoId,
+        p_entrada: d.usage?.input_tokens ?? 0,
+        p_salida: d.usage?.output_tokens ?? 0,
+      });
+    }
 
     return NextResponse.json({ texto, restantes });
   } catch {
