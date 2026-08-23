@@ -202,7 +202,8 @@ interno del contenedor y los correos mandan al alumno a `0.0.0.0:3000`.
 
 ## La IA
 
-Dos funciones, las dos detrás del plan `deep` y las dos con Haiku:
+Dos funciones con Haiku. El mapa va detrás del plan `deep`; **las
+explicaciones ya no**: se pagan con saldo.
 
 - `/api/mapa-estudio` — el plan de ataque sobre el dominio real. Cae a un mapa
   determinista si la IA no responde: el alumno siempre recibe algo.
@@ -211,11 +212,26 @@ Dos funciones, las dos detrás del plan `deep` y las dos con Haiku:
   contexto**: la IA reformula lo que se le da, no recuerda farmacología. Esa es
   la diferencia entre un aclarón confiable y una alucinación con bata.
 
-**El tope de uso se cuenta en la base, nunca en el navegador.** `consumir_ia`
-aparta el cupo y valida en la misma transacción; leer el conteo y después
-insertar deja una ventana en la que dos pestañas se pasan del límite las dos. Y
-el cupo se aparta ANTES de llamar a Anthropic, para que veinte peticiones
-simultáneas no pasen todas mientras la primera va en vuelo.
+**El saldo se cobra en la base, nunca en el navegador.** `gastar_explicacion`
+bloquea el renglón del alumno con `for update`, descuenta y anota el uso en la
+misma transacción; leer el saldo y después descontarlo deja una ventana en la
+que dos pestañas gastan una sola explicación. Se cobra ANTES de llamar a
+Anthropic —si se cobrara después, veinte peticiones simultáneas pasarían todas
+mientras la primera va en vuelo— y `soltar_ia` la devuelve si la llamada
+terminó sin explicación, pero solo si nunca se anotó un costo: si ya tiene
+tokens, se pagó de verdad.
+
+El tope de 60 diarias que queda es **cortacircuitos, no modelo de negocio**: el
+límite real es lo que compró. Existe para que una pantalla que reintente en
+bucle no le vacíe el paquete a alguien que lo pagó.
+
+Las primeras **5 son de cortesía**, al primer uso. Nadie compra lo que no
+probó.
+
+El saldo entra por la misma vía que ya funcionaba: **un código por WhatsApp**.
+`codigos` tiene una columna `explicaciones`, así que un mismo código puede
+vender el plan, el paquete, o los dos en un solo canje. El `caduca_en` es
+fecha límite para canjear, no para gastar: **el saldo canjeado no vence**.
 
 Las reglas clínicas bloqueadas van en el prompt de sistema, no solo en el
 contenido: si la IA se inventa que lo atropínico da miosis, el muro de calidad
@@ -273,10 +289,13 @@ sin decir por qué y desde fuera se veía igual de sano.
   con `supabase/reglas_ia.sql`. `admins` es tabla aparte y no un `tipo` más en
   `accesos`: esa columna responde «qué compró este alumno», y ser admin no es
   un plan. El día que se confundan, se confunde caro.
+- `saldo_ia` — cuántas explicaciones le quedan a cada alumno. Sin política de
+  escritura: solo escriben las RPC, que corren como definer. Si el alumno
+  pudiera escribir, el saldo no valdría nada. Se crea con
+  `supabase/saldo_ia.sql`, que también extiende `codigos` y `canjear_codigo`.
 - `uso_ia` — una fila por llamada a la IA, con lo que costó. `consumir_ia`
-  aparta el cupo antes de llamar y `soltar_ia` lo devuelve si la llamada
-  terminó sin explicación — pero solo si nunca se anotó un costo: si ya tiene
-  tokens, la llamada se pagó. Se crea con `supabase/uso_ia.sql`.
+  Se crea con `supabase/uso_ia.sql`, pero quien cobra es `gastar_explicacion`
+  (en `saldo_ia.sql`), que sustituyó a `consumir_ia`.
 - `profiles.theme` y `profiles.accent` — **muertas**. El selector de 8 acentos
   salió del producto cuando entró v3.6. Se pueden eliminar del esquema.
 

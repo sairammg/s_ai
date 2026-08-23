@@ -16,5 +16,19 @@ export async function GET() {
     .eq("tipo", "deep")
     .maybeSingle();
 
-  return NextResponse.json({ auth: true, deep: !!acceso, email: user.email });
+  // El saldo de explicaciones. `null` cuando nunca ha usado la IA: todavía no
+  // tiene renglón, y decirle «0» sería mentirle — le tocan las de cortesía en
+  // cuanto pida la primera.
+  const { data: saldo } = await supabase
+    .from("saldo_ia")
+    .select("explicaciones")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  return NextResponse.json({
+    auth: true,
+    deep: !!acceso,
+    email: user.email,
+    explicaciones: saldo?.explicaciones ?? null,
+  });
 }

@@ -125,7 +125,15 @@ export function Explicame({
         body: JSON.stringify({ ...contexto, turnos }),
       });
       const d = await r.json().catch(() => ({}));
-      if (r.status === 402) { setEstado(hilo.length ? "listo" : "idle"); onMuro?.(); return; }
+      if (r.status === 402) {
+        // Se dice ANTES de abrir el muro: un modal de compra que aparece solo,
+        // sin explicar qué pasó, se lee como un anuncio y se cierra sin leer.
+        setAviso(d?.mensaje ?? "Te quedaste sin explicaciones.");
+        setRestantes(0);
+        setEstado(hilo.length ? "listo" : "error");
+        onMuro?.();
+        return;
+      }
       if (!r.ok) {
         setAviso(d?.mensaje ?? "No se pudo pedir la explicación. Intenta de nuevo.");
         // Con hilo se vuelve a él para no borrar lo que ya leyó; sin hilo,
@@ -237,8 +245,9 @@ export function Explicame({
       <p style={{ margin: "14px 0 0", fontSize: 11.5, lineHeight: 1.55, color: "var(--sai-color-apagado-claro)" }}>
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
         tu clase, gana tu clase.
-        {restantes != null && ` · Te quedan ${restantes} hoy.`}
-        {hilo.length > 0 && " Cada repregunta cuenta como una."}
+        {restantes != null &&
+          ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes} ${restantes === 1 ? "explicación" : "explicaciones"}.`}
+        {hilo.length > 0 && " Cada repregunta gasta una."}
       </p>
     </Card>
   );

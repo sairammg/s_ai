@@ -18,8 +18,18 @@ export const maxDuration = 60;
  * un contador en memoria, y una bandera de JavaScript la brinca cualquiera.
  */
 
-/** Cuántas explicaciones al día. Con Haiku son centavos, pero sin tope no hay piso. */
-const TOPE_DIARIO = 30;
+/**
+ * Las que se regalan al primer uso. Nadie compra lo que no probó, y el costo
+ * de esta cortesía es de centavos por alumno.
+ */
+const CORTESIA = 5;
+
+/**
+ * Cortacircuitos, no modelo de negocio: el límite real es el saldo comprado.
+ * Esto solo existe para que un error nuestro —una pantalla que reintenta en
+ * bucle— no le vacíe en un minuto el paquete a alguien que lo pagó.
+ */
+const TOPE_DIARIO = 60;
 
 /** El mismo que usa `mapa-estudio`. Se nombra aquí para que la sonda lo reporte. */
 const MODELO = "claude-haiku-4-5-20251001";
@@ -101,15 +111,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { data: acceso } = await supabase
-    .from("accesos").select("tipo").eq("user_id", user.id).eq("tipo", "deep").maybeSingle();
-  if (!acceso) {
-    return NextResponse.json(
-      { error: "requiere_deep", mensaje: "Las explicaciones con IA son del plan profundo." },
-      { status: 402 }
-    );
-  }
-
   let c: Cuerpo;
   try {
     c = await req.json();
@@ -141,30 +142,50 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // El cupo se aparta ANTES de llamar: si se apartara después, veinte
-  // peticiones simultáneas pasarían todas mientras la primera va en vuelo.
-  // La RPC devuelve una fila: el id del renglón apartado y cuántas quedan.
-  const { data: cupo, error: errCupo } = await supabase.rpc("consumir_ia", {
-    p_funcion: "explicar",
-    p_tope: TOPE_DIARIO,
+  // La explicación se cobra ANTES de llamar: si se cobrara después, veinte
+  // peticiones simultáneas pasarían todas mientras la primera va en vuelo. Si
+  // la llamada no sirve, `soltar_ia` la devuelve al saldo.
+  const { data: cupo, error: errCupo } = await supabase.rpc("gastar_explicacion", {
+    p_cortesia: CORTESIA,
+    p_tope_diario: TOPE_DIARIO,
   });
   if (errCupo) {
     // El detalle sube al cliente a propósito: sin él, un fallo aquí se ve como
     // «no se pudo» y no hay forma de saber si falta la tabla, si la RPC no
     // existe o si es otra cosa.
-    console.error("[explicar] consumir_ia:", errCupo);
+    console.error("[explicar] gastar_explicacion:", errCupo);
     return NextResponse.json(
-      { error: "cupo", mensaje: `No se pudo apartar el cupo: ${errCupo.message}` },
+      { error: "cupo", mensaje: `No se pudo apartar tu explicación: ${errCupo.message}` },
       { status: 500 }
     );
   }
   const fila = Array.isArray(cupo) ? cupo[0] : cupo;
-  const restantes: number = fila?.restantes ?? -1;
+  const restantes: number = fila?.restantes ?? 0;
   const usoId: number | null = fila?.uso_id ?? null;
-  if (restantes === -1) {
+  const motivo: string = fila?.motivo ?? "sin_saldo";
+
+  if (motivo === "sin_saldo") {
+    // 402 y no 403: no es que no tenga permiso, es que se le acabó lo que
+    // compró. La pantalla abre el muro con eso.
     return NextResponse.json(
-      { error: "sin_cupo", mensaje: `Llegaste a ${TOPE_DIARIO} explicaciones hoy. Mañana se reinicia.` },
+      { error: "sin_saldo", mensaje: "Te quedaste sin explicaciones. Pide más por WhatsApp." },
+      { status: 402 }
+    );
+  }
+  if (motivo === "tope_diario") {
+    return NextResponse.json(
+      {
+        error: "tope_diario",
+        mensaje: `Llevas ${TOPE_DIARIO} explicaciones en 24 horas. Tu saldo sigue ahí; mañana continúas.`,
+      },
       { status: 429 }
+    );
+  }
+  if (motivo !== "ok" || usoId == null) {
+    console.error("[explicar] gastar_explicacion devolvió:", motivo);
+    return NextResponse.json(
+      { error: "cupo", mensaje: "No se pudo apartar tu explicación. Intenta de nuevo." },
+      { status: 500 }
     );
   }
 

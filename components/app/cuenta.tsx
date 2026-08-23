@@ -39,7 +39,8 @@ import { TOTAL_ELEMENTOS } from "@/lib/banco";
  * la misma regla del muro. El canje va a `/api/canjear`, que valida en la RPC.
  */
 
-type Estado = { auth: boolean; deep: boolean; email?: string } | null;
+/** `explicaciones` es null cuando nunca ha usado la IA: le tocan las de cortesía. */
+type Estado = { auth: boolean; deep: boolean; email?: string; explicaciones?: number | null } | null;
 
 function Seccion({
   glifo,
@@ -220,6 +221,33 @@ export function Cuenta({
           )}
         </div>
       </Seccion>
+
+      {yo.auth && (
+        <Seccion
+          glifo={<GlifoCuenta size={20} />}
+          titulo="Explicaciones con IA"
+          descripcion={
+            yo.explicaciones == null
+              ? "Cuando falles un reactivo puedes pedir que te lo expliquen de otra forma, y repreguntar. Las primeras van por nuestra cuenta."
+              : yo.explicaciones > 0
+                ? "Se gasta una cada vez que pides una explicación, y una más por cada repregunta."
+                : "Se te acabaron. Pide más por WhatsApp y te mandamos un código."
+          }
+        >
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+            <Badge tone={yo.explicaciones === 0 ? "activo" : "verificado"} dot>
+              {yo.explicaciones == null
+                ? "5 de cortesía"
+                : `${yo.explicaciones} ${yo.explicaciones === 1 ? "explicación" : "explicaciones"}`}
+            </Badge>
+            {yo.explicaciones === 0 && onMuro && (
+              <Button variant="secundaria" size="chico" onClick={onMuro}>
+                Pedir más
+              </Button>
+            )}
+          </div>
+        </Seccion>
+      )}
 
       {onAsistente && (
         <Seccion
