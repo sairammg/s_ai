@@ -52,3 +52,9 @@ create policy "perfil propio (insert)" on public.perfil_ia
 drop policy if exists "perfil propio (update)" on public.perfil_ia;
 create policy "perfil propio (update)" on public.perfil_ia
   for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- PostgREST —la API de Supabase— guarda en memoria qué tablas existen. Al
+-- crear una nueva suele enterarse solo, pero cuando no, la app responde
+-- «Could not find the table 'public.perfil_ia' in the schema cache» aunque la
+-- tabla esté ahí. Esto se lo dice de frente y quita esa duda.
+notify pgrst, 'reload schema';
