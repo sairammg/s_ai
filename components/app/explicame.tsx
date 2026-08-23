@@ -235,7 +235,7 @@ export function Explicame({
       )}
 
       {aviso && (
-        <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota)" }}>
+        <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
           {aviso}
         </p>
       )}

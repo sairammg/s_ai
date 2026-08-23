@@ -1,0 +1,261 @@
+"use client";
+
+import * as React from "react";
+
+/**
+ * Botón «vivo»: la etiqueta se va y vuelve a aparecer con una flecha.
+ *
+ * Es el efecto que Sairam trajo de otro proyecto suyo, portado a este sistema.
+ * Al activarse pasan tres cosas a la vez, en la misma curva y la misma
+ * duración, que es lo que hace que se lea como un solo gesto:
+ *
+ *   1. la etiqueta en reposo se desliza a la derecha y se apaga;
+ *   2. una copia de esa etiqueta entra desde la derecha, ahora con la flecha;
+ *   3. el punto que descansa a la izquierda crece hasta llenar el botón y se
+ *      vuelve el fondo, así que el color no aparece de la nada: ya estaba ahí.
+ *
+ * El original venía en Tailwind con la paleta de fábrica (`bg-background`,
+ * `w-32`, `translate-x-12`). Aquí eso no existe —`tailwind.config.ts` reemplaza
+ * la paleta, no la extiende—, así que está reescrito con los tokens
+ * `var(--sai-*)`, igual que los 40 componentes de `components/sai/`, que no se
+ * tocan: esto se compone encima, no los modifica.
+ *
+ * Por qué no hay ni un color escrito a mano: en nocturno `tinta` y `papel` se
+ * intercambian solos. El relleno pleno es el mismo recurso que ya usa
+ * `<Button variant="primaria">`, o sea tinta sobre papel, no una familia
+ * cromática: la regla 3 del CLAUDE.md deja el color para filos y trazos.
+ */
+
+/** Alto por tamaño. Los mismos tres que el botón del sistema. */
+const ALTOS = { grande: 52, medio: 44, chico: 38 } as const;
+
+/** Aire a los lados y ancho mínimo. El mínimo le da pista al deslizamiento:
+ *  sin él, una etiqueta de dos letras deja el efecto sin recorrido. */
+const AIRES = {
+  grande: { lados: 30, minimo: 128, fuente: 15.5 },
+  medio: { lados: 24, minimo: 116, fuente: 14.5 },
+  chico: { lados: 20, minimo: 104, fuente: 14 },
+} as const;
+
+type Tamano = keyof typeof ALTOS;
+
+export type BotonVivoProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** La etiqueta. Atajo de `children` cuando es texto plano; gana si vienen las dos. */
+  texto?: string;
+  /** grande 52 · medio 44 · chico 38, como en el sistema. */
+  tamano?: Tamano;
+};
+
+/**
+ * La hoja de estilos del efecto.
+ *
+ * Va en un `<style>` y no en línea porque `:hover`, `:focus-visible` y
+ * `:active` no se pueden escribir en el atributo `style` — es la misma salida
+ * que ya toman `chat.tsx` y `perfil-ia.tsx`.
+ *
+ * `--vivo` es el interruptor: vale 0 en reposo y 1 encendido, y todo lo demás
+ * se calcula a partir de él. Así las tres capas se describen una sola vez y
+ * los estados que las encienden se listan aparte; si el efecto se ajusta, se
+ * ajusta en un lugar y no en cuatro copias que se van despegando.
+ */
+const HOJA = `
+.sai-vivo {
+  --vivo: 0;
+  /* Lo que recorre la etiqueta. En el original eran 48px sobre un botón de
+     128 fijos; aquí el botón se ajusta al texto, así que el recorrido es un
+     valor propio y no una fracción del ancho. */
+  --vivo-desliz: 28px;
+  /* Dónde descansa el punto: dentro del aire de la izquierda, nunca encima de
+     la etiqueta. En el original caía al 20%/40% y se le montaba al texto. */
+  --vivo-punto: 8px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: inline-grid;
+  grid-template-columns: auto;
+  place-items: center;
+  border: 1px solid;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+  font-family: var(--sai-tipo-familia);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-cuerpo);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  border-color: color-mix(in srgb,
+    var(--sai-color-tinta) calc(var(--vivo) * 100%),
+    var(--sai-color-borde));
+  transition:
+    border-color var(--sai-tiempo-entrada) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+/* Las dos etiquetas comparten celda de rejilla, así que el botón mide lo que
+   mide la más ancha —la que trae flecha— y no cambia de tamaño al encenderse.
+   Esa es la razón de la rejilla: sin ella el texto se recortaría a media
+   transición o el botón daría un brinco de ancho. */
+.sai-vivo-capa {
+  grid-area: 1 / 1;
+  z-index: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    transform var(--sai-tiempo-entrada) var(--sai-curva),
+    opacity var(--sai-tiempo-entrada) var(--sai-curva);
+}
+
+.sai-vivo-reposo {
+  transform: translateX(calc(var(--vivo) * var(--vivo-desliz)));
+  opacity: calc(1 - var(--vivo));
+}
+
+.sai-vivo-entra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--sai-color-papel);
+  transform: translateX(calc((1 - var(--vivo)) * var(--vivo-desliz)));
+  opacity: var(--vivo);
+}
+
+/* El punto que se vuelve el fondo. Crece un poco de más para que sus esquinas
+   redondas salgan del recuadro y el relleno quede parejo; lo que sobra lo
+   recorta el «overflow» del botón. */
+.sai-vivo-fondo {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--sai-color-tinta);
+  left: calc((1 - var(--vivo)) * var(--vivo-punto));
+  top: calc((1 - var(--vivo)) * (50% - 4px));
+  width: calc(8px + var(--vivo) * (100% - 8px));
+  height: calc(8px + var(--vivo) * (100% - 8px));
+  border-radius: calc(999px + var(--vivo) * (var(--sai-radio-pildora) - 999px));
+  transform: scale(calc(1 + var(--vivo) * 0.7));
+  transition:
+    left var(--sai-tiempo-entrada) var(--sai-curva),
+    top var(--sai-tiempo-entrada) var(--sai-curva),
+    width var(--sai-tiempo-entrada) var(--sai-curva),
+    height var(--sai-tiempo-entrada) var(--sai-curva),
+    border-radius var(--sai-tiempo-entrada) var(--sai-curva),
+    transform var(--sai-tiempo-entrada) var(--sai-curva);
+}
+
+/**
+ * Qué enciende el efecto.
+ *
+ * En un celular no hay cursor: si esto colgara solo de «:hover», el alumno
+ * jamás vería ni la flecha ni el relleno. Por eso también lo prenden el foco
+ * de teclado y la presión del dedo, y el «:hover» queda detrás de una consulta
+ * de medio — sin ella, en táctil el estado se queda pegado después de tocar,
+ * porque el navegador finge un hover que nadie retira hasta el siguiente toque.
+ */
+.sai-vivo:focus-visible:not(:disabled),
+.sai-vivo:active:not(:disabled) { --vivo: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-vivo:hover:not(:disabled) { --vivo: 1; }
+}
+
+/* El anillo de foco es el único del sistema y ya lo pinta «global.css» sobre
+   cualquier «button»; aquí solo se quita el contorno del navegador para que no
+   se encimen dos. El anillo no lo recorta el «overflow»: se dibuja fuera. */
+.sai-vivo:focus-visible { outline: none; }
+
+.sai-vivo:active:not(:disabled) { transform: scale(.98); }
+
+.sai-vivo:disabled {
+  cursor: default;
+  background: var(--sai-color-relleno);
+  border-color: transparent;
+  color: var(--sai-color-apagado-claro);
+}
+.sai-vivo:disabled .sai-vivo-fondo { display: none; }
+
+/**
+ * Sin movimiento.
+ *
+ * Los tokens de tiempo ya se van a 0ms solos, pero eso deja los saltos: la
+ * etiqueta aparecería 28px a la derecha de golpe. Con el recorrido en cero las
+ * dos capas se relevan en su sitio y el botón se lee igual de bien; el punto
+ * pasa a relleno completo sin crecer. Cambia el estado, no hay movimiento.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .sai-vivo { --vivo-desliz: 0px; }
+  .sai-vivo,
+  .sai-vivo .sai-vivo-capa,
+  .sai-vivo .sai-vivo-fondo { transition: none; }
+  .sai-vivo:active:not(:disabled) { transform: none; }
+}
+`;
+
+/** La flecha, dibujada a mano: aquí no hay `lucide-react` ni hace falta. */
+function Flecha() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ flex: "0 0 auto" }}
+      aria-hidden="true"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+export function BotonVivo({
+  texto,
+  tamano = "grande",
+  type = "button",
+  className,
+  style,
+  children,
+  ...resto
+}: BotonVivoProps) {
+  const etiqueta = texto ?? children;
+  const aire = AIRES[tamano];
+
+  return (
+    <button
+      type={type}
+      className={className ? `sai-vivo ${className}` : "sai-vivo"}
+      style={{
+        height: ALTOS[tamano],
+        minWidth: aire.minimo,
+        padding: `0 ${aire.lados}px`,
+        fontSize: aire.fuente,
+        ...style,
+      }}
+      {...resto}
+    >
+      <style>{HOJA}</style>
+
+      <span className="sai-vivo-fondo" aria-hidden="true" />
+
+      {/* La etiqueta de verdad: es la que le da nombre al botón. */}
+      <span className="sai-vivo-capa sai-vivo-reposo">{etiqueta}</span>
+
+      {/* La copia que entra. Va oculta al lector de pantalla: si no, el botón
+          se anunciaría con el nombre repetido dos veces. */}
+      <span className="sai-vivo-capa sai-vivo-entra" aria-hidden="true">
+        {etiqueta}
+        <Flecha />
+      </span>
+    </button>
+  );
+}
+
+export default BotonVivo;

@@ -317,7 +317,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           </div>
         )}
         {aviso && (
-          <p style={{ margin: "18px 0 0", fontSize: 13, color: "var(--sai-color-terracota)" }}>{aviso}</p>
+          <p style={{ margin: "18px 0 0", fontSize: 13, color: "var(--sai-color-terracota-900)" }}>{aviso}</p>
         )}
         <div ref={fin} />
       </div>

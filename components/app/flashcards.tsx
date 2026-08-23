@@ -19,8 +19,10 @@ import { PARCIALES } from "@/lib/temario";
  * Del original se conservan el corte del plan gratis (5 tarjetas por mazo), la
  * marca de tema asesino y el bloque de «trampa de redacción», que es lo que
  * distingue este banco: avisa cuándo el propio banco de la facultad se
- * contradice. El volteo ya no es una animación 3D con transformaciones a mano;
- * es mostrar el reverso.
+ * contradice.
+ *
+ * El movimiento va en CSS puro —aquí no hay framer-motion— con la curva y las
+ * duraciones del sistema, y se apaga entero con `prefers-reduced-motion`.
  */
 
 type Tarjeta = {
@@ -35,6 +37,74 @@ type Tarjeta = {
 
 type Estado = "cargando" | "listo" | "vacio";
 
+/**
+ * Movimiento de la pantalla. Va en una etiqueta <style> en línea, igual que en
+ * `chat.tsx`, para que viva junto al componente que lo usa.
+ *
+ * El volteo es una rotación real en Y: la perspectiva se declara dentro del
+ * propio `transform` (no en un ancestro) porque entre la escena y la tarjeta hay
+ * un elemento que se anima al entrar, y `perspective` como propiedad solo llega
+ * a los hijos directos.
+ *
+ * Las dos caras se apilan en la misma celda de rejilla, así que la tarjeta mide
+ * lo mismo volteada que sin voltear: nada se mueve de lugar a media rotación y
+ * el botón de «Voltear» no se le escapa al alumno.
+ */
+const CSS_MOVIMIENTO = `
+  @keyframes sai-fc-entra-adelante { from { opacity: 0; transform: translate3d(16px,0,0) } to { opacity: 1; transform: none } }
+  @keyframes sai-fc-entra-atras    { from { opacity: 0; transform: translate3d(-16px,0,0) } to { opacity: 1; transform: none } }
+  @keyframes sai-fc-revela         { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+  @keyframes sai-fc-fila           { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+
+  .sai-fc-entrada[data-direccion="adelante"] { animation: sai-fc-entra-adelante .28s cubic-bezier(.22,1,.36,1) both }
+  .sai-fc-entrada[data-direccion="atras"]    { animation: sai-fc-entra-atras .28s cubic-bezier(.22,1,.36,1) both }
+
+  .sai-fc-giro {
+    display: grid;
+    transform-style: preserve-3d;
+    transform: perspective(1400px) rotateY(0deg);
+    transition: transform .34s cubic-bezier(.22,1,.36,1);
+  }
+  .sai-fc-giro[data-volteada="si"] { transform: perspective(1400px) rotateY(180deg) }
+
+  .sai-fc-cara {
+    grid-area: 1 / 1;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .sai-fc-cara-reverso { transform: rotateY(180deg) }
+
+  /* La explicación asienta un instante después de que la cara ya dio la vuelta. */
+  .sai-fc-giro[data-volteada="si"] .sai-fc-revela { animation: sai-fc-revela .22s cubic-bezier(.22,1,.36,1) .17s both }
+
+  /* La barra de avance ya no salta de tramo: recorre. */
+  .sai-fc-progreso [role="progressbar"] > div { transition: width .3s cubic-bezier(.22,1,.36,1) }
+
+  /* Filas del índice: entran escalonadas y responden al dedo con un filo. */
+  .sai-fc-fila-mazo {
+    animation: sai-fc-fila .26s cubic-bezier(.22,1,.36,1) both;
+    animation-delay: calc(var(--sai-fc-k, 0) * 24ms);
+    transition: background .2s cubic-bezier(.22,1,.36,1), box-shadow .2s cubic-bezier(.22,1,.36,1), transform .2s cubic-bezier(.22,1,.36,1);
+  }
+  .sai-fc-fila-mazo:hover {
+    background: var(--sai-color-superficie-alta);
+    box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+  }
+  .sai-fc-fila-mazo:active { transform: scale(.995) }
+  .sai-fc-fila-mazo:focus-visible { outline: 2px solid var(--sai-color-azul-600); outline-offset: 2px }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sai-fc-entrada[data-direccion="adelante"],
+    .sai-fc-entrada[data-direccion="atras"],
+    .sai-fc-giro[data-volteada="si"] .sai-fc-revela,
+    .sai-fc-fila-mazo { animation: none !important }
+    .sai-fc-giro,
+    .sai-fc-progreso [role="progressbar"] > div,
+    .sai-fc-fila-mazo { transition: none !important }
+    .sai-fc-fila-mazo:active { transform: none !important }
+  }
+`;
+
 export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   const [estado, setEstado] = React.useState<Estado>("cargando");
   const [banco, setBanco] = React.useState<Tarjeta[]>([]);
@@ -42,6 +112,8 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   const [tema, setTema] = React.useState<string | null>(null);
   const [i, setI] = React.useState(0);
   const [volteada, setVolteada] = React.useState(false);
+  // De qué lado entra la siguiente tarjeta: 1 avanza, -1 regresa.
+  const [direccion, setDireccion] = React.useState<1 | -1>(1);
 
   React.useEffect(() => {
     let vivo = true;
@@ -75,6 +147,19 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
     setTema(t);
     setI(0);
     setVolteada(false);
+    setDireccion(1);
+  }
+
+  function avanzar() {
+    setDireccion(1);
+    setI(i + 1);
+    setVolteada(false);
+  }
+
+  function retroceder() {
+    setDireccion(-1);
+    setI(i - 1);
+    setVolteada(false);
   }
 
   if (estado === "cargando") {
@@ -102,6 +187,8 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
     return (
       <>
+        <style>{CSS_MOVIMIENTO}</style>
+
         <header style={{ marginBottom: 24 }}>
           <div className="sai-eyebrow">active recall</div>
           <h1
@@ -128,11 +215,15 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
               <sup>{PARCIALES[Number(p[0]) as 1 | 2 | 3]?.ordinal ?? ""}</sup> parcial
             </div>
             <div style={{ display: "grid", gap: 2 }}>
-              {Object.entries(porParcial[p]).map(([t, n]) => (
+              {Object.entries(porParcial[p]).map(([t, n], k) => (
                 <button
                   key={t}
+                  className="sai-fc-fila-mazo"
                   onClick={() => abrir(t)}
+                  // El escalonado se topa a la octava fila: un mazo largo no
+                  // puede hacer esperar medio segundo a quien ya sabe qué toca.
                   style={{
+                    ["--sai-fc-k" as string]: Math.min(k, 8),
                     border: 0,
                     textAlign: "left",
                     background: "var(--sai-color-relleno)",
@@ -178,8 +269,16 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
     );
   }
 
+  const pregunta = (
+    <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
+      {carta.q}
+    </p>
+  );
+
   return (
     <>
+      <style>{CSS_MOVIMIENTO}</style>
+
       <header style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
           <Badge tone={carta.killer ? "revision" : "activo"} dot>
@@ -189,52 +288,78 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
             {i + 1} de {mazo.length}
           </span>
         </div>
-        <ProgressBar value={((i + 1) / mazo.length) * 100} height={3} />
+        <div className="sai-fc-progreso">
+          <ProgressBar value={((i + 1) / mazo.length) * 100} height={3} />
+        </div>
       </header>
 
-      <Card level={0} padding={32} style={{ marginBottom: 18, minHeight: 190 }}>
-        <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
-          {carta.q}
-        </p>
-
-        {volteada && (
-          <>
-            <p style={{ margin: "22px 0 0", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
-              {carta.a}
-            </p>
-            <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.62, color: "var(--sai-color-apagado)" }}>
-              {carta.exp}
-            </p>
-            {carta.trampa && (
-              <p
-                style={{
-                  margin: "16px 0 0",
-                  padding: "14px 16px",
-                  borderRadius: "var(--sai-radio-fila)",
-                  background: "var(--sai-color-terracota-fondo)",
-                  fontSize: 13.5,
-                  lineHeight: 1.6,
-                  color: "var(--sai-color-terracota-tinta)",
-                }}
+      {/*
+        La región viva queda fuera de la tarjeta y no se desmonta: el lector de
+        pantalla necesita que exista antes del cambio para poder anunciarlo.
+        Así, al voltear se lee la respuesta y al avanzar se lee la pregunta.
+      */}
+      <div aria-live="polite" style={{ marginBottom: 18 }}>
+        <div key={i} className="sai-fc-entrada" data-direccion={direccion > 0 ? "adelante" : "atras"}>
+          <div className="sai-fc-giro" data-volteada={volteada ? "si" : "no"} style={{ minHeight: 190 }}>
+            {/* Anverso: la pregunta sola, centrada. */}
+            <div className="sai-fc-cara" aria-hidden={volteada}>
+              <Card
+                level={0}
+                padding={32}
+                style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}
               >
-                <b style={{ fontWeight: 500 }}>Trampa de redacción. </b>
-                {carta.trampa}
-              </p>
-            )}
-          </>
-        )}
-      </Card>
+                {pregunta}
+              </Card>
+            </div>
 
+            {/* Reverso: la pregunta se queda a la vista para poder contrastarla. */}
+            <div className="sai-fc-cara sai-fc-cara-reverso" aria-hidden={!volteada}>
+              <Card level={0} padding={32} style={{ height: "100%" }}>
+                {pregunta}
+                <div className="sai-fc-revela">
+                  <p style={{ margin: "22px 0 0", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+                    {carta.a}
+                  </p>
+                  <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.62, color: "var(--sai-color-apagado)" }}>
+                    {carta.exp}
+                  </p>
+                  {carta.trampa && (
+                    <p
+                      style={{
+                        margin: "16px 0 0",
+                        padding: "14px 16px",
+                        borderRadius: "var(--sai-radio-fila)",
+                        background: "var(--sai-color-terracota-fondo)",
+                        fontSize: 13.5,
+                        lineHeight: 1.6,
+                        color: "var(--sai-color-terracota-tinta)",
+                      }}
+                    >
+                      <b style={{ fontWeight: 500 }}>Trampa de redacción. </b>
+                      {carta.trampa}
+                    </p>
+                  )}
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/*
+        El botón principal ocupa siempre la misma ranura: React reaprovecha el
+        mismo <button> y el foco del teclado no se cae al voltear ni al avanzar.
+      */}
       <div style={{ display: "flex", gap: 12 }}>
         {volteada ? (
-          <Button onClick={() => { setI(i + 1); setVolteada(false); }}>
+          <Button onClick={avanzar}>
             {i >= mazo.length - 1 ? "Terminar" : "Siguiente tarjeta"}
           </Button>
         ) : (
           <Button onClick={() => setVolteada(true)}>Voltear</Button>
         )}
         {i > 0 && !volteada && (
-          <Button variant="secundaria" onClick={() => { setI(i - 1); setVolteada(false); }}>
+          <Button variant="secundaria" onClick={retroceder}>
             Anterior
           </Button>
         )}

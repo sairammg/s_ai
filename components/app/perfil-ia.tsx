@@ -57,8 +57,8 @@ function Opcion({
         display: "block", width: "100%", textAlign: "left", cursor: "pointer",
         padding: "13px 15px", marginBottom: 8, borderRadius: 12,
         background: "var(--sai-color-papel)",
-        border: `1px solid ${activa ? "var(--sai-color-azul)" : "var(--sai-color-filo)"}`,
-        boxShadow: activa ? "inset 0 0 0 1px var(--sai-color-azul)" : "none",
+        border: `1px solid ${activa ? "var(--sai-color-azul-600)" : "var(--sai-color-filo)"}`,
+        boxShadow: activa ? "inset 0 0 0 1px var(--sai-color-azul-600)" : "none",
         transition: "border-color .16s ease, box-shadow .16s ease",
       }}
     >
@@ -248,7 +248,7 @@ export function ConfigurarAsistente({
                 onChange={(e) => setNotas(e.currentTarget.value)}
               />
               {aviso && (
-                <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota)" }}>
+                <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
                   {aviso}
                 </p>
               )}
