@@ -27,7 +27,7 @@ import {
   racha,
   recordatorioICS,
 } from "@/lib/agenda";
-import { TOTAL_ELEMENTOS } from "@/lib/banco";
+import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
 
 /**
  * Cuenta y ajustes: quién está adentro, cómo se ve la app, qué plan tiene y
@@ -323,7 +323,7 @@ export function Cuenta({
         titulo="Plan"
         descripcion={
           yo.deep
-            ? `Banco completo: ${TOTAL_ELEMENTOS} elementos.`
+            ? `Tienes las ${PREGUNTAS} preguntas y los ${masDe(CASOS_CLINICOS)} casos clínicos.`
             : "Probadita: unos reactivos por tema y cinco por ronda."
         }
       >

@@ -47,8 +47,16 @@ vuelve la de antes. Por eso `public/app.html` sigue en el repo.
 ### 1. El muro de pago vive en el servidor
 
 `data/contenido.json` está **fuera de `/public`** a propósito. Contiene 864
-elementos; un usuario free solo recibe 123. El total se le promete al alumno
-en tres pantallas: vive en `lib/banco.ts`, no escrito a mano en cada una. Nunca:
+elementos; un usuario free solo recibe 123.
+
+Al alumno **no se le habla de «elementos»**: eso es el idioma de la base de
+datos y no le dice si le alcanza para el parcial. Se le habla de casos
+clínicos, preguntas y flashcards. Los números viven en `lib/banco.ts` —no
+escritos a mano en cada pantalla, que ya nos costó tener cuatro mintiendo— y
+se recalculan con `node scripts/contar-banco.mjs` **cada vez que se edita el
+banco**: son una promesa a quien paga.
+
+Nunca:
 
 - muevas ese archivo a `/public`
 - lo importes desde un componente cliente

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button, Icon, LevelSymbol, Modal } from "@/components/sai";
 import { GlifoFlashcards, GlifoTemario } from "@/components/app/glifos";
-import { TOTAL_ELEMENTOS } from "@/lib/banco";
+import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
 
 /**
  * Cómo se usa la app, en una pantalla.
@@ -137,8 +137,8 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
 
         <p style={{ margin: "18px 0 0", fontSize: 13 }}>
           Con el plan gratis recibes unos reactivos por tema y cinco por ronda.
-          El banco completo son {TOTAL_ELEMENTOS} elementos y se desbloquea con un código,
-          desde <b style={{ fontWeight: 500 }}>Cuenta</b>.
+          El banco completo son {PREGUNTAS} preguntas y {masDe(CASOS_CLINICOS)} casos
+          clínicos, y se desbloquea con un código desde <b style={{ fontWeight: 500 }}>Cuenta</b>.
         </p>
       </Modal>
       </div>

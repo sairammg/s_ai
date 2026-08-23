@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Badge, Button, FeedbackState, Modal, TextField } from "@/components/sai";
-import { TOTAL_ELEMENTOS } from "@/lib/banco";
+import { CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, masDe } from "@/lib/banco";
 
 /**
  * El muro: aparece cuando la ronda se recortó por ser plan gratis.
@@ -89,8 +89,12 @@ export function Muro({
         }
       >
         <p style={{ margin: 0 }}>
-          {TOTAL_ELEMENTOS} elementos, desglose por concepto, plan ordenado por lo que más pesa
-          en el examen y flashcards con la trampa de cada tema.
+          {masDe(CASOS_CLINICOS)} casos clínicos con viñeta de paciente, {PREGUNTAS} preguntas
+          en formato de examen y {FLASHCARDS} flashcards con la trampa de cada tema.
+        </p>
+        <p style={{ margin: "10px 0 0" }}>
+          Con desglose por concepto y un plan ordenado por lo que más pesa en el
+          parcial, no por el orden del temario.
         </p>
 
         <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12, margin: "18px 0" }}>
