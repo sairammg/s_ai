@@ -12,6 +12,7 @@ import { Farmadle } from "@/components/app/farmadle";
 import { Muro } from "@/components/app/muro";
 import { Panel } from "@/components/app/panel";
 import { Repaso } from "@/components/app/repaso";
+import { Contrarreloj } from "@/components/app/contrarreloj";
 import { Chat } from "@/components/app/chat";
 import { Guia, guiaPendiente } from "@/components/app/guia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
@@ -33,11 +34,16 @@ import type { Materia } from "@/lib/temario";
 const MODOS = ["Escribir", "Opción múltiple", "Farmadle"] as const;
 type Modo = (typeof MODOS)[number];
 
+/** Los que cruzan todo el temario. Van sin tema porque no son de un tema. */
+const JUEGOS = ["Repaso", "Contrarreloj"] as const;
+type Juego = (typeof JUEGOS)[number];
+
 export function Aplicacion() {
   const [zona, setZona] = React.useState<Zona>("Temario");
   const [materia, setMateria] = React.useState<Materia>("teoria");
   const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
   const [modo, setModo] = React.useState<Modo>("Escribir");
+  const [juego, setJuego] = React.useState<Juego>("Repaso");
   const [muro, setMuro] = React.useState(false);
   const [guia, setGuia] = React.useState(false);
   /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
@@ -121,14 +127,33 @@ export function Aplicacion() {
   } else if (zona === "Práctica") {
     if (!destino) {
       // Entrar a Práctica sin tema era un callejón sin salida: un cartel que
-      // mandaba de vuelta al temario. Ahora es el repaso, que es la pantalla
-      // que de verdad conviene a tres semanas del parcial.
+      // mandaba de vuelta al temario. Ahora son los dos modos que cruzan el
+      // temario entero — el repaso para entender, el contrarreloj para
+      // recuperar rápido, que es otra habilidad y también la miden.
       cuerpo = (
-        <Repaso
-          materia={materia}
-          onTemario={() => irA("Temario")}
-          onMuro={abrirMuro}
-        />
+        <>
+          <div style={{ marginBottom: 20 }}>
+            <Tabs
+              items={JUEGOS as unknown as string[]}
+              value={juego}
+              onChange={(j: string) => setJuego(j as Juego)}
+              variant="pildora"
+            />
+          </div>
+          {juego === "Repaso" ? (
+            <Repaso
+              materia={materia}
+              onTemario={() => irA("Temario")}
+              onMuro={abrirMuro}
+            />
+          ) : (
+            <Contrarreloj
+              materia={materia}
+              onSalir={() => irA("Temario")}
+              onMuro={abrirMuro}
+            />
+          )}
+        </>
       );
     } else if (destino.materia === "lab") {
       // Lab es cálculo: siempre casos con incisos, no hay modo de escribir.

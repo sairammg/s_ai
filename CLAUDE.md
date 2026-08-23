@@ -148,6 +148,7 @@ marco.tsx        encabezado, columna lateral, pie y barra móvil
 temario.tsx      índice de temas con dominio
 practica.tsx     s-doctor: escribir el fármaco
 casos.tsx        opción múltiple, para CASOS y CASOS_TEORIA
+contrarreloj.tsx 90 segundos, opción múltiple, mazo ponderado
 progreso.tsx     dominio ponderado + mapa de estudio con IA
 chat.tsx         el tutor conversacional, con el revelado palabra por palabra
 flashcards.tsx   mazos y repaso
