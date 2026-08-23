@@ -86,6 +86,8 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [restantes, setRestantes] = React.useState<number | null>(null);
   const fin = React.useRef<HTMLDivElement>(null);
+  /** Vivo mientras la respuesta llega, para poder cortarla. */
+  const corte = React.useRef<AbortController | null>(null);
   const campo = React.useRef<HTMLTextAreaElement>(null);
 
   /** La conversación es una sola por sesión de pantalla; así se guarda entera. */
@@ -101,6 +103,17 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
     fin.current?.scrollIntoView({ block: "end", behavior: "instant" as ScrollBehavior });
   }, [turnos]);
 
+  /**
+   * Corta la respuesta a media escritura.
+   *
+   * Lo que ya llegó se queda: son tokens que se pagaron y, casi siempre, lo
+   * que el alumno necesitaba —se detiene porque ya entendió, no porque quiera
+   * deshacer—. El servidor guarda lo que alcanzó a mandar por su cuenta.
+   */
+  function detener() {
+    corte.current?.abort();
+  }
+
   async function mandar() {
     const q = borrador.trim();
     if (!q || escribiendo) return;
@@ -111,11 +124,16 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
     setAviso(null);
     setEscribiendo(true);
 
+    const ctrl = new AbortController();
+    corte.current = ctrl;
+
+    let acumulado = "";
     try {
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ turnos: conmigo, hilo: hilo.current }),
+        signal: ctrl.signal,
       });
 
       if (!r.ok || !r.body) {
@@ -133,7 +151,6 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
 
       const lector = r.body.getReader();
       const dec = new TextDecoder();
-      let acumulado = "";
       for (;;) {
         const { done, value } = await lector.read();
         if (done) break;
@@ -144,10 +161,17 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         setAviso("La IA no alcanzó a responder. No se te cobró.");
         setTurnos(conmigo);
       }
-    } catch {
-      setAviso("Se cortó la conexión.");
-      setTurnos(conmigo);
+    } catch (e) {
+      // Detenerla a propósito no es un fallo: se conserva lo que ya llegó y no
+      // se dice nada. Solo el corte de verdad merece aviso.
+      if ((e as Error)?.name === "AbortError") {
+        if (!acumulado.trim()) setTurnos(conmigo);
+      } else {
+        setAviso("Se cortó la conexión.");
+        setTurnos(conmigo);
+      }
     } finally {
+      corte.current = null;
       setEscribiendo(false);
       campo.current?.focus();
     }
@@ -276,25 +300,38 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
               color: "var(--sai-color-tinta)", maxHeight: 132,
             }}
           />
+          {/* Un solo botón que cambia de oficio, como en la referencia: la
+              flecha manda, el cuadro detiene. Dos botones obligarían a apuntar
+              a otro lado justo cuando lo que se quiere es parar ya. */}
           <button
             type="button"
-            onClick={() => void mandar()}
-            disabled={!borrador.trim() || escribiendo}
-            aria-label="Preguntar"
+            onClick={() => (escribiendo ? detener() : void mandar())}
+            disabled={!escribiendo && !borrador.trim()}
+            aria-label={escribiendo ? "Detener" : "Preguntar"}
             style={{
               flex: "0 0 auto", width: 38, height: 38, borderRadius: 999, border: "none",
-              cursor: borrador.trim() && !escribiendo ? "pointer" : "default",
+              cursor: escribiendo || borrador.trim() ? "pointer" : "default",
               background: "var(--sai-color-tinta)",
-              opacity: borrador.trim() && !escribiendo ? 1 : 0.28,
-              transition: "opacity .2s ease, transform .2s ease",
+              opacity: escribiendo || borrador.trim() ? 1 : 0.28,
+              transition: "opacity .2s ease",
               display: "grid", placeItems: "center",
             }}
           >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
-                 stroke="var(--sai-color-papel)" strokeWidth="2"
-                 strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 19V5M5 12l7-7 7 7" />
-            </svg>
+            {escribiendo ? (
+              <span
+                style={{
+                  width: 11, height: 11, borderRadius: 3,
+                  background: "var(--sai-color-papel)",
+                  animation: "sai-palabra .18s ease both",
+                }}
+              />
+            ) : (
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                   stroke="var(--sai-color-papel)" strokeWidth="2"
+                   strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+            )}
           </button>
         </div>
         <p style={{ margin: "8px 2px 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
