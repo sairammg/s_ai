@@ -26,10 +26,38 @@ import { Button, Card, Skeleton } from "@/components/sai";
  * lo único que la IA usa en 150 palabras, y cada regla de más es otra forma
  * de que el texto salga raro.
  */
-function conNegritas(parrafo: string): React.ReactNode[] {
-  return parrafo.split(/\*\*(.+?)\*\*/gs).map((trozo, i) =>
+function conNegritas(linea: string, clave: string): React.ReactNode[] {
+  return linea.split(/\*\*(.+?)\*\*/gs).map((trozo, i) =>
     // Los índices impares son lo que venía entre asteriscos.
-    i % 2 ? <strong key={i} style={{ fontWeight: 500 }}>{trozo}</strong> : trozo
+    i % 2 ? <strong key={`${clave}-${i}`} style={{ fontWeight: 500 }}>{trozo}</strong> : trozo
+  );
+}
+
+/**
+ * Un párrafo, respetando los saltos de línea sencillos.
+ *
+ * El texto se parte en párrafos por línea en blanco, pero adentro los saltos
+ * también significan algo: una regla de tres son dos renglones, y aplastarlos
+ * en uno la vuelve la multiplicación que se quería evitar.
+ */
+function Parrafo({ texto, indice }: { texto: string; indice: number }) {
+  const lineas = texto.split("\n");
+  return (
+    <p
+      style={{
+        margin: indice ? "10px 0 0" : 0,
+        fontSize: 14,
+        lineHeight: 1.62,
+        color: "var(--sai-color-tinta)",
+      }}
+    >
+      {lineas.map((l, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && <br />}
+          {conNegritas(l, `${indice}-${i}`)}
+        </React.Fragment>
+      ))}
+    </p>
   );
 }
 
@@ -114,17 +142,7 @@ export function Explicame({
     <Card level={0} padding={20} style={{ marginBottom: 18 }}>
       <div className="sai-eyebrow" style={{ marginBottom: 12 }}>otra forma de verlo</div>
       {texto.split(/\n{2,}/).map((p, i) => (
-        <p
-          key={i}
-          style={{
-            margin: i ? "10px 0 0" : 0,
-            fontSize: 14,
-            lineHeight: 1.62,
-            color: "var(--sai-color-tinta)",
-          }}
-        >
-          {conNegritas(p)}
-        </p>
+        <Parrafo key={i} texto={p} indice={i} />
       ))}
       <p style={{ margin: "14px 0 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
