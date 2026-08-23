@@ -45,3 +45,28 @@
   background: color-mix(in srgb, var(--sai-color-tinta) 12%, transparent) !important;
   color: var(--sai-color-tinta) !important;
 }
+
+/**
+ * Los rótulos de sección (MATERIAS, PARCIAL, HOY, 1ER PARCIAL…).
+ *
+ * El sistema los pide en Suisse Intl Medium: a 11px, en mayúsculas y con
+ * mucho espaciado, ese corte se ve macizo y compite con el título que rotula
+ * en vez de anunciarlo. Sairam pidió light y otra familia.
+ *
+ * Van en la del sistema —SF Pro en Mac y iPhone, Segoe en Windows— porque
+ * tiene ajuste óptico: cierra sola al achicar, que es justo lo que un rótulo
+ * de 11px necesita y lo que Suisse Intl no hace (lo dice su propio comentario
+ * en `sai/tipo.css`). Suisse Intl se queda en todo lo demás.
+ *
+ * El color sube de `apagado-claro` a `apagado`: el peso 300 en mayúsculas
+ * chicas pierde mucho, y dejarlo en el gris más claro lo volvía ilegible en
+ * pantalla brillante. Menos peso pide más contraste, no menos.
+ *
+ * Para volver al sistema puro, borra este bloque.
+ */
+.sai-eyebrow {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-weight: var(--sai-tipo-peso-dato);   /* 300 */
+  letter-spacing: .1em;                     /* el .16em original apretaba menos y pesaba más */
+  color: var(--sai-color-apagado);
+}
