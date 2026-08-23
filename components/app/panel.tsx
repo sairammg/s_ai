@@ -23,6 +23,9 @@ import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
  * sin practicar si no ha empezado.
  */
 
+/** Cuántos temas se listan. Más que esto deja de ser una decisión y es un índice. */
+const VISIBLES = 4;
+
 function Modulo({
   titulo,
   children,
@@ -43,6 +46,84 @@ function Modulo({
   );
 }
 
+/**
+ * Un tema en la lista de prioridad.
+ *
+ * La barra no es adorno: mide la prioridad de ESE tema contra la del más
+ * urgente, así que se ve de un vistazo si el segundo lugar está pegado al
+ * primero o si hay uno solo que arde. Un número suelto —«prioridad 2.4»— no
+ * dice eso.
+ */
+function Fila({
+  puesto, topico, prioridad, maxima, pct, asesino, intentos, onIr,
+}: {
+  puesto: number;
+  topico: Topico;
+  prioridad: number;
+  maxima: number;
+  pct: number | null;
+  asesino: boolean;
+  intentos: number;
+  onIr: () => void;
+}) {
+  const ancho = maxima > 0 ? Math.max(4, Math.round((prioridad / maxima) * 100)) : 0;
+  return (
+    <button
+      type="button"
+      onClick={onIr}
+      className="sai-prioridad-fila"
+      style={{
+        display: "block", width: "100%", textAlign: "left", cursor: "pointer",
+        background: "none", border: "none", padding: "10px 0",
+        borderTop: puesto === 1 ? "none" : "1px solid var(--sai-color-filo-fila)",
+      }}
+    >
+      <span style={{ display: "flex", alignItems: "baseline", gap: 7 }}>
+        <span
+          style={{
+            fontSize: 11, fontVariantNumeric: "tabular-nums",
+            color: "var(--sai-color-apagado-claro)", minWidth: 12,
+          }}
+        >
+          {puesto}
+        </span>
+        <span style={{ flex: 1, fontSize: 13.5, lineHeight: 1.35, color: "var(--sai-color-tinta)" }}>
+          {topico.titulo}
+        </span>
+      </span>
+
+      {/* La barra de prioridad, en trazo y no en relleno pleno. */}
+      <span
+        aria-hidden
+        style={{
+          display: "block", height: 3, marginTop: 8, marginLeft: 19,
+          borderRadius: 999, background: "var(--sai-color-relleno)",
+        }}
+      >
+        <span
+          style={{
+            display: "block", height: "100%", width: `${ancho}%`, borderRadius: 999,
+            background: asesino ? "var(--sai-color-terracota-600)" : "var(--sai-color-azul-600)",
+            transition: "width .4s cubic-bezier(.22,1,.36,1)",
+          }}
+        />
+      </span>
+
+      <span
+        style={{
+          display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6, marginLeft: 19,
+          fontSize: 11, color: "var(--sai-color-apagado)",
+        }}
+      >
+        {pct == null
+          ? <span>sin practicar</span>
+          : <span>dominio {pct}% · {intentos} {intentos === 1 ? "intento" : "intentos"}</span>}
+        {asesino && <span style={{ color: "var(--sai-color-terracota-900)" }}>asesino ×1.6</span>}
+      </span>
+    </button>
+  );
+}
+
 export function Panel({
   materia,
   onPracticar,
@@ -55,6 +136,22 @@ export function Panel({
   const [actividad, setActividad] = React.useState<Actividad>({});
   const [meta, setMeta] = React.useState(10);
   const [sugerido, setSugerido] = React.useState<Topico | null>(null);
+  // Qué temas son asesinos lo dice el servidor, sobre el banco completo: el
+  // navegador solo ve lo que el muro le dejó ver, y contarlos ahí haría que un
+  // alumno gratis viera una prioridad distinta a la real.
+  const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
+  const [prioridades, setPrioridades] = React.useState<
+    { topico: Topico; prioridad: number; pct: number | null; asesino: boolean; intentos: number }[]
+  >([]);
+
+  React.useEffect(() => {
+    let vivo = true;
+    fetch("/api/contenido")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (vivo && d) setAsesinos(new Set<string>(d.asesinos ?? [])); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, []);
 
   React.useEffect(() => {
     const refrescar = () => {
@@ -66,17 +163,38 @@ export function Panel({
     return () => window.removeEventListener(AVISO_PROGRESO, refrescar);
   }, []);
 
-  // Qué toca ahora: lo más flojo primero; si no ha practicado, el primer tema.
+  /**
+   * El orden de ataque, y por qué.
+   *
+   * `prioridad = (1 − dominio) × (asesino ? 1.6 : 1)`. No es una fórmula nueva:
+   * es exactamente la ponderación que el resto de la app ya usa para el
+   * dominio, aplicada a decidir qué abrir. Un tema sin practicar cuenta como
+   * dominio 0 —máxima necesidad— porque no saber si lo sabes es la misma
+   * urgencia que no saberlo, y se marca aparte para no inventarle un
+   * porcentaje que nadie midió.
+   */
   React.useEffect(() => {
     const progreso = leerProgreso();
-    const { filas } = calcularDominio(progreso, new Set<string>());
     const topicos = TEMARIO[materia].topicos;
-    const flojo = filas
-      .map((f) => topicos.find((t) => t.temas.includes(f.tema)))
-      .find(Boolean);
-    const sinPracticar = topicos.find((t) => t.temas.every((x) => !progreso[x]));
-    setSugerido(flojo ?? sinPracticar ?? topicos[0] ?? null);
-  }, [materia, actividad]);
+
+    const filas = topicos.map((topico) => {
+      let intentos = 0;
+      let aciertos = 0;
+      let asesino = false;
+      for (const t of topico.temas) {
+        const d = progreso[t];
+        if (d) { intentos += d.intentos; aciertos += d.aciertos; }
+        if (asesinos.has(t)) asesino = true;
+      }
+      const pct = intentos ? Math.round((aciertos / intentos) * 100) : null;
+      const dominio = pct == null ? 0 : pct / 100;
+      return { topico, prioridad: (1 - dominio) * (asesino ? 1.6 : 1), pct, asesino, intentos };
+    });
+
+    filas.sort((a, b) => b.prioridad - a.prioridad);
+    setPrioridades(filas);
+    setSugerido(filas[0]?.topico ?? null);
+  }, [materia, actividad, asesinos]);
 
   const dias = diasParaParcial();
   const hoy = actividad[claveDia()] ?? { intentos: 0, aciertos: 0 };
@@ -118,17 +236,31 @@ export function Panel({
         </p>
       </Modulo>
 
-      {sugerido && (
-        <Modulo titulo="qué sigue">
-          <p style={{ margin: "0 0 4px", fontSize: 14, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
-            {sugerido.titulo}
+      {prioridades.length > 0 && (
+        <Modulo titulo="orden de ataque">
+          {prioridades.slice(0, VISIBLES).map((f, i) => (
+            <Fila
+              key={f.topico.titulo}
+              puesto={i + 1}
+              topico={f.topico}
+              prioridad={f.prioridad}
+              maxima={prioridades[0].prioridad}
+              pct={f.pct}
+              asesino={f.asesino}
+              intentos={f.intentos}
+              onIr={() => onPracticar(f.topico)}
+            />
+          ))}
+          {sugerido && (
+            <div style={{ marginTop: 14 }}>
+              <Button size="chico" onClick={() => onPracticar(sugerido)}>
+                Practicar el primero
+              </Button>
+            </div>
+          )}
+          <p style={{ margin: "10px 0 0", fontSize: 11, lineHeight: 1.5, color: "var(--sai-color-apagado-claro)" }}>
+            Ordenado por lo que te falta, con los temas asesinos pesando ×1.6.
           </p>
-          <p style={{ margin: "0 0 12px", fontSize: 12, color: "var(--sai-color-apagado)" }}>
-            {sugerido.sub}
-          </p>
-          <Button size="chico" onClick={() => onPracticar(sugerido)}>
-            Practicar este
-          </Button>
         </Modulo>
       )}
 
