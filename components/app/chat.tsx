@@ -21,47 +21,87 @@ type Turno = { rol: "alumno" | "tutor"; texto: string };
 /** Cuántas palabras del final llevan el degradado de gris a tinta. */
 const ESTELA = 3;
 
+/** Lo que separa la respuesta de las sugerencias. No aparece en farmacología. */
+export const MARCA = "§§";
+
 /**
- * Un párrafo del tutor, palabra por palabra.
+ * Un párrafo del tutor, palabra por palabra y con negritas.
  *
- * Cada palabra es un `<span>` con su propia animación de entrada. Las claves
- * son el índice y no el contenido a propósito: las palabras solo se agregan al
- * final, así que el índice es estable y la palabra que ya entró no vuelve a
- * animarse cuando llega la siguiente. Con claves por contenido, una palabra
- * repetida haría parpadear a la anterior.
+ * Las dos cosas a la vez es lo que tiene chiste: el fundido es por palabra,
+ * así que no se puede pintar el markdown por encima con un `dangerouslySet`
+ * ni parsear el párrafo entero como un bloque. Se parte por formato Y por
+ * palabra en una sola pasada.
+ *
+ * El truco del asterisco a medias: `texto.split("**")` con un número impar de
+ * marcas deja el último trozo como negrita sin cerrar — que es exactamente lo
+ * que está pasando mientras la IA escribe `**parasimp`. Así nunca se ven los
+ * asteriscos crudos, ni siquiera por un fotograma.
+ *
+ * Las claves son el índice y no el contenido: las palabras solo se agregan al
+ * final, así que el índice es estable y la que ya entró no vuelve a animarse.
+ * Con claves por contenido, una palabra repetida haría parpadear a la anterior.
  */
 function TextoVivo({ texto, vivo }: { texto: string; vivo: boolean }) {
-  const palabras = React.useMemo(() => texto.split(/(\s+)/), [texto]);
-  const ultima = palabras.length - 1;
+  const piezas = React.useMemo(() => {
+    const out: { p: string; fuerte: boolean }[] = [];
+    texto.split("**").forEach((seg, i) => {
+      if (!seg) return;
+      const fuerte = i % 2 === 1;
+      seg.split(/(\s+)/).forEach((p) => { if (p) out.push({ p, fuerte }); });
+    });
+    return out;
+  }, [texto]);
+
+  const ultima = piezas.length - 1;
 
   return (
     <>
-      {palabras.map((p, i) => {
+      {piezas.map(({ p, fuerte }, i) => {
         if (/^\s+$/.test(p)) return p;
         // La estela solo mientras escribe: al terminar, todo es tinta plena.
         const desde = vivo ? Math.max(0, ultima - ESTELA * 2) : Infinity;
-        const gris = i >= desde;
-        return (
-          <span
-            key={i}
-            style={{
-              animation: "sai-palabra .32s cubic-bezier(.22,1,.36,1) both",
-              color: gris ? "var(--sai-color-apagado)" : "var(--sai-color-tinta)",
-              transition: "color .5s ease",
-            }}
-          >
-            {p}
-          </span>
-        );
+        const estilo: React.CSSProperties = {
+          animation: "sai-palabra .32s cubic-bezier(.22,1,.36,1) both",
+          color: i >= desde ? "var(--sai-color-apagado)" : "var(--sai-color-tinta)",
+          transition: "color .5s ease",
+          fontWeight: fuerte ? 500 : undefined,
+        };
+        return <span key={i} style={estilo}>{p}</span>;
       })}
     </>
   );
 }
 
+/**
+ * Lo que se lee, sin la marca de las sugerencias.
+ *
+ * Mientras la IA escribe, la marca llega letra por letra: primero «§», luego
+ * «§§». Se recorta también el fragmento suelto, o el alumno vería aparecer un
+ * símbolo raro al final de cada respuesta justo antes de que se convierta en
+ * botones.
+ */
+export function soloRespuesta(texto: string): string {
+  const i = texto.indexOf(MARCA);
+  return (i >= 0 ? texto.slice(0, i) : texto.replace(/§+\s*$/, "")).trimEnd();
+}
+
+/** Las continuaciones que propuso la IA. Vacío hasta que termina de escribir. */
+export function sugerenciasDe(texto: string): string[] {
+  const i = texto.indexOf(MARCA);
+  if (i < 0) return [];
+  return texto
+    .slice(i + MARCA.length)
+    .split("|")
+    .map((x) => x.trim())
+    .filter((x) => x.length > 2 && x.length < 90)
+    .slice(0, 3);
+}
+
 function Respuesta({ texto, vivo }: { texto: string; vivo: boolean }) {
+  const limpio = soloRespuesta(texto);
   return (
     <div style={{ margin: "18px 0 0" }}>
-      {texto.split(/\n{2,}/).map((p, i) => (
+      {limpio.split(/\n{2,}/).map((p, i) => (
         <p
           key={i}
           style={{
@@ -72,10 +112,29 @@ function Respuesta({ texto, vivo }: { texto: string; vivo: boolean }) {
             color: "var(--sai-color-tinta)",
           }}
         >
-          <TextoVivo texto={p} vivo={vivo && i === texto.split(/\n{2,}/).length - 1} />
+          <TextoVivo texto={p} vivo={vivo && i === limpio.split(/\n{2,}/).length - 1} />
         </p>
       ))}
     </div>
+  );
+}
+
+/** Píldora tocable. La misma forma para las de arranque y las de continuación. */
+function Pildora({ texto, onClick }: { texto: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{
+        padding: "9px 14px", borderRadius: 999, cursor: "pointer", textAlign: "left",
+        background: "var(--sai-color-papel)",
+        border: "1px solid var(--sai-color-filo)",
+        fontSize: 13, lineHeight: 1.4, color: "var(--sai-color-texto-medio)",
+        animation: "sai-burbuja .3s cubic-bezier(.22,1,.36,1) both",
+      }}
+    >
+      {texto}
+    </button>
   );
 }
 
@@ -114,8 +173,8 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
     corte.current?.abort();
   }
 
-  async function mandar() {
-    const q = borrador.trim();
+  async function mandar(directo?: string) {
+    const q = (directo ?? borrador).trim();
     if (!q || escribiendo) return;
 
     const conmigo: Turno[] = [...turnos, { rol: "alumno", texto: q }];
@@ -132,7 +191,12 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ turnos: conmigo, hilo: hilo.current }),
+        body: JSON.stringify({
+          turnos: conmigo.map((t) =>
+            t.rol === "tutor" ? { ...t, texto: soloRespuesta(t.texto) } : t
+          ),
+          hilo: hilo.current,
+        }),
         signal: ctrl.signal,
       });
 
@@ -178,6 +242,8 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
   }
 
   const vacio = turnos.length === 0;
+  const ultimo = turnos[turnos.length - 1];
+  const sugerencias = ultimo?.rol === "tutor" ? sugerenciasDe(ultimo.texto) : [];
 
   return (
     <div style={{ position: "relative", minHeight: "calc(100vh - 200px)" }}>
@@ -197,20 +263,8 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginTop: 22 }}>
             {["¿Por qué la dicloxacilina no sirve para MRSA?",
               "Explícame volumen de distribución con un ejemplo",
-              "¿Qué es lo que más cae de autónomo?"].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => { setBorrador(s); campo.current?.focus(); }}
-                style={{
-                  padding: "9px 14px", borderRadius: 999, cursor: "pointer",
-                  background: "var(--sai-color-papel)",
-                  border: "1px solid var(--sai-color-filo)",
-                  fontSize: 13, color: "var(--sai-color-texto-medio)",
-                }}
-              >
-                {s}
-              </button>
+              "¿Qué es lo que más cae de autónomo?"].map((t) => (
+              <Pildora key={t} texto={t} onClick={() => void mandar(t)} />
             ))}
           </div>
         </div>
@@ -251,6 +305,16 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
               ))}
             </div>
           )
+        )}
+        {/* Las continuaciones que propuso la IA sobre lo que acaba de decir.
+            Solo al terminar de escribir: aparecer a media respuesta las
+            volvería un blanco móvil. */}
+        {!escribiendo && sugerencias.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 20 }}>
+            {sugerencias.map((t) => (
+              <Pildora key={t} texto={t} onClick={() => void mandar(t)} />
+            ))}
+          </div>
         )}
         {aviso && (
           <p style={{ margin: "18px 0 0", fontSize: 13, color: "var(--sai-color-terracota)" }}>{aviso}</p>
