@@ -20,8 +20,18 @@ export default async function Pagina() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const { data: esAdmin } = await supabase.rpc("es_admin");
-  if (!esAdmin) redirect("/app");
+  // El error se separa del «no eres admin» a propósito: los dos rebotan a
+  // /app y desde afuera se ven idénticos, así que sin esto no hay forma de
+  // distinguir «falta correr el SQL» de «tu correo no quedó dado de alta».
+  const { data: esAdmin, error } = await supabase.rpc("es_admin");
+  if (error) {
+    console.error("[admin/reglas] es_admin:", error.message, "· ¿corriste supabase/reglas_ia.sql?");
+    redirect("/app");
+  }
+  if (!esAdmin) {
+    console.error("[admin/reglas] no es admin:", user.email, "· falta su renglón en public.admins");
+    redirect("/app");
+  }
 
   return <EditorDeReglas />;
 }
