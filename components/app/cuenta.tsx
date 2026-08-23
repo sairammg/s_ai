@@ -67,7 +67,7 @@ function Seccion({
           {descripcion}
         </p>
       )}
-      <div style={{ marginLeft: 30 }}>{children}</div>
+      <div className="sai-sangria-seccion">{children}</div>
     </Card>
   );
 }

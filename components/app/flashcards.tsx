@@ -67,8 +67,18 @@ const CSS_MOVIMIENTO = `
   }
   .sai-fc-giro[data-volteada="si"] { transform: perspective(1400px) rotateY(180deg) }
 
+  /* Las dos caras en la misma celda mantienen el alto estable al voltear,
+     pero eso hace que la fila mida siempre lo que la cara MÁS alta: una
+     pregunta de un renglón se dibujaba como una tarjeta de 500 px casi vacía,
+     y en móvil empujaba «Voltear» fuera de la ventana. El tope corta eso; el
+     desplazamiento va en la cara y no en «.sai-fc-giro», que es quien lleva
+     «preserve-3d» y se rompería con «overflow». */
+  .sai-fc-giro { max-height: 62vh; }
+
   .sai-fc-cara {
     grid-area: 1 / 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
   }

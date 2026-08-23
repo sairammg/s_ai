@@ -77,8 +77,28 @@ export function Muro({
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 60 }}>
+    /* `backdrop={false}` y el desplazamiento aquí, como en la guía: el Modal
+       del sistema centra su caja con `inset: 0` y sin `overflow`, así que un
+       muro más alto que la ventana quedaba recortado arriba y abajo, sin forma
+       de desplazarlo. En un teléfono de menos de 700 px eso se come el botón
+       de «Pídelo por WhatsApp» — la pantalla que cobra, cortada justo donde
+       cobra. */
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 60,
+        overflowY: "auto",
+        background: "rgba(14,17,19,.22)",
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        padding: "clamp(16px, 6vh, 64px) 20px",
+        boxSizing: "border-box",
+      }}
+    >
       <Modal
+        backdrop={false}
         title="Tu plan completo, sin adivinar"
         width={480}
         footer={

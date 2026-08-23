@@ -70,6 +70,16 @@
   .sai-columnas { grid-template-columns: 1fr; }
   .sai-lateral,
   .sai-zonas { display: none; }
+  /* La barra inferior es `fixed`: lo que se pegue abajo tiene que reservarle
+     su alto o queda debajo. `env(safe-area-inset-bottom)` cubre además el
+     iPhone con barra de gestos, donde el borde de la ventana no es el borde
+     visible. */
+  :root {
+    --sai-hueco-inferior: calc(
+      var(--sai-espacio-barra-inferior) + 8px + env(safe-area-inset-bottom, 0px)
+    );
+  }
+
   .sai-movil {
     display: block;
     position: fixed;
@@ -91,3 +101,9 @@
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--sai-color-borde);
 }
+
+/* La sangría de las secciones de Cuenta alinea el contenido bajo el título en
+   escritorio. En un teléfono de 360 px son 30 px de los ~264 útiles —un 11%—
+   a cambio de una alineación que ahí nadie nota. */
+.sai-sangria-seccion { margin-left: 30px; }
+@media (max-width: 640px) { .sai-sangria-seccion { margin-left: 0; } }

@@ -246,7 +246,11 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
   const sugerencias = ultimo?.rol === "tutor" ? sugerenciasDe(ultimo.texto) : [];
 
   return (
-    <div style={{ position: "relative", minHeight: "calc(100vh - 200px)" }}>
+    /* Sin `minHeight` propio: el `main` del marco ya es `flex: 1` dentro de un
+       contenedor de `100vh`, así que el alto mínimo ya está garantizado. El
+       `vh` anidado lo duplicaba y dejaba ~114 px de desplazamiento vacío
+       aunque el chat estuviera en blanco. */
+    <div style={{ position: "relative" }}>
       <style>{`
         @keyframes sai-palabra { from { opacity: 0; transform: translateY(2px) } to { opacity: 1; transform: none } }
         @keyframes sai-burbuja { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
@@ -270,9 +274,10 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         </div>
       )}
 
-      {/* El hilo. El relleno de abajo deja que el último renglón suba por
-          encima del compositor flotante en vez de quedar tapado. */}
-      <div style={{ paddingBottom: 130 }}>
+      {/* `sticky` sigue ocupando su lugar en el flujo, a diferencia de `fixed`:
+          el compositor se apila debajo del hilo, no encima. Los 130 px que
+          había aquí no protegían nada — abrían un hueco vacío. */}
+      <div style={{ paddingBottom: 24 }}>
         {turnos.map((t, i) =>
           t.rol === "alumno" ? (
             <div key={i} style={{ display: "flex", justifyContent: "flex-end", marginTop: i ? 26 : 8 }}>
@@ -325,7 +330,19 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
       {/* El compositor flota y el contenido corre por debajo, con un velo que
           lo desvanece. Sin el velo, el texto se corta a media letra contra el
           borde y se ve como un error de dibujado. */}
-      <div style={{ position: "sticky", bottom: 0, paddingBottom: 14 }}>
+      {/* El `bottom` reserva el alto de la barra móvil, que es `fixed` con
+          z-index 30: sin esto el compositor se le mete debajo y desaparecen el
+          contador de explicaciones y la parte baja del botón de enviar. Y el
+          z-index propio hace falta porque un posicionado sin capa pierde
+          contra ella. */}
+      <div
+        style={{
+          position: "sticky",
+          bottom: "var(--sai-hueco-inferior, 0px)",
+          zIndex: 10,
+          paddingBottom: 14,
+        }}
+      >
         <div
           aria-hidden
           style={{

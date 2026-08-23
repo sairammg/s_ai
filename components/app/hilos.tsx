@@ -130,7 +130,10 @@ export function Hilos() {
                 ))}
                 <div style={{ marginTop: 12 }}>
                   {porBorrar === h.id ? (
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                    /* `flex` con salto: a 360 px quedan ~206 px útiles y los
+                       tres elementos piden ~229. Sin el salto, la `Card` los
+                       recorta —es `overflow: hidden`— y «Cancelar» desaparece. */
+                    <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
                       <span style={{ fontSize: 12.5, color: "var(--sai-color-texto-medio)" }}>
                         ¿Borrarla? No se recupera.
                       </span>
