@@ -1,0 +1,307 @@
+"use client";
+
+import * as React from "react";
+import { Button } from "@/components/sai";
+
+/**
+ * El tutor: conversación libre con la IA.
+ *
+ * El movimiento está copiado de la referencia que pasó Sairam —la app de
+ * ChatGPT en iOS— y no es adorno: la respuesta aparece palabra por palabra
+ * conforme llega del servidor. Un `await` de veinte segundos con un spinner se
+ * siente roto; ver la primera palabra en medio segundo se siente vivo.
+ *
+ * Las palabras recién llegadas entran con fundido y arrancan en gris, para que
+ * el ojo distinga sin esfuerzo lo que ya se puede leer de lo que sigue
+ * escribiéndose. Es la parte que hace que se vea como el video.
+ */
+
+type Turno = { rol: "alumno" | "tutor"; texto: string };
+
+/** Cuántas palabras del final llevan el degradado de gris a tinta. */
+const ESTELA = 3;
+
+/**
+ * Un párrafo del tutor, palabra por palabra.
+ *
+ * Cada palabra es un `<span>` con su propia animación de entrada. Las claves
+ * son el índice y no el contenido a propósito: las palabras solo se agregan al
+ * final, así que el índice es estable y la palabra que ya entró no vuelve a
+ * animarse cuando llega la siguiente. Con claves por contenido, una palabra
+ * repetida haría parpadear a la anterior.
+ */
+function TextoVivo({ texto, vivo }: { texto: string; vivo: boolean }) {
+  const palabras = React.useMemo(() => texto.split(/(\s+)/), [texto]);
+  const ultima = palabras.length - 1;
+
+  return (
+    <>
+      {palabras.map((p, i) => {
+        if (/^\s+$/.test(p)) return p;
+        // La estela solo mientras escribe: al terminar, todo es tinta plena.
+        const desde = vivo ? Math.max(0, ultima - ESTELA * 2) : Infinity;
+        const gris = i >= desde;
+        return (
+          <span
+            key={i}
+            style={{
+              animation: "sai-palabra .32s cubic-bezier(.22,1,.36,1) both",
+              color: gris ? "var(--sai-color-apagado)" : "var(--sai-color-tinta)",
+              transition: "color .5s ease",
+            }}
+          >
+            {p}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+function Respuesta({ texto, vivo }: { texto: string; vivo: boolean }) {
+  return (
+    <div style={{ margin: "18px 0 0" }}>
+      {texto.split(/\n{2,}/).map((p, i) => (
+        <p
+          key={i}
+          style={{
+            margin: i ? "12px 0 0" : 0,
+            fontSize: 15,
+            lineHeight: 1.65,
+            whiteSpace: "pre-wrap",
+            color: "var(--sai-color-tinta)",
+          }}
+        >
+          <TextoVivo texto={p} vivo={vivo && i === texto.split(/\n{2,}/).length - 1} />
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export function Chat({ onMuro }: { onMuro?: () => void }) {
+  const [turnos, setTurnos] = React.useState<Turno[]>([]);
+  const [borrador, setBorrador] = React.useState("");
+  const [escribiendo, setEscribiendo] = React.useState(false);
+  const [aviso, setAviso] = React.useState<string | null>(null);
+  const [restantes, setRestantes] = React.useState<number | null>(null);
+  const fin = React.useRef<HTMLDivElement>(null);
+  const campo = React.useRef<HTMLTextAreaElement>(null);
+
+  /** La conversación es una sola por sesión de pantalla; así se guarda entera. */
+  const hilo = React.useRef<string>("");
+  if (!hilo.current && typeof crypto !== "undefined") {
+    hilo.current = crypto.randomUUID?.() ?? String(Date.now());
+  }
+
+  // El scroll persigue la respuesta mientras se escribe. `instant` y no
+  // `smooth`: con texto llegando cada pocos milisegundos, el suave se queda
+  // siempre atrás y se ve como si la pantalla temblara.
+  React.useEffect(() => {
+    fin.current?.scrollIntoView({ block: "end", behavior: "instant" as ScrollBehavior });
+  }, [turnos]);
+
+  async function mandar() {
+    const q = borrador.trim();
+    if (!q || escribiendo) return;
+
+    const conmigo: Turno[] = [...turnos, { rol: "alumno", texto: q }];
+    setTurnos([...conmigo, { rol: "tutor", texto: "" }]);
+    setBorrador("");
+    setAviso(null);
+    setEscribiendo(true);
+
+    try {
+      const r = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ turnos: conmigo, hilo: hilo.current }),
+      });
+
+      if (!r.ok || !r.body) {
+        const d = await r.json().catch(() => ({}));
+        setAviso(d?.mensaje ?? "No se pudo preguntar. Intenta de nuevo.");
+        // Se quita la burbuja vacía del tutor: dejarla haría ver una respuesta
+        // en blanco como si la IA no hubiera tenido nada que decir.
+        setTurnos(conmigo);
+        if (r.status === 402) onMuro?.();
+        return;
+      }
+
+      const quedan = Number(r.headers.get("X-Restantes"));
+      if (Number.isFinite(quedan)) setRestantes(quedan);
+
+      const lector = r.body.getReader();
+      const dec = new TextDecoder();
+      let acumulado = "";
+      for (;;) {
+        const { done, value } = await lector.read();
+        if (done) break;
+        acumulado += dec.decode(value, { stream: true });
+        setTurnos([...conmigo, { rol: "tutor", texto: acumulado }]);
+      }
+      if (!acumulado.trim()) {
+        setAviso("La IA no alcanzó a responder. No se te cobró.");
+        setTurnos(conmigo);
+      }
+    } catch {
+      setAviso("Se cortó la conexión.");
+      setTurnos(conmigo);
+    } finally {
+      setEscribiendo(false);
+      campo.current?.focus();
+    }
+  }
+
+  const vacio = turnos.length === 0;
+
+  return (
+    <div style={{ position: "relative", minHeight: "calc(100vh - 200px)" }}>
+      <style>{`
+        @keyframes sai-palabra { from { opacity: 0; transform: translateY(2px) } to { opacity: 1; transform: none } }
+        @keyframes sai-burbuja { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+        @keyframes sai-latido { 0%,100% { opacity:.25 } 50% { opacity:.7 } }
+      `}</style>
+
+      {vacio && (
+        <div style={{ padding: "48px 0 0", textAlign: "center" }}>
+          <div className="sai-eyebrow" style={{ marginBottom: 10 }}>tutor</div>
+          <p style={{ margin: "0 auto", maxWidth: 380, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-texto-medio)" }}>
+            Pregúntale lo que sea de Farmacología. Sabe qué temas traes flojos y
+            cómo pediste que te expliquen.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginTop: 22 }}>
+            {["¿Por qué la dicloxacilina no sirve para MRSA?",
+              "Explícame volumen de distribución con un ejemplo",
+              "¿Qué es lo que más cae de autónomo?"].map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => { setBorrador(s); campo.current?.focus(); }}
+                style={{
+                  padding: "9px 14px", borderRadius: 999, cursor: "pointer",
+                  background: "var(--sai-color-papel)",
+                  border: "1px solid var(--sai-color-filo)",
+                  fontSize: 13, color: "var(--sai-color-texto-medio)",
+                }}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* El hilo. El relleno de abajo deja que el último renglón suba por
+          encima del compositor flotante en vez de quedar tapado. */}
+      <div style={{ paddingBottom: 130 }}>
+        {turnos.map((t, i) =>
+          t.rol === "alumno" ? (
+            <div key={i} style={{ display: "flex", justifyContent: "flex-end", marginTop: i ? 26 : 8 }}>
+              <p
+                style={{
+                  margin: 0, maxWidth: "78%", padding: "11px 15px", borderRadius: 18,
+                  background: "var(--sai-color-relleno)",
+                  fontSize: 15, lineHeight: 1.55, color: "var(--sai-color-tinta)",
+                  animation: "sai-burbuja .34s cubic-bezier(.22,1,.36,1) both",
+                }}
+              >
+                {t.texto}
+              </p>
+            </div>
+          ) : t.texto ? (
+            <Respuesta key={i} texto={t.texto} vivo={escribiendo && i === turnos.length - 1} />
+          ) : (
+            // Mientras no llega la primera letra: tres puntos latiendo, no un
+            // spinner. El spinner dice «cargando»; esto dice «está pensando».
+            <div key={i} style={{ display: "flex", gap: 5, margin: "22px 0 0" }}>
+              {[0, 1, 2].map((k) => (
+                <span
+                  key={k}
+                  style={{
+                    width: 6, height: 6, borderRadius: 999,
+                    background: "var(--sai-color-tinta)",
+                    animation: `sai-latido 1.1s ${k * 0.16}s ease-in-out infinite`,
+                  }}
+                />
+              ))}
+            </div>
+          )
+        )}
+        {aviso && (
+          <p style={{ margin: "18px 0 0", fontSize: 13, color: "var(--sai-color-terracota)" }}>{aviso}</p>
+        )}
+        <div ref={fin} />
+      </div>
+
+      {/* El compositor flota y el contenido corre por debajo, con un velo que
+          lo desvanece. Sin el velo, el texto se corta a media letra contra el
+          borde y se ve como un error de dibujado. */}
+      <div style={{ position: "sticky", bottom: 0, paddingBottom: 14 }}>
+        <div
+          aria-hidden
+          style={{
+            height: 46, marginBottom: -8, pointerEvents: "none",
+            background: "linear-gradient(to bottom, transparent, var(--sai-color-superficie) 78%)",
+          }}
+        />
+        <div
+          style={{
+            display: "flex", alignItems: "flex-end", gap: 8,
+            padding: "8px 8px 8px 18px", borderRadius: 26,
+            background: "var(--sai-color-papel)",
+            border: "1px solid var(--sai-color-filo)",
+            boxShadow: "0 6px 24px rgba(16,24,40,.07)",
+          }}
+        >
+          <textarea
+            ref={campo}
+            value={borrador}
+            rows={1}
+            placeholder="Pregúntale al tutor"
+            onChange={(e) => {
+              setBorrador(e.currentTarget.value);
+              // Crece con el texto, hasta seis renglones.
+              e.currentTarget.style.height = "auto";
+              e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 132)}px`;
+            }}
+            onKeyDown={(e) => {
+              // Enter manda; Shift+Enter hace renglón. En el celular el teclado
+              // trae su propio salto de línea, así que nadie queda atrapado.
+              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void mandar(); }
+            }}
+            style={{
+              flex: 1, resize: "none", border: "none", outline: "none", background: "transparent",
+              padding: "9px 0", fontFamily: "inherit", fontSize: 15, lineHeight: 1.5,
+              color: "var(--sai-color-tinta)", maxHeight: 132,
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => void mandar()}
+            disabled={!borrador.trim() || escribiendo}
+            aria-label="Preguntar"
+            style={{
+              flex: "0 0 auto", width: 38, height: 38, borderRadius: 999, border: "none",
+              cursor: borrador.trim() && !escribiendo ? "pointer" : "default",
+              background: "var(--sai-color-tinta)",
+              opacity: borrador.trim() && !escribiendo ? 1 : 0.28,
+              transition: "opacity .2s ease, transform .2s ease",
+              display: "grid", placeItems: "center",
+            }}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                 stroke="var(--sai-color-papel)" strokeWidth="2"
+                 strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </button>
+        </div>
+        <p style={{ margin: "8px 2px 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+          Generado con IA. Si algo no cuadra con tu clase, gana tu clase.
+          {restantes != null && ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes}.`}
+        </p>
+      </div>
+    </div>
+  );
+}

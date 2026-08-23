@@ -12,6 +12,7 @@ import { Farmadle } from "@/components/app/farmadle";
 import { Muro } from "@/components/app/muro";
 import { Panel } from "@/components/app/panel";
 import { Repaso } from "@/components/app/repaso";
+import { Chat } from "@/components/app/chat";
 import { Guia, guiaPendiente } from "@/components/app/guia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
 import { calcularDominio } from "@/lib/dominio";
@@ -175,6 +176,8 @@ export function Aplicacion() {
         </>
       );
     }
+  } else if (zona === "Tutor") {
+    cuerpo = <Chat onMuro={abrirMuro} />;
   } else if (zona === "Flashcards") {
     cuerpo = <Flashcards onMuro={abrirMuro} />;
   } else if (zona === "Progreso") {

@@ -97,3 +97,14 @@ export function GlifoFlashcards(p: GlifoProps) {
     p
   );
 }
+
+/** Tutor: un globo de conversación. El paquete no trae glifo de chat. */
+export function GlifoTutor(p: GlifoProps) {
+  return envoltura(
+    <>
+      <path d="M20.6 12.4c0 3.9-3.7 7-8.3 7-1 0-2-.15-2.9-.42L4.4 20.4l1.5-3.7C4.9 15.5 4.3 14 4.3 12.4c0-3.87 3.72-7 8.3-7s8 3.13 8 7Z" />
+      <path d="M9.4 12.4h.02M12.6 12.4h.02M15.8 12.4h.02" />
+    </>,
+    p
+  );
+}

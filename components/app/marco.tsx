@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Wordmark, Sidebar, BottomNav, Icon } from "@/components/sai";
-import { GlifoCuenta, GlifoFlashcards, GlifoTemario } from "@/components/app/glifos";
+import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
 
 /**
@@ -18,13 +18,14 @@ import { TEMARIO, type Materia } from "@/lib/temario";
  * sistema. Cuenta va aparte, con su nombre visible en el encabezado — antes era
  * un icono sin etiqueta y no se entendía que ahí se cerraba la sesión.
  */
-export const ZONAS = ["Temario", "Práctica", "Flashcards", "Progreso"] as const;
+export const ZONAS = ["Temario", "Práctica", "Tutor", "Flashcards", "Progreso"] as const;
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
 
 /** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   if (zona === "Temario") return <GlifoTemario size={size} />;
   if (zona === "Práctica") return <Icon name="diagnostico" size={size} />;
+  if (zona === "Tutor") return <GlifoTutor size={size} />;
   if (zona === "Flashcards") return <GlifoFlashcards size={size} />;
   if (zona === "Progreso") return <Icon name="progreso" size={size} />;
   return <GlifoCuenta size={size} />;

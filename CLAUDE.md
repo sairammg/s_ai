@@ -30,6 +30,7 @@ después de esa fecha sirve para esta ventana de venta.
 | `/api/reglas` | La memoria de la IA. Solo admin, comprobado aquí y en RLS | listo |
 | `/api/perfil-ia` | Cómo pidió cada alumno que le expliquen | listo |
 | `/api/hilos` | Las conversaciones guardadas con la IA | listo |
+| `/api/chat` | El tutor conversacional, **en streaming** | listo |
 | `/admin/reglas` | Editor de esa memoria. **Exige sesión y `es_admin()`** | listo |
 
 Los bancos de prueba `/v2` y `/v3` se borraron: quedaron publicados en
@@ -148,6 +149,7 @@ temario.tsx      índice de temas con dominio
 practica.tsx     s-doctor: escribir el fármaco
 casos.tsx        opción múltiple, para CASOS y CASOS_TEORIA
 progreso.tsx     dominio ponderado + mapa de estudio con IA
+chat.tsx         el tutor conversacional, con el revelado palabra por palabra
 flashcards.tsx   mazos y repaso
 farmadle.tsx     el juego
 cuenta.tsx       plan, canje y salida
@@ -211,11 +213,17 @@ interno del contenedor y los correos mandan al alumno a `0.0.0.0:3000`.
 
 ## La IA
 
-Dos funciones con Haiku. El mapa va detrás del plan `deep`; **las
+Tres funciones con Haiku. El mapa va detrás del plan `deep`; **las
 explicaciones ya no**: se pagan con saldo.
 
 - `/api/mapa-estudio` — el plan de ataque sobre el dominio real. Cae a un mapa
   determinista si la IA no responde: el alumno siempre recibe algo.
+- `/api/chat` — el tutor: conversación libre. **Responde en streaming**, texto
+  plano y no SSE, porque lo único que necesita la pantalla son las letras
+  conforme llegan; los metadatos van en el encabezado `X-Restantes`. Sin una
+  explicación del banco que reformular el riesgo de alucinación sube, así que
+  el prompt pesa más en las reglas bloqueadas y en decir «no me la sé» antes
+  que inventar.
 - `/api/explicar` — reformula la explicación de un reactivo que el alumno
   falló. Recibe la viñeta, lo que eligió y la explicación del banco **ya en el
   contexto**: la IA reformula lo que se le da, no recuerda farmacología. Esa es
