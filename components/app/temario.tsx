@@ -174,6 +174,7 @@ export function Temario({
               return (
                 <button
                   key={t.titulo}
+                  className="sai-fila-tema"
                   onClick={() => practicar(t)}
                   style={{
                     border: 0,
@@ -187,7 +188,6 @@ export function Temario({
                     gap: 16,
                     cursor: "pointer",
                     fontFamily: "var(--sai-tipo-familia)",
-                    transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
                   }}
                 >
                   <LevelSymbol

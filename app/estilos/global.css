@@ -107,3 +107,65 @@
    a cambio de una alineación que ahí nadie nota. */
 .sai-sangria-seccion { margin-left: 30px; }
 @media (max-width: 640px) { .sai-sangria-seccion { margin-left: 0; } }
+
+/* ── La entrada de la página ────────────────────────────────────────────────
+   Nada delata más rápido si una interfaz está cuidada que cómo aparece. Sin
+   esto, todo se pinta de golpe y se siente como un documento; con el escalón,
+   se lee en el orden en que conviene mirarlo.
+
+   Va aquí y no en cada pantalla a propósito: son diecisiete componentes, y
+   repetir la animación en cada uno garantiza que la número doce se quede sin
+   ella. Los hijos directos de la columna lateral entran escalonados; el
+   contenido, de una pieza, porque adentro ya tiene su propio orden.
+
+   El escalón se topa en el sexto: pasado eso, el último módulo tardaría casi
+   medio segundo en aparecer y la app se sentiría lenta, no cuidada. */
+@keyframes sai-entra-pagina {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sai-lateral > *,
+  .sai-contenido {
+    animation: sai-entra-pagina .44s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .sai-contenido            { animation-delay: .04s; }
+  .sai-lateral > *:nth-child(1) { animation-delay: 0s; }
+  .sai-lateral > *:nth-child(2) { animation-delay: .05s; }
+  .sai-lateral > *:nth-child(3) { animation-delay: .10s; }
+  .sai-lateral > *:nth-child(4) { animation-delay: .15s; }
+  .sai-lateral > *:nth-child(5) { animation-delay: .20s; }
+  .sai-lateral > *:nth-child(n + 6) { animation-delay: .24s; }
+}
+
+/* ── Las filas del temario ──────────────────────────────────────────────────
+   La fila declaraba `transition: background` en su estilo en línea, pero un
+   estilo en línea no puede escribir `:hover`: la transición no animaba nada y
+   la fila no respondía al cursor. Parecía intención y era código muerto.
+
+   El estado va en filo y no en relleno pleno, que es la regla 3 del
+   CLAUDE.md: la fila sube de superficie y gana una orilla, en vez de pintarse
+   de color. El `inset` en vez de `border` para que el ancho no cambie y las
+   filas no se muevan un píxel al pasar el cursor. */
+.sai-fila-tema {
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    box-shadow var(--sai-tiempo-hover) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-fila-tema:hover {
+    background: var(--sai-color-superficie-alta);
+    box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+  }
+}
+
+/* El toque responde en táctil, donde no hay cursor que dé señal. */
+.sai-fila-tema:active { transform: scale(.997); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-fila-tema { transition: none; }
+  .sai-fila-tema:active { transform: none; }
+}

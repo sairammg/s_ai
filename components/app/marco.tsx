@@ -132,7 +132,7 @@ export function Marco({
             />
             {panel}
           </div>
-          <div style={{ minWidth: 0 }}>{children}</div>
+          <div className="sai-contenido" style={{ minWidth: 0 }}>{children}</div>
         </div>
       </main>
 
