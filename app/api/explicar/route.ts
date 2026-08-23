@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { memoria } from "@/lib/memoria";
+import { claveHilo } from "@/lib/hilo";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -284,7 +285,33 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ texto, restantes });
+    // La conversación se guarda antes de contestar, no después: el alumno
+    // pagó estas explicaciones, y perderlas al recargar sería cobrarle dos
+    // veces por lo mismo. Se espera el guardado —a diferencia del costo, que
+    // va suelto— porque si falla, el alumno se lleva algo que cree guardado.
+    // `previos` son los turnos que mandó el cliente; el contexto del reactivo
+    // vive aparte y no es parte de la conversación que el alumno leyó.
+    const hilo = [
+      ...previos.map((m) => ({
+        rol: m.role === "assistant" ? "tutor" : "alumno",
+        texto: m.content,
+      })),
+      { rol: "tutor", texto },
+    ];
+    const { error: errHilo } = await supabase.from("hilos_ia").upsert(
+      {
+        user_id: user.id,
+        clave: claveHilo(c.pregunta!),
+        pregunta: limpio(c.pregunta, 600),
+        tema: limpio(c.tema, 120),
+        turnos: hilo,
+        actualizado_en: new Date().toISOString(),
+      },
+      { onConflict: "user_id,clave" }
+    );
+    if (errHilo) console.error("[explicar] guardar hilo:", errHilo.message);
+
+    return NextResponse.json({ texto, restantes, guardado: !errHilo });
   } catch (e) {
     clearTimeout(timer);
     const causa = e instanceof Error ? e.message : String(e);

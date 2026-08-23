@@ -29,6 +29,7 @@ después de esa fecha sirve para esta ventana de venta.
 | `/api/explicar` | «Explícamelo de otra forma» con IA, con tope por alumno | listo |
 | `/api/reglas` | La memoria de la IA. Solo admin, comprobado aquí y en RLS | listo |
 | `/api/perfil-ia` | Cómo pidió cada alumno que le expliquen | listo |
+| `/api/hilos` | Las conversaciones guardadas con la IA | listo |
 | `/admin/reglas` | Editor de esa memoria. **Exige sesión y `es_admin()`** | listo |
 
 Los bancos de prueba `/v2` y `/v3` se borraron: quedaron publicados en
@@ -289,6 +290,13 @@ sin decir por qué y desde fuera se veía igual de sano.
   con `supabase/reglas_ia.sql`. `admins` es tabla aparte y no un `tipo` más en
   `accesos`: esa columna responde «qué compró este alumno», y ser admin no es
   un plan. El día que se confundan, se confunde caro.
+- `hilos_ia` — las conversaciones con la IA, una por reactivo. Se guardan
+  solas desde `/api/explicar` y se rescatan al volver a caer en el mismo
+  reactivo, **sin cobrar**: el alumno ya pagó esas explicaciones, y cobrárselas
+  otra vez para releerlas es cobrar dos veces. La llave es el md5 de la
+  pregunta —el banco no tiene ids—, con los espacios normalizados para que un
+  cambio de saltos de línea en `contenido.json` no deje huérfano lo que ya
+  compró. Se crea con `supabase/hilos_ia.sql`.
 - `saldo_ia` — cuántas explicaciones le quedan a cada alumno. Sin política de
   escritura: solo escriben las RPC, que corren como definer. Si el alumno
   pudiera escribir, el saldo no valdría nada. Se crea con

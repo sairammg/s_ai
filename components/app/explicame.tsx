@@ -100,11 +100,31 @@ export function Explicame({
   const [pregunta, setPregunta] = React.useState("");
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [restantes, setRestantes] = React.useState<number | null>(null);
+  /** El hilo se rescató de lo guardado y todavía no se ha gastado nada en él. */
+  const [rescatado, setRescatado] = React.useState(false);
 
-  // Cada reactivo empieza de cero: si no, la conversación del anterior se
-  // queda pegada debajo de una pregunta que ya no es la suya.
+  // Cada reactivo empieza de cero —si no, la conversación del anterior se
+  // queda pegada debajo de una pregunta que ya no es la suya— y enseguida se
+  // busca si ya hubo una sobre ESTE.
+  //
+  // Se rescata sin cobrar: el alumno ya pagó esas explicaciones. Volver a
+  // caer en el mismo reactivo y tener que comprarlas otra vez para releerlas
+  // sería cobrarle dos veces por lo mismo.
   React.useEffect(() => {
-    setEstado("idle"); setHilo([]); setPregunta(""); setAviso(null);
+    setEstado("idle"); setHilo([]); setPregunta(""); setAviso(null); setRescatado(false);
+
+    let vivo = true;
+    fetch(`/api/hilos?pregunta=${encodeURIComponent(contexto.pregunta)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!vivo || !Array.isArray(d?.turnos) || !d.turnos.length) return;
+        setHilo(d.turnos);
+        setRescatado(true);
+        setEstado("listo");
+      })
+      // Sin conversación guardada, o sin red: queda el botón de siempre.
+      .catch(() => {});
+    return () => { vivo = false; };
   }, [contexto.pregunta]);
 
   /**
@@ -142,6 +162,7 @@ export function Explicame({
         return;
       }
       setHilo([...turnos, { rol: "tutor", texto: d.texto ?? "" }]);
+      setRescatado(false);
       setRestantes(typeof d.restantes === "number" ? d.restantes : null);
       setEstado("listo");
     } catch {
@@ -245,6 +266,7 @@ export function Explicame({
       <p style={{ margin: "14px 0 0", fontSize: 11.5, lineHeight: 1.55, color: "var(--sai-color-apagado-claro)" }}>
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
         tu clase, gana tu clase.
+        {rescatado && " Esta ya la tenías guardada: releerla no cuesta."}
         {restantes != null &&
           ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes} ${restantes === 1 ? "explicación" : "explicaciones"}.`}
         {hilo.length > 0 && " Cada repregunta gasta una."}

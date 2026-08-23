@@ -14,6 +14,7 @@ import {
   TextField,
 } from "@/components/sai";
 import { GlifoApariencia, GlifoCuenta, GlifoSalir } from "@/components/app/glifos";
+import { Hilos } from "@/components/app/hilos";
 import { createClient } from "@/lib/supabase/client";
 import { useModo } from "@/components/app/shell";
 import { borrarProgreso, leerDias, leerProgreso } from "@/lib/progreso";
@@ -246,6 +247,16 @@ export function Cuenta({
               </Button>
             )}
           </div>
+        </Seccion>
+      )}
+
+      {yo.auth && (
+        <Seccion
+          glifo={<GlifoCuenta size={20} />}
+          titulo="Tus conversaciones"
+          descripcion="Lo que ya le preguntaste a la IA. Releerlas no cuesta nada: esas explicaciones ya las pagaste."
+        >
+          <Hilos />
         </Seccion>
       )}
 
