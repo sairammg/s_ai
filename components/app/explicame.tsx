@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button, Card, Skeleton } from "@/components/sai";
+import { Button, Card, Skeleton, TextField } from "@/components/sai";
 
 /**
  * «Explícamelo de otra forma».
@@ -16,7 +16,7 @@ import { Button, Card, Skeleton } from "@/components/sai";
  */
 
 /**
- * La IA escribe negritas con asteriscos. Pintadas como texto plano se ven
+ * La IA escribe negritas y cursivas con asteriscos. Pintadas como texto plano se ven
  * literales —`**Regla para el examen:**`— y una función de pago no puede
  * verse a medio terminar.
  *
@@ -26,11 +26,25 @@ import { Button, Card, Skeleton } from "@/components/sai";
  * lo único que la IA usa en 150 palabras, y cada regla de más es otra forma
  * de que el texto salga raro.
  */
-function conNegritas(linea: string, clave: string): React.ReactNode[] {
-  return linea.split(/\*\*(.+?)\*\*/gs).map((trozo, i) =>
-    // Los índices impares son lo que venía entre asteriscos.
-    i % 2 ? <strong key={`${clave}-${i}`} style={{ fontWeight: 500 }}>{trozo}</strong> : trozo
-  );
+function conFormato(linea: string, clave: string): React.ReactNode[] {
+  // Dos pasadas y no una expresión sola: la versión de una pasada necesitaba
+  // lookbehind para no confundir `**` con `*`, y en Safari viejo eso no es un
+  // fallo de las cursivas — es un error de sintaxis que tumba el bundle
+  // entero. Estos alumnos entran desde el celular que tengan.
+  const nodos: React.ReactNode[] = [];
+  linea.split(/\*\*(.+?)\*\*/gs).forEach((trozo, i) => {
+    if (!trozo) return;
+    if (i % 2) {
+      nodos.push(<strong key={`${clave}-n${i}`} style={{ fontWeight: 500 }}>{trozo}</strong>);
+      return;
+    }
+    // Lo que no era negrita todavía puede traer cursivas: «lo que *quedó*».
+    trozo.split(/\*([^*]+)\*/g).forEach((t2, j) => {
+      if (!t2) return;
+      nodos.push(j % 2 ? <em key={`${clave}-c${i}-${j}`}>{t2}</em> : t2);
+    });
+  });
+  return nodos;
 }
 
 /**
@@ -54,12 +68,15 @@ function Parrafo({ texto, indice }: { texto: string; indice: number }) {
       {lineas.map((l, i) => (
         <React.Fragment key={i}>
           {i > 0 && <br />}
-          {conNegritas(l, `${indice}-${i}`)}
+          {conFormato(l, `${indice}-${i}`)}
         </React.Fragment>
       ))}
     </p>
   );
 }
+
+/** Un mensaje del hilo. El primero siempre es del tutor. */
+export type Turno = { rol: "alumno" | "tutor"; texto: string };
 
 export type Contexto = {
   tema?: string;
@@ -79,45 +96,63 @@ export function Explicame({
   onMuro?: () => void;
 }) {
   const [estado, setEstado] = React.useState<"idle" | "pensando" | "listo" | "error">("idle");
-  const [texto, setTexto] = React.useState("");
+  const [hilo, setHilo] = React.useState<Turno[]>([]);
+  const [pregunta, setPregunta] = React.useState("");
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [restantes, setRestantes] = React.useState<number | null>(null);
 
-  // Cada reactivo empieza de cero: si no, la explicación del anterior se queda
-  // pegada debajo de una pregunta que ya no es la suya.
+  // Cada reactivo empieza de cero: si no, la conversación del anterior se
+  // queda pegada debajo de una pregunta que ya no es la suya.
   React.useEffect(() => {
-    setEstado("idle"); setTexto(""); setAviso(null);
+    setEstado("idle"); setHilo([]); setPregunta(""); setAviso(null);
   }, [contexto.pregunta]);
 
-  async function pedir() {
+  /**
+   * Una vuelta con la IA. `turnos` es lo que ya se dijeron: vacío la primera
+   * vez, y de ahí en adelante el hilo completo terminando en la repregunta.
+   *
+   * El hilo se manda entero en cada vuelta —la IA no recuerda nada entre
+   * llamadas— y por eso el servidor lo recorta: sin tope, la décima repregunta
+   * costaría diez veces la primera.
+   */
+  async function conversar(turnos: Turno[]) {
     setEstado("pensando");
     setAviso(null);
     try {
       const r = await fetch("/api/explicar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(contexto),
+        body: JSON.stringify({ ...contexto, turnos }),
       });
       const d = await r.json().catch(() => ({}));
-      if (r.status === 402) { setEstado("idle"); onMuro?.(); return; }
+      if (r.status === 402) { setEstado(hilo.length ? "listo" : "idle"); onMuro?.(); return; }
       if (!r.ok) {
         setAviso(d?.mensaje ?? "No se pudo pedir la explicación. Intenta de nuevo.");
-        setEstado("error");
+        // Con hilo se vuelve a él para no borrar lo que ya leyó; sin hilo,
+        // al botón.
+        setEstado(hilo.length ? "listo" : "error");
         return;
       }
-      setTexto(d.texto ?? "");
+      setHilo([...turnos, { rol: "tutor", texto: d.texto ?? "" }]);
       setRestantes(typeof d.restantes === "number" ? d.restantes : null);
       setEstado("listo");
     } catch {
       setAviso("No se pudo conectar. Intenta de nuevo.");
-      setEstado("error");
+      setEstado(hilo.length ? "listo" : "error");
     }
+  }
+
+  function repreguntar() {
+    const q = pregunta.trim();
+    if (!q) return;
+    setPregunta("");
+    void conversar([...hilo, { rol: "alumno", texto: q }]);
   }
 
   if (estado === "idle" || estado === "error") {
     return (
       <div style={{ marginBottom: 18 }}>
-        <Button variant="texto" size="chico" onClick={pedir}>
+        <Button variant="texto" size="chico" onClick={() => void conversar([])}>
           No me quedó claro · explícamelo de otra forma
         </Button>
         {aviso && (
@@ -129,25 +164,81 @@ export function Explicame({
     );
   }
 
-  if (estado === "pensando") {
-    return (
-      <Card level={0} padding={20} style={{ marginBottom: 18 }}>
-        <div className="sai-eyebrow" style={{ marginBottom: 12 }}>explicándotelo…</div>
-        <Skeleton />
-      </Card>
-    );
-  }
+  const pensando = estado === "pensando";
 
   return (
     <Card level={0} padding={20} style={{ marginBottom: 18 }}>
       <div className="sai-eyebrow" style={{ marginBottom: 12 }}>otra forma de verlo</div>
-      {texto.split(/\n{2,}/).map((p, i) => (
-        <Parrafo key={i} texto={p} indice={i} />
-      ))}
-      <p style={{ margin: "14px 0 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+
+      {hilo.map((t, i) =>
+        t.rol === "tutor" ? (
+          <div key={i} style={{ marginTop: i ? 18 : 0 }}>
+            {t.texto.split(/\n{2,}/).map((p, j) => (
+              <Parrafo key={j} texto={p} indice={j} />
+            ))}
+          </div>
+        ) : (
+          // La repregunta del alumno se distingue con un filo, no con un
+          // relleno de color: en v3.6 el color va en trazos.
+          <p
+            key={i}
+            style={{
+              margin: "18px 0 0",
+              paddingLeft: 12,
+              borderLeft: "2px solid var(--sai-color-filo)",
+              fontSize: 14,
+              lineHeight: 1.62,
+              color: "var(--sai-color-texto-medio)",
+            }}
+          >
+            {t.texto}
+          </p>
+        )
+      )}
+
+      {pensando && (
+        <div style={{ marginTop: hilo.length ? 18 : 0 }}>
+          {!hilo.length && (
+            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>explicándotelo…</div>
+          )}
+          <Skeleton />
+        </div>
+      )}
+
+      {aviso && (
+        <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota)" }}>
+          {aviso}
+        </p>
+      )}
+
+      {/* La repregunta solo aparece cuando ya hay algo que repreguntar. */}
+      {!pensando && hilo.length > 0 && (
+        <div style={{ display: "flex", gap: 8, alignItems: "flex-end", marginTop: 18 }}>
+          <div style={{ flex: 1 }}>
+            <TextField
+              value={pregunta}
+              placeholder="¿Y por qué se suma en vez de restarse?"
+              aria-label="Pregúntale algo más"
+              onChange={(e) => setPregunta(e.currentTarget.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") repreguntar(); }}
+            />
+          </div>
+          <Button
+            variant="secundaria"
+            size="chico"
+            disabled={!pregunta.trim()}
+            onClick={repreguntar}
+          >
+            Preguntar
+          </Button>
+        </div>
+      )}
+
+      <p style={{ margin: "14px 0 0", fontSize: 11.5, lineHeight: 1.55, color: "var(--sai-color-apagado-claro)" }}>
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
         tu clase, gana tu clase.
         {restantes != null && ` · Te quedan ${restantes} hoy.`}
+        {hilo.length > 0 && " Cada repregunta cuenta como una."}
       </p>
     </Card>
   );

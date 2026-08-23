@@ -32,7 +32,8 @@ const SISTEMA = [
   "- Empieza por lo que el alumno creyó y por qué es una confusión razonable. No lo regañes.",
   "- Después, el mecanismo, en una idea concreta. Si sirve una analogía o un contraste, úsalo.",
   "- Cierra con la regla que le va a servir en el examen, en una línea.",
-  "- Tuteo mexicano, cálido y directo. Sin relleno, sin «¡Excelente pregunta!».",
+  "- Tuteo mexicano del norte, cálido y directo. Sin relleno, sin «¡Excelente pregunta!».",
+  "- NUNCA voseo. Es «mira», «tienes», «sabes», «fíjate» — jamás «mirá», «tenés», «sabés», «fijate». Estos alumnos son de Monterrey y el voseo les suena a doblaje.",
   "- Máximo 150 palabras. Es un aclarón, no una clase.",
   "",
   "REGLAS QUE NO SE ROMPEN:",
@@ -40,6 +41,11 @@ const SISTEMA = [
   "- Dicloxacilina cubre MSSA, NO MRSA. El MRSA se trata con vancomicina.",
   "- No contradigas la respuesta correcta que se te da: tu trabajo es explicarla, no reevaluarla.",
   "- Si el alumno pregunta algo fuera de farmacología, dile que de eso no eres.",
+  "",
+  "SI EL ALUMNO REPREGUNTA:",
+  "- Contesta SOLO lo que preguntó. No repitas la explicación entera ni la resumas primero.",
+  "- Las reglas de arriba siguen valiendo, incluido el largo. Una repregunta corta merece una respuesta corta.",
+  "- Si la repregunta ya no es de este reactivo, contéstala igual si es de farmacología. Si no lo es, dilo y regrésalo al reactivo.",
 ].join("\n");
 
 type Cuerpo = {
@@ -49,9 +55,21 @@ type Cuerpo = {
   correcta?: string;
   explicacion?: string;
   tema?: string;
-  /** Repregunta del alumno sobre la misma explicación. */
-  duda?: string;
+  /**
+   * Lo que ya se dijeron sobre este reactivo. El primer mensaje del hilo NO va
+   * aquí: es el contexto, y se arma abajo. Aquí van las respuestas del tutor y
+   * las repreguntas del alumno, en orden.
+   */
+  turnos?: { rol: "alumno" | "tutor"; texto: string }[];
 };
+
+/**
+ * Cuántos mensajes del hilo se mandan. Cada turno reenvía todo lo anterior, así
+ * que una conversación larga cuesta cada vez más — sin tope, la vigésima
+ * repregunta cuesta veinte veces la primera. Se conservan los últimos: el
+ * contexto del reactivo va aparte y nunca se pierde.
+ */
+const MAX_TURNOS = 10;
 
 /**
  * Devuelve el cupo que se apartó, cuando la llamada terminó sin explicación.
@@ -158,8 +176,21 @@ export async function POST(req: NextRequest) {
     c.eligio ? `El alumno eligió: ${limpio(c.eligio, 400)}` : "",
     `Respuesta correcta: ${limpio(c.correcta, 400)}`,
     c.explicacion ? `Explicación del banco (reformúlala, no la repitas):\n${limpio(c.explicacion, 2000)}` : "",
-    c.duda ? `\nEl alumno pregunta además: ${limpio(c.duda, 400)}` : "",
   ].filter(Boolean).join("\n\n");
+
+  // El hilo: contexto primero, y encima lo que ya se dijeron. Se filtran los
+  // vacíos y se exige que el último sea del alumno — si terminara en el tutor,
+  // la IA no tendría a qué contestar y respondería a su propia respuesta.
+  const previos = (Array.isArray(c.turnos) ? c.turnos : [])
+    .filter((t) => t && typeof t.texto === "string" && t.texto.trim())
+    .slice(-MAX_TURNOS)
+    .map((t) => ({
+      role: t.rol === "tutor" ? ("assistant" as const) : ("user" as const),
+      content: limpio(t.texto, 1500),
+    }));
+  while (previos.length && previos[previos.length - 1].role !== "user") previos.pop();
+
+  const conversacion = [{ role: "user" as const, content: mensaje }, ...previos];
 
   // Se pide después de apartar el cupo y antes de llamar: si tarda o falla,
   // la explicación sale igual, solo que sin memoria.
@@ -180,7 +211,7 @@ export async function POST(req: NextRequest) {
         model: MODELO,
         max_tokens: 600,
         system: sistema,
-        messages: [{ role: "user", content: mensaje }],
+        messages: conversacion,
       }),
       signal: ctrl.signal,
     });
