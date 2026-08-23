@@ -70,7 +70,16 @@ function Seccion({
   );
 }
 
-export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () => void }) {
+export function Cuenta({
+  onMuro,
+  onGuia,
+  onAsistente,
+}: {
+  onMuro?: () => void;
+  onGuia?: () => void;
+  /** Abre el cuestionario del asistente, ya prellenado. */
+  onAsistente?: () => void;
+}) {
   const { modo, setModo } = useModo();
   const [yo, setYo] = React.useState<Estado>(null);
   const [codigo, setCodigo] = React.useState("");
@@ -211,6 +220,18 @@ export function Cuenta({ onMuro, onGuia }: { onMuro?: () => void; onGuia?: () =>
           )}
         </div>
       </Seccion>
+
+      {onAsistente && (
+        <Seccion
+          glifo={<GlifoCuenta size={20} />}
+          titulo="Tu asistente"
+          descripcion="Cómo quieres que te expliquen cuando falles un reactivo: qué se te atora, si prefieres una analogía o el paso a paso, y qué tan larga la explicación."
+        >
+          <Button variant="secundaria" size="chico" onClick={onAsistente}>
+            Configurar mi asistente
+          </Button>
+        </Seccion>
+      )}
 
       {yo.auth && (
         <Seccion

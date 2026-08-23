@@ -13,6 +13,7 @@ import { Muro } from "@/components/app/muro";
 import { Panel } from "@/components/app/panel";
 import { Repaso } from "@/components/app/repaso";
 import { Guia, guiaPendiente } from "@/components/app/guia";
+import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
 import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button, Tabs } from "@/components/sai";
@@ -38,9 +39,30 @@ export function Aplicacion() {
   const [modo, setModo] = React.useState<Modo>("Escribir");
   const [muro, setMuro] = React.useState(false);
   const [guia, setGuia] = React.useState(false);
+  /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
+  const [perfil, setPerfil] = React.useState<Perfil | null | undefined>(undefined);
+  const [configurar, setConfigurar] = React.useState(false);
+  /** «Ahorita no». Dura lo que dure la sesión: sin perfil, vuelve a ofrecerse. */
+  const [pospuesto, setPospuesto] = React.useState(false);
 
   // La guía se abre sola la primera vez y nunca más.
   React.useEffect(() => { if (guiaPendiente()) setGuia(true); }, []);
+
+  // El cuestionario del asistente se lanza solo al alumno que nunca lo
+  // contestó. Se distingue «no tiene perfil» de «lo dejó vacío»: quien ya pasó
+  // por ahí y prefirió no decir nada no tiene por qué volver a verlo.
+  //
+  // Si la consulta falla, no se lanza nada. Un cuestionario que aparece por un
+  // error de red delante de alguien que ya lo contestó se siente roto, y el
+  // costo de no lanzarlo es que configure después desde Cuenta.
+  React.useEffect(() => {
+    let vivo = true;
+    fetch("/api/perfil-ia", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (vivo) setPerfil(d ? d.perfil : null); })
+      .catch(() => { if (vivo) setPerfil(null); });
+    return () => { vivo = false; };
+  }, []);
 
   // El progreso viene de la cuenta. También sube lo que quedara pendiente y
   // migra, una sola vez, lo que este navegador tuviera de antes.
@@ -63,6 +85,27 @@ export function Aplicacion() {
   function irA(z: Zona) {
     setZona(z);
     if (z !== "Práctica") setDestino(null);
+  }
+
+  // Antes que nada: el alumno nuevo configura su asistente. Va antes del marco
+  // porque no es una zona más — es la pantalla completa, sin navegación que
+  // invite a irse a la mitad.
+  if (perfil === null && !pospuesto && !configurar) {
+    return (
+      <ConfigurarAsistente
+        inicial={null}
+        onListo={(p) => setPerfil(p)}
+        onSaltar={() => setPospuesto(true)}
+      />
+    );
+  }
+  if (configurar) {
+    return (
+      <ConfigurarAsistente
+        inicial={perfil ?? null}
+        onListo={(p) => { setPerfil(p); setConfigurar(false); }}
+      />
+    );
   }
 
   let cuerpo: React.ReactNode;
@@ -137,7 +180,13 @@ export function Aplicacion() {
   } else if (zona === "Progreso") {
     cuerpo = <Progreso onPracticar={() => irA("Temario")} />;
   } else {
-    cuerpo = <Cuenta onMuro={abrirMuro} onGuia={() => setGuia(true)} />;
+    cuerpo = (
+      <Cuenta
+        onMuro={abrirMuro}
+        onGuia={() => setGuia(true)}
+        onAsistente={() => setConfigurar(true)}
+      />
+    );
   }
 
   /** El «qué sigue» del panel abre la práctica igual que una fila del temario. */
