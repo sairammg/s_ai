@@ -209,7 +209,7 @@ export function Contrarreloj({
         <style>{CSS}</style>
         <Card level={0} padding={26} style={{ maxWidth: 520 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 10 }}>contrarreloj</div>
-          <h2 style={{ margin: "0 0 10px", fontSize: 22, fontWeight: 400, color: "var(--sai-color-tinta)" }}>
+          <h2 style={{ margin: "0 0 10px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", color: "var(--sai-color-tinta)" }}>
             Noventa segundos
           </h2>
           <p style={{ margin: "0 0 6px", fontSize: 14.5, lineHeight: 1.6, color: "var(--sai-color-texto-medio)" }}>
@@ -318,8 +318,17 @@ export function Contrarreloj({
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14, maxWidth: 620 }}>
         <span
           style={{
-            fontSize: 26, fontVariantNumeric: "tabular-nums", minWidth: 46,
+            // El reloj es la pantalla. Estaba a 26 px, más chico que el h1 de
+            // cualquier otra: peso 300 e interletra de dato, que es como el
+            // sistema pide que se pinte una cifra grande.
+            fontSize: "var(--sai-tipo-display-l)",
+            fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
+            letterSpacing: "var(--sai-tipo-interletra-dato)",
+            lineHeight: 1,
+            fontVariantNumeric: "tabular-nums",
+            minWidth: 92,
             color: restante <= 10 ? "var(--sai-color-terracota-900)" : "var(--sai-color-tinta)",
+            transition: "color .3s ease",
           }}
         >
           {restante}

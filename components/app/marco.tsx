@@ -122,7 +122,7 @@ export function Marco({
           boxSizing: "border-box",
         }}
       >
-        <div className="sai-columnas">
+        <div className="sai-columnas" data-zona={zona}>
           <div className="sai-lateral">
             <Sidebar
               label="Materias"

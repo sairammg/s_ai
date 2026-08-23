@@ -30,13 +30,16 @@ function Modulo({
   titulo,
   children,
   accion,
+  destaca,
 }: {
   titulo: string;
   children: React.ReactNode;
   accion?: React.ReactNode;
+  /** El módulo que manda en la columna. Solo uno, o deja de destacar. */
+  destaca?: boolean;
 }) {
   return (
-    <Card level={0} padding={18} style={{ marginBottom: 12 }}>
+    <Card level={destaca ? 1 : 0} padding={18} style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 12 }}>
         <span className="sai-eyebrow">{titulo}</span>
         {accion && <span style={{ marginLeft: "auto" }}>{accion}</span>}
@@ -203,12 +206,10 @@ export function Panel({
 
   return (
     <>
-      <Modulo titulo="parcial">
+      <Modulo titulo="parcial" destaca>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-          <NumericValue value={Math.max(0, dias)} size={30} decimals={0} />
-          <span style={{ fontSize: 13, color: "var(--sai-color-apagado)" }}>
-            {dias === 1 ? "día" : "días"}
-          </span>
+          <NumericValue value={Math.max(0, dias)} unit={dias === 1 ? "día" : "días"} size={34} decimals={0} />
+
         </div>
         <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--sai-color-apagado-claro)" }}>
           {dias > 0 ? "11 de septiembre" : "El parcial ya pasó"}

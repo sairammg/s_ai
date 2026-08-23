@@ -144,7 +144,7 @@ export function ConfigurarAsistente({
         <div key={paso} style={{ animation: "sai-entra .3s ease both" }}>
           {paso === 0 && (
             <div style={{ textAlign: "center" }}>
-              <h1 style={{ margin: "0 0 8px", fontSize: 25, fontWeight: 400, color: "var(--sai-color-tinta)" }}>
+              <h1 style={{ margin: "0 0 10px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", lineHeight: 1.14, color: "var(--sai-color-tinta)" }}>
                 Configura tu asistente
               </h1>
               <p style={{ margin: "0 0 22px", fontSize: 14, lineHeight: 1.62, color: "var(--sai-color-texto-medio)" }}>
@@ -166,7 +166,7 @@ export function ConfigurarAsistente({
           {paso === 1 && (
             <>
               <div className="sai-eyebrow" style={{ marginBottom: 8 }}>1 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 16px", fontSize: 19, fontWeight: 400, color: "var(--sai-color-tinta)" }}>
+              <h2 style={{ margin: "0 0 16px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
                 ¿Cómo te digo?
               </h2>
               <TextField
@@ -187,7 +187,7 @@ export function ConfigurarAsistente({
           {paso === 2 && (
             <>
               <div className="sai-eyebrow" style={{ marginBottom: 8 }}>2 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 4px", fontSize: 19, fontWeight: 400, color: "var(--sai-color-tinta)" }}>
+              <h2 style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
                 ¿Qué se te atora más?
               </h2>
               <p style={{ margin: "0 0 14px", fontSize: 13, color: "var(--sai-color-apagado)" }}>
@@ -206,7 +206,7 @@ export function ConfigurarAsistente({
           {paso === 3 && (
             <>
               <div className="sai-eyebrow" style={{ marginBottom: 8 }}>3 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 14px", fontSize: 19, fontWeight: 400, color: "var(--sai-color-tinta)" }}>
+              <h2 style={{ margin: "0 0 14px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
                 ¿Cómo te cae mejor una explicación?
               </h2>
               {ESTILOS.map((o) => (
@@ -219,7 +219,7 @@ export function ConfigurarAsistente({
           {paso === 4 && (
             <>
               <div className="sai-eyebrow" style={{ marginBottom: 8 }}>4 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 14px", fontSize: 19, fontWeight: 400, color: "var(--sai-color-tinta)" }}>
+              <h2 style={{ margin: "0 0 14px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
                 ¿Qué tan larga la quieres?
               </h2>
               {LARGOS.map((o) => (
@@ -232,7 +232,7 @@ export function ConfigurarAsistente({
           {paso === 5 && (
             <>
               <div className="sai-eyebrow" style={{ marginBottom: 8 }}>5 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 4px", fontSize: 19, fontWeight: 400, color: "var(--sai-color-tinta)" }}>
+              <h2 style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
                 ¿Algo más que deba saber de ti?
               </h2>
               <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>

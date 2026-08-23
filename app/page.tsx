@@ -470,7 +470,7 @@ export default function Landing() {
               value={codigo}
               onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
               placeholder="000000"
-              className="text-center text-display-m font-dato tracking-[.32em]"
+              className="sai-tipo-propia text-center text-display-m font-dato tracking-[.32em]"
             />
 
             <Boton type="submit" ancho="completo" disabled={trabajando || codigo.length < 6}>

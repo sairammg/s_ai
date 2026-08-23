@@ -151,7 +151,13 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
       {ejes.length >= 3 && (
         <Card level={0} padding={20} style={{ marginBottom: 24 }}>
+          {/* El paquete le pone `minWidth: 470` al svg, y `Card` es
+              `overflow: hidden`: a 360 px el hexágono se recortaba por la
+              derecha sin scroll ni aviso, y el alumno veía medio diagnóstico.
+              El `style` se fusiona después, así que gana. El `viewBox` ya
+              escala solo. */}
           <DomainMap
+            style={{ minWidth: 0 }}
             axes={[
               ...ejes.map((f) => f.tema),
               ...Array.from({ length: Math.max(0, faltan) }, () => "—"),
@@ -248,6 +254,11 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
         )}
       </Card>
 
+      {/* La rejilla de cuatro columnas pide ~390 px y a 360 quedan 312. Sin
+          este envoltorio empuja el `body` y saca desplazamiento horizontal en
+          TODA la página, no solo en la tabla. Es el mismo remedio que ya usa
+          el tablero del farmadle. */}
+      <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
       <Table
         dense
         columns={[
@@ -264,6 +275,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
           dominio: `${f.pct} %`,
         }))}
       />
+      </div>
     </>
   );
 }

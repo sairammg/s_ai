@@ -118,7 +118,19 @@ export function Muro({
         </p>
 
         <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12, margin: "18px 0" }}>
-          <span style={{ fontSize: 30, fontWeight: 400, color: "var(--sai-color-tinta)", fontVariantNumeric: "tabular-nums" }}>
+          {/* El precio manda. A 30 px competía con el párrafo de arriba y el
+              modal se leía como un formulario; a display-l se lee como una
+              oferta, que es lo que es. */}
+          <span
+            style={{
+              fontSize: "var(--sai-tipo-display-l)",
+              fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
+              letterSpacing: "var(--sai-tipo-interletra-dato)",
+              lineHeight: 1.06,
+              color: "var(--sai-color-tinta)",
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
             {PRECIO}
           </span>
           <Badge tone="verificado" dot>oferta de apertura</Badge>

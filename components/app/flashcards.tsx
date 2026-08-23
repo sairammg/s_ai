@@ -11,7 +11,9 @@ import {
   Skeleton,
 } from "@/components/sai";
 import { LIMITE_GRATIS } from "@/lib/practica";
+import { AVISO_PROGRESO, dominio, leerProgreso, type Progreso } from "@/lib/progreso";
 import { PARCIALES } from "@/lib/temario";
+import { nivelDesde } from "@/components/ui/menisco";
 
 /**
  * s-cards / s-deck: índice de mazos por tema y repaso de tarjetas.
@@ -116,6 +118,7 @@ const CSS_MOVIMIENTO = `
 `;
 
 export function Flashcards({ onMuro }: { onMuro?: () => void }) {
+  const [progreso, setProgreso] = React.useState<Progreso>({});
   const [estado, setEstado] = React.useState<Estado>("cargando");
   const [banco, setBanco] = React.useState<Tarjeta[]>([]);
   const [deep, setDeep] = React.useState(false);
@@ -124,6 +127,15 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   const [volteada, setVolteada] = React.useState(false);
   // De qué lado entra la siguiente tarjeta: 1 avanza, -1 regresa.
   const [direccion, setDireccion] = React.useState<1 | -1>(1);
+
+  // El menisco de cada mazo sale del dominio real de ese tema. Se refresca con
+  // el aviso porque el alumno vuelve a este índice después de practicar.
+  React.useEffect(() => {
+    const refrescar = () => setProgreso({ ...leerProgreso() });
+    refrescar();
+    window.addEventListener(AVISO_PROGRESO, refrescar);
+    return () => window.removeEventListener(AVISO_PROGRESO, refrescar);
+  }, []);
 
   React.useEffect(() => {
     let vivo = true;
@@ -246,7 +258,11 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
                     fontFamily: "var(--sai-tipo-familia)",
                   }}
                 >
-                  <LevelSymbol level={0} size={22} />
+                  <LevelSymbol
+                    level={nivelDesde(dominio(progreso, [t]))}
+                    size={22}
+                    title={`${t}: ${dominio(progreso, [t]) ?? "sin practicar"}`}
+                  />
                   <span style={{ flex: 1, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
                     {t}
                   </span>
@@ -314,7 +330,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
             {/* Anverso: la pregunta sola, centrada. */}
             <div className="sai-fc-cara" aria-hidden={volteada}>
               <Card
-                level={0}
+                level={2}
                 padding={32}
                 style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}
               >
@@ -324,7 +340,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
             {/* Reverso: la pregunta se queda a la vista para poder contrastarla. */}
             <div className="sai-fc-cara sai-fc-cara-reverso" aria-hidden={!volteada}>
-              <Card level={0} padding={32} style={{ height: "100%" }}>
+              <Card level={2} padding={32} style={{ height: "100%" }}>
                 {pregunta}
                 <div className="sai-fc-revela">
                   <p style={{ margin: "22px 0 0", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>

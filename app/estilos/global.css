@@ -169,3 +169,80 @@
   .sai-fila-tema { transition: none; }
   .sai-fila-tema:active { transform: none; }
 }
+
+/* ── Las filas del orden de ataque ──────────────────────────────────────────
+   Se escribió `className="sai-prioridad-fila"` sin escribir nunca su regla: el
+   módulo más consultado de la columna eran cuatro botones que no respondían a
+   nada. Es el mismo descuido que tenían las filas del temario, cometido dos
+   veces el mismo día.
+
+   El relleno se extiende con márgenes negativos para que el estado cubra el
+   ancho de la tarjeta y no deje dos franjas muertas a los lados. */
+.sai-prioridad-fila {
+  margin-left: -10px;
+  margin-right: -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: var(--sai-radio-fila);
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-prioridad-fila:hover { background: var(--sai-color-relleno); }
+}
+
+.sai-prioridad-fila:active { transform: scale(.99); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-prioridad-fila { transition: none; }
+  .sai-prioridad-fila:active { transform: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CELULAR — tres cosas que dejaban al alumno del teléfono fuera
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 900px) {
+  /* 1. Se podía entrar a la app desde el teléfono y NUNCA llegar a Lab ·
+     Farmacología: el único control que cambia de materia vive en la columna
+     lateral, y la lateral estaba en `display: none`. Contenido que se vende,
+     inalcanzable. Con él se recuperan también los días para el parcial, la
+     meta de hoy, la racha, el orden de ataque y el calendario — todo lo que
+     hace que alguien vuelva al día siguiente.
+
+     Solo en Temario: en una pantalla de práctica, el panel encima sería ruido
+     entre el alumno y el reactivo. */
+  .sai-columnas[data-zona="Temario"] .sai-lateral {
+    display: block;
+    margin-bottom: var(--sai-espacio-5);
+  }
+
+  /* 2. iOS hace zoom automático al enfocar un campo de menos de 16px, y todos
+     medían 15. El alumno escribía un fármaco, la pantalla saltaba, y la lista
+     de sugerencias —posicionada en absoluto— se le iba fuera de la ventana.
+     En cada reactivo de s-doctor.
+
+     `!important` porque el paquete pone el tamaño en línea y no se edita; es
+     el mismo recurso que ya usa `ajustes.css`.
+
+     `.sai-tipo-propia` es la salida para lo que mide grande a propósito: el
+     campo del código de seis dígitos va a 34 px y no dispara el zoom. Se marca
+     explícitamente en vez de fiarse de la especificidad, porque `!important`
+     sobre un selector de tipo le gana a cualquier clase y lo habría encogido
+     en silencio. */
+  input:not([type="checkbox"]):not([type="radio"]):not(.sai-tipo-propia),
+  textarea:not(.sai-tipo-propia) {
+    font-size: 16px !important;
+  }
+
+  /* 3. La barra inferior se metía bajo el indicador de inicio del iPhone: los
+     ~34 px de la barra de gestos caían encima de las etiquetas. El cálculo del
+     área segura ya existía, pero solo alimentaba la separación del contenido,
+     no la barra misma. */
+  .sai-movil {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--sai-color-papel);
+  }
+}

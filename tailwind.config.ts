@@ -41,7 +41,7 @@ export default {
       },
       terracota: {
         50: "var(--sai-color-terracota-050)", 100: "var(--sai-color-terracota-100)",
-        fondo: "var(--sai-color-terracota-fondo)", 300: "var(--sai-color-terracota-300)",
+        fondo: "var(--sai-color-terracota-fondo)",
         600: "var(--sai-color-terracota-600)", 900: "var(--sai-color-terracota-900)",
         tinta: "var(--sai-color-terracota-tinta)",
       },
