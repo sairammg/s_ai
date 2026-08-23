@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Card, LevelSymbol, NumericValue, ProgressBar, Button } from "@/components/sai";
+import { BotonVivo } from "@/components/app/boton-vivo";
 import { Calendario } from "@/components/app/calendario";
 import {
   claveDia,
@@ -252,11 +253,18 @@ export function Panel({
               onIr={() => onPracticar(f.topico)}
             />
           ))}
+          {/* La única acción de la columna, y la que se quiere que toquen. El
+              efecto vive aquí y en ningún otro botón: el sistema pide una
+              acción principal por pantalla, y si lo llevara cada botón dejaría
+              de señalar cuál importa. */}
           {sugerido && (
             <div style={{ marginTop: 14 }}>
-              <Button size="chico" onClick={() => onPracticar(sugerido)}>
+              {/* `medio` son 44 px: es la acción principal de la columna y sería
+                  incoherente exigirle ese mínimo a las fichas y dejar en 38 el
+                  botón que de verdad se quiere que toquen. */}
+              <BotonVivo tamano="medio" onClick={() => onPracticar(sugerido)}>
                 Practicar el primero
-              </Button>
+              </BotonVivo>
             </div>
           )}
           <p style={{ margin: "10px 0 0", fontSize: 11, lineHeight: 1.5, color: "var(--sai-color-apagado-claro)" }}>
