@@ -66,7 +66,7 @@ function TextoVivo({ texto, vivo }: { texto: string; vivo: boolean }) {
           transition: "color .5s ease",
           fontWeight: fuerte ? 500 : undefined,
         };
-        return <span key={i} style={estilo}>{p}</span>;
+        return <span key={i} className="sai-chat-palabra" style={estilo}>{p}</span>;
       })}
     </>
   );
@@ -145,6 +145,8 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [restantes, setRestantes] = React.useState<number | null>(null);
   const fin = React.useRef<HTMLDivElement>(null);
+  /** El anillo de foco vive en la píldora, no en el textarea que va sin borde. */
+  const [enfocado, setEnfocado] = React.useState(false);
   /** Vivo mientras la respuesta llega, para poder cortarla. */
   const corte = React.useRef<AbortController | null>(null);
   const campo = React.useRef<HTMLTextAreaElement>(null);
@@ -255,6 +257,19 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         @keyframes sai-palabra { from { opacity: 0; transform: translateY(2px) } to { opacity: 1; transform: none } }
         @keyframes sai-burbuja { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
         @keyframes sai-latido { 0%,100% { opacity:.25 } 50% { opacity:.7 } }
+
+        /* Una respuesta de doscientas palabras son doscientas animaciones de
+           entrada, más tres puntos latiendo sin parar. Para alguien con
+           trastorno vestibular o migraña con aura esta era la peor pantalla de
+           la app, y no había forma de apagarla.
+
+           El latido no se apaga del todo: se convierte en opacidad fija, para
+           que siga leyéndose «está pensando» y no parezca que se congeló. */
+        @media (prefers-reduced-motion: reduce) {
+          .sai-chat-palabra,
+          .sai-chat-burbuja { animation: none !important; transition: none !important }
+          .sai-chat-punto { animation: none !important; opacity: .45 }
+        }
       `}</style>
 
       {vacio && (
@@ -277,11 +292,16 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
       {/* `sticky` sigue ocupando su lugar en el flujo, a diferencia de `fixed`:
           el compositor se apila debajo del hilo, no encima. Los 130 px que
           había aquí no protegían nada — abrían un hueco vacío. */}
-      <div style={{ paddingBottom: 24 }}>
+      {/* La región viva envuelve el hilo y existe desde el primer pintado: un
+          `aria-live` que se monta junto con su contenido no anuncia nada. Es el
+          patrón que ya usa flashcards. `polite` y no `assertive` porque la
+          respuesta llega palabra por palabra y no debe interrumpir. */}
+      <div style={{ paddingBottom: 24 }} aria-live="polite" aria-atomic="false">
         {turnos.map((t, i) =>
           t.rol === "alumno" ? (
             <div key={i} style={{ display: "flex", justifyContent: "flex-end", marginTop: i ? 26 : 8 }}>
               <p
+                className="sai-chat-burbuja"
                 style={{
                   margin: 0, maxWidth: "78%", padding: "11px 15px", borderRadius: 18,
                   background: "var(--sai-color-relleno)",
@@ -301,6 +321,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
               {[0, 1, 2].map((k) => (
                 <span
                   key={k}
+                  className="sai-chat-punto"
                   style={{
                     width: 6, height: 6, borderRadius: 999,
                     background: "var(--sai-color-tinta)",
@@ -355,8 +376,14 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             display: "flex", alignItems: "flex-end", gap: 8,
             padding: "8px 8px 8px 18px", borderRadius: 26,
             background: "var(--sai-color-papel)",
-            border: "1px solid var(--sai-color-filo)",
-            boxShadow: "0 6px 24px rgba(16,24,40,.07)",
+            // El foco se pinta en el contenedor porque el textarea va sin
+            // borde ni contorno: sin esto, quien navega con teclado no sabía
+            // cuándo estaba dentro del campo. Es lo mismo que hace TextField.
+            border: `1px solid ${enfocado ? "var(--sai-color-borde)" : "var(--sai-color-filo)"}`,
+            // La sombra sale del sistema y no de un rgba inventado: el que
+            // había usaba un azul que no está en la paleta.
+            boxShadow: enfocado ? "var(--sai-sombra-foco)" : "var(--sai-sombra-2)",
+            transition: "box-shadow var(--sai-tiempo-hover) var(--sai-curva), border-color var(--sai-tiempo-hover) var(--sai-curva)",
           }}
         >
           <textarea
@@ -370,6 +397,8 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
               e.currentTarget.style.height = "auto";
               e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 132)}px`;
             }}
+            onFocus={() => setEnfocado(true)}
+            onBlur={() => setEnfocado(false)}
             onKeyDown={(e) => {
               // Enter manda; Shift+Enter hace renglón. En el celular el teclado
               // trae su propio salto de línea, así que nadie queda atrapado.
@@ -390,7 +419,10 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             disabled={!escribiendo && !borrador.trim()}
             aria-label={escribiendo ? "Detener" : "Preguntar"}
             style={{
-              flex: "0 0 auto", width: 38, height: 38, borderRadius: 999, border: "none",
+              // 44 px es el mínimo que pide un dedo, y este es el botón más
+              // pulsado del tutor, justo al lado del teclado. El glifo se queda
+              // en 17: crece el área, no el dibujo.
+              flex: "0 0 auto", width: 44, height: 44, borderRadius: 999, border: "none",
               cursor: escribiendo || borrador.trim() ? "pointer" : "default",
               background: "var(--sai-color-tinta)",
               opacity: escribiendo || borrador.trim() ? 1 : 0.28,

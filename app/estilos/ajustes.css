@@ -70,3 +70,38 @@
   letter-spacing: .1em;                     /* el .16em original apretaba menos y pesaba más */
   color: var(--sai-color-apagado);
 }
+
+/**
+ * Por qué los dos grises apagados cambiaron de valor.
+ *
+ * `apagado-claro` daba **2.38:1** sobre relleno y 2.59:1 sobre papel. El
+ * mínimo para texto de menos de 18px es 4.5:1, así que estaba a poco más de la
+ * mitad — y es el color de «N reactivos» en cada fila del temario, de las
+ * letras A/B/C de los incisos, del pie, de los días de la semana del
+ * calendario y de las etiquetas de todos los campos del paquete. `apagado`
+ * daba 4.37:1 sobre relleno: reprobaba por poco, pero reprobaba.
+ *
+ * Buscando el arreglo salió el dato que decide todo: el gris más claro del
+ * matiz de la paleta que pasa 4.5:1 sobre los cuatro fondos es #697277 — casi
+ * exactamente el `apagado` que ya existía. Es decir: sobre fondos casi
+ * blancos NO se puede tener un gris «más claro» que además sea legible. Los
+ * dos tokens no podían seguir siendo colores de texto y ser accesibles a la
+ * vez.
+ *
+ * Así que bajaron los dos y se conservó el escalón entre ellos:
+ *
+ *   claro     apagado        #6B7479 → #5E666B   4.37 → 5.36
+ *             apagado-claro  #9AA2A6 → #697277   2.38 → 4.50
+ *   nocturno  apagado-claro  #6E777C → #838C91   3.70 → 4.93
+ *
+ * (El `apagado` nocturno ya daba 5.68 y no se tocó.)
+ *
+ * Se cambia el token y no las 40 llamadas porque el paquete escribe el color
+ * en línea y no se edita: mover el valor arregla también las etiquetas de
+ * `TextField`, `Textarea`, los encabezados de `Table`, el `Sidebar` y la
+ * `ProgressBar`, que quedaban fuera de nuestro alcance.
+ *
+ * Efecto secundario buscado: el ícono de la lupa y las flechas de paginación
+ * usan `apagado-claro` como trazo y estaban en 2.42:1 contra un mínimo de 3:1
+ * para gráficos. También quedan bien.
+ */

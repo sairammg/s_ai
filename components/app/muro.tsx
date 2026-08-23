@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useModalAccesible } from "@/components/app/modal-accesible";
 import { Badge, Button, FeedbackState, Modal, TextField } from "@/components/sai";
 import { CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, masDe } from "@/lib/banco";
 
@@ -76,6 +77,9 @@ export function Muro({
     }
   }
 
+  const caja = React.useRef<HTMLDivElement>(null);
+  useModalAccesible(caja, onCerrar);
+
   return (
     /* `backdrop={false}` y el desplazamiento aquí, como en la guía: el Modal
        del sistema centra su caja con `inset: 0` y sin `overflow`, así que un
@@ -84,6 +88,7 @@ export function Muro({
        de «Pídelo por WhatsApp» — la pantalla que cobra, cortada justo donde
        cobra. */
     <div
+      ref={caja}
       style={{
         position: "fixed",
         inset: 0,

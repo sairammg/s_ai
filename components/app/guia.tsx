@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useModalAccesible } from "@/components/app/modal-accesible";
 import { Button, Icon, LevelSymbol, Modal } from "@/components/sai";
 import { GlifoFlashcards, GlifoTemario } from "@/components/app/glifos";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
@@ -67,11 +68,15 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
     onCerrar();
   }
 
+  const caja = React.useRef<HTMLDivElement>(null);
+  useModalAccesible(caja, cerrar);
+
   return (
     /* `backdrop={false}`: el Modal del sistema centra su caja con inset 0, y una
        guía más alta que la ventana quedaba recortada arriba y abajo. Aquí el
        fondo y el desplazamiento los pone esta capa; la caja no se toca. */
     <div
+      ref={caja}
       style={{
         position: "fixed",
         inset: 0,

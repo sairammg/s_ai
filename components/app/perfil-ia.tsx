@@ -53,6 +53,7 @@ function Opcion({
     <button
       type="button"
       onClick={onClick}
+      className="sai-perfil-opcion"
       style={{
         display: "block", width: "100%", textAlign: "left", cursor: "pointer",
         padding: "13px 15px", marginBottom: 8, borderRadius: 12,
@@ -129,6 +130,7 @@ export function ConfigurarAsistente({
           {Array.from({ length: TOTAL }).map((_, i) => (
             <span
               key={i}
+              className="sai-perfil-tramo"
               style={{
                 height: 4, borderRadius: 999,
                 width: i < paso ? 26 : 12,
@@ -141,7 +143,7 @@ export function ConfigurarAsistente({
       )}
 
       <Card level={0} padding={28}>
-        <div key={paso} style={{ animation: "sai-entra .3s ease both" }}>
+        <div key={paso} className="sai-perfil-paso" style={{ animation: "sai-entra .3s ease both" }}>
           {paso === 0 && (
             <div style={{ textAlign: "center" }}>
               <h1 style={{ margin: "0 0 10px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", lineHeight: 1.14, color: "var(--sai-color-tinta)" }}>
@@ -269,7 +271,18 @@ export function ConfigurarAsistente({
         </p>
       )}
 
-      <style>{`@keyframes sai-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }`}</style>
+      <style>{`
+        @keyframes sai-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+
+        /* Es la primera pantalla que ve un alumno nuevo: cada paso entra
+           animado, la barra de avance crece y cada opción transiciona. Sin
+           esto, quien pidió menos movimiento en su sistema recibía justo lo
+           contrario en su primer minuto con la app. */
+        @media (prefers-reduced-motion: reduce) {
+          .sai-perfil-paso { animation: none !important }
+          .sai-perfil-tramo, .sai-perfil-opcion { transition: none !important }
+        }
+      `}</style>
     </main>
   );
 }

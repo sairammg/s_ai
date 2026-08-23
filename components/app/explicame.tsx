@@ -196,7 +196,11 @@ export function Explicame({
   const pensando = estado === "pensando";
 
   return (
+    /* `aria-live` sobre la tarjeta: el alumno pidió que se lo expliquen de
+       otra forma y, sin esto, quien usa lector de pantalla no se entera de que
+       llegó la respuesta. */
     <Card level={0} padding={20} style={{ marginBottom: 18 }}>
+      <div aria-live="polite">
       <div className="sai-eyebrow" style={{ marginBottom: 12 }}>otra forma de verlo</div>
 
       {hilo.map((t, i) =>
@@ -271,6 +275,7 @@ export function Explicame({
           ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes} ${restantes === 1 ? "explicación" : "explicaciones"}.`}
         {hilo.length > 0 && " Cada repregunta gasta una."}
       </p>
+      </div>
     </Card>
   );
 }

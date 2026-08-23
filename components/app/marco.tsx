@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Wordmark, Sidebar, BottomNav, Icon } from "@/components/sai";
+import { Wordmark, Sidebar, Icon } from "@/components/sai";
 import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
 
@@ -89,7 +89,7 @@ export function Marco({
         >
           <Wordmark size={16} />
 
-          {/* En móvil las zonas viven abajo, en la BottomNav. */}
+          {/* En móvil las zonas viven abajo, en la barra fija. */}
           <nav className="sai-zonas" style={{ gap: 4, marginLeft: 8 }}>
             {ZONAS.map((z) => (
               <button key={z} onClick={() => onZona(z)} style={enlace(z)}>
@@ -148,13 +148,70 @@ export function Marco({
         Tu nivel sale de lo que resuelves, no de un porcentaje inventado.
       </footer>
 
-      <div className="sai-movil">
-        <BottomNav
-          items={ZONAS as unknown as string[]}
-          value={zona === "Cuenta" ? "" : zona}
-          onChange={(z: string) => onZona(z as Zona)}
-        />
-      </div>
+      {/* La barra del paquete dibuja cada destino como un `div` con `onClick`:
+          sin `tabindex`, sin `role`, sin respuesta a Enter. Es el ÚNICO
+          navegador de la app en el teléfono, así que quien usa lector de
+          pantalla o teclado no podía cambiar de zona.
+
+          Se compone encima con botones de verdad, como manda el CLAUDE.md, en
+          vez de editar `components/sai/`. De paso el destino inactivo sube de
+          `apagado-claro` a `apagado` y el área de toque llega a los 44 px que
+          pide el dedo — el original medía 56 de alto pero repartía el ancho
+          entre cinco. */}
+      <nav className="sai-movil" aria-label="Secciones">
+        <div
+          style={{
+            height: "var(--sai-espacio-barra-inferior)",
+            borderRadius: "var(--sai-radio-tile)",
+            background: "var(--sai-color-papel)",
+            boxShadow: "var(--sai-sombra-0)",
+            display: "flex",
+            alignItems: "stretch",
+            fontFamily: "var(--sai-tipo-familia)",
+          }}
+        >
+          {ZONAS.map((z) => {
+            const activa = zona === z;
+            return (
+              <button
+                key={z}
+                type="button"
+                onClick={() => onZona(z)}
+                aria-current={activa ? "page" : undefined}
+                style={{
+                  flex: 1,
+                  minHeight: 44,
+                  border: 0,
+                  background: "none",
+                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  padding: 0,
+                  fontFamily: "inherit",
+                  fontSize: "var(--sai-tipo-eyebrow)",
+                  color: activa ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
+                }}
+              >
+                {z}
+                {/* La raya del activo ocupa su sitio siempre: si apareciera
+                    solo al activarse, la etiqueta saltaría al cambiar de zona. */}
+                <span
+                  aria-hidden
+                  style={{
+                    width: 16,
+                    height: 2,
+                    borderRadius: 2,
+                    background: activa ? "var(--sai-color-tinta)" : "transparent",
+                  }}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

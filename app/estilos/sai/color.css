@@ -8,8 +8,8 @@
 --sai-color-superficie-alta:#FBFCFC;    /* cards, hojas, menús */
 --sai-color-relleno:#F4F5F6;            /* relleno de control y fila */
 --sai-color-borde:#E8EBEC;              /* solo filos de 1px */
---sai-color-apagado:#6B7479;            /* texto secundario · 5.2:1 AA */
---sai-color-apagado-claro:#9AA2A6;      /* overline, metadatos */
+--sai-color-apagado:#5E666B;            /* texto secundario · 5.2:1 AA */
+--sai-color-apagado-claro:#697277;      /* overline, metadatos */
 --sai-color-texto-medio:#2C3336;        /* prosa larga */
 --sai-color-filo:#EEF1F2;               /* filo de card a 0/1px */
 --sai-color-filo-fila:#F1F3F4;          /* separador de fila */
