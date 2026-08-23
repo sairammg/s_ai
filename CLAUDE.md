@@ -27,6 +27,8 @@ después de esa fecha sirve para esta ventana de venta.
 | `/api/canjear` | Canje de códigos | listo |
 | `/api/me` | Estado free/deep | listo |
 | `/api/explicar` | «Explícamelo de otra forma» con IA, con tope por alumno | listo |
+| `/api/reglas` | La memoria de la IA. Solo admin, comprobado aquí y en RLS | listo |
+| `/admin/reglas` | Editor de esa memoria. **Exige sesión y `es_admin()`** | listo |
 
 Los bancos de prueba `/v2` y `/v3` se borraron: quedaron publicados en
 producción sin candado, y `/v3` montaba la aplicación entera. Si alguna vez se
@@ -216,7 +218,27 @@ simultáneas no pasen todas mientras la primera va en vuelo.
 
 Las reglas clínicas bloqueadas van en el prompt de sistema, no solo en el
 contenido: si la IA se inventa que lo atropínico da miosis, el muro de calidad
-del banco no sirve de nada.
+del banco no sirve de nada. **Esas no se editan desde el panel**: son las que
+impiden que invente farmacología, y una casilla que las apague es una casilla
+que algún día se palomea sin querer.
+
+**Lo demás sí se edita sin desplegar.** `lib/memoria.ts` arma dos bloques que
+se pegan al prompt de `/api/explicar`:
+
+- Las **reglas de la casa** (`reglas_ia`), criterio docente de Sairam, iguales
+  para todos, editables en `/admin/reglas`. Nacieron de un reclamo real: la IA
+  contestó con `C1V1 = C2V2` y el alumno quedó peor que antes. Vivían en el
+  código, donde cambiarlas costaba un commit y un despliegue — mal lugar para
+  algo que se ajusta a media semana de examen.
+- El **historial del alumno** (`resumen_alumno`), con el tema del reactivo y
+  sus tres más flojos. Mínimo cuatro intentos por tema: con dos respuestas no
+  hay dominio, hay ruido.
+
+Si cualquiera de los dos falla, la explicación sale igual, sin memoria, y el
+motivo queda en los logs. **Los respaldos silenciosos son la razón de esa
+última parte**: la llave de Anthropic quedó inválida el 13 de agosto y pasaron
+nueve días sin que nadie lo notara, porque el mapa caía al plan determinista
+sin decir por qué y desde fuera se veía igual de sano.
 
 ---
 
@@ -232,6 +254,14 @@ del banco no sirve de nada.
   Se crea con `supabase/intentos.sql`.
 - `codigos` — un código, un uso, con caducidad. Canje por RPC `canjear_codigo`.
 - `accesos` — `free` se otorga al registrarse; `deep` al canjear.
+- `admins` y `reglas_ia` — quién edita la memoria de la IA y qué dice. Se crean
+  con `supabase/reglas_ia.sql`. `admins` es tabla aparte y no un `tipo` más en
+  `accesos`: esa columna responde «qué compró este alumno», y ser admin no es
+  un plan. El día que se confundan, se confunde caro.
+- `uso_ia` — una fila por llamada a la IA, con lo que costó. `consumir_ia`
+  aparta el cupo antes de llamar y `soltar_ia` lo devuelve si la llamada
+  terminó sin explicación — pero solo si nunca se anotó un costo: si ya tiene
+  tokens, la llamada se pagó. Se crea con `supabase/uso_ia.sql`.
 - `profiles.theme` y `profiles.accent` — **muertas**. El selector de 8 acentos
   salió del producto cuando entró v3.6. Se pueden eliminar del esquema.
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
+import { memoria } from "@/lib/memoria";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -33,12 +34,6 @@ const SISTEMA = [
   "- Cierra con la regla que le va a servir en el examen, en una línea.",
   "- Tuteo mexicano, cálido y directo. Sin relleno, sin «¡Excelente pregunta!».",
   "- Máximo 150 palabras. Es un aclarón, no una clase.",
-  "",
-  "CÓMO SE ESCRIBEN LOS NÚMEROS (esto importa tanto como el contenido):",
-  "- NADA de fórmulas con subíndices ni cadenas con flechas. `C1V1 = C2V2 -> 200 x 10 = C2 x 100` no explica: cifra. El alumno que llegó aquí ya se perdió una vez.",
-  "- Una operación por renglón, y cada número dice qué es antes de usarse: «Traías 10 mL a 200 mg/mL, o sea 2 000 mg de fármaco.»",
-  "- Si al final quieres nombrar la fórmula del libro, va al cierre y en una línea, como etiqueta de lo que acaba de entender — nunca como el camino para entenderlo.",
-  "- Sin LaTeX, sin tablas, sin encabezados. Párrafos y, si hace falta recalcar algo, **negritas**.",
   "",
   "REGLAS QUE NO SE ROMPEN:",
   "- Efectos atropínicos/antimuscarínicos = sequedad, midriasis, rubicundez. NUNCA miosis, sialorrea ni diaforesis: eso es colinérgico.",
@@ -166,6 +161,11 @@ export async function POST(req: NextRequest) {
     c.duda ? `\nEl alumno pregunta además: ${limpio(c.duda, 400)}` : "",
   ].filter(Boolean).join("\n\n");
 
+  // Se pide después de apartar el cupo y antes de llamar: si tarda o falla,
+  // la explicación sale igual, solo que sin memoria.
+  const extra = await memoria(supabase, c.tema);
+  const sistema = extra ? `${SISTEMA}\n\n${extra}` : SISTEMA;
+
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 45_000);
   try {
@@ -179,7 +179,7 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         model: MODELO,
         max_tokens: 600,
-        system: SISTEMA,
+        system: sistema,
         messages: [{ role: "user", content: mensaje }],
       }),
       signal: ctrl.signal,
