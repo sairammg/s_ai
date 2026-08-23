@@ -13,6 +13,7 @@ import {
   Skeleton,
   Table,
 } from "@/components/sai";
+import { Ficha } from "@/components/app/controles";
 import { armarMazo, dominioSuave, LARGO_SESION } from "@/lib/repaso";
 import { barajar, esCorrecta, pista, sugerencias, type Caso } from "@/lib/practica";
 import { leerProgreso, registrarIntento } from "@/lib/progreso";
@@ -251,8 +252,11 @@ export function Repaso({
               const dentro = !excluidos.has(t.titulo);
               const dom = Math.round(dominioSuave(progreso, t.temas) * 100);
               return (
-                <span
+                <Ficha
                   key={t.titulo}
+                  activa={dentro}
+                  multiple
+                  title={dom ? `Dominio ${dom} %` : "Sin practicar"}
                   onClick={() =>
                     setExcluidos((s) => {
                       const n2 = new Set(s);
@@ -261,13 +265,9 @@ export function Repaso({
                       return n2;
                     })
                   }
-                  style={{ display: "inline-flex", cursor: "pointer" }}
-                  title={dom ? `Dominio ${dom} %` : "Sin practicar"}
                 >
-                  <Chip active={dentro}>
-                    {t.titulo} · {dom ? `${dom} %` : `${n}`}
-                  </Chip>
-                </span>
+                  {t.titulo} · {dom ? `${dom} %` : `${n}`}
+                </Ficha>
               );
             })}
           </div>
@@ -370,7 +370,10 @@ export function Repaso({
           <Badge tone={actual.asesino ? "revision" : "activo"} dot>
             {actual.tema}
           </Badge>
-          <Chip active={false}>
+          {/* Este NO es un filtro: dice qué tipo de reactivo es. Se queda como
+              etiqueta —convertirlo en botón sería prometer una acción que no
+              existe— pero sin el cursor de mano que trae el Chip por omisión. */}
+          <Chip active={false} style={{ cursor: "default" }}>
             {actual.tipo === "opcion" ? "Opción múltiple" : "Escribir"}
           </Chip>
           <span style={{ marginLeft: "auto", fontSize: 12.5, color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>

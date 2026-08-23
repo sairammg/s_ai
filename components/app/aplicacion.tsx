@@ -18,7 +18,8 @@ import { Guia, guiaPendiente } from "@/components/app/guia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
 import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso } from "@/lib/progreso";
-import { EmptyState, Button, Tabs } from "@/components/sai";
+import { EmptyState, Button } from "@/components/sai";
+import { Pestanas } from "@/components/app/controles";
 import type { Materia } from "@/lib/temario";
 
 /**
@@ -133,11 +134,11 @@ export function Aplicacion() {
       cuerpo = (
         <>
           <div style={{ marginBottom: 20 }}>
-            <Tabs
-              items={JUEGOS as unknown as string[]}
+            <Pestanas
+              items={JUEGOS}
               value={juego}
-              onChange={(j: string) => setJuego(j as Juego)}
-              variant="pildora"
+              onChange={(j) => setJuego(j as Juego)}
+              etiqueta="Modo de repaso"
             />
           </div>
           {juego === "Repaso" ? (
@@ -171,11 +172,11 @@ export function Aplicacion() {
       cuerpo = (
         <>
           <div style={{ marginBottom: 20 }}>
-            <Tabs
-              items={MODOS as unknown as string[]}
+            <Pestanas
+              items={MODOS}
               value={modo}
-              onChange={(m: string) => setModo(m as Modo)}
-              variant="pildora"
+              onChange={(m) => setModo(m as Modo)}
+              etiqueta="Cómo practicar este tema"
             />
           </div>
           {modo === "Escribir" && (

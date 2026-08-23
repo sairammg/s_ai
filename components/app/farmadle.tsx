@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Badge, Button, Card, Chip, EmptyState, Tabs } from "@/components/sai";
+import { Ficha, Pestanas } from "@/components/app/controles";
 import {
   ATRIBUTOS,
   INTENTOS_MAXIMOS,
@@ -150,23 +151,24 @@ export function Farmadle() {
       </header>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 18 }}>
-        <Tabs
-          items={MODOS as unknown as string[]}
+        <Pestanas
+          items={MODOS}
           value={modo}
-          onChange={(m: string) => setModo(m as (typeof MODOS)[number])}
-          variant="pildora"
+          onChange={(m) => setModo(m as (typeof MODOS)[number])}
+          etiqueta="Modo de juego"
         />
-        {/* El contrato de Chip no declara onClick (aunque el .jsx lo propague),
-            así que el clic va en la envoltura y el sistema queda sin tocar. */}
+        {/* Antes el clic vivía en un `span` envolviendo a otro `span`: dos
+            capas que ni reciben foco ni responden a Enter, así que estos
+            filtros no existían sin ratón. */}
         <span style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
           {[0, 1, 2, 3].map((p) => (
-            <span key={p} onClick={() => setParcial(p)} style={{ display: "inline-flex" }}>
-              <Chip active={parcial === p}>{p === 0 ? "Todos" : `${p}P`}</Chip>
-            </span>
+            <Ficha key={p} activa={parcial === p} onClick={() => setParcial(p)}>
+              {p === 0 ? "Todos" : `${p}P`}
+            </Ficha>
           ))}
-          <span onClick={() => setSoloAsesinos(!soloAsesinos)} style={{ display: "inline-flex" }}>
-            <Chip active={soloAsesinos}>Asesinos</Chip>
-          </span>
+          <Ficha activa={soloAsesinos} onClick={() => setSoloAsesinos(!soloAsesinos)}>
+            Asesinos
+          </Ficha>
         </span>
         <span style={{ width: "100%", fontSize: 12.5, color: "var(--sai-color-apagado)" }}>
           {pozo.length} {pozo.length === 1 ? "fármaco posible" : "fármacos posibles"} con

@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Button, Card, Switch, Textarea, Banner } from "@/components/sai";
+import { Button, Card, Textarea, Banner } from "@/components/sai";
+import { Interruptor } from "@/components/app/controles";
 
 /**
  * El editor de la memoria de la IA.
@@ -117,7 +118,7 @@ export function EditorDeReglas() {
                 style={{ opacity: r.activa ? 1 : 0.5 }}
               />
               <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 10 }}>
-                <Switch
+                <Interruptor
                   checked={r.activa}
                   label={r.activa ? "Activa" : "Apagada"}
                   onChange={(v) => void guardar({ id: r.id, activa: v })}

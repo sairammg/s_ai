@@ -10,11 +10,11 @@ import {
   Icon,
   Skeleton,
   Stepper,
-  Switch,
   TextField,
 } from "@/components/sai";
 import { GlifoApariencia, GlifoCuenta, GlifoSalir } from "@/components/app/glifos";
 import { Hilos } from "@/components/app/hilos";
+import { Interruptor } from "@/components/app/controles";
 import { createClient } from "@/lib/supabase/client";
 import { useModo } from "@/components/app/shell";
 import { borrarProgreso, leerDias, leerProgreso } from "@/lib/progreso";
@@ -310,7 +310,7 @@ export function Cuenta({
         titulo="Apariencia"
         descripcion="El modo nocturno usa los mismos tokens: cambia el valor, no el diseño."
       >
-        <Switch
+        <Interruptor
           checked={modo === "nocturno"}
           label="Modo nocturno"
           note={modo === "nocturno" ? "Encendido" : "Apagado"}
