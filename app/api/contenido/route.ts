@@ -48,15 +48,37 @@ const tema = (x: any) => String(x?.tema ?? "_");
  * y después de pagar. El peso de un tema es información del temario, no
  * producto de pago: va completa siempre.
  */
+/**
+ * Qué proporción de reactivos asesinos hace que un TEMA sea asesino.
+ *
+ * Antes bastaba con uno solo, y el resultado fue que los dieciocho temas del
+ * temario quedaban marcados — sus proporciones reales van del 30 % al 57 %.
+ * Con todos marcados, el ×1.6 de `lib/dominio.ts` se aplicaba por igual a
+ * todo: el «dominio ponderado» era matemáticamente IDÉNTICO al simple, la
+ * etiqueta roja salía en el 100 % de las filas del panel, y el texto de
+ * Progreso —«fallar ahí baja más que fallar en el resto»— era falso, porque no
+ * había resto.
+ *
+ * Con 0.45 quedan siete de dieciocho. Una señal que aparece siempre no es una
+ * señal; una que aparece en poco más de un tercio, sí.
+ */
+const UMBRAL_ASESINO = 0.45;
+
 function temasAsesinos(b: Banco): string[] {
-  const marcados = new Set<string>();
+  const cuenta = new Map<string, { asesinos: number; total: number }>();
   for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS"]) {
     for (const it of b[nombre] ?? []) {
-      if ((it as any)?.asesino || (it as any)?.killer) marcados.add(tema(it));
+      const t = tema(it);
+      if (t === "_") continue;
+      const c = cuenta.get(t) ?? { asesinos: 0, total: 0 };
+      c.total++;
+      if ((it as any)?.asesino || (it as any)?.killer) c.asesinos++;
+      cuenta.set(t, c);
     }
   }
-  marcados.delete("_");
-  return [...marcados];
+  return [...cuenta.entries()]
+    .filter(([, c]) => c.total > 0 && c.asesinos / c.total >= UMBRAL_ASESINO)
+    .map(([t]) => t);
 }
 
 /** Deja n elementos por cada tema. */
