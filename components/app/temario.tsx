@@ -116,6 +116,28 @@ export function Temario({
 
   const total = seccion.topicos.filter(coincide).length;
 
+  /**
+   * El tema que más falta, y el único que se dibuja distinto.
+   *
+   * Cuarenta filas idénticas no son una lista, son un muro: el ojo no tiene
+   * dónde empezar y acaba abriendo la primera, que casi nunca es la que
+   * conviene. Un solo renglón elevado ordena la lista entera.
+   *
+   * El de menor dominio; y si nadie tiene dominio todavía, el primero que
+   * tenga con qué practicar — no el primero del temario, que puede estar
+   * vacío.
+   */
+  const destacado = React.useMemo(() => {
+    const vivos = seccion.topicos
+      .map((t) => ({ t, pct: dominio(progreso, t.temas), n: cuantos(t) }))
+      .filter((x) => x.n !== 0);
+    const practicados = vivos.filter((x) => x.pct != null);
+    if (practicados.length) {
+      return practicados.sort((a, b) => (a.pct as number) - (b.pct as number))[0].t;
+    }
+    return vivos[0]?.t ?? null;
+  }, [seccion, progreso, disponibles]);
+
   return (
     <>
       <header style={{ marginBottom: 24 }}>
@@ -124,16 +146,16 @@ export function Temario({
           style={{
             margin: "8px 0 0",
             fontFamily: "var(--sai-tipo-familia)",
-            fontSize: "var(--sai-tipo-display-m)",
+            fontSize: "var(--sai-tipo-display-l)",
             fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-            letterSpacing: "var(--sai-tipo-interletra-display-m)",
-            lineHeight: "var(--sai-tipo-display-m-interlinea)",
+            letterSpacing: "var(--sai-tipo-interletra-display-l)",
+            lineHeight: "var(--sai-tipo-display-l-interlinea)",
             color: "var(--sai-color-tinta)",
           }}
         >
           {seccion.nombre}
         </h1>
-        <p className="sai-medida" style={{ margin: "10px 0 0", fontSize: 14.5, color: "var(--sai-color-apagado)" }}>
+        <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
           {seccion.desc}
         </p>
       </header>
@@ -167,21 +189,27 @@ export function Temario({
             <sup>{PARCIALES[parcial].ordinal}</sup> parcial
           </div>
 
-          <div style={{ display: "grid", gap: 2 }}>
+          <div style={{ display: "grid", gap: 8 }}>
             {topicos.map((t) => {
               const pct = dominio(progreso, t.temas);
               const n = cuantos(t);
+              const manda = destacado?.titulo === t.titulo;
               return (
                 <button
                   key={t.titulo}
                   className="sai-fila-tema"
+                  data-manda={manda ? "si" : undefined}
                   onClick={() => practicar(t)}
                   style={{
                     border: 0,
                     textAlign: "left",
-                    background: "var(--sai-color-relleno)",
+                    // El destacado sube a papel y gana sombra; el resto se
+                    // queda en relleno. Un solo plano de diferencia basta —
+                    // dos ya son dos listas.
+                    background: manda ? "var(--sai-color-papel)" : "var(--sai-color-relleno)",
+                    boxShadow: manda ? "var(--sai-sombra-2)" : "none",
                     borderRadius: "var(--sai-radio-fila)",
-                    padding: "16px 18px",
+                    padding: manda ? "20px 20px" : "16px 18px",
                     display: "grid",
                     gridTemplateColumns: "auto 1fr auto",
                     alignItems: "center",
@@ -192,17 +220,27 @@ export function Temario({
                 >
                   <LevelSymbol
                     level={nivelDesde(pct)}
-                    size={26}
+                    size={manda ? 32 : 26}
                     title={pct == null ? "sin practicar" : `dominio ${pct} de 100`}
                   />
 
                   <span style={{ minWidth: 0 }}>
+                    {manda && (
+                      <span
+                        className="sai-eyebrow"
+                        style={{ display: "block", marginBottom: 5, color: "var(--sai-color-fuego-900)" }}
+                      >
+                        empieza aquí
+                      </span>
+                    )}
                     <span
                       style={{
                         display: "block",
-                        fontSize: 15,
-                        fontWeight: 500,
-                        letterSpacing: "-.016em",
+                        // 20 contra 15: el salto se lee. Los 2 px que había
+                        // entre el título y su subtítulo no los ve nadie.
+                        fontSize: manda ? "var(--sai-tipo-titulo)" : "var(--sai-tipo-cuerpo)",
+                        fontWeight: manda ? 400 : 500,
+                        letterSpacing: "var(--sai-tipo-interletra-titulo)",
                         color: "var(--sai-color-tinta)",
                       }}
                     >
@@ -211,8 +249,8 @@ export function Temario({
                     <span
                       style={{
                         display: "block",
-                        marginTop: 3,
-                        fontSize: 12.5,
+                        marginTop: 4,
+                        fontSize: "var(--sai-tipo-cuerpo-s)",
                         color: "var(--sai-color-apagado)",
                       }}
                     >
@@ -223,16 +261,16 @@ export function Temario({
                   {/* El valor vive a la derecha, en cifras tabulares. */}
                   <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
                     {n != null && (
-                      <span style={{ fontSize: 12, color: "var(--sai-color-apagado-claro)" }}>
+                      <span className="sai-eyebrow" style={{ whiteSpace: "nowrap" }}>
                         {n === 0 ? "sin contenido" : `${n} reactivos`}
                       </span>
                     )}
                     {pct == null ? (
-                      <span style={{ fontSize: 12.5, color: "var(--sai-color-apagado-claro)" }}>
+                      <span className="sai-eyebrow" style={{ whiteSpace: "nowrap" }}>
                         sin practicar
                       </span>
                     ) : (
-                      <NumericValue value={pct} unit="%" size={15} decimals={0} />
+                      <NumericValue value={pct} unit="%" size={manda ? 26 : 18} decimals={0} />
                     )}
                   </span>
                 </button>
@@ -242,10 +280,24 @@ export function Temario({
         </section>
       ))}
 
+      {/* No se usa `EmptyState`: su contrato lo reserva para «no hay nada»,
+          y aquí sí hay temario — lo que no hay es coincidencia. Pero sí lleva
+          la jerarquía del sistema en vez de un párrafo suelto. */}
       {grupos.length === 0 && (
         <Card level={0} padding={28}>
-          <p style={{ margin: 0, fontSize: 14, color: "var(--sai-color-apagado)" }}>
-            Ningún tema coincide con «{busqueda}».
+          <p
+            style={{
+              margin: 0,
+              fontSize: "var(--sai-tipo-titulo)",
+              letterSpacing: "var(--sai-tipo-interletra-titulo)",
+              color: "var(--sai-color-tinta)",
+            }}
+          >
+            Ningún tema dice «{busqueda}»
+          </p>
+          <p style={{ margin: "8px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+            Prueba con el nombre de un fármaco o de un sistema — «diuréticos»,
+            «autónomo», «opioides».
           </p>
         </Card>
       )}

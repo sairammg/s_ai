@@ -161,6 +161,13 @@
     background: var(--sai-color-superficie-alta);
     box-shadow: inset 0 0 0 1px var(--sai-color-borde);
   }
+  /* El destacado ya viene elevado: si el hover le cambiara la sombra por el
+     filo, al pasar el cursor se APLANARÍA — justo al revés de lo que un
+     estado de hover debe comunicar. Se le suma el filo, no se le quita nada. */
+  .sai-fila-tema[data-manda="si"]:hover {
+    background: var(--sai-color-papel);
+    box-shadow: var(--sai-sombra-3), inset 0 0 0 1px var(--sai-color-borde);
+  }
 }
 
 /* El toque responde en táctil, donde no hay cursor que dé señal. */
