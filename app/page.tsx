@@ -372,20 +372,29 @@ export default function Landing() {
   const trabajando = estado === "trabajando";
 
   return (
-    <main className="grid min-h-screen place-items-center bg-superficie px-4 py-8">
-      <div className="w-full max-w-[420px]">
-        <span className="mx-auto mb-5 block h-8 w-8 text-lavanda-600">
-          <Menisco nivel={65} className="h-full w-full" />
-        </span>
+    /* `sai-lienzo` trae el lenguaje nuevo entero: fondo cálido, la esfera de
+       luz, el vidrio y las píldoras. Vive en `app/estilos/lienzo.css` y se
+       aplica solo aquí — borrar ese archivo devuelve la pantalla a como
+       estaba, sin deshacer nada de las otras dieciséis. */
+    <main className="sai-lienzo grid place-items-center px-4 py-10">
+      <div className="w-full max-w-[440px]">
+        {/* El titular a dos tonos, que es lo que hace que la referencia se lea
+            como producto y no como formulario. El menisco baja de tamaño y se
+            pone al lado: era el único elemento de marca y competía con él. */}
+        <header className="mb-7 pl-1">
+          <span className="mb-4 block h-7 w-7 text-lavanda-600">
+            <Menisco nivel={65} className="h-full w-full" />
+          </span>
+          <h1 className="sai-lienzo-marca">
+            s<span>_ai</span>
+          </h1>
+          <p className="sai-lienzo-entrada">
+            Diagnostica lo que traes flojo, practica con casos clínicos y
+            pregúntale al tutor lo que no te cuadre.
+          </p>
+        </header>
 
-        <h1 className="text-center text-display-m font-display text-tinta">
-          s<span className="text-apagado-claro">_</span>ai
-        </h1>
-
-        <p className="mx-auto mt-4 max-w-medida text-center text-cuerpo text-apagado">
-          Haz tu diagnóstico, practica con casos clínicos y desbloquea tu{" "}
-          <b className="font-titulo text-tinta">mapa de estudio con IA</b>.
-        </p>
+        <div className="sai-lienzo-caja">
 
         {fallo && <Aviso className="mt-7">{fallo}</Aviso>}
         {salio && <Aviso tono="bien" className="mt-7">Cerraste sesión.</Aviso>}
@@ -593,6 +602,7 @@ export default function Landing() {
         <Rotulo className="mt-5 text-center text-apagado-claro">
           farmacología · uanl
         </Rotulo>
+        </div>
       </div>
     </main>
   );

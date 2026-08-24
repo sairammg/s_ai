@@ -1,0 +1,215 @@
+/**
+ * ══════════════════════════════════════════════════════════════════════════
+ * LIENZO — el lenguaje visual nuevo, probado primero en la pantalla de entrada
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Nace de una referencia que pasó Sairam: fondo cálido de arena, un solo
+ * acento caliente como esfera difuminada, tipografía display enorme a dos
+ * tonos, todo en píldora y superficies traslúcidas superpuestas.
+ *
+ * Vive aquí, aparte, y se aplica solo bajo `.sai-lienzo`. Dos razones:
+ *
+ * 1. La pantalla de entrada usa `components/ui/`, que según el CLAUDE.md solo
+ *    vive en `/`. Es una isla: se puede rehacer entera sin tocar los 40
+ *    componentes del paquete ni ninguna de las otras dieciséis pantallas.
+ * 2. Si la dirección no convence, se borra este archivo y su @import y todo
+ *    vuelve a estar como estaba. Sin deshacer diecisiete pantallas.
+ *
+ * Lo que NO se copió de la referencia: el render 3D de fondo. El vidrio
+ * funciona ahí porque hay una escena detrás; aquí lo que hay detrás es la
+ * esfera y el degradado del fondo, que es lo que le da algo que desenfocar.
+ * Sobre un fondo plano el vidrio se ve turbio, no elegante.
+ */
+
+.sai-lienzo {
+  --lienzo-arena:      #F2EDE6;
+  --lienzo-arena-baja: #E8E0D5;
+  --lienzo-papel:      rgba(255, 253, 250, .72);
+  --lienzo-filo:       rgba(23, 20, 18, .07);
+  --lienzo-tinta:      #171412;
+  --lienzo-apagado:    #6B6157;
+  /* El acento caliente. Es lo único saturado de la pantalla: si algo más
+     compitiera, dejaría de ser el punto al que va el ojo. */
+  --lienzo-fuego:      #FF7A18;
+  --lienzo-fuego-alto: #FFB25E;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #FBF7F2 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
+  color: var(--lienzo-tinta);
+}
+
+/* La esfera. Va detrás de todo y desenfocada: no es un objeto, es luz. */
+.sai-lienzo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 8%;
+  width: min(560px, 92vw);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, var(--lienzo-fuego-alto), var(--lienzo-fuego) 58%, rgba(255,122,24,0) 72%);
+  filter: blur(38px);
+  opacity: .5;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sai-lienzo::before { animation: lienzo-respira 11s ease-in-out infinite; }
+}
+
+/* Respira, no late: 11 segundos y 4% de recorrido. Una animación que se nota
+   en una pantalla de entrada se vuelve un tic al tercer inicio de sesión. */
+@keyframes lienzo-respira {
+  0%, 100% { transform: translateX(-50%) scale(1);    opacity: .50; }
+  50%      { transform: translateX(-50%) scale(1.04); opacity: .58; }
+}
+
+/* ── La tarjeta ───────────────────────────────────────────────────────────
+   Traslúcida sobre la esfera. El `saturate` es lo que evita que el vidrio se
+   vea gris: sin él, el desenfoque lava el color que tiene detrás. */
+.sai-lienzo-caja {
+  background: var(--lienzo-papel);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .7) inset,
+    0 24px 60px -28px rgba(60, 40, 24, .35);
+  border-radius: 30px;
+  padding: 30px 26px 26px;
+}
+
+/* ── El titular, a dos tonos ──────────────────────────────────────────────
+   Es lo que hace que la referencia se lea como producto y no como formulario:
+   una cifra enorme partida en dos pesos. Aquí la marca hace ese papel. */
+.sai-lienzo-marca {
+  font-size: clamp(52px, 15vw, 72px);
+  line-height: .96;
+  letter-spacing: -.045em;
+  font-weight: 500;
+  margin: 0;
+}
+.sai-lienzo-marca span {
+  font-weight: 300;
+  color: var(--lienzo-apagado);
+}
+
+.sai-lienzo-entrada {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--lienzo-apagado);
+  max-width: 34ch;
+}
+
+/* ── Campos en píldora ────────────────────────────────────────────────────
+   El paquete viejo los dibuja con recuadro; aquí se sobrescriben sin tocar
+   `components/ui/`, que sigue sirviendo tal cual a quien lo importe. */
+.sai-lienzo input:not([type="checkbox"]):not([type="radio"]) {
+  border-radius: 999px !important;
+  border: 1px solid var(--lienzo-filo) !important;
+  background: rgba(255, 255, 255, .66) !important;
+  color: var(--lienzo-tinta) !important;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  min-height: 54px !important;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.sai-lienzo input:focus-visible {
+  border-color: rgba(255, 122, 24, .55) !important;
+  background: rgba(255, 255, 255, .9) !important;
+  box-shadow: 0 0 0 4px rgba(255, 122, 24, .14) !important;
+  outline: none !important;
+}
+.sai-lienzo input::placeholder { color: #A2988C; }
+
+.sai-lienzo label {
+  color: var(--lienzo-apagado);
+  font-size: 12px;
+  letter-spacing: .02em;
+  padding-left: 4px;
+}
+
+/* ── Botones ──────────────────────────────────────────────────────────────
+   El principal es tinta plena, como la tarjeta negra de la referencia: el
+   contrapunto que ancla una pantalla que por lo demás es toda cálida y clara.
+   El barrido de cuatro familias del sistema viejo se apaga aquí — dos
+   momentos cromáticos en la misma pantalla es ninguno. */
+.sai-lienzo button {
+  border-radius: 999px !important;
+}
+.sai-lienzo button[class*="bg-[image"] {
+  background: var(--lienzo-tinta) !important;
+  color: #FFFDFA !important;
+  min-height: 54px !important;
+  box-shadow: 0 12px 24px -12px rgba(23, 20, 18, .5);
+  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-lienzo button[class*="bg-[image"]:hover { transform: translateY(-1px); }
+}
+.sai-lienzo button[class*="bg-[image"]:active { transform: translateY(0) scale(.995); }
+
+/* ── Nocturno ─────────────────────────────────────────────────────────────
+   Tierra quemada, no gris. Un nocturno frío debajo de un diurno cálido se
+   siente como dos productos distintos. */
+@media (prefers-color-scheme: dark) {
+  .sai-lienzo:not([data-tema="claro"]) {
+    --lienzo-arena:      #17130F;
+    --lienzo-arena-baja: #0E0B09;
+    --lienzo-papel:      rgba(38, 32, 27, .62);
+    --lienzo-filo:       rgba(255, 250, 245, .10);
+    --lienzo-tinta:      #F6F1EB;
+    --lienzo-apagado:    #A79A8C;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #221B15 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
+  }
+  .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-caja {
+    border-color: rgba(255, 250, 245, .09);
+    box-shadow:
+      0 1px 0 rgba(255, 250, 245, .06) inset,
+      0 24px 60px -28px rgba(0, 0, 0, .7);
+  }
+  .sai-lienzo:not([data-tema="claro"]) input:not([type="checkbox"]):not([type="radio"]) {
+    background: rgba(255, 250, 245, .06) !important;
+    color: var(--lienzo-tinta) !important;
+  }
+  .sai-lienzo:not([data-tema="claro"]) input::placeholder { color: #8B7F72; }
+  .sai-lienzo:not([data-tema="claro"]) button[class*="bg-[image"] {
+    background: #FFF7EF !important;
+    color: #171412 !important;
+  }
+}
+
+/* El contenido de la tarjeta traía márgenes de cuando el titular vivía encima
+   de él. Dentro de la caja se suman al relleno y abren un hueco de casi 60 px
+   arriba. Se neutraliza aquí y no editando cada rama del formulario: son ocho
+   estados distintos —código enviado, poner clave, recuperar, ya con sesión— y
+   arreglarlo en cada uno garantiza olvidar dos. */
+.sai-lienzo-caja > *:first-child { margin-top: 0 !important; }
+
+/* Los grises del sistema viejo son fríos y aquí quedan dentro de una tarjeta
+   cálida: se ven verdosos contra la arena. Se reasignan a los del lienzo. */
+.sai-lienzo .text-apagado,
+.sai-lienzo .text-apagado-claro { color: var(--lienzo-apagado) !important; }
+.sai-lienzo .text-tinta { color: var(--lienzo-tinta) !important; }
+
+/* El botón sobrio: filo cálido, sin el hover lavanda del sistema anterior. */
+.sai-lienzo button.border-borde {
+  border-color: var(--lienzo-filo) !important;
+  color: var(--lienzo-tinta) !important;
+  background: rgba(255, 255, 255, .45) !important;
+  min-height: 50px !important;
+}
+
+/* El pie de la tarjeta, separado del formulario por un filo y no por aire:
+   así se lee como firma y no como un renglón suelto que sobró. */
+.sai-lienzo-caja > *:last-child {
+  border-top: 1px solid var(--lienzo-filo);
+  padding-top: 16px;
+}
