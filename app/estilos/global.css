@@ -186,12 +186,11 @@
 
    El relleno se extiende con márgenes negativos para que el estado cubra el
    ancho de la tarjeta y no deje dos franjas muertas a los lados. */
+/* Sin márgenes negativos. Sacaban la fila fuera del relleno de la tarjeta, y
+   su filo superior terminaba cruzando la esquina redondeada: de ahí el efecto
+   escalonado, como de papeles encimados. El estado se pinta dentro. */
 .sai-prioridad-fila {
-  margin-left: -10px;
-  margin-right: -10px;
-  padding-left: 10px;
-  padding-right: 10px;
-  border-radius: var(--sai-radio-fila);
+  border-radius: var(--sai-radio-xs);
   transition:
     background var(--sai-tiempo-hover) var(--sai-curva),
     transform var(--sai-tiempo-presion) var(--sai-curva);

@@ -39,8 +39,16 @@ function Modulo({
   /** El módulo que manda en la columna. Solo uno, o deja de destacar. */
   destaca?: boolean;
 }) {
+  // Sin elevación: en GineSys la tarjeta es filo de 1 px y nada más, y sobre
+  // arena una sombra se lee como mancha. El módulo que manda se distingue por
+  // su fondo, no por flotar.
   return (
-    <Card level={destaca ? 1 : 0} padding={18} style={{ marginBottom: 12 }}>
+    <Card
+      level={0}
+      tone={destaca ? "alta" : "papel"}
+      padding={18}
+      style={{ marginBottom: 12 }}
+    >
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 12 }}>
         <span className="sai-eyebrow">{titulo}</span>
         {accion && <span style={{ marginLeft: "auto" }}>{accion}</span>}
@@ -97,11 +105,15 @@ function Fila({
       </span>
 
       {/* La barra de prioridad, en trazo y no en relleno pleno. */}
+      {/* 6 px y no 3: a un hilo no se le ve la proporción, que es lo único
+          que la barra tiene que comunicar. GineSys usa 7 sobre una pista
+          gris, y por eso su panel se lee de un vistazo. */}
       <span
         aria-hidden
         style={{
-          display: "block", height: 3, marginTop: 8, marginLeft: 19,
-          borderRadius: 999, background: "var(--sai-color-relleno)",
+          display: "block", height: 6, marginTop: 9, marginLeft: 19,
+          borderRadius: 999, overflow: "hidden",
+          background: "var(--sai-color-relleno)",
         }}
       >
         <span

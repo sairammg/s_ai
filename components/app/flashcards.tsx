@@ -330,7 +330,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
             {/* Anverso: la pregunta sola, centrada. */}
             <div className="sai-fc-cara" aria-hidden={volteada}>
               <Card
-                level={2}
+                level={1}
                 padding={32}
                 style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}
               >
@@ -340,7 +340,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
             {/* Reverso: la pregunta se queda a la vista para poder contrastarla. */}
             <div className="sai-fc-cara sai-fc-cara-reverso" aria-hidden={!volteada}>
-              <Card level={2} padding={32} style={{ height: "100%" }}>
+              <Card level={1} padding={32} style={{ height: "100%" }}>
                 {pregunta}
                 <div className="sai-fc-revela">
                   <p style={{ margin: "22px 0 0", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
