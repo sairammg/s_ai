@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Card } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
-import { Calendario } from "@/components/app/calendario";
+import { TiraDias } from "@/components/app/tira-dias";
 import { Reloj } from "@/components/app/reloj";
 import { claveDia, leerMeta, racha, type Actividad } from "@/lib/agenda";
 import { AVISO_PROGRESO, leerDias, leerProgreso } from "@/lib/progreso";
@@ -651,7 +651,7 @@ export function Panel({
             )}
 
             <div style={{ marginTop: 20 }}>
-              <Calendario actividad={actividad} />
+              <TiraDias actividad={actividad} />
             </div>
 
             {/* La ayuda cierra la columna como una fila más del pozo, y no

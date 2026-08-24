@@ -12,7 +12,9 @@ import {
   Table,
 } from "@/components/sai";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
-import { AVISO_PROGRESO, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
+import { AVISO_PROGRESO, leerDias, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
+import { Calendario } from "@/components/app/calendario";
+import type { Actividad } from "@/lib/agenda";
 import { Arco } from "@/components/app/arco";
 import { TEMARIO } from "@/lib/temario";
 
@@ -80,6 +82,7 @@ type Mapa = {
 
 export function Progreso({ onPracticar }: { onPracticar: () => void }) {
   const [registro, setRegistro] = React.useState<Registro>({});
+  const [dias, setDias] = React.useState<Actividad>({});
   const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
   const [mapa, setMapa] = React.useState<Mapa | null>(null);
   const [fuente, setFuente] = React.useState<"ia" | "fallback" | null>(null);
@@ -87,7 +90,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
   const [avisoMapa, setAvisoMapa] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    const refrescar = () => setRegistro({ ...leerProgreso() });
+    const refrescar = () => { setRegistro({ ...leerProgreso() }); setDias({ ...leerDias() }); };
     refrescar();
     window.addEventListener(AVISO_PROGRESO, refrescar);
     return () => window.removeEventListener(AVISO_PROGRESO, refrescar);
@@ -249,6 +252,14 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
           </div>
         ))}
       </div>
+
+      {/* El mes entero. En la columna se cambió por una tira de siete días —35
+          celdas de 26 px en 260 px de ancho son relleno—, pero aquí el alumno
+          viene justo a mirar su historia y hay ancho de sobra. */}
+      <Card level={0} padding={20} style={{ marginBottom: 20 }}>
+        <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tus días</div>
+        <Calendario actividad={dias} />
+      </Card>
 
       {/* Mapa de estudio con IA: el plan de ataque sobre el dominio real. */}
       <Card level={0} padding={28} style={{ marginBottom: 20 }}>
