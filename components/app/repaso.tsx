@@ -389,7 +389,10 @@ export function Repaso({
           el campo de escribir lleva foco propio y remontarlo tiraría el
           cursor del alumno a media palabra. */}
       <div className="sai-reactivo" key={i}>
-        <Card level={0} padding={28} style={{ marginBottom: 20 }}>
+        {/* Es lectura, no datos: se capa a una medida cómoda aunque el
+            armazón dé más ancho. Una viñeta clínica a 100 caracteres por
+            línea obliga a rastrear con el dedo para no perder el renglón. */}
+        <Card level={0} padding={28} style={{ maxWidth: 780, marginBottom: 20 }}>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
             {actual.caso.vineta}
           </p>
@@ -402,7 +405,7 @@ export function Repaso({
       </div>
 
       {actual.tipo === "opcion" ? (
-        <div style={{ marginBottom: 20 }}>
+        <div style={{ maxWidth: 780, marginBottom: 20 }}>
           <Opciones opciones={orden} elegida={elegida} onElegir={responderOpcion} />
         </div>
       ) : (

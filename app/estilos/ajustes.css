@@ -176,3 +176,22 @@
    luz que respira detrás de un examen es exactamente la distracción que una
    app de estudio no debe tener. */
 
+/* ── La medida de lectura, por omisión ─────────────────────────────────────
+   El sistema define `--sai-tipo-medida: 58ch` y una clase `.sai-medida` para
+   aplicarla… y solo CINCO de las catorce pantallas la usaban. Las otras nueve
+   dejaban sus párrafos a lo ancho del contenedor.
+
+   Con el armazón a 1120 px eso ya era incómodo (~70 caracteres por línea); al
+   abrirlo a 1440 se vuelve ilegible: a ~100 caracteres el ojo pierde el
+   renglón al volver a la izquierda y hay que rastrear con el dedo.
+
+   Se aplica a los párrafos del contenido en vez de ir clase por clase: nueve
+   pantallas, cada una con su forma de escribir el `<p>`, es garantía de
+   olvidar tres. Lo que necesite el ancho completo lo pide con `.sai-ancho` —
+   explícito, y son pocos casos.
+
+   No toca la columna lateral: ahí los textos ya son cortos por el ancho de la
+   columna, y capar de nuevo solo añadiría una regla que no cambia nada. */
+.sai-contenido p { max-width: var(--sai-tipo-medida); }
+.sai-contenido p.sai-ancho { max-width: none; }
+

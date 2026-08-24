@@ -175,7 +175,10 @@ export function Practica({
           el campo de escribir lleva foco propio y remontarlo tiraría el
           cursor del alumno a media palabra. */}
       <div className="sai-reactivo" key={idx}>
-        <Card level={0} padding={28} style={{ marginBottom: 20 }}>
+        {/* Es lectura, no datos: se capa a una medida cómoda aunque el
+            armazón dé más ancho. Una viñeta clínica a 100 caracteres por
+            línea obliga a rastrear con el dedo para no perder el renglón. */}
+        <Card level={0} padding={28} style={{ maxWidth: 780, marginBottom: 20 }}>
           <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
             {caso.vineta}
           </p>

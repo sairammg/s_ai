@@ -194,7 +194,7 @@ export function Contrarreloj({
     return (
       <>
         <style>{CSS}</style>
-        <Card level={0} padding={28} style={{ maxWidth: 520 }}>
+        <Card level={0} padding={28} style={{ maxWidth: 620 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>contrarreloj</div>
           <h2 style={{ margin: "0 0 10px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", color: "var(--sai-color-tinta)" }}>
             Noventa segundos
@@ -233,7 +233,7 @@ export function Contrarreloj({
     return (
       <>
         <style>{CSS}</style>
-        <Card level={0} padding={28} style={{ maxWidth: 560 }}>
+        <Card level={0} padding={28} style={{ maxWidth: 780 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>se acabó el tiempo</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 32, marginBottom: 20 }}>
             <div>
