@@ -120,7 +120,7 @@ export function Practica({
 
   if (fase === "cargando") {
     return (
-      <div style={{ display: "grid", gap: 14 }}>
+      <div style={{ display: "grid", gap: 12 }}>
         <Skeleton />
         <Skeleton />
         <Skeleton />
@@ -170,7 +170,7 @@ export function Practica({
         <ProgressBar value={((idx + (resuelto ? 1 : 0)) / ronda.length) * 100} height={3} />
       </header>
 
-      <Card level={0} padding={28} style={{ marginBottom: 18 }}>
+      <Card level={0} padding={28} style={{ marginBottom: 20 }}>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
           {caso.vineta}
         </p>
@@ -180,7 +180,7 @@ export function Practica({
       </Card>
 
       {!resuelto && (
-        <div style={{ position: "relative", marginBottom: 18 }}>
+        <div style={{ position: "relative", marginBottom: 20 }}>
           <input
             ref={campo}
             value={valor}
@@ -207,7 +207,7 @@ export function Practica({
                 boxShadow: "var(--sai-sombra-3)",
                 padding: 6,
                 display: "grid",
-                gap: 2,
+                gap: 4,
               }}
             >
               {opciones.map((nombre) => (
@@ -236,7 +236,7 @@ export function Practica({
       )}
 
       {aviso && !resuelto && (
-        <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 18 }}>
+        <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 20 }}>
           Revisa tu respuesta
         </FeedbackState>
       )}
@@ -245,7 +245,7 @@ export function Practica({
         <FeedbackState
           tone={acerto ? "correcto" : "revisar"}
           hint={caso.exp}
-          style={{ marginBottom: 18 }}
+          style={{ marginBottom: 20 }}
         >
           {acerto ? `Correcto: ${caso.ans}` : `La respuesta era ${caso.ans}`}
         </FeedbackState>

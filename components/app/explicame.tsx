@@ -180,7 +180,7 @@ export function Explicame({
 
   if (estado === "idle" || estado === "error") {
     return (
-      <div style={{ marginBottom: 18 }}>
+      <div style={{ marginBottom: 20 }}>
         <Button variant="texto" size="chico" onClick={() => void conversar([])}>
           No me quedó claro · explícamelo de otra forma
         </Button>
@@ -199,7 +199,7 @@ export function Explicame({
     /* `aria-live` sobre la tarjeta: el alumno pidió que se lo expliquen de
        otra forma y, sin esto, quien usa lector de pantalla no se entera de que
        llegó la respuesta. */
-    <Card level={0} padding={20} style={{ marginBottom: 18 }}>
+    <Card level={0} padding={20} style={{ marginBottom: 20 }}>
       <div aria-live="polite">
       <div className="sai-eyebrow" style={{ marginBottom: 12 }}>otra forma de verlo</div>
 
@@ -246,7 +246,7 @@ export function Explicame({
 
       {/* La repregunta solo aparece cuando ya hay algo que repreguntar. */}
       {!pensando && hilo.length > 0 && (
-        <div style={{ display: "flex", gap: 8, alignItems: "flex-end", marginTop: 18 }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "flex-end", marginTop: 20 }}>
           <div style={{ flex: 1 }}>
             <TextField
               value={pregunta}

@@ -150,7 +150,7 @@ export function Farmadle() {
         </p>
       </header>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 18 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 20 }}>
         <Pestanas
           items={MODOS}
           value={modo}
@@ -160,7 +160,7 @@ export function Farmadle() {
         {/* Antes el clic vivía en un `span` envolviendo a otro `span`: dos
             capas que ni reciben foco ni responden a Enter, así que estos
             filtros no existían sin ratón. */}
-        <span style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
+        <span style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
           {[0, 1, 2, 3].map((p) => (
             <Ficha key={p} activa={parcial === p} onClick={() => setParcial(p)}>
               {p === 0 ? "Todos" : `${p}P`}
@@ -183,7 +183,7 @@ export function Farmadle() {
       )}
 
       {!acabado && (
-        <div style={{ position: "relative", marginBottom: 18 }}>
+        <div style={{ position: "relative", marginBottom: 20 }}>
           <input
             value={valor}
             onChange={(e) => setValor(e.target.value)}
@@ -207,7 +207,7 @@ export function Farmadle() {
                 boxShadow: "var(--sai-sombra-3)",
                 padding: 6,
                 display: "grid",
-                gap: 2,
+                gap: 4,
               }}
             >
               {sugerencias.map((f) => (
@@ -241,14 +241,14 @@ export function Farmadle() {
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
-          gap: 14,
-          marginBottom: 10,
+          gap: 12,
+          marginBottom: 12,
           fontSize: 12.5,
           color: "var(--sai-color-apagado)",
         }}
       >
         {(["verde", "amarillo", "gris"] as const).map((e) => (
-          <span key={e} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <span key={e} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
             <span
               style={{
                 display: "inline-block",
@@ -272,9 +272,9 @@ export function Farmadle() {
       {/* El tablero se pinta desde el primer render, con los intentos que faltan
           en blanco. Antes solo aparecía después de tirar, así que quien abría
           Farmadle veía una página vacía y no sabía qué se esperaba de él. */}
-      <div style={{ overflowX: "auto", marginBottom: 18 }}>
-        <div style={{ minWidth: 720, display: "grid", gap: 6 }}>
-            <div style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 6 }}>
+      <div style={{ overflowX: "auto", marginBottom: 20 }}>
+        <div style={{ minWidth: 720, display: "grid", gap: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 8 }}>
               <span className="sai-eyebrow">Fármaco</span>
               {ATRIBUTOS.map(([, etiqueta]) => (
                 <span key={etiqueta} className="sai-eyebrow">{etiqueta}</span>
@@ -284,7 +284,7 @@ export function Farmadle() {
             {intentos.map((f) => (
               <div
                 key={f.nombre}
-                style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 6 }}
+                style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 8 }}
               >
                 <span
                   style={{
@@ -336,7 +336,7 @@ export function Farmadle() {
                   style={{
                     display: "grid",
                     gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`,
-                    gap: 6,
+                    gap: 8,
                   }}
                 >
                   {Array.from({ length: ATRIBUTOS.length + 1 }, (_, j) => (
@@ -356,8 +356,8 @@ export function Farmadle() {
       </div>
 
       {acabado && (
-        <Card level={0} padding={24}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+        <Card level={0} padding={28}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
             <Badge tone={gano ? "verificado" : "revision"} dot>
               {gano ? `Le atinaste en ${intentos.length}` : "Se acabaron los intentos"}
             </Badge>
@@ -369,7 +369,7 @@ export function Farmadle() {
             {objetivo.clase} · {objetivo.mecanismo}. {objetivo.indicacion}. Vía {objetivo.via}.
             Reacción adversa: {objetivo.efectoAdverso.toLowerCase()}.
           </p>
-          <div style={{ marginTop: 18 }}>
+          <div style={{ marginTop: 20 }}>
             {/* El del día es uno por día: la única partida nueva es la libre. */}
             <Button
               size="medio"

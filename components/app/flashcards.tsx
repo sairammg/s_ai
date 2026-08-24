@@ -185,7 +185,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   }
 
   if (estado === "cargando") {
-    return <div style={{ display: "grid", gap: 14 }}><Skeleton /><Skeleton /><Skeleton /></div>;
+    return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
   }
 
   if (estado === "vacio") {
@@ -211,7 +211,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
       <>
         <style>{CSS_MOVIMIENTO}</style>
 
-        <header style={{ marginBottom: 24 }}>
+        <header style={{ marginBottom: 20 }}>
           <div className="sai-eyebrow">active recall</div>
           <h1
             style={{
@@ -231,12 +231,12 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
         </header>
 
         {orden.map((p) => (
-          <section key={p} style={{ marginBottom: 28 }}>
+          <section key={p} style={{ marginBottom: 32 }}>
             <div className="sai-eyebrow" style={{ marginBottom: 12 }}>
               {PARCIALES[Number(p[0]) as 1 | 2 | 3]?.numero ?? p}
               <sup>{PARCIALES[Number(p[0]) as 1 | 2 | 3]?.ordinal ?? ""}</sup> parcial
             </div>
-            <div style={{ display: "grid", gap: 2 }}>
+            <div style={{ display: "grid", gap: 4 }}>
               {Object.entries(porParcial[p]).map(([t, n], k) => (
                 <button
                   key={t}
@@ -253,7 +253,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
                     padding: "15px 18px",
                     display: "flex",
                     alignItems: "center",
-                    gap: 14,
+                    gap: 12,
                     cursor: "pointer",
                     fontFamily: "var(--sai-tipo-familia)",
                   }}
@@ -324,14 +324,14 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
         pantalla necesita que exista antes del cambio para poder anunciarlo.
         Así, al voltear se lee la respuesta y al avanzar se lee la pregunta.
       */}
-      <div aria-live="polite" style={{ marginBottom: 18 }}>
+      <div aria-live="polite" style={{ marginBottom: 20 }}>
         <div key={i} className="sai-fc-entrada" data-direccion={direccion > 0 ? "adelante" : "atras"}>
           <div className="sai-fc-giro" data-volteada={volteada ? "si" : "no"} style={{ minHeight: 190 }}>
             {/* Anverso: la pregunta sola, centrada. */}
             <div className="sai-fc-cara" aria-hidden={volteada}>
               <Card
                 level={1}
-                padding={32}
+                padding={28}
                 style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}
               >
                 {pregunta}
@@ -340,7 +340,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
             {/* Reverso: la pregunta se queda a la vista para poder contrastarla. */}
             <div className="sai-fc-cara sai-fc-cara-reverso" aria-hidden={!volteada}>
-              <Card level={1} padding={32} style={{ height: "100%" }}>
+              <Card level={1} padding={28} style={{ height: "100%" }}>
                 {pregunta}
                 <div className="sai-fc-revela">
                   <p style={{ margin: "22px 0 0", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>

@@ -55,8 +55,8 @@ function Seccion({
   children: React.ReactNode;
 }) {
   return (
-    <Card level={0} padding={24} style={{ marginBottom: 14 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: descripcion ? 4 : 16 }}>
+    <Card level={0} padding={28} style={{ marginBottom: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: descripcion ? 4 : 16 }}>
         <span style={{ color: "var(--sai-color-apagado)" }}>{glifo}</span>
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
           {titulo}
@@ -175,11 +175,11 @@ export function Cuenta({
     }
   }
 
-  if (!yo) return <div style={{ display: "grid", gap: 14 }}><Skeleton /><Skeleton /></div>;
+  if (!yo) return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /></div>;
 
   return (
     <>
-      <header style={{ marginBottom: 22 }}>
+      <header style={{ marginBottom: 20 }}>
         <div className="sai-eyebrow">cuenta y ajustes</div>
         <h1
           style={{
@@ -205,7 +205,7 @@ export function Cuenta({
             : "No hay sesión abierta en este dispositivo."
         }
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           {yo.auth ? (
             <Button
               variant="secundaria"
@@ -278,7 +278,7 @@ export function Cuenta({
           titulo="Contraseña"
           descripcion="Entrar con código siempre funciona. La contraseña es un atajo: te ahorra esperar el correo cada vez."
         >
-          <form onSubmit={guardarClave} style={{ display: "grid", gap: 14, maxWidth: 360 }}>
+          <form onSubmit={guardarClave} style={{ display: "grid", gap: 12, maxWidth: 360 }}>
             <TextField
               label="Nueva contraseña"
               type="password"
@@ -340,7 +340,7 @@ export function Cuenta({
 
         {!yo.deep && (
           <>
-            <form onSubmit={canjear} style={{ display: "grid", gap: 14, maxWidth: 360 }}>
+            <form onSubmit={canjear} style={{ display: "grid", gap: 12, maxWidth: 360 }}>
               <TextField
                 label="Código"
                 value={codigo}
@@ -364,7 +364,7 @@ export function Cuenta({
         )}
 
         {yo.deep && (
-          <Banner tone="info" style={{ marginTop: 14 }}>
+          <Banner tone="info" style={{ marginTop: 12 }}>
             Tienes el banco completo. El código ya se canjeó y no se puede volver a usar.
           </Banner>
         )}
@@ -391,11 +391,11 @@ export function Cuenta({
             : "Todavía no arrancas tu racha."
         }`}
       >
-        <div style={{ display: "grid", gap: 18, maxWidth: 420 }}>
+        <div style={{ display: "grid", gap: 20, maxWidth: 420 }}>
           {/* Stepper y no Slider: el Slider del sistema es para rangos cortos
               (su default es 1 a 4) y con 5–50 dibuja 46 números apretados. */}
           <div>
-            <div className="sai-eyebrow" style={{ marginBottom: 10 }}>Meta diaria</div>
+            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>Meta diaria</div>
             <Stepper
               value={meta}
               unit="reactivos"
@@ -405,7 +405,7 @@ export function Cuenta({
             />
           </div>
           <div>
-            <div className="sai-eyebrow" style={{ marginBottom: 10 }}>Hora del recordatorio</div>
+            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>Hora del recordatorio</div>
             <Stepper
               value={hora}
               unit={`:00 h`}
@@ -413,7 +413,7 @@ export function Cuenta({
               max={23}
               onChange={(v: number) => { setHora(v); guardarHora(v); }}
             />
-            <div style={{ marginTop: 14 }}>
+            <div style={{ marginTop: 12 }}>
               <Button variant="secundaria" size="medio" onClick={descargarRecordatorio}>
                 Agregar recordatorio a mi calendario
               </Button>
@@ -451,7 +451,7 @@ export function Cuenta({
               {practicados === 1 ? "tema practicado" : "temas practicados"}, tu
               racha y tu calendario. No se puede deshacer.
             </Banner>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12 }}>
               <Button
                 variant="secundaria"
                 size="medio"
@@ -472,7 +472,7 @@ export function Cuenta({
           </div>
         )}
         {borrado && (
-          <FeedbackState tone="correcto" style={{ marginTop: 14 }}>
+          <FeedbackState tone="correcto" style={{ marginTop: 12 }}>
             Listo, tu avance quedó en blanco.
           </FeedbackState>
         )}

@@ -99,7 +99,7 @@ export function Marco({
             height: 56,
             display: "flex",
             alignItems: "center",
-            gap: 16,
+            gap: 20,
           }}
         >
           <Wordmark size={16} />
@@ -228,7 +228,7 @@ export function Marco({
                   flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: 6,
+                  gap: 8,
                   padding: 0,
                   fontFamily: "inherit",
                   fontSize: "var(--sai-tipo-eyebrow)",

@@ -48,29 +48,41 @@ function Modulo({
   children,
   accion,
   destaca,
+  primero,
 }: {
   titulo: string;
   children: React.ReactNode;
   accion?: React.ReactNode;
   /** El módulo que manda en la columna. Solo uno, o deja de destacar. */
   destaca?: boolean;
+  /** El primero no lleva filo arriba: sería un filo contra el borde de la card. */
+  primero?: boolean;
 }) {
-  // Sin elevación: en GineSys la tarjeta es filo de 1 px y nada más, y sobre
-  // arena una sombra se lee como mancha. El módulo que manda se distingue por
-  // su fondo, no por flotar.
+  /**
+   * Un tramo de la columna, no una tarjeta.
+   *
+   * Eran cinco cajas con filo propio apiladas con 12 px entre ellas, y eso se
+   * lee como cinco cosas sueltas en vez de un panel. Ahora todas viven dentro
+   * de una sola superficie y se separan con un filo: el ojo ve UNA columna con
+   * secciones, que es lo que es.
+   *
+   * El que manda se tiñe en vez de flotar — dentro de una superficie común no
+   * hay a dónde elevarse, y teñir es además lo que hace GineSys.
+   */
   return (
-    <Card
-      level={0}
-      tone={destaca ? "alta" : "papel"}
-      padding={18}
-      style={{ marginBottom: 12 }}
+    <section
+      style={{
+        padding: 20,
+        borderTop: primero ? "none" : "1px solid var(--sai-color-filo-fila)",
+        background: destaca ? "var(--sai-color-superficie-alta)" : "transparent",
+      }}
     >
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 12 }}>
         <span className="sai-eyebrow">{titulo}</span>
         {accion && <span style={{ marginLeft: "auto" }}>{accion}</span>}
       </div>
       {children}
-    </Card>
+    </section>
   );
 }
 
@@ -143,7 +155,7 @@ function Fila({
 
       <span
         style={{
-          display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6, marginLeft: 19,
+          display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, marginLeft: 19,
           fontSize: 11, color: "var(--sai-color-apagado)",
         }}
       >
@@ -235,13 +247,16 @@ export function Panel({
   const cumplida = hoy.intentos >= meta;
 
   return (
-    <>
-      <Modulo titulo="parcial" destaca>
+    // `padding={0}`: el aire lo pone cada tramo, para que el filo que los
+    // separa llegue de borde a borde. Con relleno en la tarjeta, cada filo
+    // quedaría flotando con 20 px de nada a los lados.
+    <Card level={0} padding={0} style={{ overflow: "hidden", marginBottom: 12 }}>
+      <Modulo titulo="parcial" destaca primero>
         <Reloj />
       </Modulo>
 
       <Modulo titulo="hoy">
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
           <LevelSymbol
             level={cumplida ? 100 : hoy.intentos === 0 ? 0 : 50}
             size={26}
@@ -281,7 +296,7 @@ export function Panel({
               acción principal por pantalla, y si lo llevara cada botón dejaría
               de señalar cuál importa. */}
           {sugerido && (
-            <div style={{ marginTop: 14 }}>
+            <div style={{ marginTop: 12 }}>
               {/* `medio` son 44 px: es la acción principal de la columna y sería
                   incoherente exigirle ese mínimo a las fichas y dejar en 38 el
                   botón que de verdad se quiere que toquen. */}
@@ -345,9 +360,11 @@ export function Panel({
         <Calendario actividad={actividad} />
       </Modulo>
 
-      <Button variant="texto" size="chico" onClick={onGuia}>
-        ¿Cómo funciona s.ai?
-      </Button>
-    </>
+      <div style={{ padding: "0 20px 20px" }}>
+        <Button variant="texto" size="chico" onClick={onGuia}>
+          ¿Cómo funciona s.ai?
+        </Button>
+      </div>
+    </Card>
   );
 }

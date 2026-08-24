@@ -126,7 +126,7 @@ export function ConfigurarAsistente({
   return (
     <main style={{ maxWidth: 520, margin: "0 auto", padding: "40px 20px 80px" }}>
       {paso > 0 && (
-        <div style={{ display: "flex", justifyContent: "center", gap: 6, marginBottom: 26 }}>
+        <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32 }}>
           {Array.from({ length: TOTAL }).map((_, i) => (
             <span
               key={i}
@@ -180,7 +180,7 @@ export function ConfigurarAsistente({
                 onChange={(e) => setNombre(e.currentTarget.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") setPaso(2); }}
               />
-              <div style={{ marginTop: 18 }}>
+              <div style={{ marginTop: 20 }}>
                 <Button variant="primaria" size="chico" onClick={() => setPaso(2)}>Seguir</Button>
               </div>
             </>
@@ -199,7 +199,7 @@ export function ConfigurarAsistente({
                 <Opcion key={o.v} titulo={o.t} detalle={o.d}
                         activa={atora.includes(o.v)} onClick={() => alternar(o.v)} />
               ))}
-              <div style={{ marginTop: 14 }}>
+              <div style={{ marginTop: 12 }}>
                 <Button variant="primaria" size="chico" onClick={() => setPaso(3)}>Seguir</Button>
               </div>
             </>
@@ -254,7 +254,7 @@ export function ConfigurarAsistente({
                   {aviso}
                 </p>
               )}
-              <div style={{ marginTop: 18, display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
                 <Button variant="primaria" disabled={guardando} onClick={() => void guardar()}>
                   {guardando ? "Guardando…" : editando ? "Guardar cambios" : "Listo"}
                 </Button>

@@ -140,7 +140,7 @@ export function Temario({
 
   return (
     <>
-      <header style={{ marginBottom: 24 }}>
+      <header style={{ marginBottom: 20 }}>
         <div className="sai-eyebrow">{seccion.sub}</div>
         <h1
           style={{
@@ -173,7 +173,7 @@ export function Temario({
         </Banner>
       )}
 
-      <div style={{ marginBottom: 24 }}>
+      <div style={{ marginBottom: 20 }}>
         <SearchField
           placeholder="Buscar un tema"
           value={busqueda}
@@ -213,7 +213,7 @@ export function Temario({
                     display: "grid",
                     gridTemplateColumns: "auto 1fr auto",
                     alignItems: "center",
-                    gap: 16,
+                    gap: 20,
                     cursor: "pointer",
                     fontFamily: "var(--sai-tipo-familia)",
                   }}
@@ -259,7 +259,7 @@ export function Temario({
                   </span>
 
                   {/* El valor vive a la derecha, en cifras tabulares. */}
-                  <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     {n != null && (
                       <span className="sai-eyebrow" style={{ whiteSpace: "nowrap" }}>
                         {n === 0 ? "sin contenido" : `${n} reactivos`}

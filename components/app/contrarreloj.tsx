@@ -207,8 +207,8 @@ export function Contrarreloj({
     return (
       <>
         <style>{CSS}</style>
-        <Card level={0} padding={26} style={{ maxWidth: 520 }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 10 }}>contrarreloj</div>
+        <Card level={0} padding={28} style={{ maxWidth: 520 }}>
+          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>contrarreloj</div>
           <h2 style={{ margin: "0 0 10px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", color: "var(--sai-color-tinta)" }}>
             Noventa segundos
           </h2>
@@ -246,9 +246,9 @@ export function Contrarreloj({
     return (
       <>
         <style>{CSS}</style>
-        <Card level={0} padding={26} style={{ maxWidth: 560 }}>
+        <Card level={0} padding={28} style={{ maxWidth: 560 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>se acabó el tiempo</div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 28, marginBottom: 20 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 32, marginBottom: 20 }}>
             <div>
               <NumericValue value={aciertos} size={36} decimals={0} />
               <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--sai-color-apagado)" }}>aciertos</p>
@@ -271,12 +271,12 @@ export function Contrarreloj({
 
           {fallos.length > 0 && (
             <>
-              <div className="sai-eyebrow" style={{ marginBottom: 10 }}>lo que falló</div>
+              <div className="sai-eyebrow" style={{ marginBottom: 12 }}>lo que falló</div>
               {fallos.map((f, k) => (
                 <div
                   key={k}
                   style={{
-                    paddingBottom: 10, marginBottom: 10,
+                    paddingBottom: 10, marginBottom: 12,
                     borderBottom: k === fallos.length - 1 ? "none" : "1px solid var(--sai-color-filo-fila)",
                   }}
                 >
@@ -291,7 +291,7 @@ export function Contrarreloj({
             </>
           )}
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 18 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 20 }}>
             <Button onClick={empezar}>Otra vez</Button>
             <Button variant="texto" size="chico" onClick={onSalir}>Salir</Button>
             {!deep && onMuro && (
@@ -315,7 +315,7 @@ export function Contrarreloj({
       <style>{CSS}</style>
 
       {/* El reloj y la racha, siempre a la vista: son el juego. */}
-      <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14, maxWidth: 620 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, maxWidth: 620 }}>
         <span
           style={{
             // El reloj es la pantalla. Estaba a 26 px, más chico que el h1 de
@@ -362,7 +362,7 @@ export function Contrarreloj({
       {/* El temblor del fallo va en un envoltorio: `Card` no acepta `className`
           ni atributos sueltos, y el paquete no se toca. */}
       <div className="sai-cr-tarjeta" data-fallo={fallo ? "si" : "no"} style={{ maxWidth: 620 }}>
-      <Card level={0} padding={22}>
+      <Card level={0} padding={28}>
         <div className="sai-cr-reactivo" key={i}>
           <p style={{ margin: "0 0 12px", fontSize: 13.5, lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
             {t.vineta}
@@ -390,7 +390,7 @@ export function Contrarreloj({
       </Card>
       </div>
 
-      <div style={{ marginTop: 14 }}>
+      <div style={{ marginTop: 12 }}>
         <Button variant="texto" size="chico" onClick={() => setFase("fin")}>
           Terminar antes
         </Button>

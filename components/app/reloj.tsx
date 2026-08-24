@@ -91,7 +91,7 @@ export function Reloj() {
 
   return (
     <>
-      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12 }}>
         {!apremia && <Tramo valor={r.dias} unidad={r.dias === 1 ? "día" : "días"} grande />}
         <Tramo valor={r.horas} unidad="h" grande={apremia} />
         <Tramo valor={r.minutos} unidad="min" />

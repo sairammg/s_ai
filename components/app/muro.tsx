@@ -149,7 +149,7 @@ export function Muro({
           <p style={{ margin: "0 0 12px", fontSize: 13.5 }}>
             ¿Ya tienes código? Canjéalo aquí.
           </p>
-          <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
+          <div style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>
             <div style={{ flex: 1 }}>
               <TextField
                 label="Código"
@@ -164,7 +164,7 @@ export function Muro({
             </Button>
           </div>
           {resultado && (
-            <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 14 }}>
+            <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 12 }}>
               {resultado.mensaje}
             </FeedbackState>
           )}

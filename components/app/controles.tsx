@@ -47,7 +47,7 @@ export function Pestanas({
       style={
         subrayado
           ? {
-              display: "flex", gap: 28,
+              display: "flex", gap: 32,
               borderBottom: "1px solid var(--sai-color-borde)",
               fontFamily: "var(--sai-tipo-familia)", ...style,
             }
@@ -174,7 +174,7 @@ export function Interruptor({
       disabled={disabled}
       onClick={() => !disabled && onChange?.(!checked)}
       style={{
-        display: "flex", alignItems: "center", gap: 14,
+        display: "flex", alignItems: "center", gap: 12,
         minHeight: 44, border: 0, background: "none", padding: 0,
         textAlign: "left",
         cursor: disabled ? "default" : "pointer",

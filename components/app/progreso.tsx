@@ -135,22 +135,22 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
   return (
     <>
-      <header style={{ marginBottom: 24 }}>
+      <header style={{ marginBottom: 20 }}>
         <div className="sai-eyebrow">diagnóstico</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginTop: 8 }}>
-          <NumericValue value={general} unit="%" size={46} decimals={0} />
-          <span style={{ fontSize: 14, color: "var(--sai-color-apagado)" }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 8 }}>
+          <NumericValue value={general} unit="%" size={56} decimals={0} />
+          <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
             de dominio ponderado
           </span>
         </div>
-        <p className="sai-medida" style={{ margin: "10px 0 0", fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
+        <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
           Los temas asesinos pesan ×1.6: fallar ahí baja más que fallar en el
           resto, igual que en el examen.
         </p>
       </header>
 
       {ejes.length >= 3 && (
-        <Card level={0} padding={20} style={{ marginBottom: 24 }}>
+        <Card level={0} padding={20} style={{ marginBottom: 20 }}>
           {/* El paquete le pone `minWidth: 470` al svg, y `Card` es
               `overflow: hidden`: a 360 px el hexágono se recortaba por la
               derecha sin scroll ni aviso, y el alumno veía medio diagnóstico.
@@ -174,13 +174,13 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
         </Card>
       )}
 
-      <div style={{ display: "grid", gap: 14, marginBottom: 24 }}>
+      <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
         {filas.map((f) => (
           <div key={f.tema}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-              <span style={{ fontSize: 14, color: "var(--sai-color-tinta)" }}>{f.tema}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+              <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>{f.tema}</span>
               {f.asesino && (
-                <span style={{ fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+                <span className="sai-eyebrow">
                   asesino · ×1.6
                 </span>
               )}
@@ -188,17 +188,17 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
                 <Badge tone={TONO[f.estado]} dot plain>{PALABRA[f.estado]}</Badge>
               </span>
             </div>
-            <ProgressBar value={f.pct} valueLabel={`${f.pct} %`} height={3} />
+            <ProgressBar value={f.pct} valueLabel={`${f.pct} %`} height={6} />
           </div>
         ))}
       </div>
 
       {/* Mapa de estudio con IA: el plan de ataque sobre el dominio real. */}
-      <Card level={0} padding={24} style={{ marginBottom: 24 }}>
-        <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+      <Card level={0} padding={28} style={{ marginBottom: 20 }}>
+        <h2 style={{ margin: 0, fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
           Mapa de estudio
         </h2>
-        <p style={{ margin: "6px 0 16px", fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "8px 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
           Qué atacar primero, con tu dominio de ahora.
         </p>
 
@@ -207,7 +207,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
             {armando ? "Armando tu mapa…" : "Armar mi mapa"}
           </Button>
         )}
-        {avisoMapa && <Banner tone="aviso" style={{ marginTop: 14 }}>{avisoMapa}</Banner>}
+        {avisoMapa && <Banner tone="aviso" style={{ marginTop: 12 }}>{avisoMapa}</Banner>}
 
         {mapa && (
           <>
@@ -229,7 +229,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
                     background: "var(--sai-color-relleno)",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
                     <span style={{ fontSize: 14.5, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
                       {paso.concepto}
                     </span>

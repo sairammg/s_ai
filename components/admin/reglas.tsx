@@ -104,7 +104,7 @@ export function EditorDeReglas() {
       ) : (
         <>
           {reglas.map((r) => (
-            <Card key={r.id} level={0} padding={18} style={{ marginBottom: 12 }}>
+            <Card key={r.id} level={0} padding={20} style={{ marginBottom: 12 }}>
               <Textarea
                 defaultValue={r.regla}
                 rows={3}
@@ -117,7 +117,7 @@ export function EditorDeReglas() {
                 }}
                 style={{ opacity: r.activa ? 1 : 0.5 }}
               />
-              <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
                 <Interruptor
                   checked={r.activa}
                   label={r.activa ? "Activa" : "Apagada"}
@@ -125,7 +125,7 @@ export function EditorDeReglas() {
                 />
                 <div style={{ marginLeft: "auto" }}>
                   {porBorrar === r.id ? (
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
                       <span style={{ fontSize: 12.5, color: "var(--sai-color-texto-medio)" }}>
                         ¿Borrarla?
                       </span>
@@ -156,8 +156,8 @@ export function EditorDeReglas() {
             </p>
           )}
 
-          <Card level={0} padding={18} style={{ marginTop: 20 }}>
-            <div className="sai-eyebrow" style={{ marginBottom: 10 }}>agregar una regla</div>
+          <Card level={0} padding={20} style={{ marginTop: 20 }}>
+            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>agregar una regla</div>
             <Textarea
               value={nueva}
               rows={3}
@@ -165,7 +165,7 @@ export function EditorDeReglas() {
               help="Escríbela como se la dirías a un adjunto: qué hacer, y por qué importa."
               onChange={(e) => setNueva(e.currentTarget.value)}
             />
-            <div style={{ marginTop: 10 }}>
+            <div style={{ marginTop: 12 }}>
               <Button
                 variant="primaria"
                 size="chico"

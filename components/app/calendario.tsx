@@ -67,13 +67,13 @@ export function Calendario({ actividad }: { actividad: Actividad }) {
         <span style={{ fontSize: 12, color: "var(--sai-color-apagado)" }}>
           {nombreMes(ancla)}
         </span>
-        <span style={{ marginLeft: "auto", display: "flex", gap: 2 }}>
+        <span style={{ marginLeft: "auto", display: "flex", gap: 4 }}>
           <button style={flecha} onClick={() => mover(-1)} aria-label="Mes anterior">‹</button>
           <button style={flecha} onClick={() => mover(1)} aria-label="Mes siguiente">›</button>
         </span>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
         {DIAS.map((d, i) => (
           <span
             key={i}
@@ -119,7 +119,7 @@ export function Calendario({ actividad }: { actividad: Actividad }) {
         })}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, fontSize: 10.5, color: "var(--sai-color-apagado-claro)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12, fontSize: 10.5, color: "var(--sai-color-apagado-claro)" }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           <span style={{ width: 8, height: 8, borderRadius: 3, boxShadow: "inset 0 0 0 1px var(--sai-color-tinta)" }} />
           hoy

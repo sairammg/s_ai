@@ -274,12 +274,12 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
 
       {vacio && (
         <div style={{ padding: "48px 0 0", textAlign: "center" }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 10 }}>tutor</div>
+          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tutor</div>
           <p style={{ margin: "0 auto", maxWidth: 380, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-texto-medio)" }}>
             Pregúntale lo que sea de Farmacología. Sabe qué temas traes flojos y
             cómo pediste que te expliquen.
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginTop: 22 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginTop: 20 }}>
             {["¿Por qué la dicloxacilina no sirve para MRSA?",
               "Explícame volumen de distribución con un ejemplo",
               "¿Qué es lo que más cae de autónomo?"].map((t) => (

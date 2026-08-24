@@ -109,7 +109,7 @@ export function Casos({
   }
 
   if (fase === "cargando") {
-    return <div style={{ display: "grid", gap: 14 }}><Skeleton /><Skeleton /><Skeleton /></div>;
+    return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
   }
 
   if (fase === "sin-casos") {
@@ -155,7 +155,7 @@ export function Casos({
         <ProgressBar value={((hechos + (elegida != null ? 1 : 0)) / totalIncisos) * 100} height={3} />
       </header>
 
-      <Card level={0} padding={28} style={{ marginBottom: 18 }}>
+      <Card level={0} padding={28} style={{ marginBottom: 20 }}>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
           {caso.vineta}
         </p>
@@ -164,7 +164,7 @@ export function Casos({
         </p>
       </Card>
 
-      <div style={{ display: "grid", gap: 8, marginBottom: 18 }}>
+      <div style={{ display: "grid", gap: 8, marginBottom: 20 }}>
         {orden.map((o, i) => {
           const esCorrecta = elegida != null && i === correcta;
           const esFallo = elegida === i && !o.ok;
@@ -208,13 +208,13 @@ export function Casos({
               </span>
               <span style={{ flex: 1 }}>{o.t}</span>
               {esCorrecta && (
-                <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--sai-color-menta-900)" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--sai-color-menta-900)" }}>
                   <Icon name="correcto" size={16} color="var(--sai-color-menta-600)" />
                   correcta
                 </span>
               )}
               {esFallo && (
-                <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
                   <Icon name="revisar" size={16} color="var(--sai-color-terracota-600)" />
                   tu elección
                 </span>
@@ -234,7 +234,7 @@ export function Casos({
                   .filter(Boolean)
                   .join(" ")
           }
-          style={{ marginBottom: 18 }}
+          style={{ marginBottom: 20 }}
         >
           {acerto ? "Correcto" : "Esa no"}
         </FeedbackState>

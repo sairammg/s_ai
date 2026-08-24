@@ -105,7 +105,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
           un tema dice «sin practicar», es porque no lo has tocado.
         </p>
 
-        <div style={{ display: "grid", gap: 14, marginBottom: 18 }}>
+        <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
           {PASOS.map((p) => (
             <div key={p.titulo} style={{ display: "flex", gap: 12 }}>
               <span style={{ color: "var(--sai-color-apagado)", marginTop: 2 }}>{p.glifo}</span>
@@ -129,7 +129,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
           <b style={{ display: "block", fontWeight: 500, color: "var(--sai-color-tinta)", marginBottom: 8 }}>
             Los seis niveles
           </b>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
             {[0, 25, 50, 65, 75, 100].map((n) => (
               <LevelSymbol key={n} level={n as 0} size={22} />
             ))}

@@ -89,7 +89,7 @@ export function Hilos() {
         const activo = abierto === h.id;
         const vueltas = h.turnos.filter((t) => t.rol === "tutor").length;
         return (
-          <Card key={h.id} level={0} padding={14} style={{ marginBottom: 8 }}>
+          <Card key={h.id} level={0} padding={20} style={{ marginBottom: 8 }}>
             <button
               type="button"
               onClick={() => setAbierto(activo ? null : h.id)}
@@ -133,7 +133,7 @@ export function Hilos() {
                     /* `flex` con salto: a 360 px quedan ~206 px útiles y los
                        tres elementos piden ~229. Sin el salto, la `Card` los
                        recorta —es `overflow: hidden`— y «Cancelar» desaparece. */
-                    <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+                    <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
                       <span style={{ fontSize: 12.5, color: "var(--sai-color-texto-medio)" }}>
                         ¿Borrarla? No se recupera.
                       </span>

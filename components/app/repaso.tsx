@@ -199,7 +199,7 @@ export function Repaso({
   }
 
   if (fase === "cargando") {
-    return <div style={{ display: "grid", gap: 14 }}><Skeleton /><Skeleton /><Skeleton /></div>;
+    return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
   }
 
   // ── configuración ────────────────────────────────────────────────────────
@@ -219,7 +219,7 @@ export function Repaso({
     const nEscribir = disponibles.length - nOpcion;
     return (
       <>
-        <header style={{ marginBottom: 24 }}>
+        <header style={{ marginBottom: 20 }}>
           <div className="sai-eyebrow">repaso</div>
           <h1
             style={{
@@ -241,11 +241,11 @@ export function Repaso({
           </p>
         </header>
 
-        <Card level={0} padding={20} style={{ marginBottom: 18 }}>
+        <Card level={0} padding={20} style={{ marginBottom: 20 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>
             qué entra · toca para sacar un tema
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {topicos.map((t) => {
               const n = conteo[t.titulo] ?? 0;
               if (!n) return null;
@@ -300,9 +300,9 @@ export function Repaso({
 
     return (
       <>
-        <header style={{ marginBottom: 22 }}>
+        <header style={{ marginBottom: 20 }}>
           <div className="sai-eyebrow">repaso terminado</div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginTop: 8 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 8 }}>
             <span
               style={{
                 fontFamily: "var(--sai-tipo-familia)",
@@ -366,7 +366,7 @@ export function Repaso({
   return (
     <>
       <header style={{ marginBottom: 20 }}>
-        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
           <Badge tone={actual.asesino ? "revision" : "activo"} dot>
             {actual.tema}
           </Badge>
@@ -383,7 +383,7 @@ export function Repaso({
         <ProgressBar value={((i + (contestado ? 1 : 0)) / mazo.length) * 100} height={3} />
       </header>
 
-      <Card level={0} padding={28} style={{ marginBottom: 18 }}>
+      <Card level={0} padding={28} style={{ marginBottom: 20 }}>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
           {actual.caso.vineta}
         </p>
@@ -410,7 +410,7 @@ export function Repaso({
       )}
 
       {actual.tipo === "escribir" && aviso && !resuelto && (
-        <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 18 }}>
+        <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 20 }}>
           Revisa tu respuesta
         </FeedbackState>
       )}
@@ -434,7 +434,7 @@ export function Repaso({
                 })()
               : actual.caso.exp
           }
-          style={{ marginBottom: 18 }}
+          style={{ marginBottom: 20 }}
         >
           {actual.tipo === "opcion"
             ? orden[elegida!]?.ok ? "Correcto" : "Esa no"
@@ -494,7 +494,7 @@ function OpcionMultiple({
 }) {
   const correcta = orden.findIndex((o) => o.ok);
   return (
-    <div style={{ display: "grid", gap: 8, marginBottom: 18 }}>
+    <div style={{ display: "grid", gap: 8, marginBottom: 20 }}>
       {orden.map((o, k) => {
         const esCorrectaOp = elegida != null && k === correcta;
         const esFallo = elegida === k && !o.ok;
@@ -528,13 +528,13 @@ function OpcionMultiple({
             </span>
             <span style={{ flex: 1 }}>{o.t}</span>
             {esCorrectaOp && (
-              <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--sai-color-menta-900)" }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--sai-color-menta-900)" }}>
                 <Icon name="correcto" size={16} color="var(--sai-color-menta-600)" />
                 correcta
               </span>
             )}
             {esFallo && (
-              <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
                 <Icon name="revisar" size={16} color="var(--sai-color-terracota-600)" />
                 tu elección
               </span>
@@ -578,7 +578,7 @@ function Escribir({
   );
   if (resuelto) return null;
   return (
-    <div style={{ position: "relative", marginBottom: 18 }}>
+    <div style={{ position: "relative", marginBottom: 20 }}>
       <input
         ref={campo}
         value={valor}
@@ -605,7 +605,7 @@ function Escribir({
             boxShadow: "var(--sai-sombra-3)",
             padding: 6,
             display: "grid",
-            gap: 2,
+            gap: 4,
           }}
         >
           {opciones.map((nombre) => (
