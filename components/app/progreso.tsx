@@ -8,12 +8,44 @@ import {
   Card,
   DomainMap,
   EmptyState,
-  NumericValue,
   ProgressBar,
   Table,
 } from "@/components/sai";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
 import { AVISO_PROGRESO, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
+import { Arco } from "@/components/app/arco";
+import { TEMARIO } from "@/lib/temario";
+
+/**
+ * Una cifra con su rótulo, como las tarjetas de dos en dos de la referencia.
+ * El rótulo va arriba y chico, la cifra grande, y el pie explica de qué es —
+ * un número sin denominador no dice nada.
+ */
+function Cifra({
+  rotulo, valor, pie, alerta,
+}: { rotulo: string; valor: string; pie: string; alerta?: boolean }) {
+  return (
+    <Card level={0} padding={20}>
+      <div className="sai-eyebrow">{rotulo}</div>
+      <div
+        style={{
+          marginTop: 8,
+          fontSize: "var(--sai-tipo-display-m)",
+          fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
+          letterSpacing: "var(--sai-tipo-interletra-dato)",
+          lineHeight: 1,
+          fontVariantNumeric: "tabular-nums",
+          color: alerta && valor !== "0" ? "var(--sai-color-terracota-900)" : "var(--sai-color-tinta)",
+        }}
+      >
+        {valor}
+      </div>
+      <div style={{ marginTop: 6, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+        {pie}
+      </div>
+    </Card>
+  );
+}
 
 /**
  * s-result / s-dash: el diagnóstico, pero con lo que el alumno resolvió de
@@ -135,19 +167,44 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
   return (
     <>
-      <header style={{ marginBottom: 20 }}>
-        <div className="sai-eyebrow">diagnóstico</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 8 }}>
-          <NumericValue value={general} unit="%" size={56} decimals={0} />
-          <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
-            de dominio ponderado
-          </span>
+      {/* El arco y las cifras, en dos columnas: el medidor manda y las cifras
+          lo acompañan. En una sola columna el arco se comería la pantalla antes
+          de que se vea un solo tema. */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(232px, 1fr))",
+          gap: 20,
+          marginBottom: 32,
+          alignItems: "start",
+        }}
+      >
+        <Card level={0} padding={20}>
+          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tu dominio</div>
+          <div style={{ display: "grid", placeItems: "center" }}>
+            <Arco valor={general} etiqueta="de lo que has resuelto" />
+          </div>
+        </Card>
+
+        <div style={{ display: "grid", gap: 12 }}>
+          <Cifra
+            rotulo="resueltos"
+            valor={String(filas.reduce((a, f) => a + f.intentos, 0))}
+            pie={`${filas.reduce((a, f) => a + f.aciertos, 0)} correctos`}
+          />
+          <Cifra
+            rotulo="temas con dato"
+            valor={String(filas.length)}
+            pie={`de ${TEMARIO.teoria.topicos.length} del temario`}
+          />
+          <Cifra
+            rotulo="foco rojo"
+            valor={String(filas.filter((f) => f.estado === "atencion").length)}
+            pie="por debajo del 50 %"
+            alerta
+          />
         </div>
-        <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
-          Los temas asesinos pesan ×1.6: fallar ahí baja más que fallar en el
-          resto, igual que en el examen.
-        </p>
-      </header>
+      </div>
 
       {ejes.length >= 3 && (
         <Card level={0} padding={20} style={{ marginBottom: 20 }}>

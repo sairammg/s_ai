@@ -1,0 +1,179 @@
+"use client";
+
+import * as React from "react";
+
+/**
+ * El arco de dominio.
+ *
+ * Es la pieza que define la referencia que pasó Sairam: un medidor abierto con
+ * marcas, el trazo de color recorriendo lo alcanzado, y la cifra en el centro.
+ * El dato es el mismo que ya se mostraba como número plano — lo que cambia es
+ * que ahora se ve cuánto falta, no solo cuánto hay.
+ *
+ * Dos decisiones que no son de adorno:
+ *
+ * - **Las marcas son la escala.** Sin ellas un arco es una forma bonita; con
+ *   ellas el 43% se lee como «cuarenta y tres de cien» sin tener que leer el
+ *   número. Van cada 5%, con las de cada 25% más largas.
+ * - **El color va en el trazo, nunca en el relleno del arco.** El fuego sobre
+ *   papel da 2.4:1: si el arco se rellenara y la cifra fuera encima, la cifra
+ *   sería ilegible. La cifra va en tinta sobre el fondo de la tarjeta.
+ */
+
+/** 240° de recorrido, abierto abajo: un círculo cerrado no tiene principio. */
+const BARRIDO = 240;
+const INICIO = 90 + (360 - BARRIDO) / 2;
+
+const MARCAS = 25;
+
+function polar(cx: number, cy: number, r: number, grados: number) {
+  const rad = (grados * Math.PI) / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function arco(cx: number, cy: number, r: number, desde: number, hasta: number) {
+  const a = polar(cx, cy, r, desde);
+  const b = polar(cx, cy, r, hasta);
+  const largo = hasta - desde > 180 ? 1 : 0;
+  return `M ${a.x} ${a.y} A ${r} ${r} 0 ${largo} 1 ${b.x} ${b.y}`;
+}
+
+export function Arco({
+  valor,
+  etiqueta,
+  tamano = 232,
+}: {
+  /** 0 a 100. */
+  valor: number;
+  etiqueta?: string;
+  tamano?: number;
+}) {
+  const pct = Math.max(0, Math.min(100, valor));
+  const c = tamano / 2;
+  const r = c - 22;
+
+  // Se anima al montar, de cero al valor. Sin esto el arco aparece ya dibujado
+  // y no se lee como «llegaste hasta aquí», solo como una forma.
+  //
+  // El recorrido usa `--sai-tiempo-profundidad`. NO `--sai-tiempo-atmosfera`,
+  // que vale 26 s: es el token de los fondos que respiran, no de un dato.
+  const [dibujado, setDibujado] = React.useState(0);
+  React.useEffect(() => {
+    const quieto =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (quieto) { setDibujado(pct); return; }
+    const t = requestAnimationFrame(() => setDibujado(pct));
+    return () => cancelAnimationFrame(t);
+  }, [pct]);
+
+  const fin = INICIO + (BARRIDO * dibujado) / 100;
+  const largoTotal = (2 * Math.PI * r * BARRIDO) / 360;
+
+  return (
+    <div style={{ position: "relative", width: tamano, height: tamano * 0.78 }}>
+      <svg
+        width={tamano}
+        height={tamano}
+        viewBox={`0 0 ${tamano} ${tamano}`}
+        style={{ display: "block", overflow: "visible" }}
+        role="img"
+        aria-label={`${pct} de 100${etiqueta ? ` · ${etiqueta}` : ""}`}
+      >
+        {/* Las marcas: la escala del medidor. */}
+        {Array.from({ length: MARCAS + 1 }, (_, i) => {
+          const g = INICIO + (BARRIDO * i) / MARCAS;
+          const mayor = i % Math.round(MARCAS / 4) === 0;
+          const a = polar(c, c, r + 7, g);
+          const b = polar(c, c, r + (mayor ? 15 : 11), g);
+          return (
+            <line
+              key={i}
+              x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+              stroke="var(--sai-color-borde)"
+              strokeWidth={mayor ? 1.6 : 1}
+              strokeLinecap="round"
+            />
+          );
+        })}
+
+        {/* La pista. */}
+        <path
+          d={arco(c, c, r, INICIO, INICIO + BARRIDO)}
+          fill="none"
+          stroke="var(--sai-color-relleno)"
+          strokeWidth={12}
+          strokeLinecap="round"
+        />
+
+        {/* Lo alcanzado. `strokeDasharray` en vez de recalcular la ruta: así el
+            recorrido se puede animar con una transición y no con un bucle de
+            fotogramas. */}
+        <path
+          d={arco(c, c, r, INICIO, INICIO + BARRIDO)}
+          fill="none"
+          stroke="var(--sai-color-fuego-600)"
+          strokeWidth={12}
+          strokeLinecap="round"
+          strokeDasharray={largoTotal}
+          strokeDashoffset={largoTotal * (1 - dibujado / 100)}
+          style={{ transition: "stroke-dashoffset var(--sai-tiempo-profundidad) cubic-bezier(.22,1,.36,1)" }}
+        />
+
+        {/* El punto de la punta: dice dónde quedó, que en un arco largo no es
+            obvio de un vistazo. */}
+        {dibujado > 1 && (
+          <circle
+            cx={polar(c, c, r, fin).x}
+            cy={polar(c, c, r, fin).y}
+            r={7}
+            fill="var(--sai-color-papel)"
+            stroke="var(--sai-color-fuego-600)"
+            strokeWidth={3}
+            style={{ transition: "all var(--sai-tiempo-profundidad) cubic-bezier(.22,1,.36,1)" }}
+          />
+        )}
+      </svg>
+
+      {/* La cifra, centrada sobre el arco y en tinta: el fuego no lleva texto. */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          top: "6%",
+          display: "grid",
+          placeContent: "center",
+          textAlign: "center",
+          pointerEvents: "none",
+        }}
+      >
+        <div
+          style={{
+            fontSize: "var(--sai-tipo-display-l)",
+            fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
+            letterSpacing: "var(--sai-tipo-interletra-dato)",
+            lineHeight: 1,
+            fontVariantNumeric: "tabular-nums",
+            color: "var(--sai-color-tinta)",
+          }}
+        >
+          {pct}
+          <span style={{ fontSize: "var(--sai-tipo-titulo)", color: "var(--sai-color-apagado)" }}> %</span>
+        </div>
+        {etiqueta && (
+          <div
+            style={{
+              marginTop: 8,
+              maxWidth: tamano - 60,
+              fontSize: "var(--sai-tipo-cuerpo-s)",
+              lineHeight: 1.4,
+              color: "var(--sai-color-apagado)",
+            }}
+          >
+            {etiqueta}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
