@@ -279,3 +279,79 @@
     background: rgba(255, 250, 245, .12) !important;
   }
 }
+
+/* ── El efecto de reaparición ─────────────────────────────────────────────
+   Al pasar el cursor la etiqueta se desliza y se desvanece; una copia entra
+   desde la derecha con una flecha; y un punto crece hasta llenar el botón.
+
+   Un solo interruptor `--vivo` de 0 a 1: todo lo demás sale de él con `calc()`.
+   Con cuatro copias de las mismas declaraciones —reposo, hover, foco, toque—
+   se desincronizan a la primera corrección.
+
+   `:focus-visible` y `:active` lo encienden por su cuenta, y `:hover` va
+   encerrado en su consulta: en un celular no hay cursor, y los navegadores
+   táctiles sintetizan un hover que se queda pegado después del toque. Sin eso,
+   el alumno del teléfono nunca vería el efecto — o lo vería una vez y para
+   siempre. */
+.sai-lienzo .sai-vivo-ui {
+  --vivo: 0;
+  --vivo-desliz: 26px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.sai-lienzo .sai-vivo-ui:focus-visible:not(:disabled),
+.sai-lienzo .sai-vivo-ui:active:not(:disabled) { --vivo: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-lienzo .sai-vivo-ui:hover:not(:disabled) { --vivo: 1; }
+}
+
+/* Las dos etiquetas comparten celda: el botón mide siempre lo que la versión
+   con flecha, así que el texto no salta ni se recorta a media transición. */
+.sai-lienzo .sai-vivo-ui-quieta,
+.sai-lienzo .sai-vivo-ui-entra {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform .3s var(--sai-curva), opacity .3s var(--sai-curva);
+}
+.sai-lienzo .sai-vivo-ui {
+  display: grid !important;
+  place-items: center;
+}
+.sai-lienzo .sai-vivo-ui-quieta {
+  transform: translateX(calc(var(--vivo) * var(--vivo-desliz)));
+  opacity: calc(1 - var(--vivo));
+}
+.sai-lienzo .sai-vivo-ui-entra {
+  transform: translateX(calc((1 - var(--vivo)) * var(--vivo-desliz)));
+  opacity: var(--vivo);
+}
+
+/* El punto que se vuelve el fondo. Crece un poco de más para que sus esquinas
+   redondas salgan del recuadro; lo que sobra lo recorta el `overflow`. */
+.sai-lienzo .sai-vivo-ui::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc((1 - var(--vivo)) * 22px);
+  top: calc((1 - var(--vivo)) * (50% - 5px));
+  width: calc(10px + var(--vivo) * (100% - 10px));
+  height: calc(10px + var(--vivo) * (100% - 10px));
+  border-radius: 999px;
+  background: var(--lienzo-fuego);
+  transition: all .3s var(--sai-curva);
+}
+
+/* Sin movimiento: el estado cambia igual, pero sin recorrido. A 0 ms la
+   etiqueta seguiría apareciendo 26 px fuera de centro. */
+@media (prefers-reduced-motion: reduce) {
+  .sai-lienzo .sai-vivo-ui { --vivo-desliz: 0px; }
+  .sai-lienzo .sai-vivo-ui-quieta,
+  .sai-lienzo .sai-vivo-ui-entra,
+  .sai-lienzo .sai-vivo-ui::before { transition: none; }
+}

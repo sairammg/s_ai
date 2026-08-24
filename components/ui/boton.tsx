@@ -46,9 +46,45 @@ export interface BotonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof boton> {}
 
+/**
+ * El botón principal lleva el efecto de reaparición: al pasar el cursor la
+ * etiqueta se desliza y se desvanece, y una copia entra desde la derecha con
+ * una flecha, mientras un punto crece hasta llenarlo.
+ *
+ * La copia va aquí, en el componente, y no en CSS: para que una etiqueta
+ * «reaparezca» tiene que existir dos veces en el documento, y `::after` con
+ * `content` solo puede leer un atributo, no el contenido real — se rompería
+ * con cualquier etiqueta que no sea texto plano.
+ *
+ * Solo cuando la etiqueta ES texto plano. Un botón con un icono dentro no se
+ * puede duplicar así, y ahí el efecto se queda fuera en vez de romperse.
+ */
 export const Boton = React.forwardRef<HTMLButtonElement, BotonProps>(
-  ({ className, variante, ancho, ...props }, ref) => (
-    <button ref={ref} className={cn(boton({ variante, ancho }), className)} {...props} />
-  )
+  ({ className, variante, ancho, children, ...props }, ref) => {
+    const vivo = (variante ?? "principal") === "principal" && typeof children === "string";
+    return (
+      <button
+        ref={ref}
+        className={cn(boton({ variante, ancho }), vivo && "sai-vivo-ui", className)}
+        {...props}
+      >
+        {vivo ? (
+          <>
+            <span className="sai-vivo-ui-quieta">{children}</span>
+            <span className="sai-vivo-ui-entra" aria-hidden>
+              {children}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" strokeWidth="2"
+                   strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </>
+        ) : (
+          children
+        )}
+      </button>
+    );
+  }
 );
 Boton.displayName = "Boton";
