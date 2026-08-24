@@ -4,9 +4,9 @@ import * as React from "react";
 import { Card, LevelSymbol, NumericValue, ProgressBar, Button } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { Calendario } from "@/components/app/calendario";
+import { Reloj } from "@/components/app/reloj";
 import {
   claveDia,
-  diasParaParcial,
   leerMeta,
   racha,
   type Actividad,
@@ -26,6 +26,22 @@ import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
 
 /** Cuántos temas se listan. Más que esto deja de ser una decisión y es un índice. */
 const VISIBLES = 4;
+
+/**
+ * Los tres modos que cruzan el temario entero.
+ *
+ * Viven aquí, a la vista, y no escondidos tras una pestaña: eran lo único de
+ * la app que había que saber que existía para encontrarlo. El glifo es una
+ * letra y no un icono a propósito — tres iconos abstractos en una columna de
+ * 260 px se vuelven tres manchas iguales.
+ */
+export type IdJuego = "repaso" | "contrarreloj" | "farmadle";
+
+const JUEGOS: { id: IdJuego; nombre: string; que: string; glifo: string }[] = [
+  { id: "repaso",       nombre: "Repaso",       que: "20 reactivos de todo el temario", glifo: "R" },
+  { id: "contrarreloj", nombre: "Contrarreloj", que: "90 segundos, los que puedas",     glifo: "90" },
+  { id: "farmadle",     nombre: "Farmadle",     que: "adivina el fármaco del día",      glifo: "F" },
+];
 
 function Modulo({
   titulo,
@@ -144,10 +160,12 @@ export function Panel({
   materia,
   onPracticar,
   onGuia,
+  onJuego,
 }: {
   materia: Materia;
   onPracticar: (t: Topico) => void;
   onGuia: () => void;
+  onJuego?: (j: IdJuego) => void;
 }) {
   const [actividad, setActividad] = React.useState<Actividad>({});
   const [meta, setMeta] = React.useState(10);
@@ -212,7 +230,6 @@ export function Panel({
     setSugerido(filas[0]?.topico ?? null);
   }, [materia, actividad, asesinos]);
 
-  const dias = diasParaParcial();
   const hoy = actividad[claveDia()] ?? { intentos: 0, aciertos: 0 };
   const diasSeguidos = racha(actividad);
   const cumplida = hoy.intentos >= meta;
@@ -220,13 +237,7 @@ export function Panel({
   return (
     <>
       <Modulo titulo="parcial" destaca>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-          <NumericValue value={Math.max(0, dias)} unit={dias === 1 ? "día" : "días"} size={34} decimals={0} />
-
-        </div>
-        <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--sai-color-apagado-claro)" }}>
-          {dias > 0 ? "11 de septiembre" : "El parcial ya pasó"}
-        </p>
+        <Reloj />
       </Modulo>
 
       <Modulo titulo="hoy">
@@ -282,6 +293,51 @@ export function Panel({
           <p style={{ margin: "10px 0 0", fontSize: 11, lineHeight: 1.5, color: "var(--sai-color-apagado-claro)" }}>
             Ordenado por lo que te falta, con los temas asesinos pesando ×1.6.
           </p>
+        </Modulo>
+      )}
+
+      {onJuego && (
+        <Modulo titulo="juegos">
+          <div style={{ display: "grid", gap: 8 }}>
+            {JUEGOS.map((j) => (
+              <button
+                key={j.id}
+                type="button"
+                className="sai-juego"
+                onClick={() => onJuego(j.id)}
+              >
+                <span className="sai-juego-glifo" aria-hidden>{j.glifo}</span>
+                <span style={{ minWidth: 0 }}>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "var(--sai-tipo-cuerpo)",
+                      color: "var(--sai-color-tinta)",
+                    }}
+                  >
+                    {j.nombre}
+                  </span>
+                  <span
+                    style={{
+                      display: "block", marginTop: 2,
+                      fontSize: "var(--sai-tipo-cuerpo-s)",
+                      lineHeight: 1.4,
+                      color: "var(--sai-color-apagado)",
+                    }}
+                  >
+                    {j.que}
+                  </span>
+                </span>
+                <span className="sai-juego-flecha" aria-hidden>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" strokeWidth="2"
+                       strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </button>
+            ))}
+          </div>
         </Modulo>
       )}
 

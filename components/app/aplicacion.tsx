@@ -10,7 +10,7 @@ import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
 import { Muro } from "@/components/app/muro";
-import { Panel } from "@/components/app/panel";
+import { Panel, type IdJuego } from "@/components/app/panel";
 import { Repaso } from "@/components/app/repaso";
 import { Contrarreloj } from "@/components/app/contrarreloj";
 import { Chat } from "@/components/app/chat";
@@ -20,7 +20,7 @@ import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
-import type { Materia } from "@/lib/temario";
+import { TEMARIO, type Materia } from "@/lib/temario";
 
 /**
  * La app, sobre el sistema de diseño. Se monta en /app; la versión de HTML a
@@ -232,6 +232,21 @@ export function Aplicacion() {
       onMateria={setMateria}
       panel={
         <Panel
+          // Los juegos abren Práctica sin tema, que es donde viven los modos
+          // que cruzan el temario. Farmadle sigue dentro de las pestañas por
+          // tema, así que necesita un destino: se le da el primero.
+          onJuego={(j: IdJuego) => {
+            if (j === "farmadle") {
+              // Farmadle usa todo el banco, pero vive dentro de las pestañas
+              // por tema, así que necesita un destino aunque no lo mire.
+              const t = TEMARIO[materia].topicos[0];
+              if (t) { practicarTopico(t); setModo("Farmadle"); return; }
+            } else {
+              setDestino(null);
+              setJuego(j === "repaso" ? "Repaso" : "Contrarreloj");
+            }
+            setZona("Práctica");
+          }}
           materia={materia}
           onPracticar={practicarTopico}
           onGuia={() => setGuia(true)}

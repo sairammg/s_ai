@@ -253,3 +253,140 @@
     background: var(--sai-color-papel);
   }
 }
+
+/* ── Las fichas de juego ────────────────────────────────────────────────────
+   Fila completa tocable, con el glifo a la izquierda y la flecha a la derecha.
+   La flecha vive apagada y avanza al pasar el cursor: es lo que dice «esto te
+   lleva a otro lado» sin escribirlo. */
+.sai-juego {
+  display: grid;
+  grid-template-columns: 34px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 10px 10px 8px;
+  border: 1px solid var(--sai-color-filo);
+  border-radius: var(--sai-radio-fila);
+  background: var(--sai-color-papel);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  transition:
+    border-color var(--sai-tiempo-hover) var(--sai-curva),
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+/* El glifo es una letra dentro de un círculo de filo: tres iconos abstractos
+   en una columna de 260 px se vuelven tres manchas iguales. */
+.sai-juego-glifo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--sai-color-borde);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  color: var(--sai-color-texto-medio);
+  transition:
+    border-color var(--sai-tiempo-hover) var(--sai-curva),
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva);
+}
+
+.sai-juego-flecha {
+  display: grid;
+  place-items: center;
+  color: var(--sai-color-apagado-claro);
+  transition:
+    transform var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-juego:hover { border-color: var(--sai-color-borde); background: var(--sai-color-superficie-alta); }
+  .sai-juego:hover .sai-juego-glifo {
+    background: var(--sai-color-tinta);
+    border-color: var(--sai-color-tinta);
+    color: var(--sai-color-papel);
+  }
+  .sai-juego:hover .sai-juego-flecha { transform: translateX(3px); color: var(--sai-color-tinta); }
+}
+
+.sai-juego:active { transform: scale(.99); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-juego, .sai-juego-glifo, .sai-juego-flecha { transition: none; }
+  .sai-juego:active { transform: none; }
+  .sai-juego:hover .sai-juego-flecha { transform: none; }
+}
+
+/* ── La columna deslizante ──────────────────────────────────────────────────
+   Se recoge para darle el ancho entero a lo que se está haciendo — practicar
+   un reactivo o hablar con el tutor no necesitan el panel al lado.
+
+   Se anima `grid-template-columns` y no un `display: none`: el ancho recorre y
+   el contenido acompaña. Apagarla de golpe deja el contenido dando un salto de
+   304 px, que es exactamente lo que hace que algo parezca hecho a la carrera. */
+.sai-columnas {
+  transition: grid-template-columns var(--sai-tiempo-profundidad) var(--sai-curva);
+}
+.sai-columnas[data-recogida="si"] { grid-template-columns: 0 1fr; }
+.sai-columnas[data-recogida="si"] > .sai-lateral {
+  /* Sin ancho, lo de dentro se apretaría hasta romperse mientras dura la
+     transición. Se recorta desde el borde y se apaga a la vez. */
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--sai-tiempo-profundidad) / 2) var(--sai-curva);
+}
+
+.sai-lengueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 16px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--sai-color-filo);
+  border-radius: 999px;
+  background: var(--sai-color-papel);
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-texto-medio);
+  transition:
+    border-color var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-lengueta-glifo {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--sai-color-relleno);
+  transition: transform var(--sai-tiempo-profundidad) var(--sai-curva);
+}
+/* La flecha apunta a donde va a ir la columna: es el único indicio de qué
+   hace el botón antes de tocarlo. */
+.sai-columnas[data-recogida="si"] .sai-lengueta-glifo { transform: rotate(180deg); }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-lengueta:hover { border-color: var(--sai-color-borde); color: var(--sai-color-tinta); }
+}
+
+/* En el teléfono la columna ya se apila arriba y solo en Temario: una lengüeta
+   ahí sería un mando para algo que no está pasando. */
+@media (max-width: 900px) {
+  .sai-lengueta { display: none; }
+  .sai-columnas[data-recogida="si"] { grid-template-columns: 1fr; }
+  .sai-columnas[data-recogida="si"] > .sai-lateral { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-columnas, .sai-lengueta-glifo, .sai-lengueta { transition: none; }
+}

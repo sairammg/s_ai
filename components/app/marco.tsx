@@ -31,6 +31,9 @@ function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   return <GlifoCuenta size={size} />;
 }
 
+/** Dónde se recuerda si la columna quedó recogida. */
+const CLAVE_COLUMNA = "sai-columna-recogida";
+
 export function Marco({
   zona,
   onZona,
@@ -49,6 +52,18 @@ export function Marco({
   panel?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  /**
+   * La columna se recoge para dar el ancho entero a lo que se está haciendo.
+   *
+   * Arranca desplegada siempre y se corrige al montar: leer `localStorage` en
+   * el primer render hace que el servidor y el navegador pinten cosas
+   * distintas, y React reemplaza el árbol entero — se ve como un parpadeo.
+   */
+  const [recogida, setRecogida] = React.useState(false);
+  React.useEffect(() => {
+    try { setRecogida(localStorage.getItem("sai-columna-recogida") === "1"); } catch {}
+  }, []);
+
   const materias = (Object.keys(TEMARIO) as Materia[]).map((id) => ({
     id,
     label: TEMARIO[id].nombre,
@@ -122,8 +137,8 @@ export function Marco({
           boxSizing: "border-box",
         }}
       >
-        <div className="sai-columnas" data-zona={zona}>
-          <div className="sai-lateral">
+        <div className="sai-columnas" data-zona={zona} data-recogida={recogida ? "si" : undefined}>
+          <div className="sai-lateral" id="sai-lateral" aria-hidden={recogida || undefined}>
             <Sidebar
               label="Materias"
               value={materia}
@@ -132,7 +147,32 @@ export function Marco({
             />
             {panel}
           </div>
-          <div className="sai-contenido" style={{ minWidth: 0 }}>{children}</div>
+          <div className="sai-contenido" style={{ minWidth: 0 }}>
+            {/* La lengüeta va con el contenido y no con la columna: si viviera
+                dentro de lo que se recoge, al recogerla desaparecería su propio
+                mando. */}
+            <button
+              type="button"
+              className="sai-lengueta"
+              aria-expanded={!recogida}
+              aria-controls="sai-lateral"
+              onClick={() => {
+                const v = !recogida;
+                setRecogida(v);
+                try { localStorage.setItem(CLAVE_COLUMNA, v ? "1" : "0"); } catch {}
+              }}
+            >
+              <span className="sai-lengueta-glifo" aria-hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" strokeWidth="1.8"
+                     strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 6l-6 6 6 6" />
+                </svg>
+              </span>
+              {recogida ? "Mostrar el panel" : "Ocultar el panel"}
+            </button>
+            {children}
+          </div>
         </div>
       </main>
 

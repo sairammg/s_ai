@@ -10,6 +10,15 @@
 /** El parcial. Está en CLAUDE.md como fecha dura del negocio. */
 export const FECHA_PARCIAL = "2026-09-11";
 
+/**
+ * A qué hora empieza el parcial, en hora local.
+ *
+ * ⬇️ CÁMBIALO SI EL EXAMEN NO ES A LAS SIETE. La cuenta de horas lo usa, y una
+ * hora equivocada aquí le miente al alumno en la única cifra que va a mirar
+ * cada vez que abre la app.
+ */
+export const HORA_PARCIAL = 7;
+
 /** Cuántos reactivos al día. Se puede cambiar desde Cuenta. */
 export const META_POR_DEFECTO = 10;
 
@@ -147,4 +156,36 @@ export function recordatorioICS(hora: number, minuto = 0): string {
 export function nombreMes(f: Date): string {
   const t = f.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
   return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** Lo que falta, partido. `pasado` cuando el examen ya empezó. */
+export type Restante = {
+  dias: number;
+  horas: number;
+  minutos: number;
+  pasado: boolean;
+};
+
+/**
+ * Cuánto falta para el parcial, hasta el minuto.
+ *
+ * Se calcula sobre el instante exacto y no restando días de calendario, que es
+ * lo que hace `diasParaParcial`: a las once de la noche del día 10, «1 día» es
+ * verdad de calendario y mentira de reloj — faltan ocho horas. La cifra que el
+ * alumno mira antes de dormirse tiene que ser la del reloj.
+ */
+export function restanteParaParcial(ahora = new Date()): Restante {
+  const parcial = fechaDesde(FECHA_PARCIAL);
+  parcial.setHours(HORA_PARCIAL, 0, 0, 0);
+
+  let ms = parcial.getTime() - ahora.getTime();
+  if (ms <= 0) return { dias: 0, horas: 0, minutos: 0, pasado: true };
+
+  const min = Math.floor(ms / 60000);
+  return {
+    dias: Math.floor(min / 1440),
+    horas: Math.floor((min % 1440) / 60),
+    minutos: min % 60,
+    pasado: false,
+  };
 }
