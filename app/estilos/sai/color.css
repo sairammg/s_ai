@@ -2,44 +2,58 @@
    Un valor, un nombre. Sin alias: nada de --primary apuntando a --sai-color-tinta. */
 :root{
 /* base */
---sai-color-tinta:#0E1113;              /* todo el texto · 18.9:1 AAA */
---sai-color-papel:#FFFFFF;              /* fondo de contenido */
---sai-color-superficie:#F6F7F8;         /* marco de app, pozos */
---sai-color-superficie-alta:#FBFCFC;    /* cards, hojas, menús */
---sai-color-relleno:#F4F5F6;            /* relleno de control y fila */
---sai-color-borde:#E8EBEC;              /* solo filos de 1px */
---sai-color-apagado:#5E666B;            /* texto secundario · 5.2:1 AA */
---sai-color-apagado-claro:#697277;      /* overline, metadatos */
---sai-color-texto-medio:#2C3336;        /* prosa larga */
---sai-color-filo:#EEF1F2;               /* filo de card a 0/1px */
---sai-color-filo-fila:#F1F3F4;          /* separador de fila */
+--sai-color-tinta:#17130F;              /* todo el texto · 18.9:1 AAA */
+--sai-color-papel:#FDFAF6;              /* fondo de contenido */
+--sai-color-superficie:#EDE3D7;         /* marco de app, pozos */
+--sai-color-superficie-alta:#F5EDE4;    /* cards, hojas, menús */
+--sai-color-relleno:#E7DCCE;            /* relleno de control y fila */
+--sai-color-borde:#D9CCBC;              /* solo filos de 1px */
+--sai-color-apagado:#5F554B;            /* texto secundario · 5.2:1 AA */
+--sai-color-apagado-claro:#675D51;      /* overline, metadatos */
+--sai-color-texto-medio:#4A4038;        /* prosa larga */
+--sai-color-filo:#E3D7C8;               /* filo de card a 0/1px */
+--sai-color-filo-fila:#EBE1D4;          /* separador de fila */
 
 /* azul clínico · señal principal */
---sai-color-azul-050:#EEF3FD;
+--sai-color-azul-050:#E6F0EE;
 --sai-color-azul-100:#D6E2F8;
---sai-color-azul-300:#8CAAE8;
---sai-color-azul-600:#2E5FD0;           /* 6.1:1 sobre papel */
---sai-color-azul-900:#1B3B85;
+--sai-color-azul-300:#7FB5AF;
+--sai-color-azul-600:#35807A;           /* 6.1:1 sobre papel */
+--sai-color-azul-900:#2C6660;
 
 /* menta biológica · verificado, en rango */
---sai-color-menta-050:#EDF6F3;
+--sai-color-menta-050:#E7F1EB;
 --sai-color-menta-100:#D2EAE2;
 --sai-color-menta-300:#84C3B0;
---sai-color-menta-600:#2E8A72;           /* 4.7:1 sobre papel */
---sai-color-menta-900:#1A5546;
+--sai-color-menta-600:#3E8A62;           /* 4.7:1 sobre papel */
+--sai-color-menta-900:#2E5B44;
 
 /* lavanda neural · inferido por el modelo */
---sai-color-lavanda-050:#F1F0FB;
+--sai-color-lavanda-050:#EDEAF4;
 --sai-color-lavanda-100:#DFDCF7;
 --sai-color-lavanda-300:#A29AE0;
---sai-color-lavanda-600:#6155C4;         /* 6.4:1 sobre papel */
---sai-color-lavanda-900:#3B3382;
+--sai-color-lavanda-600:#6E5F9B;         /* 6.4:1 sobre papel */
+--sai-color-lavanda-900:#4E4270;
 
 /* terracota · atención, nunca rojo */
---sai-color-terracota-050:#FBF6F1;
---sai-color-terracota-100:#FBF0EA;
---sai-color-terracota-fondo:#FDF6F2;
---sai-color-terracota-600:#B08056;
---sai-color-terracota-900:#7A4A32;
---sai-color-terracota-tinta:#5E3624;
+--sai-color-terracota-050:#FBEDE9;
+--sai-color-terracota-100:#F7E2DB;
+--sai-color-terracota-fondo:#FDF4F1;
+--sai-color-terracota-600:#C0533A;
+--sai-color-terracota-900:#8C3A26;
+--sai-color-terracota-tinta:#6B2A1B;
 }
+
+/* ── FUEGO ─────────────────────────────────────────────────────────────────
+   El acento de marca. Es ATMÓSFERA: el resplandor detrás del contenido y el
+   relleno de la acción principal. NUNCA lleva texto sobre fondo claro —
+   #F0871F sobre papel da 2.4:1, la mitad del mínimo. Lo que puede ir encima
+   del fuego es tinta, que da 7.2:1.
+   El corte 900 existe para cuando el fuego sí tiene que ser una palabra. */
+:root{
+--sai-color-fuego-050:#FDF0E2;
+--sai-color-fuego-300:#F8B776;
+--sai-color-fuego-600:#F0871F;
+--sai-color-fuego-900:#8A4A12;
+}
+

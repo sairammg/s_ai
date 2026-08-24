@@ -74,7 +74,7 @@ export function Marco({
   });
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div className="sai-armazon" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <header className="sai-encabezado" style={{ position: "sticky", top: 0, zIndex: 20 }}>
         <div
           style={{

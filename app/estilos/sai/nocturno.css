@@ -2,21 +2,21 @@
    funciona en los dos modos sin una sola condición.
    La tinta nunca es blanco puro; los acentos suben un paso; las sombras no existen. */
 [data-modo="nocturno"]{
---sai-color-tinta:#ECEFF1;
---sai-color-papel:#0A0B0C;
---sai-color-superficie:#121416;
---sai-color-superficie-alta:#1B1D1F;
---sai-color-relleno:#1B1D1F;
---sai-color-borde:#2A2D30;
---sai-color-apagado:#8E979C;
---sai-color-apagado-claro:#838C91;
---sai-color-texto-medio:#C7CDD1;
+--sai-color-tinta:#F7F2EC;
+--sai-color-papel:#151210;
+--sai-color-superficie:#0F0D0B;
+--sai-color-superficie-alta:#1E1A16;
+--sai-color-relleno:#221D18;
+--sai-color-borde:#2E2822;
+--sai-color-apagado:#A3968A;
+--sai-color-apagado-claro:#968A7E;
+--sai-color-texto-medio:#D3C9BE;
 --sai-color-filo:rgba(255,255,255,.06);
---sai-color-filo-fila:#1E2123;
+--sai-color-filo-fila:#221D18;
 
---sai-color-azul-600:#8CAAE8;
---sai-color-menta-600:#84C3B0;
---sai-color-lavanda-600:#A29AE0;
+--sai-color-azul-600:#6FB8B0;
+--sai-color-menta-600:#5FBF8E;
+--sai-color-lavanda-600:#9C8FD4;
 
 --sai-sombra-0:inset 0 0 0 1px rgba(255,255,255,.06) /* @kind shadow */;
 --sai-sombra-1:none /* @kind shadow */;
@@ -31,4 +31,24 @@
 --sai-nocturno-filo-luz:inset 0 1px 0 rgba(255,255,255,.14) /* @kind shadow */;
 --sai-nocturno-anillo:inset 0 0 0 1px rgba(255,255,255,.06) /* @kind shadow */;
 --sai-nocturno-desenfoque:24px; /* @kind other */
+
+/* Los acentos completos. El nocturno solo redefinía tres: los demás caían
+   a los valores del modo claro, que sobre tierra quemada se apagan. */
+--sai-color-azul-050:#122C2A;
+--sai-color-azul-300:#4E938C;
+--sai-color-azul-900:#A9D8D2;
+--sai-color-menta-050:#12261C;
+--sai-color-menta-900:#A0DCBC;
+--sai-color-lavanda-050:#1B1730;
+--sai-color-lavanda-900:#C6BCEA;
+--sai-color-terracota-050:#2A1610;
+--sai-color-terracota-100:#371D15;
+--sai-color-terracota-fondo:#241310;
+--sai-color-terracota-600:#E08063;
+--sai-color-terracota-900:#F0AC93;
+--sai-color-terracota-tinta:#F6C9B8;
+--sai-color-fuego-050:#2A1A0B;
+--sai-color-fuego-300:#F5A65A;
+--sai-color-fuego-600:#F59433;
+--sai-color-fuego-900:#F8C08A;
 }
