@@ -178,35 +178,6 @@
   .sai-fila-tema:active { transform: none; }
 }
 
-/* ── Las filas del orden de ataque ──────────────────────────────────────────
-   Se escribió `className="sai-prioridad-fila"` sin escribir nunca su regla: el
-   módulo más consultado de la columna eran cuatro botones que no respondían a
-   nada. Es el mismo descuido que tenían las filas del temario, cometido dos
-   veces el mismo día.
-
-   El relleno se extiende con márgenes negativos para que el estado cubra el
-   ancho de la tarjeta y no deje dos franjas muertas a los lados. */
-/* Sin márgenes negativos. Sacaban la fila fuera del relleno de la tarjeta, y
-   su filo superior terminaba cruzando la esquina redondeada: de ahí el efecto
-   escalonado, como de papeles encimados. El estado se pinta dentro. */
-.sai-prioridad-fila {
-  border-radius: var(--sai-radio-xs);
-  transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-prioridad-fila:hover { background: var(--sai-color-relleno); }
-}
-
-.sai-prioridad-fila:active { transform: scale(.99); }
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-prioridad-fila { transition: none; }
-  .sai-prioridad-fila:active { transform: none; }
-}
-
 /* ══════════════════════════════════════════════════════════════════════════
    CELULAR — tres cosas que dejaban al alumno del teléfono fuera
    ══════════════════════════════════════════════════════════════════════════ */
@@ -252,76 +223,6 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--sai-color-papel);
   }
-}
-
-/* ── Las fichas de juego ────────────────────────────────────────────────────
-   Fila completa tocable, con el glifo a la izquierda y la flecha a la derecha.
-   La flecha vive apagada y avanza al pasar el cursor: es lo que dice «esto te
-   lleva a otro lado» sin escribirlo. */
-.sai-juego {
-  display: grid;
-  grid-template-columns: 34px 1fr 16px;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 10px 10px 8px;
-  border: 1px solid var(--sai-color-filo);
-  border-radius: var(--sai-radio-fila);
-  background: var(--sai-color-papel);
-  text-align: left;
-  cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  transition:
-    border-color var(--sai-tiempo-hover) var(--sai-curva),
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
-}
-
-/* El glifo es una letra dentro de un círculo de filo: tres iconos abstractos
-   en una columna de 260 px se vuelven tres manchas iguales. */
-.sai-juego-glifo {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  border: 1px solid var(--sai-color-borde);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .02em;
-  color: var(--sai-color-texto-medio);
-  transition:
-    border-color var(--sai-tiempo-hover) var(--sai-curva),
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva);
-}
-
-.sai-juego-flecha {
-  display: grid;
-  place-items: center;
-  color: var(--sai-color-apagado-claro);
-  transition:
-    transform var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-juego:hover { border-color: var(--sai-color-borde); background: var(--sai-color-superficie-alta); }
-  .sai-juego:hover .sai-juego-glifo {
-    background: var(--sai-color-tinta);
-    border-color: var(--sai-color-tinta);
-    color: var(--sai-color-papel);
-  }
-  .sai-juego:hover .sai-juego-flecha { transform: translateX(3px); color: var(--sai-color-tinta); }
-}
-
-.sai-juego:active { transform: scale(.99); }
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-juego, .sai-juego-glifo, .sai-juego-flecha { transition: none; }
-  .sai-juego:active { transform: none; }
-  .sai-juego:hover .sai-juego-flecha { transform: none; }
 }
 
 /* ── La columna deslizante ──────────────────────────────────────────────────

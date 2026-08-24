@@ -138,7 +138,7 @@ export function Calendario({ actividad }: { actividad: Actividad }) {
     // El tope de ancho es para el teléfono: ahí la columna deja de medir 260 y
     // ocupa la pantalla entera, y una rejilla de siete columnas estiradas a
     // 700 px son celdas del tamaño de un botón para un dato que se consulta.
-    <div style={{ maxWidth: 260 }}>
+    <div style={{ maxWidth: "var(--sai-espacio-lateral)" }}>
       <style>{HOJA}</style>
 
       {/* El mes es el rótulo de este tramo: por eso el tramo no lleva otro
