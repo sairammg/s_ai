@@ -102,9 +102,16 @@ paquete.
 
 ### 3. El color va en filos y trazos, no en rellenos
 
-Único momento cromático pleno: el botón principal (`<Boton variante="principal">`),
-con el barrido de las cuatro familias. Todo lo demás señala con `border-*` y
-`text-*`.
+Único momento cromático pleno: el botón principal, y el relleno de fuego del
+efecto de reaparición.
+
+**Desviación aprobada: las tarjetas del índice de modos** (`modos.tsx`) van
+rellenas de color, de una referencia que pidió Sairam. Se sostiene porque usan
+los cortes **050** —lavados casi blancos— y nunca los 600: un 050 se lee como
+superficie, un 600 se lee como estado. Así el menta decorativo de una tarjeta
+no se confunde con el menta de «correcto», que sigue viviendo en trazos y en
+texto. Si algún día un relleno decorativo sube a 600, esa distinción se pierde
+y con ella el significado de las señales.
 
 ### 4. El menisco es dato, no adorno
 

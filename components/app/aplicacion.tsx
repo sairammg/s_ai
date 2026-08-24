@@ -13,6 +13,7 @@ import { Muro } from "@/components/app/muro";
 import { Panel, type IdJuego } from "@/components/app/panel";
 import { Repaso } from "@/components/app/repaso";
 import { Contrarreloj } from "@/components/app/contrarreloj";
+import { Modos, type Modo as ModoLibre } from "@/components/app/modos";
 import { Chat } from "@/components/app/chat";
 import { Guia, guiaPendiente } from "@/components/app/guia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
@@ -20,7 +21,7 @@ import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
-import { TEMARIO, type Materia } from "@/lib/temario";
+import type { Materia } from "@/lib/temario";
 
 /**
  * La app, sobre el sistema de diseño. Se monta en /app; la versión de HTML a
@@ -32,19 +33,20 @@ import { TEMARIO, type Materia } from "@/lib/temario";
 
 /** Los tres modos de practicar teoría, como en app.html: escribir el fármaco,
  *  resolver de opción múltiple, o el juego. */
-const MODOS = ["Escribir", "Opción múltiple", "Farmadle"] as const;
+/* Farmadle salió de aquí: usa el BANCO COMPLETO, pero vivía bajo una pestaña
+   rotulada «Cómo practicar este tema». El alumno entraba a Diuréticos, tocaba
+   Farmadle, y le salía un fármaco de cualquier otro tema. Ahora vive en el
+   índice de modos, que es donde están los que cruzan el temario. */
+const MODOS = ["Escribir", "Opción múltiple"] as const;
 type Modo = (typeof MODOS)[number];
-
-/** Los que cruzan todo el temario. Van sin tema porque no son de un tema. */
-const JUEGOS = ["Repaso", "Contrarreloj"] as const;
-type Juego = (typeof JUEGOS)[number];
 
 export function Aplicacion() {
   const [zona, setZona] = React.useState<Zona>("Temario");
   const [materia, setMateria] = React.useState<Materia>("teoria");
   const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
   const [modo, setModo] = React.useState<Modo>("Escribir");
-  const [juego, setJuego] = React.useState<Juego>("Repaso");
+  /** `null` = el índice de modos. Se limpia al salir de Práctica. */
+  const [libre, setLibre] = React.useState<ModoLibre | null>(null);
   const [muro, setMuro] = React.useState(false);
   const [guia, setGuia] = React.useState(false);
   /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
@@ -105,7 +107,7 @@ export function Aplicacion() {
 
   function irA(z: Zona) {
     setZona(z);
-    if (z !== "Práctica") setDestino(null);
+    if (z !== "Práctica") { setDestino(null); setLibre(null); }
   }
 
   // Antes que nada: el alumno nuevo configura su asistente. Va antes del marco
@@ -140,35 +142,50 @@ export function Aplicacion() {
     );
   } else if (zona === "Práctica") {
     if (!destino) {
-      // Entrar a Práctica sin tema era un callejón sin salida: un cartel que
-      // mandaba de vuelta al temario. Ahora son los dos modos que cruzan el
-      // temario entero — el repaso para entender, el contrarreloj para
-      // recuperar rápido, que es otra habilidad y también la miden.
-      cuerpo = (
-        <>
-          <div style={{ marginBottom: 20 }}>
-            <Pestanas
-              items={JUEGOS}
-              value={juego}
-              onChange={(j) => setJuego(j as Juego)}
-              etiqueta="Modo de repaso"
-            />
-          </div>
-          {juego === "Repaso" ? (
-            <Repaso
-              materia={materia}
-              onTemario={() => irA("Temario")}
-              onMuro={abrirMuro}
-            />
-          ) : (
-            <Contrarreloj
-              materia={materia}
-              onSalir={() => irA("Temario")}
-              onMuro={abrirMuro}
-            />
-          )}
-        </>
-      );
+      /**
+       * Sin tema: el índice de los cinco modos.
+       *
+       * Antes eran dos pestañas con dos palabras cada una, y tres de los cinco
+       * modos —incluido «Escribir el fármaco», el insignia— no se podían
+       * alcanzar desde la navegación: solo aparecían al entrar por una fila del
+       * temario, donde además caías en uno por omisión sin enterarte de que
+       * había tres.
+       */
+      if (libre === null) {
+        cuerpo = (
+          <Modos
+            onElegir={(m, pideTema) => {
+              // Los dos que necesitan tema mandan al temario, con el modo ya
+              // elegido: volver con las manos vacías obligaría a adivinar la
+              // pestaña otra vez.
+              if (pideTema) {
+                setModo(m === "escribir" ? "Escribir" : "Opción múltiple");
+                irA("Temario");
+                return;
+              }
+              setLibre(m);
+            }}
+          />
+        );
+      } else if (libre === "contrarreloj") {
+        cuerpo = (
+          <Contrarreloj
+            materia={materia}
+            onSalir={() => setLibre(null)}
+            onMuro={abrirMuro}
+          />
+        );
+      } else if (libre === "farmadle") {
+        cuerpo = <Farmadle />;
+      } else {
+        cuerpo = (
+          <Repaso
+            materia={materia}
+            onTemario={() => setLibre(null)}
+            onMuro={abrirMuro}
+          />
+        );
+      }
     } else if (destino.materia === "lab") {
       // Lab es cálculo: siempre casos con incisos, no hay modo de escribir.
       cuerpo = (
@@ -211,7 +228,6 @@ export function Aplicacion() {
               onMuro={abrirMuro}
             />
           )}
-          {modo === "Farmadle" && <Farmadle />}
         </>
       );
     }
@@ -245,19 +261,12 @@ export function Aplicacion() {
       onMateria={setMateria}
       panel={
         <Panel
-          // Los juegos abren Práctica sin tema, que es donde viven los modos
-          // que cruzan el temario. Farmadle sigue dentro de las pestañas por
-          // tema, así que necesita un destino: se le da el primero.
+          // Los tres abren Práctica sin tema, que es donde viven los modos que
+          // cruzan el temario. Farmadle ya no necesita un destino prestado: el
+          // apaño de darle el primer tópico se fue con él a su sitio.
           onJuego={(j: IdJuego) => {
-            if (j === "farmadle") {
-              // Farmadle usa todo el banco, pero vive dentro de las pestañas
-              // por tema, así que necesita un destino aunque no lo mire.
-              const t = TEMARIO[materia].topicos[0];
-              if (t) { practicarTopico(t); setModo("Farmadle"); return; }
-            } else {
-              setDestino(null);
-              setJuego(j === "repaso" ? "Repaso" : "Contrarreloj");
-            }
+            setDestino(null);
+            setLibre(j);
             setZona("Práctica");
           }}
           materia={materia}
