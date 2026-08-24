@@ -289,7 +289,14 @@ sin decir por qué y desde fuera se veía igual de sano.
 
 ## Datos
 
-- `intentos` — una fila por respuesta: `tema`, `acierto`, `dia` y `importado`.
+- `intentos` — una fila por respuesta: `tema`, `acierto`, `dia`, `importado` y
+  `cuenta_dominio`. **Las flashcards entran con `cuenta_dominio = false`**:
+  cuentan para la racha y la meta del día —es tiempo de estudio real y es lo
+  que trae al alumno de vuelta mañana— pero no para el dominio, porque son
+  autoevaluación. Un dominio alimentado por «yo creo que sí me la sabía»
+  contradice el pie de página de la propia app. Solo un `false` explícito saca
+  una fila del dominio: cualquier otra cosa cuenta, que es como se comportaba
+  antes de existir la columna.
   De aquí salen el dominio, la racha y el calendario. El `dia` lo manda el
   navegador en hora local: si se dedujera de `creado_en` en UTC, practicar a las
   siete de la noche en Monterrey caería en el día siguiente y la racha se

@@ -11,7 +11,7 @@ import {
   Skeleton,
 } from "@/components/sai";
 import { LIMITE_GRATIS } from "@/lib/practica";
-import { AVISO_PROGRESO, dominio, leerProgreso, type Progreso } from "@/lib/progreso";
+import { AVISO_PROGRESO, dominio, leerProgreso, registrarRepaso, type Progreso } from "@/lib/progreso";
 import { PARCIALES } from "@/lib/temario";
 import { nivelDesde } from "@/components/ui/menisco";
 
@@ -280,6 +280,17 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
   // ── Mazo abierto ────────────────────────────────────────────────────────
   const carta = mazo[i];
+
+  /**
+   * Registra el repaso y avanza. Una sola acción: separar «califícate» de
+   * «siguiente» pondría dos toques donde el alumno espera uno, y en un mazo de
+   * cuarenta tarjetas eso son cuarenta toques de más.
+   */
+  function responder(seLaSabia: boolean) {
+    if (carta) registrarRepaso(carta.tema, seLaSabia);
+    avanzar();
+  }
+
   if (!carta) {
     return (
       <EmptyState
@@ -376,11 +387,23 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
         El botón principal ocupa siempre la misma ranura: React reaprovecha el
         mismo <button> y el foco del teclado no se cae al voltear ni al avanzar.
       */}
-      <div style={{ display: "flex", gap: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
         {volteada ? (
-          <Button onClick={avanzar}>
-            {i >= mazo.length - 1 ? "Terminar" : "Siguiente tarjeta"}
-          </Button>
+          /* Voltear y avanzar no bastaba: el modo con MENOS fricción de la app
+             —el que se usa en la cama antes de dormir— no dejaba rastro. La
+             meta del día se quedaba en cero, la racha no se encendía y el
+             calendario en blanco. La app le decía al alumno que no había hecho
+             nada.
+
+             Las dos respuestas cuentan para la racha y la meta; ninguna toca
+             el dominio. Es autoevaluación, y un dominio alimentado por «yo creo
+             que sí me la sabía» contradice el pie de la propia app. */
+          <>
+            <Button onClick={() => responder(true)}>Me la sabía</Button>
+            <Button variant="secundaria" onClick={() => responder(false)}>
+              No me la sabía
+            </Button>
+          </>
         ) : (
           <Button onClick={() => setVolteada(true)}>Voltear</Button>
         )}

@@ -20,7 +20,7 @@ export type Progreso = Record<string, Intentos>;
 export type Actividad = Record<string, Intentos>;
 
 /** Un intento pendiente de subir. */
-type Pendiente = { tema: string; acierto: boolean; dia: string };
+type Pendiente = { tema: string; acierto: boolean; dia: string; cuentaDominio?: boolean };
 
 const CLAVE = "sai-progreso";
 const CLAVE_DIAS = "sai-actividad";
@@ -113,19 +113,39 @@ export function dominio(progreso: Progreso, temas: string[]): number | null {
  * cuenta; si el envío falla, el intento queda en la cola y se sube después.
  */
 export function registrarIntento(tema: string, acierto: boolean): Progreso {
+  return registrar(tema, acierto, true);
+}
+
+/**
+ * Suma un repaso de flashcard: cuenta para la racha y la meta del día, **no
+ * para el dominio**.
+ *
+ * Es autoevaluación — el alumno decide si «se la sabía». Eso es tiempo de
+ * estudio real y es el mecanismo que lo trae de vuelta mañana, así que tiene
+ * que encender la racha y el calendario. Pero un dominio alimentado por «yo
+ * creo que sí» contradice el pie de página de la propia app: «tu nivel sale de
+ * lo que resuelves, no de un porcentaje inventado».
+ */
+export function registrarRepaso(tema: string, seLaSabia: boolean): void {
+  registrar(tema, seLaSabia, false);
+}
+
+function registrar(tema: string, acierto: boolean, cuentaDominio: boolean): Progreso {
   const dia = claveDia();
 
-  const t = (memoria.temas[tema] ??= { intentos: 0, aciertos: 0 });
-  t.intentos++;
-  if (acierto) t.aciertos++;
+  if (cuentaDominio) {
+    const t = (memoria.temas[tema] ??= { intentos: 0, aciertos: 0 });
+    t.intentos++;
+    if (acierto) t.aciertos++;
+    escribirCache(CLAVE, memoria.temas);
+  }
 
   const d = (memoria.dias[dia] ??= { intentos: 0, aciertos: 0 });
   d.intentos++;
   if (acierto) d.aciertos++;
 
-  escribirCache(CLAVE, memoria.temas);
   escribirCache(CLAVE_DIAS, memoria.dias);
-  escribirCache(CLAVE_COLA, [...cola(), { tema, acierto, dia }]);
+  escribirCache(CLAVE_COLA, [...cola(), { tema, acierto, dia, cuentaDominio }]);
   avisar();
 
   void subirCola();

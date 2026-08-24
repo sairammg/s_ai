@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 /** Techo de filas por consulta. 26 días a 50 reactivos son 1 300. */
 const TECHO = 5000;
 
-type Fila = { tema: string; acierto: boolean; dia: string | null };
+type Fila = { tema: string; acierto: boolean; dia: string | null; cuenta_dominio: boolean };
 
 export async function GET() {
   const supabase = createServerClient();
@@ -28,7 +28,7 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("intentos")
-    .select("tema, acierto, dia")
+    .select("tema, acierto, dia, cuenta_dominio")
     .eq("user_id", user.id)
     .order("creado_en", { ascending: false })
     .limit(TECHO);
@@ -42,6 +42,18 @@ export async function GET() {
   const dias: Record<string, { intentos: number; aciertos: number }> = {};
 
   for (const f of (data ?? []) as Fila[]) {
+    // Las flashcards son autoevaluación: cuentan para el día, no para el
+    // dominio. Un dominio alimentado por «yo creo que sí me la sabía»
+    // contradice el pie de página de la propia app.
+    if (f.cuenta_dominio === false) {
+      if (f.dia) {
+        const d = (dias[f.dia] ??= { intentos: 0, aciertos: 0 });
+        d.intentos++;
+        if (f.acierto) d.aciertos++;
+      }
+      continue;
+    }
+
     const t = (temas[f.tema] ??= { intentos: 0, aciertos: 0 });
     t.intentos++;
     if (f.acierto) t.aciertos++;
@@ -61,7 +73,7 @@ export async function GET() {
   );
 }
 
-type Entrada = { tema?: unknown; acierto?: unknown; dia?: unknown; importado?: unknown };
+type Entrada = { tema?: unknown; acierto?: unknown; dia?: unknown; importado?: unknown; cuentaDominio?: unknown };
 
 export async function POST(req: NextRequest) {
   const supabase = createServerClient();
@@ -87,6 +99,10 @@ export async function POST(req: NextRequest) {
       acierto: !!x.acierto,
       // Solo se acepta una fecha con forma de fecha; cualquier otra cosa va nula.
       dia: typeof x.dia === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.dia) ? x.dia : null,
+      // Solo `false` explícito lo saca del dominio: cualquier otra cosa —una
+      // entrada vieja de la cola, un cliente que no manda el campo— cuenta,
+      // que es el comportamiento que había antes de existir esta columna.
+      cuenta_dominio: x.cuentaDominio !== false,
       importado: !!x.importado,
     }));
 
