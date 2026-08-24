@@ -376,13 +376,15 @@ export default function Landing() {
        luz, el vidrio y las píldoras. Vive en `app/estilos/lienzo.css` y se
        aplica solo aquí — borrar ese archivo devuelve la pantalla a como
        estaba, sin deshacer nada de las otras dieciséis. */
-    <main className="sai-lienzo grid place-items-center px-4 py-10">
+    <main className="sai-lienzo px-4">
       <div className="w-full max-w-[440px]">
         {/* El titular a dos tonos, que es lo que hace que la referencia se lea
             como producto y no como formulario. El menisco baja de tamaño y se
             pone al lado: era el único elemento de marca y competía con él. */}
-        <header className="mb-7 pl-1">
-          <span className="mb-4 block h-7 w-7 text-lavanda-600">
+        <header className="sai-lienzo-cabecera pl-1">
+          {/* El isotipo va en tinta, no en lavanda: era la única nota fría de
+              una pantalla cálida y se peleaba con la esfera. */}
+          <span className="sai-lienzo-isotipo mb-3 block h-7 w-7">
             <Menisco nivel={65} className="h-full w-full" />
           </span>
           <h1 className="sai-lienzo-marca">

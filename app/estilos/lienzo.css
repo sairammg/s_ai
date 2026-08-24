@@ -36,6 +36,17 @@
   position: relative;
   isolation: isolate;
   min-height: 100svh;
+  /* Arriba, no centrado. Centrar una tarjeta que crece con el formulario la
+     empuja hacia abajo justo cuando más contenido tiene, y los campos acaban
+     fuera de la ventana. Anclada arriba, lo que crece crece hacia abajo.
+
+     Flex y no grid: el contenedor de dentro lleva `w-full max-w-[440px]`, y
+     con una columna de rejilla de tamaño automático ese `w-full` no tiene
+     contra qué medir. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: clamp(18px, 4vh, 44px) 64px;
   background:
     radial-gradient(120% 90% at 50% 0%, #FBF7F2 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
   color: var(--lienzo-tinta);
@@ -100,11 +111,10 @@
 }
 
 .sai-lienzo-entrada {
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   font-size: 15px;
   line-height: 1.55;
   color: var(--lienzo-apagado);
-  max-width: 34ch;
 }
 
 /* ── Campos en píldora ────────────────────────────────────────────────────
@@ -213,3 +223,8 @@
   border-top: 1px solid var(--lienzo-filo);
   padding-top: 16px;
 }
+
+/* La cabecera, apretada: cada píxel de aquí es un píxel que la tarjeta baja. */
+.sai-lienzo-cabecera { margin-bottom: 18px; }
+
+.sai-lienzo-isotipo { color: var(--lienzo-tinta); }
