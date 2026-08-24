@@ -138,11 +138,13 @@
 }
 .sai-lienzo input::placeholder { color: #A2988C; }
 
+/* La etiqueta arrancaba a 4 px y el texto del campo a 20: cada par
+   etiqueta-campo tenía su propio escalón. Ahora comparten sangría. */
 .sai-lienzo label {
   color: var(--lienzo-apagado);
   font-size: 12px;
   letter-spacing: .02em;
-  padding-left: 4px;
+  padding-left: 20px;
 }
 
 /* ── Botones ──────────────────────────────────────────────────────────────
@@ -225,6 +227,55 @@
 }
 
 /* La cabecera, apretada: cada píxel de aquí es un píxel que la tarjeta baja. */
-.sai-lienzo-cabecera { margin-bottom: 18px; }
+/* Centrada, al mismo eje que la tarjeta. Antes el titular colgaba a la
+   izquierda y la tarjeta iba al centro: dos ejes en una sola columna, que es
+   lo primero que el ojo lee como «chueco». */
+.sai-lienzo-cabecera {
+  margin-bottom: 20px;
+  text-align: center;
+}
+.sai-lienzo-isotipo { margin-inline: auto; }
+.sai-lienzo-entrada { margin-inline: auto; max-width: 40ch; }
 
 .sai-lienzo-isotipo { color: var(--lienzo-tinta); }
+
+/* ── El conmutador Entrar / Crear cuenta ──────────────────────────────────
+   Las dos mitades ya medían lo mismo, pero solo la activa tenía caja: sin una
+   pista que las contenga, la fila se lee cargada hacia el lado que está
+   encendido. Con la pista, lo que se mueve es la píldora dentro de un marco
+   que no cambia. */
+.sai-lienzo-conmutador {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(23, 20, 18, .045);
+}
+.sai-lienzo-conmutador button {
+  min-height: 46px !important;
+  border: 0 !important;
+}
+/* La activa: papel sólido, que es lo que la despega de la pista. */
+.sai-lienzo-conmutador button.border-borde {
+  background: rgba(255, 255, 255, .92) !important;
+  box-shadow: 0 1px 3px rgba(60, 40, 24, .1);
+}
+
+/* ── El pie ───────────────────────────────────────────────────────────────
+   El filo iba a la sangría del texto y el botón al ancho completo de la
+   tarjeta: dos anchos dentro de la misma caja. Ahora el filo llega hasta el
+   borde, restando el relleno con márgenes negativos. */
+.sai-lienzo-caja > *:last-child {
+  margin-inline: -26px;
+  padding-inline: 26px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-conmutador {
+    background: rgba(255, 250, 245, .06);
+  }
+  .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-conmutador button.border-borde {
+    background: rgba(255, 250, 245, .12) !important;
+  }
+}

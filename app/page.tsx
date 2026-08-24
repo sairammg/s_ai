@@ -381,7 +381,7 @@ export default function Landing() {
         {/* El titular a dos tonos, que es lo que hace que la referencia se lea
             como producto y no como formulario. El menisco baja de tamaño y se
             pone al lado: era el único elemento de marca y competía con él. */}
-        <header className="sai-lienzo-cabecera pl-1">
+        <header className="sai-lienzo-cabecera">
           {/* El isotipo va en tinta, no en lavanda: era la única nota fría de
               una pantalla cálida y se peleaba con la esfera. */}
           <span className="sai-lienzo-isotipo mb-3 block h-7 w-7">
@@ -511,7 +511,9 @@ export default function Landing() {
           </form>
         ) : (
           <>
-            <div className="mt-7 flex gap-2">
+            {/* Sobre una pista común: medían igual, pero solo una tenía caja
+                y la fila se leía cargada a la izquierda. */}
+            <div className="sai-lienzo-conmutador mt-7">
               <Boton
                 variante={modo === "entrar" ? "sobrio" : "fantasma"}
                 ancho="completo"
