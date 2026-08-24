@@ -355,3 +355,38 @@
   .sai-lienzo .sai-vivo-ui-entra,
   .sai-lienzo .sai-vivo-ui::before { transition: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ANDAMIO — la comparación de tipografía, en /entrada-b
+   Se borra junto con `app/entrada-b/` en cuanto haya decisión.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Poppins, auto-alojada. Licencia OFL, así que se puede servir desde el propio
+   dominio sin depender de un CDN — que además sería una petición a un tercero
+   en la primera pantalla que ve un alumno. */
+@font-face {
+  font-family: "Poppins s.ai";
+  src: url("/assets/fonts/Poppins-300.woff2") format("woff2");
+  font-weight: 300; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Poppins s.ai";
+  src: url("/assets/fonts/Poppins-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Poppins s.ai";
+  src: url("/assets/fonts/Poppins-500.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+
+/* Lo ÚNICO que cambia respecto a la entrada normal. Si además cambiara pesos o
+   tamaños, la comparación dejaría de aislar la variable. */
+.sai-geom,
+.sai-geom * {
+  font-family: "Poppins s.ai", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+}
+
+/* Poppins tiene la caja más ancha y las mayúsculas más abiertas que Suisse: a
+   72 px el interletrado negativo de la marca la aprieta de más. */
+.sai-geom .sai-lienzo-marca { letter-spacing: -.03em; }
