@@ -98,16 +98,17 @@
 /* ── El titular, a dos tonos ──────────────────────────────────────────────
    Es lo que hace que la referencia se lea como producto y no como formulario:
    una cifra enorme partida en dos pesos. Aquí la marca hace ese papel. */
+/* Un solo tono y a la mitad de tamaño.
+   El corte a dos pesos venía del «Thu 24th» de la referencia, pero ahí la
+   cifra ES el contenido: partirla en dos separa el día del número. Una marca
+   de cuatro caracteres partida en dos tonos no separa nada — solo parece que
+   una parte se apagó. Y a 72 px una marca no es un titular, es un letrero. */
 .sai-lienzo-marca {
-  font-size: clamp(52px, 15vw, 72px);
-  line-height: .96;
-  letter-spacing: -.045em;
-  font-weight: 500;
+  font-size: clamp(30px, 7vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  font-weight: 400;
   margin: 0;
-}
-.sai-lienzo-marca span {
-  font-weight: 300;
-  color: var(--lienzo-apagado);
 }
 
 .sai-lienzo-entrada {

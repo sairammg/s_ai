@@ -4,22 +4,37 @@ import * as React from "react";
 import { FECHA_PARCIAL, HORA_PARCIAL, restanteParaParcial, type Restante } from "@/lib/agenda";
 
 /**
- * La cuenta regresiva y la hora, vivas.
+ * La cuenta regresiva al parcial.
  *
- * Dos cuidados que separan esto de un contador cualquiera:
+ * Dos cuidados que ya venían y se conservan, porque son los que separan esto
+ * de un contador cualquiera:
  *
  * 1. **No se pinta en el servidor.** Un reloj renderizado en el servidor llega
  *    con la hora del servidor y React lo reemplaza al hidratar: el número
- *    parpadea y cambia solo en el primer segundo. Aquí no se dibuja nada hasta
- *    que el navegador lo monta, y el hueco se reserva para que no salte el
- *    resto de la columna.
+ *    parpadea y cambia solo en el primer segundo.
  * 2. **Cifras tabulares.** Sin ellas, cada minuto que cambia mueve todo lo que
- *    tiene al lado, porque el 1 es más angosto que el 8. Es el detalle que
- *    hace que un contador se vea barato.
+ *    tiene al lado, porque el 1 es más angosto que el 8.
  *
  * El intervalo va a diez segundos, no a uno: se muestran minutos, y despertar
  * al navegador sesenta veces por minuto para no cambiar nada es gastarle la
  * batería al alumno.
+ *
+ * ── Qué cambió en el rediseño ──────────────────────────────────────────────
+ *
+ * **Se fue la línea «AHORA SON LAS 14:32».** Lo decía el comentario que estaba
+ * escrito aquí mismo: «el alumno ya sabe qué hora es». Era la cuarta vez que
+ * la columna hablaba del tiempo —cuenta regresiva, fecha, hora, calendario— y
+ * la única de las cuatro que no le decía nada nuevo. Que los minutos avancen
+ * ya prueba que el contador está vivo; no hace falta un segundo reloj para
+ * demostrarlo.
+ *
+ * **El hueco reservado dejó de ser un número mágico.** Antes era
+ * `minHeight: 104`, un valor medido a ojo que se desalinea en cuanto alguien
+ * toca una línea. Ahora el hueco es la misma cuenta, con ceros y sin
+ * visibilidad: mide exactamente lo que va a medir el contenido real, así que
+ * al montar no hay ni un píxel de salto. Es determinista —no depende de
+ * `Date`—, así que servidor y navegador pintan lo mismo y la hidratación no
+ * se queja.
  */
 
 const MESES = ["enero","febrero","marzo","abril","mayo","junio",
@@ -33,7 +48,7 @@ function fechaLarga(iso: string): string {
 /** Un tramo de la cuenta: la cifra manda, la unidad acompaña. */
 function Tramo({ valor, unidad, grande }: { valor: number; unidad: string; grande?: boolean }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "baseline", gap: grande ? 6 : 4 }}>
+    <span style={{ display: "inline-flex", alignItems: "baseline", gap: 4 }}>
       <span
         style={{
           fontSize: grande ? "var(--sai-tipo-display-m)" : "var(--sai-tipo-titulo)",
@@ -48,13 +63,79 @@ function Tramo({ valor, unidad, grande }: { valor: number; unidad: string; grand
       </span>
       <span
         style={{
-          fontSize: grande ? "var(--sai-tipo-cuerpo-s)" : "var(--sai-tipo-eyebrow)",
+          fontSize: "var(--sai-tipo-cuerpo-s)",
+          // 6.44:1 sobre el fuego 050 (#FDF0E2) del tramo que manda. Calculado,
+          // no heredado: ese fondo no está en la lista de superficies del
+          // sistema y nadie más lo había medido.
           color: "var(--sai-color-apagado)",
         }}
       >
         {unidad}
       </span>
     </span>
+  );
+}
+
+/**
+ * La cuenta dibujada, separada del estado.
+ *
+ * Existe para que el hueco de carga sea *esta misma pieza* con ceros, y no una
+ * altura adivinada.
+ */
+function Cuenta({
+  dias, horas, minutos, oculta,
+}: {
+  dias: number;
+  horas: number;
+  minutos: number;
+  /** Sirviendo de hueco: ocupa su alto, no se ve, no se anuncia. */
+  oculta?: boolean;
+}) {
+  // Debajo de un día la cifra que importa deja de ser los días.
+  const apremia = dias === 0;
+
+  return (
+    <div
+      style={{ visibility: oculta ? "hidden" : undefined }}
+      aria-hidden={oculta || undefined}
+    >
+      <p
+        style={{
+          margin: 0,
+          fontSize: "var(--sai-tipo-cuerpo-s)",
+          lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
+          color: "var(--sai-color-apagado)",
+        }}
+      >
+        faltan
+      </p>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          flexWrap: "wrap",
+          gap: 12,
+          marginTop: 4,
+        }}
+      >
+        {!apremia && <Tramo valor={dias} unidad={dias === 1 ? "día" : "días"} grande />}
+        <Tramo valor={horas} unidad="h" grande={apremia} />
+        <Tramo valor={minutos} unidad="min" />
+      </div>
+
+      <p
+        style={{
+          margin: "12px 0 0",
+          fontSize: "var(--sai-tipo-cuerpo-s)",
+          lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
+          color: "var(--sai-color-apagado-claro)",
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {fechaLarga(FECHA_PARCIAL)} · {String(HORA_PARCIAL).padStart(2, "0")}:00
+      </p>
+    </div>
   );
 }
 
@@ -67,11 +148,10 @@ export function Reloj() {
     return () => clearInterval(t);
   }, []);
 
-  // El hueco reservado: sin él, la columna entera da un salto al montar.
-  if (!ahora) return <div style={{ minHeight: 104 }} aria-hidden />;
+  // El hueco: la misma cuenta, en ceros y sin visibilidad.
+  if (!ahora) return <Cuenta dias={0} horas={0} minutos={0} oculta />;
 
   const r: Restante = restanteParaParcial(ahora);
-  const hora = ahora.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false });
 
   if (r.pasado) {
     return (
@@ -79,48 +159,18 @@ export function Reloj() {
         <p style={{ margin: 0, fontSize: "var(--sai-tipo-titulo)", color: "var(--sai-color-tinta)" }}>
           El parcial ya pasó
         </p>
-        <p style={{ margin: "6px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+        <p
+          style={{
+            margin: "8px 0 0",
+            fontSize: "var(--sai-tipo-cuerpo-s)",
+            color: "var(--sai-color-apagado)",
+          }}
+        >
           Lo que sigue se prepara igual. Suerte.
         </p>
       </>
     );
   }
 
-  // Debajo de un día la cifra que importa deja de ser los días.
-  const apremia = r.dias === 0;
-
-  return (
-    <>
-      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12 }}>
-        {!apremia && <Tramo valor={r.dias} unidad={r.dias === 1 ? "día" : "días"} grande />}
-        <Tramo valor={r.horas} unidad="h" grande={apremia} />
-        <Tramo valor={r.minutos} unidad="min" />
-      </div>
-
-      <p
-        style={{
-          margin: "12px 0 0",
-          fontSize: "var(--sai-tipo-cuerpo-s)",
-          lineHeight: 1.5,
-          color: "var(--sai-color-apagado)",
-        }}
-      >
-        {fechaLarga(FECHA_PARCIAL)} · {String(HORA_PARCIAL).padStart(2, "0")}:00
-      </p>
-
-      {/* La hora actual, en gris y al pie: es referencia, no protagonista. El
-          alumno ya sabe qué hora es; lo que no sabe es cuánto le queda. */}
-      <p
-        style={{
-          margin: "4px 0 0",
-          fontSize: "var(--sai-tipo-eyebrow)",
-          letterSpacing: ".06em",
-          color: "var(--sai-color-apagado-claro)",
-          fontVariantNumeric: "tabular-nums",
-        }}
-      >
-        AHORA SON LAS {hora}
-      </p>
-    </>
-  );
+  return <Cuenta dias={r.dias} horas={r.horas} minutos={r.minutos} />;
 }

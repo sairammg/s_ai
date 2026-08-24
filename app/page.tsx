@@ -387,9 +387,7 @@ export default function Landing() {
           <span className="sai-lienzo-isotipo mb-3 block h-7 w-7">
             <Menisco nivel={65} className="h-full w-full" />
           </span>
-          <h1 className="sai-lienzo-marca">
-            s<span>_ai</span>
-          </h1>
+          <h1 className="sai-lienzo-marca">s_ai</h1>
           <p className="sai-lienzo-entrada">
             Diagnostica lo que traes flojo, practica con casos clínicos y
             pregúntale al tutor lo que no te cuadre.

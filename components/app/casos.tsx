@@ -156,6 +156,10 @@ export function Casos({
         <ProgressBar value={((hechos + (elegida != null ? 1 : 0)) / totalIncisos) * 100} height={6} />
       </header>
 
+      {/* `key` fuerza el remontaje y con él la animación de entrada: sin esto,
+          la viñeta nueva, las opciones nuevas y el acuse que se va ocurren
+          todos en el mismo fotograma. Es el truco que contrarreloj ya usaba. */}
+      <div className="sai-reactivo" key={`${ci}-${ii}`}>
       <Card level={0} padding={28} style={{ marginBottom: 20 }}>
         <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
           {caso.vineta}
@@ -168,21 +172,24 @@ export function Casos({
       <div style={{ marginBottom: 20 }}>
         <Opciones opciones={orden} elegida={elegida} onElegir={responder} />
       </div>
+      </div>
 
       {elegida != null && (
-        <FeedbackState
-          tone={acerto ? "correcto" : "revisar"}
-          hint={
-            acerto
-              ? orden[elegida].why
-              : [orden[elegida].why, `Correcta: ${orden[correcta]?.t}. ${orden[correcta]?.why ?? ""}`]
-                  .filter(Boolean)
-                  .join(" ")
-          }
-          style={{ marginBottom: 20 }}
-        >
-          {acerto ? "Correcto" : "Esa no"}
-        </FeedbackState>
+        <div className="sai-acuse" data-tono={acerto ? "correcto" : "revisar"}>
+          <FeedbackState
+            tone={acerto ? "correcto" : "revisar"}
+            hint={
+              acerto
+                ? orden[elegida].why
+                : [orden[elegida].why, `Correcta: ${orden[correcta]?.t}. ${orden[correcta]?.why ?? ""}`]
+                    .filter(Boolean)
+                    .join(" ")
+            }
+            style={{ marginBottom: 20 }}
+          >
+            {acerto ? "Correcto" : "Esa no"}
+          </FeedbackState>
+        </div>
       )}
 
       {elegida != null && (

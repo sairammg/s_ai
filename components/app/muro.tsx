@@ -90,6 +90,7 @@ export function Muro({
        cobra. */
     <div
       ref={caja}
+      className="sai-velo"
       style={{
         position: "fixed",
         inset: 0,

@@ -65,6 +65,7 @@ export function Pestanas({
           <button
             key={it}
             type="button"
+            className="sai-tocable"
             aria-pressed={activo}
             onClick={() => onChange(it)}
             style={
@@ -83,7 +84,6 @@ export function Pestanas({
                     background: activo ? "var(--sai-color-papel)" : "transparent",
                     boxShadow: activo ? "var(--sai-sombra-1)" : "none",
                     color: activo ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
-                    transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
                   }
             }
           >
@@ -120,6 +120,7 @@ export function Ficha({
   return (
     <button
       type="button"
+      className="sai-tocable"
       aria-pressed={activa}
       disabled={disabled}
       title={title}
@@ -136,7 +137,6 @@ export function Ficha({
         letterSpacing: "-.012em",
         opacity: disabled ? 0.38 : 1,
         cursor: disabled ? "default" : "pointer",
-        transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
         ...style,
       }}
     >
@@ -189,11 +189,22 @@ export function Interruptor({
           width: 52, height: 32, borderRadius: 999, padding: 3,
           flex: "none", boxSizing: "border-box",
           background: checked ? "var(--sai-color-tinta)" : "var(--sai-color-borde)",
-          display: "flex", justifyContent: checked ? "flex-end" : "flex-start",
+          display: "flex", justifyContent: "flex-start",
           transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
         }}
       >
-        <span style={{ width: 26, height: 26, borderRadius: 999, background: "var(--sai-color-papel)" }} />
+        {/* La perilla se mueve con `transform`, no con `justify-content`.
+            `justify-content` NO es una propiedad animable: la transición de
+            arriba solo animaba el color y la bolita saltaba 20 px de un
+            fotograma al siguiente. Venía copiada del paquete. */}
+        <span
+          style={{
+            width: 26, height: 26, borderRadius: 999,
+            background: "var(--sai-color-papel)",
+            transform: checked ? "translateX(20px)" : "none",
+            transition: "transform var(--sai-tiempo-hover) var(--sai-curva)",
+          }}
+        />
       </span>
       <span style={{ fontSize: 14, color: "var(--sai-color-tinta)" }}>
         {label}

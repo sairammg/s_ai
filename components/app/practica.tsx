@@ -171,14 +171,19 @@ export function Practica({
         <ProgressBar value={((idx + (resuelto ? 1 : 0)) / ronda.length) * 100} height={6} />
       </header>
 
-      <Card level={0} padding={28} style={{ marginBottom: 20 }}>
-        <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
-          {caso.vineta}
-        </p>
-        <p style={{ margin: "16px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
-          {caso.q || "¿Qué fármaco corresponde?"}
-        </p>
-      </Card>
+      {/* `key` fuerza el remontaje y con él la entrada. Solo la tarjeta:
+          el campo de escribir lleva foco propio y remontarlo tiraría el
+          cursor del alumno a media palabra. */}
+      <div className="sai-reactivo" key={idx}>
+        <Card level={0} padding={28} style={{ marginBottom: 20 }}>
+          <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
+            {caso.vineta}
+          </p>
+          <p style={{ margin: "16px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
+            {caso.q || "¿Qué fármaco corresponde?"}
+          </p>
+        </Card>
+      </div>
 
       {!resuelto && (
         <div style={{ position: "relative", marginBottom: 20 }}>
@@ -202,9 +207,11 @@ export function Practica({
       )}
 
       {aviso && !resuelto && (
-        <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 20 }}>
-          Revisa tu respuesta
-        </FeedbackState>
+        <div className="sai-acuse" data-tono={acerto ? "correcto" : "revisar"}>
+          <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 20 }}>
+            Revisa tu respuesta
+          </FeedbackState>
+        </div>
       )}
 
       {resuelto && (

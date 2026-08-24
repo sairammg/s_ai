@@ -428,3 +428,99 @@
 }
 .sai-sugerencia:focus-visible { background: var(--sai-color-relleno); }
 @media (prefers-reduced-motion: reduce) { .sai-sugerencia { transition: none; } }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   RESPUESTA AL TACTO — lo que faltaba para que la app deje de sentirse
+   como un documento
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Las barras recorren, no saltan ────────────────────────────────────────
+   `ProgressBar` del paquete pinta `width: N%` sin transición, así que el
+   avance daba brincos entre reactivos. El parche existía solo dentro de
+   flashcards; aquí sube a regla del sistema y usa el token en vez de un
+   `.3s` escrito a mano. */
+[role="progressbar"] > div {
+  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+}
+
+/* ── Lo tocable responde ───────────────────────────────────────────────────
+   Tres sitios declaraban `transition` en su estilo EN LÍNEA sin ninguna regla
+   `:hover` que la acompañara: las pestañas, las fichas que filtran y la
+   navegación principal de escritorio. Un estilo en línea no puede escribir
+   `:hover`, así que eso era código muerto con aspecto de intención. Es la
+   tercera vez que aparece el mismo patrón en este proyecto. */
+.sai-tocable {
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva),
+    box-shadow var(--sai-tiempo-hover) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* El activo no se ilumina al pasar el cursor: ya está encendido, y
+     encenderlo más sugiere que se puede activar dos veces. */
+  .sai-tocable:not(:disabled):not([aria-pressed="true"]):not([aria-current="page"]):hover {
+    background: var(--sai-color-relleno);
+    color: var(--sai-color-tinta);
+  }
+}
+
+.sai-tocable:not(:disabled):active { transform: scale(.98); }
+
+/* ── La barra móvil acusa el toque ─────────────────────────────────────────
+   Sin `@media (hover)`: esta barra solo existe bajo 900 px, donde no hay
+   cursor y el `:active` es la única señal que el alumno va a recibir. */
+.sai-movil-destino {
+  transition:
+    color var(--sai-tiempo-hover) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+.sai-movil-destino:active { transform: scale(.94); }
+.sai-movil-destino > span {
+  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+}
+
+/* ── Los modales entran ────────────────────────────────────────────────────
+   El velo y la caja se pintaban en el mismo fotograma. Un overlay de pantalla
+   completa que aparece de golpe se lee como un `alert()` del navegador — y
+   uno de los dos es la pantalla que cobra, y el otro es lo PRIMERO que ve un
+   alumno nuevo. */
+@keyframes sai-velo  { from { opacity: 0 } to { opacity: 1 } }
+@keyframes sai-modal { from { opacity: 0; transform: translateY(12px) scale(.985) } to { opacity: 1; transform: none } }
+
+.sai-velo { animation: sai-velo var(--sai-tiempo-entrada) var(--sai-curva) both; }
+.sai-velo > * { animation: sai-modal var(--sai-tiempo-profundidad) var(--sai-curva) both; }
+
+/* ── Cada reactivo entra ───────────────────────────────────────────────────
+   Contrarreloj ya lo resolvía con un `key` que fuerza el remontaje. Aquí ese
+   mismo truco se sube al sistema para las tres pantallas donde el alumno pasa
+   el 80% del tiempo: hoy la viñeta nueva, las opciones nuevas y el acuse que
+   se va ocurren todos en el mismo fotograma. */
+@keyframes sai-reactivo-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.sai-reactivo { animation: sai-reactivo-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
+
+/* ── El acuse de acierto o fallo ───────────────────────────────────────────
+   Es el momento emocional de la app —el alumno acaba de contestar— y se
+   materializaba instantáneo. El acierto asienta con un solo pulso: no es
+   confeti, es un «sí» corto. */
+@keyframes sai-acuse-entra { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes sai-acuse-bien  { 0% { transform: scale(.985) } 55% { transform: scale(1.012) } 100% { transform: scale(1) } }
+
+.sai-acuse { animation: sai-acuse-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
+.sai-acuse[data-tono="correcto"] {
+  animation:
+    sai-acuse-entra var(--sai-tiempo-entrada) var(--sai-curva) both,
+    sai-acuse-bien var(--sai-tiempo-profundidad) var(--sai-curva) var(--sai-tiempo-entrada) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role="progressbar"] > div,
+  .sai-tocable,
+  .sai-movil-destino,
+  .sai-movil-destino > span { transition: none; }
+  .sai-tocable:not(:disabled):active,
+  .sai-movil-destino:active { transform: none; }
+  .sai-velo, .sai-velo > *, .sai-reactivo,
+  .sai-acuse, .sai-acuse[data-tono="correcto"] { animation: none; }
+}

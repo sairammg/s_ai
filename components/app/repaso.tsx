@@ -385,16 +385,21 @@ export function Repaso({
         <ProgressBar value={((i + (contestado ? 1 : 0)) / mazo.length) * 100} height={6} />
       </header>
 
-      <Card level={0} padding={28} style={{ marginBottom: 20 }}>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
-          {actual.caso.vineta}
-        </p>
-        <p style={{ margin: "16px 0 0", fontSize: 14.5, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
-          {actual.tipo === "opcion"
-            ? actual.caso.incisos[0].q
-            : actual.caso.q || "¿Qué fármaco corresponde?"}
-        </p>
-      </Card>
+      {/* `key` fuerza el remontaje y con él la entrada. Solo la tarjeta:
+          el campo de escribir lleva foco propio y remontarlo tiraría el
+          cursor del alumno a media palabra. */}
+      <div className="sai-reactivo" key={i}>
+        <Card level={0} padding={28} style={{ marginBottom: 20 }}>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
+            {actual.caso.vineta}
+          </p>
+          <p style={{ margin: "16px 0 0", fontSize: 14.5, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+            {actual.tipo === "opcion"
+              ? actual.caso.incisos[0].q
+              : actual.caso.q || "¿Qué fármaco corresponde?"}
+          </p>
+        </Card>
+      </div>
 
       {actual.tipo === "opcion" ? (
         <div style={{ marginBottom: 20 }}>
@@ -414,36 +419,40 @@ export function Repaso({
       )}
 
       {actual.tipo === "escribir" && aviso && !resuelto && (
-        <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 20 }}>
-          Revisa tu respuesta
-        </FeedbackState>
+        <div className="sai-acuse" data-tono="revisar">
+          <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 20 }}>
+            Revisa tu respuesta
+          </FeedbackState>
+        </div>
       )}
 
       {contestado && (
-        <FeedbackState
-          tone={
-            (actual.tipo === "opcion" ? !!orden[elegida!]?.ok : acertoEscrito)
-              ? "correcto"
-              : "revisar"
-          }
-          hint={
-            actual.tipo === "opcion"
-              ? (() => {
-                  const correcta = orden.findIndex((o) => o.ok);
-                  return orden[elegida!]?.ok
-                    ? orden[elegida!].why
-                    : [orden[elegida!]?.why, `Correcta: ${orden[correcta]?.t}. ${orden[correcta]?.why ?? ""}`]
-                        .filter(Boolean)
-                        .join(" ");
-                })()
-              : actual.caso.exp
-          }
-          style={{ marginBottom: 20 }}
-        >
-          {actual.tipo === "opcion"
-            ? orden[elegida!]?.ok ? "Correcto" : "Esa no"
-            : acertoEscrito ? `Correcto: ${actual.caso.ans}` : `La respuesta era ${actual.caso.ans}`}
-        </FeedbackState>
+        <div className="sai-acuse" data-tono={(actual.tipo === "opcion" ? !!orden[elegida!]?.ok : acertoEscrito) ? "correcto" : "revisar"}>
+          <FeedbackState
+            tone={
+              (actual.tipo === "opcion" ? !!orden[elegida!]?.ok : acertoEscrito)
+                ? "correcto"
+                : "revisar"
+            }
+            hint={
+              actual.tipo === "opcion"
+                ? (() => {
+                    const correcta = orden.findIndex((o) => o.ok);
+                    return orden[elegida!]?.ok
+                      ? orden[elegida!].why
+                      : [orden[elegida!]?.why, `Correcta: ${orden[correcta]?.t}. ${orden[correcta]?.why ?? ""}`]
+                          .filter(Boolean)
+                          .join(" ");
+                  })()
+                : actual.caso.exp
+            }
+            style={{ marginBottom: 20 }}
+          >
+            {actual.tipo === "opcion"
+              ? orden[elegida!]?.ok ? "Correcto" : "Esa no"
+              : acertoEscrito ? `Correcto: ${actual.caso.ans}` : `La respuesta era ${actual.caso.ans}`}
+          </FeedbackState>
+        </div>
       )}
 
       {contestado && (

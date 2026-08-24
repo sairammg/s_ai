@@ -146,10 +146,10 @@ export function Temario({
           style={{
             margin: "8px 0 0",
             fontFamily: "var(--sai-tipo-familia)",
-            fontSize: "var(--sai-tipo-display-l)",
+            fontSize: "var(--sai-tipo-display-m)",
             fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-            letterSpacing: "var(--sai-tipo-interletra-display-l)",
-            lineHeight: "var(--sai-tipo-display-l-interlinea)",
+            letterSpacing: "var(--sai-tipo-interletra-display-m)",
+            lineHeight: "var(--sai-tipo-display-m-interlinea)",
             color: "var(--sai-color-tinta)",
           }}
         >

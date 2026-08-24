@@ -107,7 +107,7 @@ export function Marco({
           {/* En móvil las zonas viven abajo, en la barra fija. */}
           <nav className="sai-zonas" style={{ gap: 4, marginLeft: 8 }}>
             {ZONAS.map((z) => (
-              <button key={z} onClick={() => onZona(z)} style={enlace(z)}>
+              <button key={z} className="sai-tocable" onClick={() => onZona(z)} style={enlace(z)}>
                 <GlifoZona zona={z} />
                 {z}
               </button>
@@ -116,6 +116,7 @@ export function Marco({
 
           {/* Cuenta se lee siempre, en escritorio y en móvil: es donde se sale. */}
           <button
+            className="sai-tocable"
             onClick={() => onZona("Cuenta")}
             aria-label="Cuenta y ajustes"
             style={{ ...enlace("Cuenta", true), marginLeft: "auto" }}
@@ -216,6 +217,7 @@ export function Marco({
               <button
                 key={z}
                 type="button"
+                className="sai-movil-destino"
                 onClick={() => onZona(z)}
                 aria-current={activa ? "page" : undefined}
                 style={{

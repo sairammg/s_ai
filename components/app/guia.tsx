@@ -77,6 +77,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
        fondo y el desplazamiento los pone esta capa; la caja no se toca. */
     <div
       ref={caja}
+      className="sai-velo"
       style={{
         position: "fixed",
         inset: 0,
