@@ -53,8 +53,21 @@ export function Aplicacion() {
   /** «Ahorita no». Dura lo que dure la sesión: sin perfil, vuelve a ofrecerse. */
   const [pospuesto, setPospuesto] = React.useState(false);
 
-  // La guía se abre sola la primera vez y nunca más.
-  React.useEffect(() => { if (guiaPendiente()) setGuia(true); }, []);
+  /**
+   * La guía espera a que se sepa si hay perfil.
+   *
+   * Con dependencias vacías se abría AL MONTAR, cuando `perfil` todavía es
+   * `undefined` y ninguna de las dos salidas tempranas aplica. El alumno nuevo
+   * veía, en menos de un segundo: la app entera con un modal encima → el
+   * cuestionario reemplazando la pantalla → la app otra vez → y el mismo modal
+   * de nuevo, porque `guia` seguía en `true`.
+   *
+   * Cuatro pantallas en el primer segundo de uso. Parece que algo se rompió.
+   */
+  React.useEffect(() => {
+    if (perfil === undefined) return;
+    if (guiaPendiente()) setGuia(true);
+  }, [perfil]);
 
   // El cuestionario del asistente se lanza solo al alumno que nunca lo
   // contestó. Se distingue «no tiene perfil» de «lo dejó vacío»: quien ya pasó

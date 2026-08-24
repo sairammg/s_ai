@@ -17,17 +17,87 @@ import {
  * cinco reactivos se ven distinto de treinta.
  *
  * El sistema no trae calendario, así que se dibuja con sus tokens y su escala.
+ *
+ * ── Qué cambió en el rediseño ──────────────────────────────────────────────
+ *
+ * **1. El relleno fuerte reprobaba contraste en los dos modos, al revés.**
+ * La celda se pintaba de azul 600 hasta el 100% y el número invertía a papel
+ * pasando el 50%. En claro, papel sobre `azul-600` da **4.46:1** — falla el
+ * mínimo por cuatro centésimas, que es peor que fallar por mucho porque nadie
+ * lo mira dos veces. En nocturno `azul-600` es un verdeazul CLARO (#6FB8B0) y
+ * los tramos intermedios se quedaban con `apagado` encima: **2.28:1**.
+ *
+ * El arreglo no es elegir otra tinta por modo —eso son dos reglas que se
+ * desincronizan— sino **topar la intensidad en 0.55**. Con ese tope, la tinta
+ * del modo activo pasa en toda la escala y en los dos modos: 7.6:1 en claro,
+ * 5.3:1 en nocturno, sin una sola condición de color. La gradación de cuatro
+ * pasos se conserva; lo único que se pierde es el azul a plena fuerza, que
+ * además contradecía la regla 3 del CLAUDE.md.
+ *
+ * **2. Las flechas de mes medían 18×20 px.** El área de toque mínima es 44 y
+ * eran los únicos controles del calendario. Ahora miden 44×44 y responden al
+ * cursor y a la presión.
+ *
+ * **3. La rejilla ya no se le lee al lector de pantalla.** Eran ~35 números
+ * sueltos sin nombre —«1, 2, 3, 4…»— cuya única información real vivía en un
+ * atributo `title` que en táctil no existe. La rejilla pasa a ser lo que es,
+ * un mapa de calor decorativo, y el dato se dice con palabras debajo: cuántos
+ * días llevas practicados este mes. Eso también le sirve a quien sí lo ve.
  */
 
 const DIAS = ["D", "L", "M", "M", "J", "V", "S"];
 
+/**
+ * Cuánto se tiñe un día. El tope de 0.55 es el que sostiene el contraste del
+ * número en los dos modos; ver el comentario de arriba.
+ */
 function intensidad(intentos: number): number {
   if (intentos === 0) return 0;
-  if (intentos < 5) return 0.28;
-  if (intentos < 15) return 0.55;
-  if (intentos < 30) return 0.78;
-  return 1;
+  if (intentos < 5) return 0.2;
+  if (intentos < 15) return 0.35;
+  if (intentos < 30) return 0.45;
+  return 0.55;
 }
+
+const HOJA = `
+/* La flecha de mes: 44×44, que es el mínimo del dedo, con el glifo centrado. */
+.sai-cal-mes {
+  display: grid;
+  place-items: center;
+  width: var(--sai-espacio-tactil);
+  height: var(--sai-espacio-tactil);
+  border: 0;
+  background: transparent;
+  border-radius: var(--sai-radio-xs);
+  color: var(--sai-color-apagado);
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-titulo);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+/* El hover detrás de la consulta de medio: en táctil el navegador finge un
+   hover que no se retira hasta el siguiente toque, y la flecha se queda
+   encendida. El dedo tiene su propio estado, el de presión. */
+@media (hover: hover) and (pointer: fine) {
+  .sai-cal-mes:hover {
+    background: var(--sai-color-relleno);
+    color: var(--sai-color-tinta);
+  }
+}
+
+.sai-cal-mes:active { transform: scale(.92); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-cal-mes { transition: none; }
+  .sai-cal-mes:active { transform: none; }
+}
+`;
 
 export function Calendario({ actividad }: { actividad: Actividad }) {
   const [ancla, setAncla] = React.useState(() => new Date());
@@ -40,45 +110,62 @@ export function Calendario({ actividad }: { actividad: Actividad }) {
     setAncla(f);
   }
 
+  /**
+   * Cuántos días de ESTE mes tienen al menos un reactivo.
+   *
+   * Es el mismo dato que pinta la rejilla, dicho en palabras: lo que la
+   * rejilla comunica de un vistazo y un lector de pantalla no podía leer.
+   */
+  const practicados = React.useMemo(
+    () =>
+      semanas
+        .flat()
+        .filter((clave) => clave && (actividad[clave]?.intentos ?? 0) > 0).length,
+    [semanas, actividad],
+  );
+
   const celda: React.CSSProperties = {
-    height: 26,
+    aspectRatio: "1",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: 11,
+    fontSize: "var(--sai-tipo-eyebrow)",
     fontVariantNumeric: "tabular-nums",
     borderRadius: "var(--sai-radio-xs)",
   };
 
-  const flecha: React.CSSProperties = {
-    border: 0,
-    background: "transparent",
-    cursor: "pointer",
-    color: "var(--sai-color-apagado-claro)",
-    fontSize: 14,
-    lineHeight: 1,
-    padding: "2px 6px",
-    borderRadius: "var(--sai-radio-xs)",
-  };
-
   return (
-    <div>
-      <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
-        <span style={{ fontSize: 12, color: "var(--sai-color-apagado)" }}>
+    // El tope de ancho es para el teléfono: ahí la columna deja de medir 260 y
+    // ocupa la pantalla entera, y una rejilla de siete columnas estiradas a
+    // 700 px son celdas del tamaño de un botón para un dato que se consulta.
+    <div style={{ maxWidth: 260 }}>
+      <style>{HOJA}</style>
+
+      {/* El mes es el rótulo de este tramo: por eso el tramo no lleva otro
+          encima. Un calendario que ya escribe «Agosto de 2026» no necesita que
+          alguien le ponga «TUS DÍAS» arriba en mayúsculas. */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+        <span
+          style={{
+            fontSize: "var(--sai-tipo-cuerpo-s)",
+            color: "var(--sai-color-tinta)",
+          }}
+        >
           {nombreMes(ancla)}
         </span>
-        <span style={{ marginLeft: "auto", display: "flex", gap: 4 }}>
-          <button style={flecha} onClick={() => mover(-1)} aria-label="Mes anterior">‹</button>
-          <button style={flecha} onClick={() => mover(1)} aria-label="Mes siguiente">›</button>
+        <span style={{ marginLeft: "auto", display: "flex" }}>
+          <button type="button" className="sai-cal-mes" onClick={() => mover(-1)} aria-label="Mes anterior">‹</button>
+          <button type="button" className="sai-cal-mes" onClick={() => mover(1)} aria-label="Mes siguiente">›</button>
         </span>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+      {/* Mapa de calor: se ve, no se lee. El dato va escrito debajo. */}
+      <div
+        aria-hidden
+        style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}
+      >
         {DIAS.map((d, i) => (
-          <span
-            key={i}
-            style={{ ...celda, height: 18, color: "var(--sai-color-apagado-claro)", fontSize: 10 }}
-          >
+          <span key={i} style={{ ...celda, aspectRatio: undefined, color: "var(--sai-color-apagado-claro)" }}>
             {d}
           </span>
         ))}
@@ -92,20 +179,19 @@ export function Calendario({ actividad }: { actividad: Actividad }) {
           return (
             <span
               key={clave}
-              title={
-                esParcial
-                  ? "Parcial"
-                  : dia
-                    ? `${dia.intentos} ${dia.intentos === 1 ? "reactivo" : "reactivos"}, ${dia.aciertos} bien`
-                    : "sin practicar"
-              }
               style={{
                 ...celda,
                 // El azul del sistema, con el alfa marcando cuánto practicó.
+                // Sin relleno para los días vacíos: sobre el pozo, una celda
+                // gris por cada día sin practicar convierte el mes en una
+                // cuadrícula de fracasos y ahoga los días que sí cuentan.
                 background: alfa
                   ? `color-mix(in srgb, var(--sai-color-azul-600) ${Math.round(alfa * 100)}%, transparent)`
-                  : "var(--sai-color-relleno)",
-                color: alfa > 0.5 ? "var(--sai-color-papel)" : "var(--sai-color-apagado)",
+                  : "transparent",
+                // Una sola tinta para toda la escala. Ver el comentario de
+                // arriba: es lo que hace que el contraste aguante en claro y
+                // en nocturno sin una condición por modo.
+                color: alfa ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
                 boxShadow: esHoy
                   ? "inset 0 0 0 1px var(--sai-color-tinta)"
                   : esParcial
@@ -119,13 +205,41 @@ export function Calendario({ actividad }: { actividad: Actividad }) {
         })}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12, fontSize: 10.5, color: "var(--sai-color-apagado-claro)" }}>
+      <p
+        style={{
+          margin: "12px 0 0",
+          fontSize: "var(--sai-tipo-cuerpo-s)",
+          lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
+          color: "var(--sai-color-apagado)",
+        }}
+      >
+        {practicados === 0
+          ? "Ningún día practicado este mes."
+          : `${practicados} ${practicados === 1 ? "día practicado" : "días practicados"} este mes.`}
+      </p>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          marginTop: 8,
+          fontSize: "var(--sai-tipo-eyebrow)",
+          color: "var(--sai-color-apagado-claro)",
+        }}
+      >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-          <span style={{ width: 8, height: 8, borderRadius: 3, boxShadow: "inset 0 0 0 1px var(--sai-color-tinta)" }} />
+          <span
+            aria-hidden
+            style={{ width: 8, height: 8, borderRadius: 3, boxShadow: "inset 0 0 0 1px var(--sai-color-tinta)" }}
+          />
           hoy
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-          <span style={{ width: 8, height: 8, borderRadius: 3, boxShadow: "inset 0 0 0 1px var(--sai-color-terracota-600)" }} />
+          <span
+            aria-hidden
+            style={{ width: 8, height: 8, borderRadius: 3, boxShadow: "inset 0 0 0 1px var(--sai-color-terracota-600)" }}
+          />
           parcial
         </span>
       </div>
