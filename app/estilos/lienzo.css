@@ -343,7 +343,7 @@
   width: calc(10px + var(--vivo) * (100% - 10px));
   height: calc(10px + var(--vivo) * (100% - 10px));
   border-radius: 999px;
-  background: var(--lienzo-fuego);
+  background: var(--sai-color-fuego-600);
   transition: all .3s var(--sai-curva);
 }
 

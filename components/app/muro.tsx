@@ -4,6 +4,7 @@ import * as React from "react";
 import { useModalAccesible } from "@/components/app/modal-accesible";
 import { Badge, Button, FeedbackState, Modal, TextField } from "@/components/sai";
 import { CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, masDe } from "@/lib/banco";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * El muro: aparece cuando la ronda se recortó por ser plan gratis.
@@ -109,15 +110,53 @@ export function Muro({
         footer={
           <>
             <Button variant="texto" size="medio" onClick={onCerrar}>Ahora no</Button>
-            <Button size="medio" onClick={pedirPorWhatsApp}>Pídelo por WhatsApp</Button>
+            <BotonVivo tamano="medio" onClick={pedirPorWhatsApp}>Pídelo por WhatsApp</BotonVivo>
           </>
         }
       >
-        <p style={{ margin: 0 }}>
-          {masDe(CASOS_CLINICOS)} casos clínicos con viñeta de paciente, {PREGUNTAS} preguntas
-          en formato de examen y {FLASHCARDS} flashcards con la trampa de cada tema.
-        </p>
-        <p style={{ margin: "10px 0 0" }}>
+        {/* Los tres números, escaneables. Como párrafo corrido había que
+            leerlos para saber qué se compra; en columnas se ven de un vistazo,
+            que es todo el tiempo que alguien le da a un muro de pago. */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(96px, 1fr))",
+            gap: 12,
+            margin: "0 0 20px",
+          }}
+        >
+          {[
+            { n: masDe(CASOS_CLINICOS), q: "casos clínicos con viñeta" },
+            { n: String(PREGUNTAS), q: "preguntas de examen" },
+            { n: String(FLASHCARDS), q: "flashcards con su trampa" },
+          ].map((x) => (
+            <div key={x.q}>
+              <div
+                style={{
+                  fontSize: "var(--sai-tipo-titulo)",
+                  fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
+                  letterSpacing: "var(--sai-tipo-interletra-titulo)",
+                  fontVariantNumeric: "tabular-nums",
+                  color: "var(--sai-color-tinta)",
+                }}
+              >
+                {x.n}
+              </div>
+              <div
+                style={{
+                  marginTop: 4,
+                  fontSize: "var(--sai-tipo-cuerpo-s)",
+                  lineHeight: 1.4,
+                  color: "var(--sai-color-apagado)",
+                }}
+              >
+                {x.q}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
           Con desglose por concepto y un plan ordenado por lo que más pesa en el
           parcial, no por el orden del temario.
         </p>
@@ -139,35 +178,45 @@ export function Muro({
             {PRECIO}
           </span>
           <Badge tone="verificado" dot>oferta de apertura</Badge>
-          <span style={{ width: "100%", fontSize: 13, color: "var(--sai-color-apagado)" }}>
+          <span style={{ width: "100%", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
             El semestre completo: los tres parciales y el ordinario. Un pago, sin
             suscripción.
           </span>
         </div>
 
         <div style={{ borderTop: "1px solid var(--sai-color-filo)", paddingTop: 18 }}>
-          <p style={{ margin: "0 0 12px", fontSize: 13.5 }}>
+          <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-texto-medio)" }}>
             ¿Ya tienes código? Canjéalo aquí.
           </p>
           <div style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>
             <div style={{ flex: 1 }}>
+              {/* Se bloquea mientras va en vuelo. Antes solo cambiaba el texto
+                  del botón a «…» y el campo seguía editable: se podía escribir
+                  otro código mientras el anterior se canjeaba, y el resultado
+                  llegaba para uno distinto del que estaba en pantalla. */}
               <TextField
                 label="Código"
                 value={codigo}
+                disabled={enviando}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCodigo(e.target.value)}
                 placeholder="SAI-XXXX"
                 autoComplete="off"
               />
             </div>
             <Button variant="secundaria" size="medio" onClick={canjear} disabled={enviando || !codigo.trim()}>
-              {enviando ? "…" : "Canjear"}
+              {enviando ? "Canjeando…" : "Canjear"}
             </Button>
           </div>
-          {resultado && (
-            <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 12 }}>
-              {resultado.mensaje}
-            </FeedbackState>
-          )}
+          {/* La región existe siempre, aunque esté vacía: un `aria-live` que se
+              monta junto con su contenido no anuncia nada, y este es el momento
+              que cobra. */}
+          <div aria-live="polite" style={{ minHeight: resultado ? undefined : 0 }}>
+            {resultado && (
+              <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 12 }}>
+                {resultado.mensaje}
+              </FeedbackState>
+            )}
+          </div>
           <p style={{ margin: "14px 0 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
             Pago manual por transferencia. El código llega por WhatsApp.
           </p>

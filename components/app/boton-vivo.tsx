@@ -120,7 +120,7 @@ const HOJA = `
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
   transform: translateX(calc((1 - var(--vivo)) * var(--vivo-desliz)));
   opacity: var(--vivo);
 }
@@ -132,7 +132,12 @@ const HOJA = `
   position: absolute;
   z-index: 0;
   pointer-events: none;
-  background: var(--sai-color-tinta);
+  /* El relleno es el fuego, no la tinta. Es el único momento cromático pleno
+     del sistema y le toca a la acción principal — el mismo que usa el botón de
+     la pantalla de entrada, para que dos botones con el mismo efecto no se
+     llenen de colores distintos. La etiqueta que entra va en tinta, que sobre
+     fuego da 7.2:1. */
+  background: var(--sai-color-fuego-600);
   left: calc((1 - var(--vivo)) * var(--vivo-punto));
   top: calc((1 - var(--vivo)) * (50% - 4px));
   width: calc(8px + var(--vivo) * (100% - 8px));
