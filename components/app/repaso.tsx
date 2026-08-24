@@ -14,6 +14,8 @@ import {
   Table,
 } from "@/components/sai";
 import { Ficha } from "@/components/app/controles";
+import { Opciones } from "@/components/app/opcion";
+import { Sugerencias } from "@/components/app/sugerencias";
 import { armarMazo, dominioSuave, LARGO_SESION } from "@/lib/repaso";
 import { barajar, esCorrecta, pista, sugerencias, type Caso } from "@/lib/practica";
 import { leerProgreso, registrarIntento } from "@/lib/progreso";
@@ -380,7 +382,7 @@ export function Repaso({
             {i + 1} / {mazo.length} · {aciertos} {aciertos === 1 ? "acierto" : "aciertos"}
           </span>
         </div>
-        <ProgressBar value={((i + (contestado ? 1 : 0)) / mazo.length) * 100} height={3} />
+        <ProgressBar value={((i + (contestado ? 1 : 0)) / mazo.length) * 100} height={6} />
       </header>
 
       <Card level={0} padding={28} style={{ marginBottom: 20 }}>
@@ -395,7 +397,9 @@ export function Repaso({
       </Card>
 
       {actual.tipo === "opcion" ? (
-        <OpcionMultiple orden={orden} elegida={elegida} onElegir={responderOpcion} />
+        <div style={{ marginBottom: 20 }}>
+          <Opciones opciones={orden} elegida={elegida} onElegir={responderOpcion} />
+        </div>
       ) : (
         <Escribir
           campo={campo}
@@ -482,69 +486,6 @@ export function Repaso({
   );
 }
 
-/** Las cuatro opciones, con su filo de estado. */
-function OpcionMultiple({
-  orden,
-  elegida,
-  onElegir,
-}: {
-  orden: CasoMultiple["incisos"][0]["opts"];
-  elegida: number | null;
-  onElegir: (k: number) => void;
-}) {
-  const correcta = orden.findIndex((o) => o.ok);
-  return (
-    <div style={{ display: "grid", gap: 8, marginBottom: 20 }}>
-      {orden.map((o, k) => {
-        const esCorrectaOp = elegida != null && k === correcta;
-        const esFallo = elegida === k && !o.ok;
-        const borde = esCorrectaOp
-          ? "var(--sai-color-menta-600)"
-          : esFallo
-            ? "var(--sai-color-terracota-600)"
-            : "transparent";
-        return (
-          <button
-            key={o.t}
-            onClick={() => onElegir(k)}
-            disabled={elegida != null}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              textAlign: "left",
-              padding: "14px 16px",
-              borderRadius: "var(--sai-radio-fila)",
-              border: `1px solid ${borde}`,
-              background: "var(--sai-color-relleno)",
-              fontFamily: "var(--sai-tipo-familia)",
-              fontSize: 14.5,
-              color: "var(--sai-color-tinta)",
-              cursor: elegida == null ? "pointer" : "default",
-            }}
-          >
-            <span style={{ width: 22, fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: "var(--sai-color-apagado-claro)" }}>
-              {String.fromCharCode(65 + k)}
-            </span>
-            <span style={{ flex: 1 }}>{o.t}</span>
-            {esCorrectaOp && (
-              <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--sai-color-menta-900)" }}>
-                <Icon name="correcto" size={16} color="var(--sai-color-menta-600)" />
-                correcta
-              </span>
-            )}
-            {esFallo && (
-              <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
-                <Icon name="revisar" size={16} color="var(--sai-color-terracota-600)" />
-                tu elección
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /**
  * El campo de escribir, con su autocompletado.
@@ -593,42 +534,7 @@ function Escribir({
         className="sai-campo"
       />
       {opciones.length > 0 && (
-        <div
-          style={{
-            position: "absolute",
-            top: 56,
-            left: 0,
-            right: 0,
-            zIndex: 10,
-            background: "var(--sai-color-papel)",
-            borderRadius: "var(--sai-radio-campo)",
-            boxShadow: "var(--sai-sombra-3)",
-            padding: 6,
-            display: "grid",
-            gap: 4,
-          }}
-        >
-          {opciones.map((nombre) => (
-            <button
-              key={nombre}
-              // mousedown: el blur del campo cerraría la lista antes del clic
-              onMouseDown={(e) => { e.preventDefault(); onComprobar(nombre); }}
-              style={{
-                border: 0,
-                background: "transparent",
-                textAlign: "left",
-                padding: "10px 12px",
-                borderRadius: "var(--sai-radio-xs)",
-                fontFamily: "var(--sai-tipo-familia)",
-                fontSize: 14,
-                color: "var(--sai-color-tinta)",
-                cursor: "pointer",
-              }}
-            >
-              {nombre}
-            </button>
-          ))}
-        </div>
+        <Sugerencias opciones={opciones} onElegir={onComprobar} />
       )}
     </div>
   );

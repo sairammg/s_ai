@@ -390,3 +390,41 @@
 @media (prefers-reduced-motion: reduce) {
   .sai-columnas, .sai-lengueta-glifo, .sai-lengueta { transition: none; }
 }
+
+/* ── Las opciones de un reactivo ────────────────────────────────────────────
+   El hover y el toque no se pueden escribir en un estilo en línea, y sin ellos
+   cuatro opciones sin resolver se sienten muertas: nada responde hasta que ya
+   contestaste, que es tarde. */
+.sai-opcion {
+  transition:
+    border-color var(--sai-tiempo-hover) var(--sai-curva),
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-opcion:not(:disabled):hover {
+    border-color: var(--sai-color-borde);
+    background: var(--sai-color-superficie-alta);
+  }
+}
+
+.sai-opcion:not(:disabled):active { transform: scale(.995); }
+
+/* Resuelta, la que no era ni la correcta ni la elegida se apaga: lo que ya no
+   está en juego deja de pedir atención. */
+.sai-opcion:disabled:not([data-estado]) { opacity: .62; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-opcion { transition: none; }
+  .sai-opcion:not(:disabled):active { transform: none; }
+}
+
+/* Las sugerencias no tenían ningún estado: la lista se veía como texto suelto
+   sobre papel y nada indicaba cuál se iba a elegir. */
+.sai-sugerencia { transition: background var(--sai-tiempo-hover) var(--sai-curva); }
+@media (hover: hover) and (pointer: fine) {
+  .sai-sugerencia:hover { background: var(--sai-color-relleno); }
+}
+.sai-sugerencia:focus-visible { background: var(--sai-color-relleno); }
+@media (prefers-reduced-motion: reduce) { .sai-sugerencia { transition: none; } }

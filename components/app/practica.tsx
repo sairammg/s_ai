@@ -19,6 +19,7 @@ import {
   type Caso,
 } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
+import { Sugerencias } from "@/components/app/sugerencias";
 
 /**
  * s-doctor, modo "escribir": una viñeta clínica por fármaco y el alumno escribe
@@ -167,14 +168,14 @@ export function Practica({
             Caso {idx + 1} / {ronda.length}
           </span>
         </div>
-        <ProgressBar value={((idx + (resuelto ? 1 : 0)) / ronda.length) * 100} height={3} />
+        <ProgressBar value={((idx + (resuelto ? 1 : 0)) / ronda.length) * 100} height={6} />
       </header>
 
       <Card level={0} padding={28} style={{ marginBottom: 20 }}>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
+        <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
           {caso.vineta}
         </p>
-        <p style={{ margin: "16px 0 0", fontSize: 14.5, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+        <p style={{ margin: "16px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
           {caso.q || "¿Qué fármaco corresponde?"}
         </p>
       </Card>
@@ -195,42 +196,7 @@ export function Practica({
             className="sai-campo"
           />
           {opciones.length > 0 && (
-            <div
-              style={{
-                position: "absolute",
-                top: 56,
-                left: 0,
-                right: 0,
-                zIndex: 10,
-                background: "var(--sai-color-papel)",
-                borderRadius: "var(--sai-radio-campo)",
-                boxShadow: "var(--sai-sombra-3)",
-                padding: 6,
-                display: "grid",
-                gap: 4,
-              }}
-            >
-              {opciones.map((nombre) => (
-                <button
-                  key={nombre}
-                  // mousedown: el blur del campo cerraría la lista antes del clic
-                  onMouseDown={(e) => { e.preventDefault(); setValor(nombre); setAbierto(false); comprobar(nombre); }}
-                  style={{
-                    border: 0,
-                    background: "transparent",
-                    textAlign: "left",
-                    padding: "10px 12px",
-                    borderRadius: "var(--sai-radio-xs)",
-                    fontFamily: "var(--sai-tipo-familia)",
-                    fontSize: 14,
-                    color: "var(--sai-color-tinta)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {nombre}
-                </button>
-              ))}
-            </div>
+            <Sugerencias opciones={opciones} onElegir={(n) => { setValor(n); setAbierto(false); comprobar(n); }} />
           )}
         </div>
       )}

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Button, Card, EmptyState, NumericValue } from "@/components/sai";
 import type { CasoMultiple } from "@/components/app/casos";
+import { Opciones } from "@/components/app/opcion";
 import { armarMazo } from "@/lib/repaso";
 import { leerProgreso, registrarIntento } from "@/lib/progreso";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -65,23 +66,9 @@ const CSS = `
   .sai-cr-racha[data-sube="si"] { animation: sai-cr-golpe .32s cubic-bezier(.22,1,.36,1) }
   .sai-cr-tarjeta[data-fallo="si"] { animation: sai-cr-tiembla .3s ease }
 
-  .sai-cr-opcion {
-    display: block; width: 100%; text-align: left; cursor: pointer;
-    padding: 13px 15px; border-radius: 12px; margin-bottom: 8px;
-    background: var(--sai-color-papel); border: 1px solid var(--sai-color-filo);
-    font-size: 14.5px; line-height: 1.45; color: var(--sai-color-tinta);
-    transition: border-color .14s ease, background .14s ease, transform .14s ease;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .sai-cr-opcion:not(:disabled):hover { border-color: var(--sai-color-borde) }
-  }
-  .sai-cr-opcion:not(:disabled):active { transform: scale(.995) }
-  .sai-cr-opcion[data-estado="bien"] { border-color: var(--sai-color-menta-600); box-shadow: inset 0 0 0 1px var(--sai-color-menta-600) }
-  .sai-cr-opcion[data-estado="mal"]  { border-color: var(--sai-color-terracota-600); box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600) }
 
   @media (prefers-reduced-motion: reduce) {
     .sai-cr-reactivo, .sai-cr-racha[data-sube="si"], .sai-cr-tarjeta[data-fallo="si"] { animation: none !important }
-    .sai-cr-opcion { transition: none !important }
   }
 `;
 
@@ -370,22 +357,14 @@ export function Contrarreloj({
           <p style={{ margin: "0 0 16px", fontSize: 15.5, lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
             {t.q}
           </p>
-          {t.opciones.map((o, k) => {
-            const estado =
-              elegida == null ? undefined : o.ok ? "bien" : k === elegida ? "mal" : undefined;
-            return (
-              <button
-                key={k}
-                type="button"
-                className="sai-cr-opcion"
-                data-estado={estado}
-                disabled={elegida != null}
-                onClick={() => responder(k)}
-              >
-                {o.t}
-              </button>
-            );
-          })}
+          {/* Sin etiquetas de estado: la pantalla avanza en cuatro décimas y
+              nadie alcanza a leer «correcta». El filo sí se ve. */}
+          <Opciones
+            opciones={t.opciones}
+            elegida={elegida}
+            onElegir={responder}
+            etiquetas={false}
+          />
         </div>
       </Card>
       </div>

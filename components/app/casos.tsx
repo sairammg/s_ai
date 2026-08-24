@@ -14,6 +14,7 @@ import {
 import { barajar, limitarGratis } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
 import { Explicame } from "@/components/app/explicame";
+import { Opciones } from "@/components/app/opcion";
 
 /**
  * s-casos: caso clínico con incisos de opción múltiple. Sirve a los dos bancos
@@ -152,76 +153,20 @@ export function Casos({
             Caso {ci + 1} / {ronda.length} · inciso {String.fromCharCode(97 + ii)})
           </span>
         </div>
-        <ProgressBar value={((hechos + (elegida != null ? 1 : 0)) / totalIncisos) * 100} height={3} />
+        <ProgressBar value={((hechos + (elegida != null ? 1 : 0)) / totalIncisos) * 100} height={6} />
       </header>
 
       <Card level={0} padding={28} style={{ marginBottom: 20 }}>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
+        <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
           {caso.vineta}
         </p>
-        <p style={{ margin: "16px 0 0", fontSize: 14.5, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+        <p style={{ margin: "16px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
           {inciso.q}
         </p>
       </Card>
 
-      <div style={{ display: "grid", gap: 8, marginBottom: 20 }}>
-        {orden.map((o, i) => {
-          const esCorrecta = elegida != null && i === correcta;
-          const esFallo = elegida === i && !o.ok;
-          // El color nunca va solo: cada estado lleva su glifo y su palabra.
-          const borde = esCorrecta
-            ? "var(--sai-color-menta-600)"
-            : esFallo
-              ? "var(--sai-color-terracota-600)"
-              : "transparent";
-          return (
-            <button
-              key={o.t}
-              onClick={() => responder(i)}
-              disabled={elegida != null}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                textAlign: "left",
-                padding: "14px 16px",
-                borderRadius: "var(--sai-radio-fila)",
-                border: `1px solid ${borde}`,
-                background: "var(--sai-color-relleno)",
-                fontFamily: "var(--sai-tipo-familia)",
-                fontSize: 14.5,
-                color: "var(--sai-color-tinta)",
-                cursor: elegida == null ? "pointer" : "default",
-              }}
-            >
-              <span
-                style={{
-                  width: 22,
-                  fontSize: 12.5,
-                  fontVariantNumeric: "tabular-nums",
-                  color: "var(--sai-color-apagado-claro)",
-                }}
-              >
-                {/* Se calcula, no se lee de "ABCD": un inciso con cinco
-                    opciones dejaba la última sin letra. */}
-                {String.fromCharCode(65 + i)}
-              </span>
-              <span style={{ flex: 1 }}>{o.t}</span>
-              {esCorrecta && (
-                <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--sai-color-menta-900)" }}>
-                  <Icon name="correcto" size={16} color="var(--sai-color-menta-600)" />
-                  correcta
-                </span>
-              )}
-              {esFallo && (
-                <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
-                  <Icon name="revisar" size={16} color="var(--sai-color-terracota-600)" />
-                  tu elección
-                </span>
-              )}
-            </button>
-          );
-        })}
+      <div style={{ marginBottom: 20 }}>
+        <Opciones opciones={orden} elegida={elegida} onElegir={responder} />
       </div>
 
       {elegida != null && (

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Badge, Button, Card, Chip, EmptyState, Tabs } from "@/components/sai";
 import { Ficha, Pestanas } from "@/components/app/controles";
+import { Sugerencias } from "@/components/app/sugerencias";
 import {
   ATRIBUTOS,
   INTENTOS_MAXIMOS,
@@ -195,41 +196,16 @@ export function Farmadle() {
             className="sai-campo"
           />
           {sugerencias.length > 0 && (
-            <div
-              style={{
-                position: "absolute",
-                top: 56,
-                left: 0,
-                right: 0,
-                zIndex: 10,
-                background: "var(--sai-color-papel)",
-                borderRadius: "var(--sai-radio-campo)",
-                boxShadow: "var(--sai-sombra-3)",
-                padding: 6,
-                display: "grid",
-                gap: 4,
+            /* Farmadle trabaja con el objeto del fármaco, no con su nombre;
+               se busca de vuelta en la misma lista que se acaba de mostrar,
+               que es la única que puede contenerlo. */
+            <Sugerencias
+              opciones={sugerencias.map((f) => f.nombre)}
+              onElegir={(n) => {
+                const f = sugerencias.find((x) => x.nombre === n);
+                if (f) intentar(f);
               }}
-            >
-              {sugerencias.map((f) => (
-                <button
-                  key={f.nombre}
-                  onMouseDown={(e) => { e.preventDefault(); intentar(f); }}
-                  style={{
-                    border: 0,
-                    background: "transparent",
-                    textAlign: "left",
-                    padding: "10px 12px",
-                    borderRadius: "var(--sai-radio-xs)",
-                    fontFamily: "var(--sai-tipo-familia)",
-                    fontSize: 14,
-                    color: "var(--sai-color-tinta)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {f.nombre}
-                </button>
-              ))}
-            </div>
+            />
           )}
         </div>
       )}
