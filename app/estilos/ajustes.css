@@ -47,6 +47,29 @@
 }
 
 /**
+ * El mismo error, en otro archivo del paquete: `feedback/FeedbackState.jsx`
+ * pinta el título de «correcto» con `#123B31` escrito a mano sobre un fondo
+ * que sí es token (`menta-050`). En claro da 10.69:1; en nocturno, donde
+ * `menta-050` es #14251D, da **1.29:1** — verde oscuro sobre verde oscuro.
+ * El mensaje de «bien contestado» era invisible de noche.
+ *
+ * Salió al recalcular el texto que va encima de los 050 retemplados, que es
+ * justo lo que obliga a hacer la regla de no cambiar un fondo sin volver a
+ * medir. No lo causó este cambio —ya daba 1.28:1 con el valor anterior— pero
+ * tocar ese fondo sin arreglarlo habría sido firmarlo.
+ *
+ * React serializa el color en línea como `rgb(...)`, así que se buscan las
+ * dos formas, igual que arriba con el `#F2F5FB` del `Sidebar`.
+ *
+ * Para la V3.7: esa línea debe decir `var(--sai-color-menta-900)`.
+ */
+[data-modo="nocturno"] [style*="#123B31"],
+[data-modo="nocturno"] [style*="rgb(18, 59, 49)"] {
+  /* menta-900 nocturno sobre menta-050 nocturno: 10.26:1. */
+  color: var(--sai-color-menta-900) !important;
+}
+
+/**
  * Los rótulos de sección (MATERIAS, PARCIAL, HOY, 1ER PARCIAL…).
  *
  * El sistema los pide en Suisse Intl Medium: a 11px, en mayúsculas y con
@@ -139,38 +162,68 @@
    saturado de la pantalla y no lleva texto encima nunca: el fuego sobre papel
    da 2.4:1, la mitad del mínimo legible. Aquí es luz, no superficie.
    Va sobre el armazón, así que aparece en las diecisiete pantallas sin que
-   ninguna tenga que pedirlo. */
+   ninguna tenga que pedirlo.
+
+   ── POR QUÉ SE RECOGIÓ A LA BANDA ALTA ────────────────────────────────────
+   Estaba como una esfera de 1100 px anclada arriba pero llegando hasta media
+   pantalla, así que TODO el contenido caía encima de un degradado. Medido: el
+   campo pasaba de #EDE3D7 (Y 77.85) donde no llegaba la luz a #EEC7A0
+   (Y 61.56) en el punto más caliente. Consecuencia: la MISMA tarjeta se
+   despegaba del fondo 1.07:1 abajo y 1.41:1 arriba — cuatro veces más
+   diferencia de luminancia según en qué celda de la rejilla cayera. Una
+   tarjeta que se separa distinto según dónde esté no es una tarjeta, es un
+   accidente.
+
+   Y encima, sobre el punto caliente el campo se vuelve un durazno saturado:
+   una tarjeta cálida sobre un fondo MÁS cálido y MÁS saturado se lee
+   desaturada por contraste simultáneo. Eso es lo que el dueño describió como
+   «unas parecen apagadas» — no era brillo, era croma.
+
+   Se conserva la luz —es la marca, y el dueño la aprobó— pero se recoge a la
+   banda de arriba: encabezado y titular de la pantalla, donde no hay ninguna
+   tarjeta. Debajo de ~420 px el campo es un solo tono en toda la página.
+
+   El degradado se apaga solo antes del borde de la caja (`transparent 70%`
+   con radio vertical del 100% y centro en −8%), así que el desenfoque no
+   tiene un canto que arrastrar y no hace falta recortar con máscara. */
 .sai-armazon {
   position: relative;
   isolation: isolate;
 }
 .sai-armazon::before {
   content: "";
-  position: fixed;
+  /* Absoluto, no fijo: la luz es del principio de la página, no de la
+     ventana. Fija, se quedaba pegada arriba de la pantalla mientras el alumno
+     bajaba, que es lo que la delataba como calcomanía. */
+  position: absolute;
   z-index: -1;
   left: 50%;
-  top: -6%;
-  width: min(1100px, 130vw);
-  aspect-ratio: 1;
+  top: 0;
+  width: min(1600px, 170vw);
+  height: min(520px, 62vh);
   transform: translateX(-50%);
-  border-radius: 50%;
   background: radial-gradient(
-    circle at 50% 42%,
+    58% 100% at 50% -8%,
     var(--sai-color-fuego-300),
-    var(--sai-color-fuego-600) 42%,
-    transparent 68%
+    var(--sai-color-fuego-600) 40%,
+    transparent 70%
   );
   filter: blur(90px);
   /* Bajo: es fondo. A más opacidad el texto de encima pierde contraste y la
-     pantalla deja de poder usarse, que es lo contrario de lo que se busca. */
-  opacity: .30;
+     pantalla deja de poder usarse, que es lo contrario de lo que se busca.
+     Sube de .30 a .34 porque ahora reparte la misma luz en menos superficie y
+     con .30 se perdía. */
+  opacity: .34;
   pointer-events: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  .sai-armazon::before { opacity: .20; }
-}
-[data-modo="nocturno"] .sai-armazon::before { opacity: .20; }
+/* Antes había además un `@media (prefers-color-scheme: dark)` con .20. Sobra
+   y mentía: `data-modo` lo pone el guion de `layout.tsx` leyendo la
+   preferencia guardada Y el sistema, y `shell.tsx` lo quita al elegir claro.
+   Con el media query, quien tuviera el sistema en oscuro y la app en claro
+   veía el resplandor apagado sobre una interfaz clara. El atributo es la
+   única fuente, como en todo el resto del sistema. */
+[data-modo="nocturno"] .sai-armazon::before { opacity: .22; }
 
 /* Sin movimiento, el resplandor se queda quieto. Nunca se anima igual: una
    luz que respira detrás de un examen es exactamente la distracción que una

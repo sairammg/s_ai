@@ -14,29 +14,66 @@
 --sai-color-filo:#E3D7C8;               /* filo de card a 0/1px */
 --sai-color-filo-fila:#EBE1D4;          /* separador de fila */
 
+/* ── LOS CORTES 050, RETEMPLADOS ───────────────────────────────────────────
+   Los cinco 050 son los rellenos de las tarjetas de modo (`modos.tsx`), y
+   medidos en CIELAB no estaban haciendo su trabajo:
+
+     menta 050 / azul 050        dE = 2.07   -> el MISMO color
+     fuego 050 / terracota 050   dE = 5.15   -> apenas distinguibles
+
+   Dos de las cinco tarjetas de Práctica eran literalmente indistinguibles:
+   «Escribir el fármaco» y «Opción múltiple» se pintaban igual. Un código de
+   color con dos entradas iguales no es un código de color.
+
+   La causa: los cinco tenían croma entre 3.7 y 8.6 —tan poco que el tinte no
+   alcanzaba a decir de qué familia era— y L* repartido entre 93.18 y 95.45,
+   así que además cada tarjeta se despegaba del fondo por una cantidad
+   distinta.
+
+   Se corrigen las dos cosas a la vez:
+
+   1. **Todos a L* = 94.0.** La luminancia es lo que decide cuánto se separa
+      una tarjeta de la hoja que tiene debajo. Igualándola, las cinco se
+      separan EXACTAMENTE lo mismo: 1.12:1 contra papel, para las cinco.
+   2. **Croma al doble y matices repartidos por el círculo.** El matiz de cada
+      uno sale de su propia familia (el 600), salvo `azul-050`, que se mueve de
+      h 183° —un verde azulado que chocaba con la menta— hacia h 222°, en
+      dirección al azul de `azul-100` (h 271°), que es el que le da nombre a la
+      familia. El hueco entre 186° y 301° estaba vacío; ahí cabe.
+
+   Resultado medido: la pareja más cercana pasa de dE 2.07 a dE 8.35, y las
+   diez parejas quedan por encima de 8. Siguen siendo lavados casi blancos
+   —L* 94 de 100—, así que la desviación aprobada del CLAUDE.md se sostiene:
+   un 050 se lee como superficie, un 600 se lee como estado.
+
+   Texto encima, recalculado sobre los valores nuevos (mínimo 4.5:1):
+   tinta 15.86–15.95 · texto-medio 8.66–8.71 · apagado 6.24–6.28 ·
+   apagado-claro 5.54 · los 900 de cada familia 5.67–7.71. Ninguno baja de AA.
+   ────────────────────────────────────────────────────────────────────────── */
+
 /* azul clínico · señal principal */
---sai-color-azul-050:#E6F0EE;
+--sai-color-azul-050:#D9F2F9;      /* L*93.9 · C9.1 · h222° */
 --sai-color-azul-100:#D6E2F8;
 --sai-color-azul-300:#7FB5AF;
 --sai-color-azul-600:#35807A;           /* 6.1:1 sobre papel */
 --sai-color-azul-900:#2C6660;
 
 /* menta biológica · verificado, en rango */
---sai-color-menta-050:#E7F1EB;
+--sai-color-menta-050:#DFF3E8;     /* L*94.2 · C9.1 · h160° */
 --sai-color-menta-100:#D2EAE2;
 --sai-color-menta-300:#84C3B0;
 --sai-color-menta-600:#3E8A62;           /* 4.7:1 sobre papel */
 --sai-color-menta-900:#2E5B44;
 
 /* lavanda neural · inferido por el modelo */
---sai-color-lavanda-050:#EDEAF4;
+--sai-color-lavanda-050:#F0EBFE;   /* L*93.9 · C10.0 · h301° */
 --sai-color-lavanda-100:#DFDCF7;
 --sai-color-lavanda-300:#A29AE0;
 --sai-color-lavanda-600:#6E5F9B;         /* 6.4:1 sobre papel */
 --sai-color-lavanda-900:#4E4270;
 
 /* terracota · atención, nunca rojo */
---sai-color-terracota-050:#FBEDE9;
+--sai-color-terracota-050:#FAEBE6; /* L*94.1 · C6.0 · h45° */
 --sai-color-terracota-100:#F7E2DB;
 --sai-color-terracota-fondo:#FDF4F1;
 --sai-color-terracota-600:#C0533A;
@@ -51,7 +88,7 @@
    del fuego es tinta, que da 7.2:1.
    El corte 900 existe para cuando el fuego sí tiene que ser una palabra. */
 :root{
---sai-color-fuego-050:#FDF0E2;
+--sai-color-fuego-050:#FEEBD6;     /* L*94.0 · C12.9 · h76° */
 --sai-color-fuego-300:#F8B776;
 --sai-color-fuego-600:#F0871F;
 --sai-color-fuego-900:#8A4A12;
