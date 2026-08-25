@@ -4,54 +4,47 @@ import * as React from "react";
 import { Button } from "@/components/sai";
 
 /**
- * La bienvenida: «Bienvenido» cambiando de tipografía, y debajo la marca.
+ * La bienvenida: el saludo COMPLETO relevando tipografías.
  *
- * ── EL RITMO ES EL EFECTO ─────────────────────────────────────────────────
- * La primera versión cambiaba de familia en CADA LETRA tecleada, a 82 ms. Eso
- * no es un cambio de tipografía: es un parpadeo. Nadie alcanza a leer una
- * fuente que dura menos que un pestañeo, así que el trabajo se perdía y solo
- * quedaba el ruido.
+ * ── EL RELEVO ES DE TODO EL BLOQUE, NO DE UNA PALABRA ─────────────────────
+ * La versión anterior solo cambiaba «Bienvenido»: el resto —la marca y la
+ * línea de abajo— estaba en opacidad 0 hasta el final, así que no había nada
+ * más a lo que mirarle la tipografía. Ahora el bloque entero está a la vista
+ * desde el primer cuadro y cambia junto, que es lo que hace que se lea como
+ * «la pantalla se cambió de ropa» y no como un truco sobre una palabra.
  *
- * El «hello» de Apple aguanta cada saludo cerca de 1.2 s y cruza de uno al
- * siguiente con un desvanecido corto. Aquí es lo mismo con familias en vez de
- * idiomas: 580 ms quieto + 280 ms de cruce ≈ 860 ms por tipografía. Da tiempo
- * de verla, que es de lo que se trataba.
+ * ── LAS CINCO SON BONITAS, Y ESO COSTÓ UNA VUELTA ─────────────────────────
+ * La lista anterior era Georgia, Impact, Courier New y Trebuchet. Son
+ * literalmente las «web-safe fonts» de 2005: las únicas con las que se podía
+ * contar antes de que existieran las fuentes web, y por eso una página que
+ * las usa se ve de esa época. El diagnóstico del dueño fue exacto.
  *
- * ── POR QUÉ NO SE TECLEA ADEMÁS ───────────────────────────────────────────
- * Porque son dos efectos peleados. Uno dice «esto lo está escribiendo una
- * máquina» y el otro «mira esta tipografía»; juntos en la misma palabra se
- * cancelan y queda la sensación de que algo va mal. El saludo de Apple no
- * teclea: aparece y cambia.
+ * El callejón venía de no querer depender de un CDN —una fuente que se baja
+ * se cae en silencio y el efecto desaparece sin que nadie se entere—. Pero
+ * macOS e iOS traen un catálogo precioso instalado de fábrica, y por ahí
+ * entra la mayoría de los alumnos:
  *
- * ── POR QUÉ CADA FAMILIA TRAE SU PROPIO TAMAÑO ────────────────────────────
- * «Bienvenido» en Courier mide bastante más que en Georgia al mismo tamaño en
- * píxeles. Sin corregirlo, la palabra pega un salto de ancho en cada cambio y
- * se lee como un error de carga, no como una decisión. Cada familia lleva su
- * factor para que las cinco ocupen aproximadamente lo mismo.
+ *   Didot               serif de alto contraste, editorial, de revista
+ *   Optima              humanista sin remates, astas flareadas
+ *   American Typewriter egipcia con carácter (la máquina de escribir, bien hecha)
+ *   Avenir Next         geométrica humanista, limpia y cálida
+ *   Suisse Intl         la de la casa
  *
- * ── LAS CINCO SON DE CATEGORÍAS DISTINTAS, Y NO ES CAPRICHO ───────────────
- * La primera lista era Georgia → Courier → Palatino → Trebuchet → la casa.
- * Sobre el papel son cinco tipografías; en pantalla son serif, mono, SERIF,
- * palo seco, PALO SECO. Georgia y Palatino se parecen tanto que ese cambio no
- * se ve, y Trebuchet y Suisse tampoco: de cuatro relevos solo uno era
- * evidente, y el efecto entero se leía como «no cambia nada».
+ * Cada pareja consecutiva sigue saltando de categoría —que es lo que hace que
+ * el cambio se vea— pero ahora las cinco son tipografías que alguien elegiría
+ * a propósito. Los respaldos conservan la categoría cuando no está la de
+ * Apple: Bodoni en vez de Didot, Candara en vez de Optima, Rockwell en vez de
+ * American Typewriter, Century Gothic en vez de Avenir.
  *
- * Ahora cada pareja consecutiva salta de categoría: serif de alto contraste →
- * display pesada → máquina de escribir → geométrica → la de la casa. Encima
- * cambia el peso con la familia, así que el relevo se nota también en la
- * mancha de tinta y no solo en el dibujo de las letras.
- *
- * Las familias son LOCALES a propósito: una fuente traída de un CDN se cae en
- * silencio —la bloquea el CSP en unos sitios y la red en otros— y el efecto
- * desaparecería sin que nadie se entere. Cada una lleva respaldos para que en
- * Windows y en Android el salto de categoría se conserve aunque cambie el
- * dibujo exacto.
+ * ── EL RITMO ──────────────────────────────────────────────────────────────
+ * 900 ms quieto + 300 ms de relevo = 1.2 s por tipografía, el compás del
+ * «hello» de Apple. El relevo ENCABALGA: la que se va y la que llega conviven
+ * esos 300 ms, así que nunca hay un cuadro en blanco.
  *
  * ── POR QUÉ SE VE UNA SOLA VEZ ────────────────────────────────────────────
  * `lienzo.css` ya lo dejó escrito: «una animación que se nota en una pantalla
  * de entrada se vuelve un tic al tercer inicio de sesión». Un alumno entra a
- * esto todos los días hasta el parcial. Se marca en el navegador y no vuelve,
- * ni aunque posponga el cuestionario y regrese mañana.
+ * esto todos los días hasta el parcial.
  */
 
 const CLAVE_VISTA = "sai-bienvenida-vista";
@@ -66,50 +59,38 @@ function marcarVista() {
 }
 
 /**
- * Las cinco voces. `escala` corrige el ancho de cada familia para que la
- * palabra no salte; se midió a ojo sobre «Bienvenido», que es la única
- * palabra que va a pasar por aquí.
+ * `escala` corrige el ancho: «Bienvenido» en American Typewriter mide bastante
+ * más que en Didot al mismo tamaño en píxeles, y sin corregirlo la palabra
+ * pega un salto en cada relevo y se lee como un error de carga.
  */
-const VOCES: { familia: string; escala: number; peso: number }[] = [
-  // Serif de alto contraste: fina, elegante, con remates marcados.
-  { familia: 'Didot, "Bodoni MT", Georgia, serif', escala: 1.06, peso: 400 },
-  // Display condensada y pesadísima. El salto desde la anterior es brutal, y
-  // esa es exactamente la idea: el primer cambio tiene que despejar la duda.
-  { familia: 'Impact, "Arial Black", sans-serif', escala: 1.18, peso: 400 },
-  // Máquina de escribir. Ancho fijo, remates rectos: no se parece a nada.
-  { familia: '"Courier New", ui-monospace, monospace', escala: 0.78, peso: 400 },
-  // Geométrica: círculos perfectos, sin remates. Otra familia entera.
-  { familia: 'Futura, "Century Gothic", "Trebuchet MS", sans-serif', escala: 0.94, peso: 500 },
-  // La de la casa. Siempre al final: la palabra aterriza donde vive la app.
-  { familia: "var(--sai-tipo-familia)", escala: 1, peso: 400 },
+const VOCES: { familia: string; escala: number; peso: number; interletra: string }[] = [
+  { familia: 'Didot, "Bodoni MT", "Playfair Display", Georgia, serif',
+    escala: 1.04, peso: 400, interletra: "-.02em" },
+  { familia: 'Optima, Candara, "Gill Sans", "Gill Sans MT", sans-serif',
+    escala: 1.0, peso: 400, interletra: "-.01em" },
+  { familia: '"American Typewriter", Rockwell, "Courier New", serif',
+    escala: 0.9, peso: 400, interletra: "-.03em" },
+  { familia: '"Avenir Next", Avenir, Futura, "Century Gothic", sans-serif',
+    escala: 0.97, peso: 500, interletra: "-.025em" },
+  { familia: "var(--sai-tipo-familia)",
+    escala: 1.0, peso: 400, interletra: "-.03em" },
 ];
 
-/**
- * El compás. Quieto + cruce ≈ 1.02 s por tipografía, cerca del 1.2 s con que
- * Apple aguanta cada saludo.
- *
- * El cruce ENCABALGA: la que se va y la que llega conviven esos 320 ms. La
- * primera versión desvanecía a cero y luego entraba, así que la palabra se
- * quedaba en blanco un tercio del tiempo — cuatro parpadeos en cuatro
- * segundos. Encabalgado nunca hay pantalla vacía, que es lo que hace que se
- * lea como un relevo y no como un fallo.
- */
 const QUIETO = 900;
 const CRUCE = 300;
 
 export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
   const [voz, setVoz] = React.useState(0);
-  /** La que se está yendo, mientras dura el cruce. `null` el resto del tiempo. */
+  /** La que se está yendo, mientras dura el relevo. `null` el resto del tiempo. */
   const [saliente, setSaliente] = React.useState<number | null>(null);
-  /** Ya aterrizó en la tipografía de la casa: aparece lo de abajo. */
   const [listo, setListo] = React.useState(false);
 
   React.useEffect(() => {
     marcarVista();
 
-    // Quien pidió menos movimiento recibe la palabra ya puesta, en la
-    // tipografía de la casa. El efecto se salta entero, no se acelera: una
-    // versión rápida de algo que marea sigue mareando.
+    // Quien pidió menos movimiento recibe el saludo ya puesto, en la de la
+    // casa. Se salta entero, no se acelera: una versión rápida de algo que
+    // marea sigue mareando.
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setVoz(VOCES.length - 1);
       setListo(true);
@@ -133,11 +114,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
     return () => relojes.forEach(clearTimeout);
   }, []);
 
-  /**
-   * Saltárselo. Quien ya lo vio —o quien simplemente tiene prisa— no debería
-   * tener que esperar cuatro segundos para poder tocar algo. Un efecto de
-   * entrada del que no se puede salir es una puerta que se traba.
-   */
+  /** Quien tiene prisa no debería esperar cinco segundos para tocar algo. */
   function saltar() {
     if (listo) return;
     setVoz(VOCES.length - 1);
@@ -145,16 +122,30 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
     setListo(true);
   }
 
-  const cuerpo = (i: number) => ({
-    fontFamily: VOCES[i].familia,
-    // Cada familia trae su factor: «Bienvenido» en Courier mide bastante más
-    // que en Didot al mismo tamaño en píxeles, y sin corregirlo la palabra
-    // pega un salto de ancho en cada cambio y se lee como un error de carga.
-    fontSize: `calc(var(--sai-saludo-cuerpo) * ${VOCES[i].escala})`,
-    // El peso cambia con la familia: hace que el relevo se note en la mancha
-    // y no solo en el dibujo de las letras.
-    fontWeight: VOCES[i].peso,
-  });
+  /** Una copia completa del bloque, en una de las cinco voces. */
+  const bloque = (i: number, clase: string) => (
+    <div
+      key={`${clase}-${i}`}
+      className={`sai-saludo-capa ${clase}`}
+      aria-hidden
+      style={{
+        fontFamily: VOCES[i].familia,
+        fontWeight: VOCES[i].peso,
+        letterSpacing: VOCES[i].interletra,
+      }}
+    >
+      <span
+        className="sai-saludo-palabra"
+        style={{ fontSize: `calc(var(--sai-saludo-cuerpo) * ${VOCES[i].escala})` }}
+      >
+        Bienvenido
+      </span>
+      <span className="sai-saludo-marca">a s.ai lab</span>
+      <span className="sai-saludo-pie">
+        Antes de empezar, unas preguntas para dejarlo a tu manera.
+      </span>
+    </div>
+  );
 
   return (
     <main
@@ -170,52 +161,24 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
         textAlign: "center",
       }}
     >
-      {/* El texto del DOM NO cambia: solo cambia `font-family`. Así un lector
-          de pantalla lo anuncia una vez y no cinco veces seguidas, que es lo
-          que pasaba con la versión que tecleaba letra por letra. */}
-      {/* El nombre accesible sale del `aria-label` y los tramos van ocultos:
-          si no, un lector de pantalla leería «Bienvenido» dos veces durante
-          cada cruce, que son ocho veces en cuatro segundos. */}
-      <h1
-        className="sai-saludo"
-        aria-label="Bienvenido"
-        style={{
-          margin: 0,
-          fontWeight: 400,
-          letterSpacing: "-.03em",
-          lineHeight: 1.1,
-          color: "var(--sai-color-tinta)",
-        }}
-      >
-        {saliente !== null && (
-          <span key={`sale-${saliente}`} className="sai-saludo-voz sale" aria-hidden style={cuerpo(saliente)}>
-            Bienvenido
-          </span>
-        )}
-        <span key={`entra-${voz}`} className="sai-saludo-voz entra" aria-hidden style={cuerpo(voz)}>
-          Bienvenido
-        </span>
-      </h1>
-
-      <p
-        className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"}
-        style={{ margin: "14px 0 0", fontSize: "clamp(17px, 3.2vw, 24px)", letterSpacing: "-.02em", color: "var(--sai-color-tinta)" }}
-      >
-        a <b style={{ fontWeight: 500 }}>s.ai lab</b>
-      </p>
-
-      <p
-        className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"}
-        style={{ margin: "18px 0 0", fontSize: 15, color: "var(--sai-color-apagado)", maxWidth: "44ch" }}
-      >
+      {/* El contenido accesible se escribe una sola vez y las capas animadas
+          van ocultas: si no, un lector de pantalla leería el saludo entero dos
+          veces en cada relevo, ocho veces en cinco segundos. */}
+      <h1 className="sai-solo-lector">Bienvenido a s.ai lab</h1>
+      <p className="sai-solo-lector">
         Antes de empezar, unas preguntas para dejarlo a tu manera.
       </p>
 
-      <div className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"} style={{ marginTop: 32 }}>
-        <Button
-          variant="primaria"
-          onClick={(e) => { e.stopPropagation(); onSeguir(); }}
-        >
+      <div className="sai-saludo-pila">
+        {saliente !== null && bloque(saliente, "sale")}
+        {bloque(voz, "entra")}
+      </div>
+
+      <div
+        className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"}
+        style={{ marginTop: 36 }}
+      >
+        <Button variant="primaria" onClick={(e) => { e.stopPropagation(); onSeguir(); }}>
           Empezar
         </Button>
       </div>
@@ -223,26 +186,39 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
       <style>{`
         .sai-bienvenida { --sai-saludo-cuerpo: clamp(40px, 9vw, 84px); }
 
-        /* Alto fijo en em: las cinco familias tienen alturas distintas y sin
-           esto la palabra —y todo lo de abajo— brincaría en cada cambio. */
-        .sai-saludo {
+        /* Las dos capas comparten celda, así que se cruzan encima del mismo
+           sitio en vez de empujarse. Alto fijo porque las cinco familias miden
+           distinto y si no, el botón de abajo brincaría en cada relevo. */
+        .sai-saludo-pila {
           display: grid;
           place-items: center;
-          min-height: calc(var(--sai-saludo-cuerpo) * 1.24);
+          min-height: calc(var(--sai-saludo-cuerpo) * 2.4);
         }
-        /* Las dos capas comparten celda, así que se cruzan encima de la misma
-           línea en vez de empujarse. */
-        .sai-saludo-voz {
+        .sai-saludo-capa {
           grid-area: 1 / 1;
-          display: inline-block;
-          white-space: nowrap;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+          color: var(--sai-color-tinta);
         }
-        .sai-saludo-voz.entra {
-          animation: sai-voz-entra ${CRUCE}ms var(--sai-curva) both;
+        .sai-saludo-palabra { line-height: 1.1; white-space: nowrap; }
+        .sai-saludo-marca { font-size: clamp(17px, 3.2vw, 24px); }
+        /* El ancho va en px y no en unidades de carácter: un ch mide distinto
+           en cada familia, así que la misma frase caía en una línea con
+           American Typewriter y en dos con Didot, y el bloque brincaba de
+           alto en mitad del relevo.
+           (Ojo: nada de acentos graves aquí dentro — esta hoja vive en un
+           literal de plantilla y un acento grave la cierra a media regla.) */
+        .sai-saludo-pie {
+          font-size: 15px;
+          line-height: 1.55;
+          max-width: 30rem;
+          color: var(--sai-color-apagado);
         }
-        .sai-saludo-voz.sale {
-          animation: sai-voz-sale ${CRUCE}ms var(--sai-curva) both;
-        }
+
+        .sai-saludo-capa.entra { animation: sai-voz-entra ${CRUCE}ms var(--sai-curva) both; }
+        .sai-saludo-capa.sale  { animation: sai-voz-sale  ${CRUCE}ms var(--sai-curva) both; }
         @keyframes sai-voz-entra {
           from { opacity: 0; transform: translateY(10px) }
           to   { opacity: 1; transform: none }
@@ -252,14 +228,22 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
           to   { opacity: 0; transform: translateY(-10px) }
         }
 
-        .sai-bienvenida-entra {
-          opacity: 0;
-          transition: opacity .5s var(--sai-curva);
-        }
+        .sai-bienvenida-entra { opacity: 0; transition: opacity .5s var(--sai-curva); }
         .sai-bienvenida-entra.visible { opacity: 1; }
 
+        /* Para lector de pantalla: fuera de la vista pero dentro del árbol.
+           Con display:none saldría también del lector, que es lo contrario. */
+        .sai-solo-lector {
+          position: absolute;
+          width: 1px; height: 1px;
+          margin: -1px; padding: 0; border: 0;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .sai-saludo-voz { animation: none; }
+          .sai-saludo-capa { animation: none; }
           .sai-bienvenida-entra { transition: none; }
         }
       `}</style>
