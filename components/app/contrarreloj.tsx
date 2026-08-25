@@ -63,12 +63,12 @@ const CSS = `
   @keyframes sai-cr-tiembla { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
 
   .sai-cr-reactivo { animation: sai-cr-entra .26s cubic-bezier(.22,1,.36,1) both }
-  .sai-cr-racha[data-sube="si"] { animation: sai-cr-golpe .32s cubic-bezier(.22,1,.36,1) }
-  .sai-cr-tarjeta[data-fallo="si"] { animation: sai-cr-tiembla .3s ease }
+  .sai-cr-racha[data-sube=si] { animation: sai-cr-golpe .32s cubic-bezier(.22,1,.36,1) }
+  .sai-cr-tarjeta[data-fallo=si] { animation: sai-cr-tiembla .3s ease }
 
 
   @media (prefers-reduced-motion: reduce) {
-    .sai-cr-reactivo, .sai-cr-racha[data-sube="si"], .sai-cr-tarjeta[data-fallo="si"] { animation: none !important }
+    .sai-cr-reactivo, .sai-cr-racha[data-sube=si], .sai-cr-tarjeta[data-fallo=si] { animation: none !important }
   }
 `;
 
@@ -193,7 +193,7 @@ export function Contrarreloj({
   if (fase === "listo") {
     return (
       <>
-        <style>{CSS}</style>
+        <style dangerouslySetInnerHTML={{ __html: CSS }} />
         <Card level={0} padding={28} style={{ maxWidth: 620 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>contrarreloj</div>
           <h2 style={{ margin: "0 0 10px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", color: "var(--sai-color-tinta)" }}>
@@ -232,7 +232,7 @@ export function Contrarreloj({
     const pct = contestadas ? Math.round((aciertos / contestadas) * 100) : 0;
     return (
       <>
-        <style>{CSS}</style>
+        <style dangerouslySetInnerHTML={{ __html: CSS }} />
         <Card level={0} padding={28} style={{ maxWidth: 780 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>se acabó el tiempo</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 32, marginBottom: 20 }}>
@@ -299,7 +299,7 @@ export function Contrarreloj({
 
   return (
     <>
-      <style>{CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       {/* El reloj y la racha, siempre a la vista: son el juego. */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, maxWidth: 620 }}>

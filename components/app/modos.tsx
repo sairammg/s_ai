@@ -75,7 +75,7 @@ const FICHAS: Ficha[] = [
 export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => void }) {
   return (
     <>
-      <style>{CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <header style={{ marginBottom: 24 }}>
         <div className="sai-eyebrow">practicar</div>
         <h1
@@ -185,7 +185,7 @@ const CSS = `
   /* Nocturno: \`tinta\` ya es clara, así que el mismo color-mix da una línea de
      luz en vez de una de sombra. Baja a 20 y 36 porque sobre fondo oscuro el
      mismo porcentaje pesa más: a 24 la línea se veía como un borde metálico. */
-  [data-modo="nocturno"] .sai-modos {
+  [data-modo=nocturno] .sai-modos {
     --sai-modo-filo: color-mix(in srgb, var(--sai-color-tinta) 20%, transparent);
     --sai-modo-filo-alto: color-mix(in srgb, var(--sai-color-tinta) 36%, transparent);
   }

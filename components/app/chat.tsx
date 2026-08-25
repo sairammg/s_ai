@@ -253,7 +253,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
        `vh` anidado lo duplicaba y dejaba ~114 px de desplazamiento vacío
        aunque el chat estuviera en blanco. */
     <div style={{ position: "relative" }}>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes sai-palabra { from { opacity: 0; transform: translateY(2px) } to { opacity: 1; transform: none } }
         @keyframes sai-burbuja { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
         @keyframes sai-latido { 0%,100% { opacity:.25 } 50% { opacity:.7 } }
@@ -270,7 +270,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           .sai-chat-burbuja { animation: none !important; transition: none !important }
           .sai-chat-punto { animation: none !important; opacity: .45 }
         }
-      `}</style>
+      ` }} />
 
       {vacio && (
         <div style={{ padding: "48px 0 0", textAlign: "center" }}>

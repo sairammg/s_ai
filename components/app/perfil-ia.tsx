@@ -588,23 +588,39 @@ export function ConfigurarAsistente({
                   </p>
                 )}
 
-                {guardando ? (
-                  acciones(
-                    <Anillo />,
-                    <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
-                      Guardando tu configuración…
-                    </span>
-                  )
-                ) : (
-                  acciones(
-                    <BotonVivo
-                      tamano="medio"
-                      tono="tinta"
-                      texto={editando ? "Guardar cambios" : "Listo"}
-                      onClick={() => void guardar()}
-                    />,
-                    <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(5)}>Atrás</Button>
-                  )
+                {/*
+                  Guardando, el botón NO se va: se queda encendido con un aro
+                  girando donde iba la flecha. Antes se cambiaba por un anillo
+                  y un texto sueltos, así que la fila cambiaba de alto, lo de
+                  abajo brincaba y el dedo se quedaba apuntando a donde ya no
+                  había botón. Lo que cambia es el estado de la acción, no su
+                  existencia — y el «Atrás» se apaga con ella, porque volver a
+                  media escritura dejaría el perfil sin terminar.
+                */}
+                {acciones(
+                  <BotonVivo
+                    tamano="medio"
+                    tono="tinta"
+                    cargando={guardando}
+                    /* La etiqueta NO cambia al guardar. Las dos capas
+                       comparten celda de rejilla, así que el botón mide lo
+                       que mide su texto: cambiarlo a «Guardando…» le quitaba
+                       cuarenta píxeles de ancho justo en el momento del
+                       clic. Quien pulsa ya sabe qué pidió; lo que falta
+                       decirle es que está pasando, y eso lo dice el aro.
+                       Para el lector de pantalla lo dice `aria-busy`. */
+                    texto={editando ? "Guardar cambios" : "Listo"}
+                    onClick={() => void guardar()}
+                  />,
+                  <Button
+                    variant="texto"
+                    size="chico"
+                    className="sai-boton-quieto"
+                    disabled={guardando}
+                    onClick={() => setPaso(5)}
+                  >
+                    Atrás
+                  </Button>
                 )}
               </>
             )}
@@ -618,7 +634,7 @@ export function ConfigurarAsistente({
         )}
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes sai-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 
         /* La pista apagada: existe siempre, se enciende al seleccionar. */
@@ -626,8 +642,8 @@ export function ConfigurarAsistente({
           opacity: 0;
           transition: opacity var(--sai-tiempo-hover) var(--sai-curva);
         }
-        .sai-perfil-opcion[aria-checked="true"] .sai-perfil-pista,
-        .sai-perfil-opcion[aria-pressed="true"] .sai-perfil-pista { opacity: 1; }
+        .sai-perfil-opcion[aria-checked=true] .sai-perfil-pista,
+        .sai-perfil-opcion[aria-pressed=true] .sai-perfil-pista { opacity: 1; }
 
         /**
          * El efecto de cursor: un ENSAYO de lo que va a pasar.
@@ -650,10 +666,10 @@ export function ConfigurarAsistente({
           .sai-perfil-opcion:hover .sai-perfil-marca { border-color: var(--sai-color-apagado); }
           .sai-perfil-opcion:hover .sai-perfil-pista { opacity: .45; }
           /* Ya seleccionada, el hover no la atenúa: se queda entera. */
-          .sai-perfil-opcion[aria-checked="true"]:hover .sai-perfil-pista,
-          .sai-perfil-opcion[aria-pressed="true"]:hover .sai-perfil-pista { opacity: 1; }
-          .sai-perfil-opcion[aria-checked="true"]:hover .sai-perfil-marca,
-          .sai-perfil-opcion[aria-pressed="true"]:hover .sai-perfil-marca {
+          .sai-perfil-opcion[aria-checked=true]:hover .sai-perfil-pista,
+          .sai-perfil-opcion[aria-pressed=true]:hover .sai-perfil-pista { opacity: 1; }
+          .sai-perfil-opcion[aria-checked=true]:hover .sai-perfil-marca,
+          .sai-perfil-opcion[aria-pressed=true]:hover .sai-perfil-marca {
             border-color: var(--sai-color-azul-600);
           }
         }
@@ -661,7 +677,6 @@ export function ConfigurarAsistente({
         /* El toque responde en táctil, que es donde no hay cursor que dé señal. */
         .sai-perfil-opcion:active { transform: scale(.995) }
 
-        @keyframes sai-anillo-gira { to { transform: rotate(360deg) } }
 
         /* Es la primera pantalla que ve un alumno nuevo: cada paso entra
            animado, la barra de avance crece y cada opción transiciona. Sin
@@ -672,32 +687,9 @@ export function ConfigurarAsistente({
           .sai-perfil-tramo, .sai-perfil-opcion, .sai-perfil-marca,
           .sai-perfil-pista { transition: none !important }
           .sai-perfil-opcion:active { transform: none }
-          .sai-anillo-arco { animation: none !important }
         }
-      `}</style>
+      ` }} />
     </main>
   );
 }
 
-/**
- * El anillo de guardado.
- *
- * Es INDETERMINADO a propósito: no lleva porcentaje. Detrás hay una sola
- * llamada HTTP y un `fetch` no informa su avance, así que un número subiendo
- * ahí sería inventado — y este producto se vende justamente sobre no inventar
- * números. Gira mientras la petición está en vuelo y se va cuando vuelve.
- */
-function Anillo() {
-  return (
-    <span style={{ display: "grid", placeItems: "center", width: 28, height: 28 }} aria-hidden>
-      <svg width="28" height="28" viewBox="0 0 28 28">
-        <circle cx="14" cy="14" r="11" fill="none"
-                stroke="var(--sai-color-relleno)" strokeWidth="3" />
-        <circle className="sai-anillo-arco" cx="14" cy="14" r="11" fill="none"
-                stroke="var(--sai-acento-nucleo)" strokeWidth="3" strokeLinecap="round"
-                strokeDasharray="18 52"
-                style={{ transformOrigin: "50% 50%", animation: "sai-anillo-gira 1s linear infinite" }} />
-      </svg>
-    </span>
-  );
-}

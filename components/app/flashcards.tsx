@@ -58,8 +58,8 @@ const CSS_MOVIMIENTO = `
   @keyframes sai-fc-revela         { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
   @keyframes sai-fc-fila           { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 
-  .sai-fc-entrada[data-direccion="adelante"] { animation: sai-fc-entra-adelante .28s cubic-bezier(.22,1,.36,1) both }
-  .sai-fc-entrada[data-direccion="atras"]    { animation: sai-fc-entra-atras .28s cubic-bezier(.22,1,.36,1) both }
+  .sai-fc-entrada[data-direccion=adelante] { animation: sai-fc-entra-adelante .28s cubic-bezier(.22,1,.36,1) both }
+  .sai-fc-entrada[data-direccion=atras]    { animation: sai-fc-entra-atras .28s cubic-bezier(.22,1,.36,1) both }
 
   .sai-fc-giro {
     display: grid;
@@ -67,7 +67,7 @@ const CSS_MOVIMIENTO = `
     transform: perspective(1400px) rotateY(0deg);
     transition: transform .34s cubic-bezier(.22,1,.36,1);
   }
-  .sai-fc-giro[data-volteada="si"] { transform: perspective(1400px) rotateY(180deg) }
+  .sai-fc-giro[data-volteada=si] { transform: perspective(1400px) rotateY(180deg) }
 
   /* Las dos caras en la misma celda mantienen el alto estable al voltear,
      pero eso hace que la fila mida siempre lo que la cara MÁS alta: una
@@ -87,10 +87,10 @@ const CSS_MOVIMIENTO = `
   .sai-fc-cara-reverso { transform: rotateY(180deg) }
 
   /* La explicación asienta un instante después de que la cara ya dio la vuelta. */
-  .sai-fc-giro[data-volteada="si"] .sai-fc-revela { animation: sai-fc-revela .22s cubic-bezier(.22,1,.36,1) .17s both }
+  .sai-fc-giro[data-volteada=si] .sai-fc-revela { animation: sai-fc-revela .22s cubic-bezier(.22,1,.36,1) .17s both }
 
   /* La barra de avance ya no salta de tramo: recorre. */
-  .sai-fc-progreso [role="progressbar"] > div { transition: width .3s cubic-bezier(.22,1,.36,1) }
+  .sai-fc-progreso [role=progressbar] > div { transition: width .3s cubic-bezier(.22,1,.36,1) }
 
   /* Filas del índice: entran escalonadas y responden al dedo con un filo. */
   .sai-fc-fila-mazo {
@@ -106,12 +106,12 @@ const CSS_MOVIMIENTO = `
   .sai-fc-fila-mazo:focus-visible { outline: 2px solid var(--sai-color-azul-600); outline-offset: 2px }
 
   @media (prefers-reduced-motion: reduce) {
-    .sai-fc-entrada[data-direccion="adelante"],
-    .sai-fc-entrada[data-direccion="atras"],
-    .sai-fc-giro[data-volteada="si"] .sai-fc-revela,
+    .sai-fc-entrada[data-direccion=adelante],
+    .sai-fc-entrada[data-direccion=atras],
+    .sai-fc-giro[data-volteada=si] .sai-fc-revela,
     .sai-fc-fila-mazo { animation: none !important }
     .sai-fc-giro,
-    .sai-fc-progreso [role="progressbar"] > div,
+    .sai-fc-progreso [role=progressbar] > div,
     .sai-fc-fila-mazo { transition: none !important }
     .sai-fc-fila-mazo:active { transform: none !important }
   }
@@ -209,7 +209,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
     return (
       <>
-        <style>{CSS_MOVIMIENTO}</style>
+        <style dangerouslySetInnerHTML={{ __html: CSS_MOVIMIENTO }} />
 
         <header style={{ marginBottom: 20 }}>
           <div className="sai-eyebrow">active recall</div>
@@ -314,7 +314,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
   return (
     <>
-      <style>{CSS_MOVIMIENTO}</style>
+      <style dangerouslySetInnerHTML={{ __html: CSS_MOVIMIENTO }} />
 
       <header style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>

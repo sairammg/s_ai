@@ -158,7 +158,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
         <BotonVivo texto="Empezar" tono="tinta" onClick={onSeguir} />
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .sai-saludo-titular {
           margin: 0;
           font-size: clamp(30px, 6.4vw, 62px);
@@ -243,7 +243,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
           .sai-saludo-cursor { animation: none; opacity: 1; }
           .sai-bienvenida-entra { transition: none; }
         }
-      `}</style>
+      ` }} />
     </main>
   );
 }

@@ -139,7 +139,7 @@ export function Calendario({ actividad }: { actividad: Actividad }) {
     // ocupa la pantalla entera, y una rejilla de siete columnas estiradas a
     // 700 px son celdas del tamaño de un botón para un dato que se consulta.
     <div style={{ maxWidth: "var(--sai-espacio-lateral)" }}>
-      <style>{HOJA}</style>
+      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
       {/* El mes es el rótulo de este tramo: por eso el tramo no lleva otro
           encima. Un calendario que ya escribe «Agosto de 2026» no necesita que

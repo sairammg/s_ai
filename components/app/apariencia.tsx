@@ -143,7 +143,7 @@ export function MuestraAcento({
 /** Los estilos del grupo. Se pinta una vez por pantalla que lo use. */
 export function EstilosAcento() {
   return (
-    <style>{`
+    <style dangerouslySetInnerHTML={{ __html: `
       @media (hover: hover) and (pointer: fine) {
         .sai-muestra-acento:hover { border-color: var(--sai-color-borde) }
       }
@@ -153,6 +153,6 @@ export function EstilosAcento() {
         .sai-muestra-acento { transition: none !important }
         .sai-muestra-acento:active { transform: none }
       }
-    `}</style>
+    ` }} />
   );
 }

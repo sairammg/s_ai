@@ -106,8 +106,18 @@ avisar y el siguiente que lo lea confiará en él.
 
 `app/estilos/ajustes.css` sobrescribe los radios. El sistema dice «campo =
 recuadro de 28, botón = píldora»; Sairam pidió la convención de Instagram, con
-esquinas suaves de 12 en los dos. **No lo regreses a píldora**: es una decisión
+esquinas suaves en los dos. **No lo regreses a píldora**: es una decisión
 tomada, no un descuido.
+
+Los valores vigentes, que ya no son los 12 originales — la escala subió un
+escalón entero al pasar al lienzo cálido:
+
+    card / campo  28  ·  tile 24  ·  campo-lista 20
+    fila          16  ·  píldora 12  ·  xs 10
+
+Se lee de fuera hacia adentro: 28 la card, 16 lo anidado, 12 lo que se toca.
+Lo que se pulsa es siempre lo menos redondo, así la jerarquía se lee sin
+leerla.
 
 Se hace sobrescribiendo tokens, nunca editando `components/sai/`. Ese archivo
 también parcha el `#F2F5FB` que `Sidebar.jsx` trae escrito a mano y que en

@@ -480,7 +480,14 @@ export function Panel({
     // borde a borde. Con relleno en la tarjeta, cada tramo teñido dejaría
     // 20 px de papel a los lados y no se leería como un tramo.
     <div style={{ marginBottom: 12 }}>
-      <style>{HOJA}</style>
+      {/* `dangerouslySetInnerHTML` y no la constante como hijo de texto: React
+          escapa los hijos de texto en el SERVIDOR y no en el cliente, así que
+          un `>` o una comilla en un selector producen dos hojas distintas —
+          React tira el HTML del servidor y repinta la raíz entera. Esta hoja
+          tiene dos combinadores de hijo y seis comillas.
+          No hay riesgo: es una constante de este archivo, no entra nada de un
+          alumno ni de la red. */}
+      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
       <Card level={0} padding={0}>
         {/* ═══ 1 · MANDA ═══════════════════════════════════════════════════ */}

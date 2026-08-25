@@ -41,9 +41,9 @@ const ALTOS = { grande: 52, medio: 44, chico: 38 } as const;
  * no tiene porque su etiqueta no se desliza.
  */
 const AIRES = {
-  grande: { lados: 30, minimo: 128, fuente: 15.5 },
-  medio: { lados: 22, minimo: 116, fuente: 14 },
-  chico: { lados: 22, minimo: 104, fuente: 14 },
+  grande: { lados: 30, minimo: 128, fuente: 15.5, desliz: 28 },
+  medio: { lados: 22, minimo: 116, fuente: 14, desliz: 24 },
+  chico: { lados: 22, minimo: 104, fuente: 14, desliz: 20 },
 } as const;
 
 type Tamano = keyof typeof ALTOS;
@@ -53,6 +53,18 @@ export type BotonVivoProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   texto?: string;
   /** grande 52 · medio 44 · chico 38, como en el sistema. */
   tamano?: Tamano;
+  /**
+   * Ocupado: el botón se queda encendido, con un aro girando en lugar de la
+   * flecha, y deja de aceptar toques.
+   *
+   * Existe para que la fila de acciones NO se desarme mientras se guarda.
+   * Antes el botón desaparecía y en su lugar entraban un aro y un texto
+   * sueltos: la fila cambiaba de alto, el contenido de abajo brincaba y el
+   * dedo se quedaba apuntando a donde ya no había nada. Un botón que se está
+   * ejecutando sigue siendo el mismo botón; lo que cambia es su estado, no su
+   * existencia.
+   */
+  cargando?: boolean;
   /**
    * De qué se tiñe al activarse.
    *
@@ -74,6 +86,33 @@ export type BotonVivoProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
  * `:active` no se pueden escribir en el atributo `style` — es la misma salida
  * que ya toman `chat.tsx` y `perfil-ia.tsx`.
  *
+ * ── POR QUÉ SE MONTA CON __html Y NO COMO TEXTO ───────────────────────────
+ * Escrita como hijo de texto —la etiqueta con la constante adentro— React la
+ * escapa al renderizar en el servidor: el ampersand se vuelve su entidad, y lo
+ * mismo el menor que, el mayor que, la comilla doble
+ * y el apóstrofo. En el cliente no las escapa. Resultado: el servidor y el
+ * cliente producen hojas DISTINTAS, React descarta el HTML del servidor y
+ * vuelve a pintar la raíz entera en el navegador.
+ *
+ * Compila. Se ve bien. Y es de las que se quedan años: solo aparece como un
+ * aviso en la consola. Se encontró midiendo, no leyendo — el navegador
+ * enseñaba un `&quot;` de un lado y un `"` del otro.
+ *
+ * Un selector de atributo (`[aria-expanded="true"]`), un combinador de hijo
+ * (`> span`), un `&` en un comentario o un apóstrofo en español bastan para
+ * dispararlo, o sea que la mitad del CSS normal lo dispara.
+ *
+ * `dangerouslySetInnerHTML` lo corta de raíz: pasa la cadena tal cual, sin
+ * escapar, y las dos hojas quedan idénticas. El nombre asusta pero aquí no
+ * hay riesgo: HOJA es una constante escrita a mano en este archivo, no algo
+ * que venga de un alumno ni de la red. Peligroso es interpolar entrada ajena,
+ * y aquí no se interpola nada.
+ *
+ * Lo único que sigue prohibido dentro de la plantilla es el acento grave sin
+ * escapar, porque ese es un problema de JavaScript, no de React: cierra la
+ * cadena a media hoja. Por eso los comentarios de este archivo usan comillas
+ * angulares. El guardián del scratchpad lo revisa antes de cada tsc.
+ *
  * `--vivo` es el interruptor: vale 0 en reposo y 1 encendido, y todo lo demás
  * se calcula a partir de él. Así las tres capas se describen una sola vez y
  * los estados que las encienden se listan aparte; si el efecto se ajusta, se
@@ -84,7 +123,14 @@ const HOJA = `
   --vivo: 0;
   /* Lo que recorre la etiqueta. En el original eran 48px sobre un botón de
      128 fijos; aquí el botón se ajusta al texto, así que el recorrido es un
-     valor propio y no una fracción del ancho. */
+     valor propio y no una fracción del ancho.
+
+     Los 28 son el valor por omisión, para el grande. Cada tamaño lo
+     sobrescribe desde el JSX: 28 · 24 · 20. Antes los tres deslizaban 28, y
+     sobre un botón «chico» de 38 de alto con 104 de ancho mínimo eso es
+     proporcionalmente el doble de viaje que sobre uno grande — el mismo
+     efecto se sentía brusco en el chico y suave en el grande. El recorrido
+     tiene que escalar con el botón o no es el mismo gesto. */
   --vivo-desliz: 28px;
   /* Dónde descansa el punto: dentro del aire de la izquierda, nunca encima de
      la etiqueta. En el original caía al 20%/40% y se le montaba al texto. */
@@ -187,8 +233,15 @@ const HOJA = `
  * de medio — sin ella, en táctil el estado se queda pegado después de tocar,
  * porque el navegador finge un hover que nadie retira hasta el siguiente toque.
  */
+/* Los selectores de atributo van SIN comillas. Dentro de una hoja en
+   plantilla, React serializa las comillas dobles como &quot; en el servidor y
+   las deja crudas en el cliente: dos hojas distintas, hidratación rota, la
+   raíz entera repintada en el navegador. Compila y se ve bien, y por eso es
+   de las que se quedan. «si» es un identificador CSS válido y no las
+   necesita. */
 .sai-vivo:focus-visible:not(:disabled),
-.sai-vivo:active:not(:disabled) { --vivo: 1; }
+.sai-vivo:active:not(:disabled),
+.sai-vivo[data-encendido=si]:not(:disabled) { --vivo: 1; }
 
 @media (hover: hover) and (pointer: fine) {
   .sai-vivo:hover:not(:disabled) { --vivo: 1; }
@@ -208,6 +261,26 @@ const HOJA = `
   color: var(--sai-color-apagado-claro);
 }
 .sai-vivo:disabled .sai-vivo-fondo { display: none; }
+
+/**
+ * Ocupado ≠ apagado.
+ *
+ * Mientras guarda, el botón SÍ lleva el atributo «disabled» —es la única forma
+ * de que no acepte un segundo clic ni con el teclado—, pero no debe verse
+ * apagado: un
+ * botón gris dice «no se puede», y aquí lo que pasa es «se está haciendo».
+ * Son dos cosas distintas y el gris las confunde.
+ *
+ * Así que el ocupado se dibuja encendido, con el relleno puesto, y estas
+ * reglas le ganan a la piel de apagado por venir después con la misma
+ * especificidad más un atributo.
+ */
+.sai-vivo[data-ocupado=si] { --vivo: 1; cursor: progress; }
+.sai-vivo[data-ocupado=si]:disabled {
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+}
+.sai-vivo[data-ocupado=si]:disabled .sai-vivo-fondo { display: block; }
 
 /**
  * Variante «tinta».
@@ -261,7 +334,31 @@ const HOJA = `
 }
 .sai-vivo-tinta .sai-vivo-entra {
   color: var(--sai-color-papel);
-  font-weight: 700;
+  /*
+   * EL PESO NO CAMBIA.
+   *
+   * Aquí había un 700 mientras la etiqueta en reposo iba en 500. Las dos capas
+   * se cruzan en la misma celda durante 220 ms, así que a media transición se
+   * veían las dos: la palabra ENGORDABA al pasar el cursor y adelgazaba al
+   * salir. En un botón cuyo chiste es que el gesto se lea como uno solo, un
+   * cambio de grosor a la mitad es justo lo que lo parte en dos.
+   *
+   * El 700 estaba puesto por la irradiación —el texto claro sobre fondo oscuro
+   * se ve más delgado que el mismo texto en negativo—, que es un efecto real
+   * pero se corrige sin tocar la métrica: el suavizado en escala de grises
+   * adelgaza el trazo un pelo y devuelve el peso aparente sin mover ni un
+   * píxel de ancho. Cambia cómo se pinta, no cuánto mide.
+   */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* El aro de ocupado. Va aquí y no en línea porque una animación con
+   fotogramas no cabe en el atributo «style». */
+@keyframes sai-vivo-gira { to { transform: rotate(360deg) } }
+.sai-vivo-aro {
+  transform-origin: 50% 50%;
+  animation: sai-vivo-gira .9s linear infinite;
 }
 
 /**
@@ -278,8 +375,33 @@ const HOJA = `
   .sai-vivo .sai-vivo-capa,
   .sai-vivo .sai-vivo-fondo { transition: none; }
   .sai-vivo:active:not(:disabled) { transform: none; }
+  /* El aro deja de girar y se queda como un anillo partido: el estado sigue
+     siendo legible sin que nada se mueva. */
+  .sai-vivo-aro { animation: none; }
 }
 `;
+
+/**
+ * El aro de «guardando», del tamaño de la flecha y en su mismo sitio.
+ *
+ * Hereda `currentColor`, así que se pinta con el color de la etiqueta que
+ * entra —papel sobre tinta, tinta sobre fuego— y no hay que decidirle un color
+ * aparte que luego se olvide de invertirse en nocturno.
+ *
+ * El arco corto sobre la pista completa es lo que hace que se vea girar: un
+ * círculo entero girando no se distingue de un círculo quieto.
+ */
+function Aro() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+         style={{ flex: "0 0 auto" }} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.6" opacity=".3" />
+      <circle className="sai-vivo-aro" cx="12" cy="12" r="9"
+              stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"
+              strokeDasharray="15 42" />
+    </svg>
+  );
+}
 
 /** La flecha, dibujada a mano: aquí no hay `lucide-react` ni hace falta. */
 function Flecha() {
@@ -305,14 +427,51 @@ export function BotonVivo({
   texto,
   tamano = "grande",
   tono = "fuego",
+  cargando = false,
   type = "button",
   className,
   style,
+  disabled,
+  onPointerDown,
   children,
   ...resto
 }: BotonVivoProps) {
   const etiqueta = texto ?? children;
   const aire = AIRES[tamano];
+
+  /*
+   * ── POR QUÉ HAY ESTADO EN UN EFECTO QUE ERA PURO CSS ──────────────────────
+   *
+   * En escritorio el efecto vive mientras el cursor esté encima: se ve entero,
+   * de sobra. En un celular no hay «encima». El único disparador táctil era
+   * `:active`, que dura lo que el dedo toca la pantalla — y un toque normal
+   * son unos 80 ms contra los 220 que tarda la transición. O sea que el
+   * alumno soltaba antes de que el relleno terminara de crecer y el efecto se
+   * quedaba a medio camino, hacia adelante y hacia atrás.
+   *
+   * La mayoría entra desde el teléfono. Un efecto que solo se ve completo con
+   * ratón es un efecto que casi nadie ve.
+   *
+   * El pestillo lo sostiene encendido 260 ms desde que baja el dedo: un poco
+   * más que la transición, así que el gesto llega al final aunque el toque
+   * haya sido un roce. No reemplaza a `:hover` ni a `:active` —los tres
+   * encienden la misma variable—, solo pone un piso de duración.
+   */
+  const [pestillo, setPestillo] = React.useState(false);
+  const reloj = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => () => { if (reloj.current) clearTimeout(reloj.current); }, []);
+
+  function alBajarElDedo(e: React.PointerEvent<HTMLButtonElement>) {
+    onPointerDown?.(e);
+    if (disabled || cargando) return;
+    setPestillo(true);
+    if (reloj.current) clearTimeout(reloj.current);
+    reloj.current = setTimeout(() => setPestillo(false), 260);
+  }
+
+  const encendido = pestillo || cargando;
+
   const clases = ["sai-vivo", tono === "tinta" ? "sai-vivo-tinta" : null, className]
     .filter(Boolean)
     .join(" ");
@@ -321,16 +480,22 @@ export function BotonVivo({
     <button
       type={type}
       className={clases}
+      disabled={disabled || cargando}
+      aria-busy={cargando || undefined}
+      data-encendido={encendido ? "si" : undefined}
+      data-ocupado={cargando ? "si" : undefined}
+      onPointerDown={alBajarElDedo}
       style={{
         height: ALTOS[tamano],
         minWidth: aire.minimo,
         padding: `0 ${aire.lados}px`,
         fontSize: aire.fuente,
+        ["--vivo-desliz" as string]: `${aire.desliz}px`,
         ...style,
       }}
       {...resto}
     >
-      <style>{HOJA}</style>
+      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
       <span className="sai-vivo-fondo" aria-hidden="true" />
 
@@ -341,7 +506,7 @@ export function BotonVivo({
           se anunciaría con el nombre repetido dos veces. */}
       <span className="sai-vivo-capa sai-vivo-entra" aria-hidden="true">
         {etiqueta}
-        <Flecha />
+        {cargando ? <Aro /> : <Flecha />}
       </span>
     </button>
   );
