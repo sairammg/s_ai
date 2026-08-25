@@ -49,34 +49,76 @@
    Texto encima, recalculado sobre los valores nuevos (mínimo 4.5:1):
    tinta 15.86–15.95 · texto-medio 8.66–8.71 · apagado 6.24–6.28 ·
    apagado-claro 5.54 · los 900 de cada familia 5.67–7.71. Ninguno baja de AA.
+
+   ── LOS CORTES 600, RETEMPLADOS ────────────────────────────────────────────
+   Los cuatro 600 quedaban por debajo de AA como texto. Medido sobre papel:
+   azul 4.46 · menta 4.02 · terracota 4.45 · lavanda 5.35. Sobre `relleno`,
+   que es el fondo más oscuro del sistema claro, los cuatro caían a 3.1–4.1.
+
+   El archivo llegó a decir «NO lleva texto, usa el 900». Es una regla sensata
+   y aquí sí se cumplía, pero el PAQUETE no la cumple y el paquete no se toca:
+   `Breadcrumb.jsx` pinta el enlace en azul-600, `SourceCite.jsx` pone la cifra
+   de la fuente en azul-600 a ONCE píxeles, y `Chip.jsx` monta un icono de
+   azul-600 encima de `relleno` — 3.43:1. Una regla que el 60% del código no
+   puede obedecer no es una regla, es una nota al pie.
+
+   Así que se arregla donde se arregla de verdad: en el token. Los cuatro bajan
+   a L* 41.5 conservando tono y croma —el croma se mueve menos de 0.3 y el tono
+   menos de 1.5°, o sea que siguen siendo el mismo color—, y con eso pasan AA
+   sobre las CUATRO superficies claras:
+
+     familia      hex      L*     papel  supAlta  superficie  relleno  su 050
+     azul       #1F6D68   41.6     5.86     5.26        4.81     4.51    5.23
+     menta      #216F49   41.5     5.88     5.27        4.82     4.52    5.28
+     lavanda    #685994   41.6     5.86     5.26        4.81     4.51    5.23
+     terracota  #A93F29   41.5     5.88     5.28        4.83     4.53    5.27
+
+   El mínimo de toda la tabla es 4.51. Y hay un beneficio que no se buscaba:
+   como el contraste sobre un fondo fijo solo depende de la luminancia, igualar
+   el contraste IGUALA el L*. Antes menta estaba en 51.9 y lavanda en 44.0, así
+   que «verificado» susurraba y «inferido» gritaba sin que nadie lo decidiera.
+   Ahora las cuatro señales pesan lo mismo y la diferencia entre ellas es
+   solamente el tono, que es lo único que debía significar algo.
+
+   Siguen distinguiéndose de sobra entre sí: la pareja más cercana —azul y
+   menta— queda en dE 20.5.
+
+   Lo que va ENCIMA de un 600 también se recalculó. Se usan como relleno en
+   tres sitios (la marca del cuestionario, la barra de contrarreloj y el
+   medidor de confianza); solo la marca lleva dibujo encima, en papel, y al
+   oscurecerse el fondo ese contraste SUBE de 4.46 a 5.86.
+
+   NOCTURNO NO SE TOCA. Ahí los 600 son cortes claros sobre fondo oscuro y ya
+   cumplían con margen: medidos contra `relleno` (#221D18), el fondo más claro
+   de la noche, dan 7.29 · 7.42 · 5.80 · 5.92. Ninguno estaba en riesgo.
    ────────────────────────────────────────────────────────────────────────── */
 
 /* azul clínico · señal principal */
 --sai-color-azul-050:#D9F2F9;      /* L*93.9 · C9.1 · h222° */
 --sai-color-azul-100:#D6E2F8;
 --sai-color-azul-300:#7FB5AF;
---sai-color-azul-600:#35807A; /* trazo · 4.46:1 sobre papel — NO lleva texto */
+--sai-color-azul-600:#1F6D68; /* L*41.6 · 5.86 papel · 4.81 superficie · 4.51 relleno */
 --sai-color-azul-900:#2C6660; /* texto · 6.35:1 sobre papel */
 
 /* menta biológica · verificado, en rango */
 --sai-color-menta-050:#DFF3E8;     /* L*94.2 · C9.1 · h160° */
 --sai-color-menta-100:#D2EAE2;
 --sai-color-menta-300:#84C3B0;
---sai-color-menta-600:#3E8A62; /* trazo · 4.02:1 sobre papel — NO lleva texto */
+--sai-color-menta-600:#216F49; /* L*41.5 · 5.88 papel · 4.82 superficie · 4.52 relleno */
 --sai-color-menta-900:#2E5B44; /* texto · 7.49:1 sobre papel */
 
 /* lavanda neural · inferido por el modelo */
 --sai-color-lavanda-050:#F0EBFE;   /* L*93.9 · C10.0 · h301° */
 --sai-color-lavanda-100:#DFDCF7;
 --sai-color-lavanda-300:#A29AE0;
---sai-color-lavanda-600:#6E5F9B; /* trazo · 5.35:1 sobre papel — NO lleva texto */
+--sai-color-lavanda-600:#685994; /* L*41.6 · 5.86 papel · 4.81 superficie · 4.51 relleno */
 --sai-color-lavanda-900:#4E4270; /* texto · 8.63:1 sobre papel */
 
 /* terracota · atención, nunca rojo */
 --sai-color-terracota-050:#FAEBE6; /* L*94.1 · C6.0 · h45° */
 --sai-color-terracota-100:#F7E2DB;
 --sai-color-terracota-fondo:#FDF4F1;
---sai-color-terracota-600:#C0533A; /* trazo · 4.45:1 sobre papel — NO lleva texto */
+--sai-color-terracota-600:#A93F29; /* L*41.5 · 5.88 papel · 4.83 superficie · 4.53 relleno */
 --sai-color-terracota-900:#8C3A26; /* texto · 7.34:1 sobre papel */
 --sai-color-terracota-tinta:#6B2A1B;
 }

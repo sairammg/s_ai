@@ -350,7 +350,7 @@ export function ConfigurarAsistente({
    * superficie más en el sistema a cambio de nada.
    *
    * Queda un trazo a la izquierda en lavanda, que en v3.6 es «inferido por el
-   * modelo» — que es exactamente lo que es esta muestra. 5.35:1 de día y
+   * modelo» — que es exactamente lo que es esta muestra. 5.86:1 de día y
    * 6.48:1 de noche sobre papel: muy por encima del 3:1 que pide la 1.4.11
    * para un objeto gráfico. Y el texto gana contraste al salirse del tinte:
    * 9.7 → 9.7 de día, 10.59 → 11.43 de noche.

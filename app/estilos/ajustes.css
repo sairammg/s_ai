@@ -181,20 +181,26 @@
  * acción principal («Seguir», «Listo») con el efecto de reaparición, y la
  * salida («Atrás», «Ahorita no») como botón de texto del paquete.
  *
- * En reposo el principal es papel con un filo de `borde`: 1.52:1 contra el
- * fondo. El de texto va en `azul-600`: 4.46:1. O sea que lo que el alumno NO
- * tiene que hacer se ve tres veces más que lo que sí. El relleno del principal
- * solo aparece al pasar el cursor o al presionar, así que durante todo el
- * reposo —que es cuando se decide a dónde ir— la jerarquía está invertida.
+ * En reposo el principal es papel con un filo: el de la variante «tinta» da
+ * 4.03:1 contra el fondo. El de texto va en `azul-600`, que tras el retemple
+ * de `sai/color.css` da 5.86:1. O sea que lo que el alumno NO tiene que hacer
+ * se sigue viendo MÁS que lo que sí, y el relleno del principal solo aparece
+ * al pasar el cursor o al presionar: durante todo el reposo —que es cuando se
+ * decide a dónde ir— la jerarquía queda invertida.
+ *
+ * (Cuando se escribió esto el azul daba 4.46 y el argumento era doble: pesaba
+ * de más Y no llegaba a AA. Lo segundo ya se arregló en el token. Lo primero
+ * no, porque no era un problema de contraste sino de jerarquía: subirle el
+ * contraste al «Atrás» lo empeoró.)
  *
  * Y además el azul es la señal: en v3.6 `azul` significa «señal», y gastarlo
  * en un «Atrás» le quita significado al azul de todo lo demás. Un retroceso no
  * es una señal; es una puerta de salida, y las puertas de salida se ven cuando
  * se buscan.
  *
- * `apagado` da 6.99:1 de día y 6.47:1 de noche: se lee MEJOR que el azul que
- * sustituye (4.46:1, que además no llega al 4.5 de AA para texto de menos de
- * 18px). Se gana jerarquía y contraste a la vez.
+ * `apagado` da 6.99:1 de día y 6.47:1 de noche. Sigue por encima de AA con
+ * holgura —esto no baja el contraste de nadie—, y le devuelve el azul a lo que
+ * de verdad es una señal.
  *
  * El !important es porque `components/sai/.../Button.jsx` escribe el color en
  * línea y el paquete no se toca; un estilo en línea le gana a una clase. Es la
@@ -208,6 +214,28 @@
 }
 /* En táctil no hay hover: la respuesta al dedo es la presión. */
 .sai-boton-quieto:active { color: var(--sai-color-tinta) !important; }
+
+/**
+ * Solo para el lector de pantalla.
+ *
+ * Fuera de la vista pero DENTRO del árbol accesible. Con `display: none`
+ * saldría también del lector, que es justo lo contrario de lo que se quiere.
+ *
+ * Vivía dentro de la hoja de `bienvenida.tsx`, o sea que solo existía mientras
+ * esa pantalla estuviera montada. Cualquier otro componente que la usara
+ * —`Numero`, en «movimiento.tsx», que esconde la cifra que va contando y deja
+ * el dato para el lector— habría enseñado el texto oculto A LA VISTA, con el
+ * número escrito dos veces. Una utilidad global se declara una vez y en un
+ * sitio global.
+ */
+.sai-solo-lector {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
 /* ── Atmósfera ────────────────────────────────────────────────────────────
    El resplandor que en la referencia va detrás del contenido. Es lo único

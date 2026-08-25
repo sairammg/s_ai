@@ -228,16 +228,9 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
         .sai-bienvenida-entra { opacity: 0; transition: opacity .45s var(--sai-curva); }
         .sai-bienvenida-entra.visible { opacity: 1; }
 
-        /* Para lector de pantalla: fuera de la vista pero dentro del árbol.
-           Con display:none saldría también del lector, que es lo contrario. */
-        .sai-solo-lector {
-          position: absolute;
-          width: 1px; height: 1px;
-          margin: -1px; padding: 0; border: 0;
-          overflow: hidden;
-          clip: rect(0 0 0 0);
-          white-space: nowrap;
-        }
+        /* «.sai-solo-lector» ya NO se declara aquí: es una utilidad global y
+           vive en «ajustes.css». Estaba solo en este archivo, así que existía
+           únicamente mientras esta pantalla estuviera montada. */
 
         @media (prefers-reduced-motion: reduce) {
           .sai-saludo-cursor { animation: none; opacity: 1; }

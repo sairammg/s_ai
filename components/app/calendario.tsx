@@ -22,15 +22,22 @@ import {
  *
  * **1. El relleno fuerte reprobaba contraste en los dos modos, al revés.**
  * La celda se pintaba de azul 600 hasta el 100% y el número invertía a papel
- * pasando el 50%. En claro, papel sobre `azul-600` da **4.46:1** — falla el
- * mínimo por cuatro centésimas, que es peor que fallar por mucho porque nadie
- * lo mira dos veces. En nocturno `azul-600` es un verdeazul CLARO (#6FB8B0) y
- * los tramos intermedios se quedaban con `apagado` encima: **2.28:1**.
+ * pasando el 50%. En claro, papel sobre `azul-600` daba **4.46:1** — fallaba
+ * el mínimo por cuatro centésimas, que es peor que fallar por mucho porque
+ * nadie lo mira dos veces. En nocturno `azul-600` es un verdeazul CLARO
+ * (#6FB8B0) y los tramos intermedios se quedaban con `apagado` encima:
+ * **2.28:1**.
+ *
+ * (Ese 4.46 ya no existe: al retemplar los cortes 600 en `sai/color.css` el
+ * azul bajó a #1F6D68 y ahora da **5.86:1**. El tope de abajo se queda igual,
+ * porque la razón que lo sostiene es la de NOCTURNO, y en nocturno el 600 no
+ * se movió.)
  *
  * El arreglo no es elegir otra tinta por modo —eso son dos reglas que se
  * desincronizan— sino **topar la intensidad en 0.55**. Con ese tope, la tinta
- * del modo activo pasa en toda la escala y en los dos modos: 7.6:1 en claro,
- * 5.3:1 en nocturno, sin una sola condición de color. La gradación de cuatro
+ * del modo activo pasa en toda la escala y en los dos modos: 7.42:1 en claro
+ * y 5.16:1 en nocturno —remedidos con el azul nuevo—, sin una sola condición
+ * de color. La gradación de cuatro
  * pasos se conserva; lo único que se pierde es el azul a plena fuerza, que
  * además contradecía la regla 3 del CLAUDE.md.
  *
