@@ -50,10 +50,18 @@ const ARRANQUE = "Aquí aprenderás de una manera ";
 /** Femeninos, porque el arranque dice «de una manera». */
 const ADJETIVOS = ["diferente", "única", "divertida", "clara", "tuya"];
 
-const VEL_ESCRIBE = 55;
-const VEL_BORRA = 32;
-const ESPERA_LLENO = 1400;
-const ESPERA_VACIO = 260;
+/**
+ * El que manda es ESPERA_LLENO: es la pausa con la palabra puesta, y era lo
+ * que hacía sentir lento el cambio aunque el tecleo fuera rápido. Baja de
+ * 1400 a 700, que sigue dando tiempo de leer una palabra sola.
+ * Escribir y borrar bajan también, pero manteniendo la proporción: se borra
+ * casi al doble de rápido de lo que se escribe, porque una mano escribe
+ * pensando y borra de un tirón.
+ */
+const VEL_ESCRIBE = 36;
+const VEL_BORRA = 19;
+const ESPERA_LLENO = 700;
+const ESPERA_VACIO = 130;
 
 export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
   const [texto, setTexto] = React.useState("");
@@ -99,11 +107,11 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
       }
     };
 
-    reloj = setTimeout(tic, 420);
+    reloj = setTimeout(tic, 260);
     // El botón entra al terminar la primera palabra, no al cerrar la vuelta.
     const abre = setTimeout(
       () => setListo(true),
-      420 + ADJETIVOS[0].length * VEL_ESCRIBE + 200
+      260 + ADJETIVOS[0].length * VEL_ESCRIBE + 180
     );
 
     return () => { clearTimeout(reloj); clearTimeout(abre); };
