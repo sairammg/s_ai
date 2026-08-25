@@ -186,18 +186,36 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
           color: var(--sai-color-tinta);
           font-weight: 500;
         }
-        /* El cursor. Va pegado al texto y parpadea a pasos, no con una curva:
-           un cursor que se desvanece parece un error de pintado. */
+        /* El cursor, como en la referencia de Framer: un BLOQUE macizo, no una
+           raya. Es lo que distingue ese efecto de un typewriter cualquiera —
+           la raya fina se lee como un campo de texto, el bloque se lee como
+           una terminal.
+
+           Las medidas van en em y no en px para que sigan al tamaño del texto:
+           la línea usa clamp() y va de 16 a 21 px, y un bloque de píxeles fijos
+           se vería enorme en móvil y raquítico en escritorio.
+
+           Toma el color del acento que el alumno eligió, así que no hay un
+           naranja escrito a mano ni se pisa ninguna señal. */
+        @keyframes sai-cursor { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
+
+        /* El bloque tenía clase en el JSX y NINGUNA regla base: su único
+           estilo vivía dentro del @media de movimiento reducido, así que para
+           todo el mundo era un <span> vacío que no pintaba nada. Se verificó
+           en la maqueta, que es otro archivo, y no en el componente. */
         .sai-saludo-cursor {
           display: inline-block;
-          width: 2px;
+          /* En em y no en px: la línea usa clamp() de 16 a 21 px, y un bloque
+             de píxeles fijos se vería enorme en el celular y raquítico en
+             escritorio. */
+          width: .55em;
           height: 1.05em;
-          margin-left: 2px;
+          margin-left: .06em;
           vertical-align: -.16em;
-          background: var(--sai-acento-nucleo);
-          animation: sai-cursor 1.05s steps(1) infinite;
+          border-radius: 1px;
+          background: var(--sai-acento-nucleo, var(--sai-color-fuego-600));
+          animation: sai-cursor 1s steps(1, end) infinite;
         }
-        @keyframes sai-cursor { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
 
         .sai-bienvenida-entra { opacity: 0; transition: opacity .45s var(--sai-curva); }
         .sai-bienvenida-entra.visible { opacity: 1; }
