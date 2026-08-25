@@ -228,7 +228,7 @@ export function Temario({
                     {manda && (
                       <span
                         className="sai-eyebrow"
-                        style={{ display: "block", marginBottom: 5, color: "var(--sai-color-fuego-900)" }}
+                        style={{ display: "block", marginBottom: 4, color: "var(--sai-color-fuego-900)" }}
                       >
                         empieza aquí
                       </span>

@@ -237,6 +237,29 @@
   white-space: nowrap;
 }
 
+/**
+ * El VELO que oscurece lo que hay detrás de una hoja modal.
+ *
+ * Estaba escrito a mano como `rgba(14,17,19,.22)` en «guia.tsx» y en
+ * «muro.tsx» — el mismo valor copiado dos veces, y de una paleta fría que este
+ * proyecto ya no usa: 14,17,19 es un gris azulado, no la tinta cálida.
+ *
+ * ── POR QUÉ NO SE INVIERTE ─────────────────────────────────────────────────
+ * La tentación es `color-mix` sobre `--sai-color-tinta`, que ya se invierte
+ * sola. Sería un error: de noche `tinta` es crema, así que el velo se volvería
+ * una neblina CLARA encima de una interfaz oscura. Un velo aclara el fondo en
+ * vez de apagarlo y la hoja de encima deja de despegarse.
+ *
+ * Un velo oscurece SIEMPRE, en los dos modos. Es el mismo razonamiento que
+ * `--sai-color-sobre-fuego`: hay valores que no deben seguir al tema porque lo
+ * que representan no cambia con la luz.
+ *
+ * De noche sube a .38 porque el fondo ya es oscuro y .22 sobre casi negro no
+ * se distingue: el velo tiene que seguir separando la hoja del fondo.
+ */
+:root { --sai-color-velo: rgba(23,19,15,.22); }
+[data-modo="nocturno"] { --sai-color-velo: rgba(0,0,0,.38); }
+
 /* ── Atmósfera ────────────────────────────────────────────────────────────
    El resplandor que en la referencia va detrás del contenido. Es lo único
    saturado de la pantalla y no lleva texto encima nunca: el fuego sobre papel

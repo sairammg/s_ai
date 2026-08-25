@@ -96,11 +96,11 @@ export function Muro({
         inset: 0,
         zIndex: 60,
         overflowY: "auto",
-        background: "rgba(14,17,19,.22)",
+        background: "var(--sai-color-velo)",
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "center",
-        padding: "clamp(16px, 6vh, 64px) 20px",
+        padding: "clamp(20px, 6vh, 56px) 20px",
         boxSizing: "border-box",
       }}
     >
@@ -162,7 +162,7 @@ export function Muro({
           parcial, no por el orden del temario.
         </p>
 
-        <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12, margin: "18px 0" }}>
+        <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12, margin: "20px 0" }}>
           {/* El precio manda. A 30 px competía con el párrafo de arriba y el
               modal se leía como un formulario; a display-l se lee como una
               oferta, que es lo que es. */}
@@ -185,7 +185,7 @@ export function Muro({
           </span>
         </div>
 
-        <div style={{ borderTop: "1px solid var(--sai-color-filo)", paddingTop: 18 }}>
+        <div style={{ borderTop: "1px solid var(--sai-color-filo)", paddingTop: 20 }}>
           <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-texto-medio)" }}>
             ¿Ya tienes código? Canjéalo aquí.
           </p>
@@ -218,7 +218,7 @@ export function Muro({
               </FeedbackState>
             )}
           </div>
-          <p style={{ margin: "14px 0 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
             Pago manual por transferencia. El código llega por WhatsApp.
           </p>
         </div>

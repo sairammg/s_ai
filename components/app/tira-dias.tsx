@@ -44,7 +44,7 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
 
   return (
     <div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 2 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
         {semana.map((f, i) => {
           const c = claveDia(f);
           const d = actividad[c];
@@ -58,7 +58,7 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
                 style={{
                   fontSize: "var(--sai-tipo-eyebrow)",
                   color: "var(--sai-color-apagado-claro)",
-                  marginBottom: 5,
+                  marginBottom: 4,
                 }}
               >
                 {DIAS[i]}
@@ -104,8 +104,8 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
           style={{
             display: "inline-flex",
             alignItems: "center",
-            gap: 2,
-            padding: 3,
+            gap: 4,
+            padding: 4,
             borderRadius: 999,
             border: "1px solid var(--sai-color-filo)",
           }}
@@ -121,7 +121,7 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
           </button>
           <span
             style={{
-              padding: "0 10px",
+              padding: "0 12px",
               fontSize: "var(--sai-tipo-cuerpo-s)",
               color: "var(--sai-color-texto-medio)",
               whiteSpace: "nowrap",
@@ -153,7 +153,7 @@ const flecha: React.CSSProperties = {
   background: "transparent",
   cursor: "pointer",
   fontFamily: "var(--sai-tipo-familia)",
-  fontSize: 16,
+  fontSize: "var(--sai-tipo-cuerpo)",
   lineHeight: 1,
   color: "var(--sai-color-texto-medio)",
 };

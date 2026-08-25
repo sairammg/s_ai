@@ -144,7 +144,7 @@ export function Farmadle() {
         >
           Adivina el fármaco
         </h1>
-        <p className="sai-medida" style={{ margin: "10px 0 0", fontSize: 14.5, color: "var(--sai-color-apagado)" }}>
+        <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
           Hay un fármaco secreto. Tira con el que quieras y te digo, atributo por
           atributo, qué tiene en común con él. Con esas pistas vas cerrando el
           cerco: tienes seis tiros.
@@ -171,7 +171,7 @@ export function Farmadle() {
             Asesinos
           </Ficha>
         </span>
-        <span style={{ width: "100%", fontSize: 12.5, color: "var(--sai-color-apagado)" }}>
+        <span style={{ width: "100%", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
           {pozo.length} {pozo.length === 1 ? "fármaco posible" : "fármacos posibles"} con
           estos filtros. Puedes tirar con cualquier otro para descartar.
         </span>
@@ -219,7 +219,7 @@ export function Farmadle() {
           alignItems: "center",
           gap: 12,
           marginBottom: 12,
-          fontSize: 12.5,
+          fontSize: "var(--sai-tipo-cuerpo-s)",
           color: "var(--sai-color-apagado)",
         }}
       >
@@ -228,9 +228,9 @@ export function Farmadle() {
             <span
               style={{
                 display: "inline-block",
-                width: 22,
-                height: 14,
-                borderRadius: 4,
+                width: 20,
+                height: 20,
+                borderRadius: "var(--sai-radio-xs)",
                 background: FONDO[e],
                 border: `1px solid ${
                   BORDE[e] === "transparent" ? "var(--sai-color-filo)" : BORDE[e]
@@ -266,10 +266,10 @@ export function Farmadle() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    padding: "10px 12px",
+                    padding: 12,
                     borderRadius: "var(--sai-radio-fila)",
                     background: "var(--sai-color-relleno)",
-                    fontSize: 13.5,
+                    fontSize: "var(--sai-tipo-cuerpo-s)",
                     fontWeight: 500,
                     color: "var(--sai-color-tinta)",
                   }}
@@ -283,11 +283,11 @@ export function Farmadle() {
                       key={clave}
                       title={`${PALABRA[c.estado]}: ${c.texto}`}
                       style={{
-                        padding: "9px 11px",
+                        padding: "8px 12px",
                         borderRadius: "var(--sai-radio-fila)",
                         background: FONDO[c.estado],
                         border: `1px solid ${BORDE[c.estado]}`,
-                        fontSize: 12,
+                        fontSize: "var(--sai-tipo-cuerpo-s)",
                         lineHeight: 1.4,
                         color:
                           c.estado === "gris"
@@ -295,7 +295,7 @@ export function Farmadle() {
                             : "var(--sai-color-tinta)",
                       }}
                     >
-                      <span style={{ color: COLOR[c.estado], marginRight: 6 }}>{MARCA[c.estado]}</span>
+                      <span style={{ color: COLOR[c.estado], marginRight: 4 }}>{MARCA[c.estado]}</span>
                       {c.texto}
                       {c.flecha && <span style={{ marginLeft: 4 }}>{c.flecha}</span>}
                     </span>
@@ -338,10 +338,10 @@ export function Farmadle() {
               {gano ? `Le atinaste en ${intentos.length}` : "Se acabaron los intentos"}
             </Badge>
           </div>
-          <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-cuerpo-l)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
             {objetivo.nombre}
           </p>
-          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.62, color: "var(--sai-color-apagado)" }}>
+          <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.62, color: "var(--sai-color-apagado)" }}>
             {objetivo.clase} · {objetivo.mecanismo}. {objetivo.indicacion}. Vía {objetivo.via}.
             Reacción adversa: {objetivo.efectoAdverso.toLowerCase()}.
           </p>

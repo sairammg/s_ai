@@ -52,20 +52,44 @@ type Estado = "cargando" | "listo" | "vacio";
  * lo mismo volteada que sin voltear: nada se mueve de lugar a media rotación y
  * el botón de «Voltear» no se le escapa al alumno.
  */
+/*
+ * El movimiento de las flashcards, en los tokens del sistema.
+ *
+ * Antes esta hoja llevaba SEIS duraciones escritas a mano —.17 · .2 · .22 ·
+ * .26 · .28 · .34 · 24ms— y una curva que no es la del sistema, repetida nueve
+ * veces. Nada de eso salía de «tiempo.css», que define cuatro duraciones y una
+ * sola curva. Era la pantalla con más movimiento inventado de toda la app.
+ *
+ * La traducción no es «al valor más cercano», es al que SIGNIFICA lo que pasa:
+ *
+ *   entrar y salir de tarjeta   entrada      220ms
+ *   el volteo                   profundidad  240ms  (es un cambio de plano)
+ *   la barra que recorre        profundidad  240ms
+ *   la explicación que asienta  entrada, con la presión (160ms) de retraso
+ *   respuesta al cursor         hover        180ms
+ *
+ * Las distancias también salen de la escala: 16 y 6 no existen. La tarjeta
+ * entera se desplaza 20 —el paso «larga» del módulo de movimiento— y lo que
+ * solo se asienta usa 4.
+ *
+ * El escalonado del índice pasa de 24ms a 40, que es el paso que usa
+ * «Escalonado» en «movimiento.tsx»: dos ritmos distintos para lo mismo en la
+ * misma app es exactamente lo que se está quitando.
+ */
 const CSS_MOVIMIENTO = `
-  @keyframes sai-fc-entra-adelante { from { opacity: 0; transform: translate3d(16px,0,0) } to { opacity: 1; transform: none } }
-  @keyframes sai-fc-entra-atras    { from { opacity: 0; transform: translate3d(-16px,0,0) } to { opacity: 1; transform: none } }
+  @keyframes sai-fc-entra-adelante { from { opacity: 0; transform: translate3d(20px,0,0) } to { opacity: 1; transform: none } }
+  @keyframes sai-fc-entra-atras    { from { opacity: 0; transform: translate3d(-20px,0,0) } to { opacity: 1; transform: none } }
   @keyframes sai-fc-revela         { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
-  @keyframes sai-fc-fila           { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+  @keyframes sai-fc-fila           { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
 
-  .sai-fc-entrada[data-direccion=adelante] { animation: sai-fc-entra-adelante .28s cubic-bezier(.22,1,.36,1) both }
-  .sai-fc-entrada[data-direccion=atras]    { animation: sai-fc-entra-atras .28s cubic-bezier(.22,1,.36,1) both }
+  .sai-fc-entrada[data-direccion=adelante] { animation: sai-fc-entra-adelante var(--sai-tiempo-entrada) var(--sai-curva) both }
+  .sai-fc-entrada[data-direccion=atras]    { animation: sai-fc-entra-atras var(--sai-tiempo-entrada) var(--sai-curva) both }
 
   .sai-fc-giro {
     display: grid;
     transform-style: preserve-3d;
     transform: perspective(1400px) rotateY(0deg);
-    transition: transform .34s cubic-bezier(.22,1,.36,1);
+    transition: transform var(--sai-tiempo-profundidad) var(--sai-curva);
   }
   .sai-fc-giro[data-volteada=si] { transform: perspective(1400px) rotateY(180deg) }
 
@@ -86,21 +110,32 @@ const CSS_MOVIMIENTO = `
   }
   .sai-fc-cara-reverso { transform: rotateY(180deg) }
 
-  /* La explicación asienta un instante después de que la cara ya dio la vuelta. */
-  .sai-fc-giro[data-volteada=si] .sai-fc-revela { animation: sai-fc-revela .22s cubic-bezier(.22,1,.36,1) .17s both }
+  /* La explicación asienta un instante después de que la cara ya dio la vuelta.
+     El retraso es el token de presión, que es el escalón más corto que hay. */
+  .sai-fc-giro[data-volteada=si] .sai-fc-revela {
+    animation: sai-fc-revela var(--sai-tiempo-entrada) var(--sai-curva) var(--sai-tiempo-presion) both;
+  }
 
   /* La barra de avance ya no salta de tramo: recorre. */
-  .sai-fc-progreso [role=progressbar] > div { transition: width .3s cubic-bezier(.22,1,.36,1) }
+  .sai-fc-progreso [role=progressbar] > div { transition: width var(--sai-tiempo-profundidad) var(--sai-curva) }
 
   /* Filas del índice: entran escalonadas y responden al dedo con un filo. */
   .sai-fc-fila-mazo {
-    animation: sai-fc-fila .26s cubic-bezier(.22,1,.36,1) both;
-    animation-delay: calc(var(--sai-fc-k, 0) * 24ms);
-    transition: background .2s cubic-bezier(.22,1,.36,1), box-shadow .2s cubic-bezier(.22,1,.36,1), transform .2s cubic-bezier(.22,1,.36,1);
+    animation: sai-fc-fila var(--sai-tiempo-entrada) var(--sai-curva) both;
+    animation-delay: calc(var(--sai-fc-k, 0) * 40ms);
+    transition:
+      background var(--sai-tiempo-hover) var(--sai-curva),
+      box-shadow var(--sai-tiempo-hover) var(--sai-curva),
+      transform var(--sai-tiempo-presion) var(--sai-curva);
   }
-  .sai-fc-fila-mazo:hover {
-    background: var(--sai-color-superficie-alta);
-    box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+  /* El hover va detrás de la consulta de medio: sin ella, en táctil el estado
+     se queda pegado después de tocar, porque el navegador finge un hover que
+     nadie retira hasta el siguiente toque. */
+  @media (hover: hover) and (pointer: fine) {
+    .sai-fc-fila-mazo:hover {
+      background: var(--sai-color-superficie-alta);
+      box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+    }
   }
   .sai-fc-fila-mazo:active { transform: scale(.995) }
   .sai-fc-fila-mazo:focus-visible { outline: 2px solid var(--sai-color-azul-600); outline-offset: 2px }
@@ -225,7 +260,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
           >
             Flashcards
           </h1>
-          <p className="sai-medida" style={{ margin: "10px 0 0", fontSize: 14.5, color: "var(--sai-color-apagado)" }}>
+          <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
             Toca un tema para repasar su mazo. Primero contesta de memoria; después voltea.
           </p>
         </header>
@@ -250,7 +285,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
                     textAlign: "left",
                     background: "var(--sai-color-relleno)",
                     borderRadius: "var(--sai-radio-fila)",
-                    padding: "15px 18px",
+                    padding: "12px 20px",
                     display: "flex",
                     alignItems: "center",
                     gap: 12,
@@ -266,7 +301,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
                   <span style={{ flex: 1, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
                     {t}
                   </span>
-                  <span style={{ fontSize: 12.5, color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
                     {n} {n === 1 ? "tarjeta" : "tarjetas"}
                   </span>
                 </button>
@@ -307,7 +342,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   }
 
   const pregunta = (
-    <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
+    <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-l)", lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
       {carta.q}
     </p>
   );
@@ -321,7 +356,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
           <Badge tone={carta.killer ? "revision" : "activo"} dot>
             {carta.tema}{carta.killer ? " · asesino" : ""}
           </Badge>
-          <span style={{ marginLeft: "auto", fontSize: 12.5, color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
             {i + 1} de {mazo.length}
           </span>
         </div>
@@ -354,20 +389,20 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
               <Card level={1} padding={28} style={{ height: "100%" }}>
                 {pregunta}
                 <div className="sai-fc-revela">
-                  <p style={{ margin: "22px 0 0", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+                  <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo-l)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
                     {carta.a}
                   </p>
-                  <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.62, color: "var(--sai-color-apagado)" }}>
+                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: 1.62, color: "var(--sai-color-apagado)" }}>
                     {carta.exp}
                   </p>
                   {carta.trampa && (
                     <p
                       style={{
-                        margin: "16px 0 0",
-                        padding: "14px 16px",
+                        margin: "20px 0 0",
+                        padding: "12px 20px",
                         borderRadius: "var(--sai-radio-fila)",
                         background: "var(--sai-color-terracota-fondo)",
-                        fontSize: 13.5,
+                        fontSize: "var(--sai-tipo-cuerpo-s)",
                         lineHeight: 1.6,
                         color: "var(--sai-color-terracota-tinta)",
                       }}

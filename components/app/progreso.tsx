@@ -42,7 +42,7 @@ function Cifra({
       >
         {valor}
       </div>
-      <div style={{ marginTop: 6, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+      <div style={{ marginTop: 8, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
         {pie}
       </div>
     </Card>
@@ -279,45 +279,45 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
         {mapa && (
           <>
-            <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+            <p style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-cuerpo-l)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
               {mapa.titular}
             </p>
             {fuente === "fallback" && (
-              <p style={{ margin: "0 0 14px", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+              <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
                 Plan determinista: la IA no respondió y este se arma con tus números.
               </p>
             )}
-            <div style={{ display: "grid", gap: 12, margin: "14px 0" }}>
+            <div style={{ display: "grid", gap: 12, margin: "12px 0" }}>
               {mapa.orden.map((paso) => (
                 <div
                   key={paso.concepto}
                   style={{
-                    padding: "14px 16px",
+                    padding: "12px 20px",
                     borderRadius: "var(--sai-radio-fila)",
                     background: "var(--sai-color-relleno)",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-                    <span style={{ fontSize: 14.5, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+                    <span style={{ fontSize: "var(--sai-tipo-cuerpo)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
                       {paso.concepto}
                     </span>
                     <Badge tone={paso.prioridad === "alta" ? "revision" : "inferido"} dot plain>
                       {paso.prioridad}
                     </Badge>
-                    <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
+                    <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
                       {paso.tiempo_sugerido_min} min
                     </span>
                   </div>
                   <p style={{ margin: "0 0 8px", fontSize: 13, color: "var(--sai-color-apagado)" }}>
                     {paso.porque_truena}
                   </p>
-                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--sai-color-texto-medio)" }}>
+                  <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: "var(--sai-color-texto-medio)" }}>
                     {paso.que_estudiar.map((q) => <li key={q}>{q}</li>)}
                   </ul>
                 </div>
               ))}
             </div>
-            <p style={{ margin: 0, fontSize: 13.5, color: "var(--sai-color-apagado)" }}>{mapa.cierre}</p>
+            <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>{mapa.cierre}</p>
           </>
         )}
       </Card>

@@ -58,13 +58,13 @@ function leerRecord(): number {
 }
 
 const CSS = `
-  @keyframes sai-cr-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+  @keyframes sai-cr-entra { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
   @keyframes sai-cr-golpe { 0% { transform: scale(1) } 40% { transform: scale(1.16) } 100% { transform: scale(1) } }
   @keyframes sai-cr-tiembla { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
 
-  .sai-cr-reactivo { animation: sai-cr-entra .26s cubic-bezier(.22,1,.36,1) both }
-  .sai-cr-racha[data-sube=si] { animation: sai-cr-golpe .32s cubic-bezier(.22,1,.36,1) }
-  .sai-cr-tarjeta[data-fallo=si] { animation: sai-cr-tiembla .3s ease }
+  .sai-cr-reactivo { animation: sai-cr-entra var(--sai-tiempo-entrada) var(--sai-curva) both }
+  .sai-cr-racha[data-sube=si] { animation: sai-cr-golpe var(--sai-tiempo-profundidad) var(--sai-curva) }
+  .sai-cr-tarjeta[data-fallo=si] { animation: sai-cr-tiembla var(--sai-tiempo-profundidad) var(--sai-curva) }
 
 
   @media (prefers-reduced-motion: reduce) {
@@ -186,7 +186,7 @@ export function Contrarreloj({
   }
 
   if (fase === "cargando") {
-    return <p style={{ fontSize: 14, color: "var(--sai-color-apagado)" }}>Cargando…</p>;
+    return <p style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>Cargando…</p>;
   }
 
   // ── Antes de empezar ─────────────────────────────────────────────────────
@@ -196,10 +196,10 @@ export function Contrarreloj({
         <style dangerouslySetInnerHTML={{ __html: CSS }} />
         <Card level={0} padding={28} style={{ maxWidth: 620 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>contrarreloj</div>
-          <h2 style={{ margin: "0 0 10px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", color: "var(--sai-color-tinta)" }}>
+          <h2 style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", color: "var(--sai-color-tinta)" }}>
             Noventa segundos
           </h2>
-          <p style={{ margin: "0 0 6px", fontSize: 14.5, lineHeight: 1.6, color: "var(--sai-color-texto-medio)" }}>
+          <p style={{ margin: "0 0 8px", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: 1.6, color: "var(--sai-color-texto-medio)" }}>
             Los que puedas, sin pensarle. No hay explicación entre reactivos: lo
             que falles lo revisas al final, junto.
           </p>
@@ -238,20 +238,20 @@ export function Contrarreloj({
           <div style={{ display: "flex", flexWrap: "wrap", gap: 32, marginBottom: 20 }}>
             <div>
               <NumericValue value={aciertos} size={36} decimals={0} />
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--sai-color-apagado)" }}>aciertos</p>
+              <p style={{ margin: "4px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>aciertos</p>
             </div>
             <div>
               <NumericValue value={pct} unit="%" size={36} decimals={0} />
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--sai-color-apagado)" }}>de {contestadas}</p>
+              <p style={{ margin: "4px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>de {contestadas}</p>
             </div>
             <div>
               <NumericValue value={mejorRacha} size={36} decimals={0} />
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--sai-color-apagado)" }}>mejor racha</p>
+              <p style={{ margin: "4px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>mejor racha</p>
             </div>
           </div>
 
           {aciertos >= record && aciertos > 0 && (
-            <p style={{ margin: "0 0 18px", fontSize: 14, color: "var(--sai-color-menta-900)" }}>
+            <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-menta-900)" }}>
               Récord nuevo.
             </p>
           )}
@@ -263,14 +263,14 @@ export function Contrarreloj({
                 <div
                   key={k}
                   style={{
-                    paddingBottom: 10, marginBottom: 12,
+                    paddingBottom: 12, marginBottom: 12,
                     borderBottom: k === fallos.length - 1 ? "none" : "1px solid var(--sai-color-filo-fila)",
                   }}
                 >
-                  <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
+                  <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
                     {f.q}
                   </p>
-                  <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "var(--sai-color-texto-medio)" }}>
+                  <p style={{ margin: "4px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-texto-medio)" }}>
                     Era: {f.correcta} · <span style={{ color: "var(--sai-color-apagado)" }}>{f.tema}</span>
                   </p>
                 </div>
@@ -315,7 +315,7 @@ export function Contrarreloj({
             fontVariantNumeric: "tabular-nums",
             minWidth: 92,
             color: restante <= 10 ? "var(--sai-color-terracota-900)" : "var(--sai-color-tinta)",
-            transition: "color .3s ease",
+            transition: "color var(--sai-tiempo-hover) var(--sai-curva)",
           }}
         >
           {restante}
@@ -329,7 +329,7 @@ export function Contrarreloj({
               display: "block", height: "100%", borderRadius: 999,
               width: `${(restante / SEGUNDOS) * 100}%`,
               background: restante <= 10 ? "var(--sai-color-terracota-600)" : "var(--sai-color-tinta)",
-              transition: "width 1s linear, background .3s ease",
+              transition: "width 1s linear, background var(--sai-tiempo-hover) var(--sai-curva)",
             }}
           />
         </span>
@@ -351,10 +351,10 @@ export function Contrarreloj({
       <div className="sai-cr-tarjeta" data-fallo={fallo ? "si" : "no"} style={{ maxWidth: 620 }}>
       <Card level={0} padding={28}>
         <div className="sai-cr-reactivo" key={i}>
-          <p style={{ margin: "0 0 12px", fontSize: 13.5, lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
+          <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
             {t.vineta}
           </p>
-          <p style={{ margin: "0 0 16px", fontSize: 15.5, lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
             {t.q}
           </p>
           {/* Sin etiquetas de estado: la pantalla avanza en cuatro décimas y

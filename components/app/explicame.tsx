@@ -60,7 +60,7 @@ function Parrafo({ texto, indice }: { texto: string; indice: number }) {
     <p
       style={{
         margin: indice ? "10px 0 0" : 0,
-        fontSize: 14,
+        fontSize: "var(--sai-tipo-cuerpo)",
         lineHeight: 1.62,
         color: "var(--sai-color-tinta)",
       }}
@@ -185,7 +185,7 @@ export function Explicame({
           No me quedó claro · explícamelo de otra forma
         </Button>
         {aviso && (
-          <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--sai-color-apagado)" }}>
+          <p style={{ margin: "8px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
             {aviso}
           </p>
         )}
@@ -216,10 +216,10 @@ export function Explicame({
           <p
             key={i}
             style={{
-              margin: "18px 0 0",
+              margin: "20px 0 0",
               paddingLeft: 12,
               borderLeft: "2px solid var(--sai-color-filo)",
-              fontSize: 14,
+              fontSize: "var(--sai-tipo-cuerpo)",
               lineHeight: 1.62,
               color: "var(--sai-color-texto-medio)",
             }}
@@ -239,7 +239,7 @@ export function Explicame({
       )}
 
       {aviso && (
-        <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
+        <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
           {aviso}
         </p>
       )}
@@ -267,7 +267,7 @@ export function Explicame({
         </div>
       )}
 
-      <p style={{ margin: "14px 0 0", fontSize: 11.5, lineHeight: 1.55, color: "var(--sai-color-apagado-claro)" }}>
+      <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado-claro)" }}>
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
         tu clase, gana tu clase.
         {rescatado && " Esta ya la tenías guardada: releerla no cuesta."}

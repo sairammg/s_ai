@@ -238,14 +238,14 @@ export function Calendario({ actividad }: { actividad: Actividad }) {
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           <span
             aria-hidden
-            style={{ width: 8, height: 8, borderRadius: 3, boxShadow: "inset 0 0 0 1px var(--sai-color-tinta)" }}
+            style={{ width: 8, height: 8, borderRadius: 999, boxShadow: "inset 0 0 0 1px var(--sai-color-tinta)" }}
           />
           hoy
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           <span
             aria-hidden
-            style={{ width: 8, height: 8, borderRadius: 3, boxShadow: "inset 0 0 0 1px var(--sai-color-terracota-600)" }}
+            style={{ width: 8, height: 8, borderRadius: 999, boxShadow: "inset 0 0 0 1px var(--sai-color-terracota-600)" }}
           />
           parcial
         </span>

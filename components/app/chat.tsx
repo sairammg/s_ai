@@ -61,9 +61,9 @@ function TextoVivo({ texto, vivo }: { texto: string; vivo: boolean }) {
         // La estela solo mientras escribe: al terminar, todo es tinta plena.
         const desde = vivo ? Math.max(0, ultima - ESTELA * 2) : Infinity;
         const estilo: React.CSSProperties = {
-          animation: "sai-palabra .32s cubic-bezier(.22,1,.36,1) both",
+          animation: "sai-palabra var(--sai-tiempo-entrada) var(--sai-curva) both",
           color: i >= desde ? "var(--sai-color-apagado)" : "var(--sai-color-tinta)",
-          transition: "color .5s ease",
+          transition: "color var(--sai-tiempo-hover) var(--sai-curva)",
           fontWeight: fuerte ? 500 : undefined,
         };
         return <span key={i} className="sai-chat-palabra" style={estilo}>{p}</span>;
@@ -100,7 +100,7 @@ export function sugerenciasDe(texto: string): string[] {
 function Respuesta({ texto, vivo }: { texto: string; vivo: boolean }) {
   const limpio = soloRespuesta(texto);
   return (
-    <div style={{ margin: "18px 0 0" }}>
+    <div style={{ margin: "20px 0 0" }}>
       {limpio.split(/\n{2,}/).map((p, i) => (
         <p
           key={i}
@@ -126,11 +126,11 @@ function Pildora({ texto, onClick }: { texto: string; onClick: () => void }) {
       type="button"
       onClick={onClick}
       style={{
-        padding: "9px 14px", borderRadius: 999, cursor: "pointer", textAlign: "left",
+        padding: "8px 12px", borderRadius: 999, cursor: "pointer", textAlign: "left",
         background: "var(--sai-color-papel)",
         border: "1px solid var(--sai-color-filo)",
         fontSize: 13, lineHeight: 1.4, color: "var(--sai-color-texto-medio)",
-        animation: "sai-burbuja .3s cubic-bezier(.22,1,.36,1) both",
+        animation: "sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both",
       }}
     >
       {texto}
@@ -273,7 +273,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
       ` }} />
 
       {vacio && (
-        <div style={{ padding: "48px 0 0", textAlign: "center" }}>
+        <div style={{ padding: "44px 0 0", textAlign: "center" }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tutor</div>
           <p style={{ margin: "0 auto", maxWidth: 380, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-texto-medio)" }}>
             Pregúntale lo que sea de Farmacología. Sabe qué temas traes flojos y
@@ -296,17 +296,17 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           `aria-live` que se monta junto con su contenido no anuncia nada. Es el
           patrón que ya usa flashcards. `polite` y no `assertive` porque la
           respuesta llega palabra por palabra y no debe interrumpir. */}
-      <div style={{ paddingBottom: 24 }} aria-live="polite" aria-atomic="false">
+      <div style={{ paddingBottom: 20 }} aria-live="polite" aria-atomic="false">
         {turnos.map((t, i) =>
           t.rol === "alumno" ? (
-            <div key={i} style={{ display: "flex", justifyContent: "flex-end", marginTop: i ? 26 : 8 }}>
+            <div key={i} style={{ display: "flex", justifyContent: "flex-end", marginTop: i ? 32 : 8 }}>
               <p
                 className="sai-chat-burbuja"
                 style={{
-                  margin: 0, maxWidth: "78%", padding: "11px 15px", borderRadius: 18,
+                  margin: 0, maxWidth: "78%", padding: "12px 20px", borderRadius: "var(--sai-radio-campo-lista)",
                   background: "var(--sai-color-relleno)",
                   fontSize: 15, lineHeight: 1.55, color: "var(--sai-color-tinta)",
-                  animation: "sai-burbuja .34s cubic-bezier(.22,1,.36,1) both",
+                  animation: "sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both",
                 }}
               >
                 {t.texto}
@@ -317,7 +317,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           ) : (
             // Mientras no llega la primera letra: tres puntos latiendo, no un
             // spinner. El spinner dice «cargando»; esto dice «está pensando».
-            <div key={i} style={{ display: "flex", gap: 5, margin: "22px 0 0" }}>
+            <div key={i} style={{ display: "flex", gap: 4, margin: "20px 0 0" }}>
               {[0, 1, 2].map((k) => (
                 <span
                   key={k}
@@ -343,7 +343,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           </div>
         )}
         {aviso && (
-          <p style={{ margin: "18px 0 0", fontSize: 13, color: "var(--sai-color-terracota-900)" }}>{aviso}</p>
+          <p style={{ margin: "20px 0 0", fontSize: 13, color: "var(--sai-color-terracota-900)" }}>{aviso}</p>
         )}
         <div ref={fin} />
       </div>
@@ -361,7 +361,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           position: "sticky",
           bottom: "var(--sai-hueco-inferior, 0px)",
           zIndex: 10,
-          paddingBottom: 14,
+          paddingBottom: 12,
         }}
       >
         <div
@@ -374,7 +374,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         <div
           style={{
             display: "flex", alignItems: "flex-end", gap: 8,
-            padding: "8px 8px 8px 18px", borderRadius: 26,
+            padding: "8px 8px 8px 20px", borderRadius: "var(--sai-radio-card)",
             background: "var(--sai-color-papel)",
             // El foco se pinta en el contenedor porque el textarea va sin
             // borde ni contorno: sin esto, quien navega con teclado no sabía
@@ -406,7 +406,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             }}
             style={{
               flex: 1, resize: "none", border: "none", outline: "none", background: "transparent",
-              padding: "9px 0", fontFamily: "inherit", fontSize: 15, lineHeight: 1.5,
+              padding: "8px 0", fontFamily: "inherit", fontSize: 15, lineHeight: 1.5,
               color: "var(--sai-color-tinta)", maxHeight: 132,
             }}
           />
@@ -426,16 +426,16 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
               cursor: escribiendo || borrador.trim() ? "pointer" : "default",
               background: "var(--sai-color-tinta)",
               opacity: escribiendo || borrador.trim() ? 1 : 0.28,
-              transition: "opacity .2s ease",
+              transition: "opacity var(--sai-tiempo-hover) var(--sai-curva)",
               display: "grid", placeItems: "center",
             }}
           >
             {escribiendo ? (
               <span
                 style={{
-                  width: 11, height: 11, borderRadius: 3,
+                  width: 12, height: 12, borderRadius: 999,
                   background: "var(--sai-color-papel)",
-                  animation: "sai-palabra .18s ease both",
+                  animation: "sai-palabra var(--sai-tiempo-hover) var(--sai-curva) both",
                 }}
               />
             ) : (
@@ -447,7 +447,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             )}
           </button>
         </div>
-        <p style={{ margin: "8px 2px 0", fontSize: 11.5, color: "var(--sai-color-apagado-claro)" }}>
+        <p style={{ margin: "8px 4px 0", fontSize: "var(--sai-tipo-eyebrow)", color: "var(--sai-color-apagado-claro)" }}>
           Generado con IA. Si algo no cuadra con tu clase, gana tu clase.
           {restantes != null && ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes}.`}
         </p>

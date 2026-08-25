@@ -72,15 +72,15 @@ export function Pestanas({
               subrayado
                 ? {
                     border: 0, background: "none", cursor: "pointer",
-                    padding: "0 0 12px", fontFamily: "inherit", fontSize: 14,
+                    padding: "0 0 12px", fontFamily: "inherit", fontSize: "var(--sai-tipo-cuerpo)",
                     color: activo ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
                     boxShadow: activo ? "inset 0 -2px 0 var(--sai-color-tinta)" : "none",
                   }
                 : {
                     border: 0, cursor: "pointer", fontFamily: "inherit",
-                    padding: "0 18px", minHeight: 44,
+                    padding: "0 20px", minHeight: 44,
                     display: "flex", alignItems: "center",
-                    borderRadius: "var(--sai-radio-pildora)", fontSize: 14,
+                    borderRadius: "var(--sai-radio-pildora)", fontSize: "var(--sai-tipo-cuerpo)",
                     background: activo ? "var(--sai-color-papel)" : "transparent",
                     boxShadow: activo ? "var(--sai-sombra-1)" : "none",
                     color: activo ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
@@ -126,14 +126,14 @@ export function Ficha({
       title={title}
       onClick={onClick}
       style={{
-        display: "inline-flex", alignItems: "center", gap: 9,
+        display: "inline-flex", alignItems: "center", gap: 8,
         // El original medía ~34 px de alto y estos van pegados con 6 de
         // separación: se tocaba el de al lado. 44 es lo que pide un dedo.
-        minHeight: 44, padding: "9px 16px", border: 0,
+        minHeight: 44, padding: "12px 20px", border: 0,
         borderRadius: "var(--sai-radio-pildora)",
         background: pleno ? "var(--sai-color-tinta)" : "var(--sai-color-relleno)",
         color: pleno ? "var(--sai-color-papel)" : "var(--sai-color-texto-medio)",
-        fontFamily: "var(--sai-tipo-familia)", fontSize: 13.5,
+        fontFamily: "var(--sai-tipo-familia)", fontSize: "var(--sai-tipo-cuerpo-s)",
         letterSpacing: "-.012em",
         opacity: disabled ? 0.38 : 1,
         cursor: disabled ? "default" : "pointer",
@@ -186,7 +186,7 @@ export function Interruptor({
       <span
         aria-hidden
         style={{
-          width: 52, height: 32, borderRadius: 999, padding: 3,
+          width: 52, height: 32, borderRadius: 999, padding: 4,
           flex: "none", boxSizing: "border-box",
           background: checked ? "var(--sai-color-tinta)" : "var(--sai-color-borde)",
           display: "flex", justifyContent: "flex-start",
@@ -199,14 +199,14 @@ export function Interruptor({
             fotograma al siguiente. Venía copiada del paquete. */}
         <span
           style={{
-            width: 26, height: 26, borderRadius: 999,
+            width: 24, height: 24, borderRadius: 999,
             background: "var(--sai-color-papel)",
             transform: checked ? "translateX(20px)" : "none",
             transition: "transform var(--sai-tiempo-hover) var(--sai-curva)",
           }}
         />
       </span>
-      <span style={{ fontSize: 14, color: "var(--sai-color-tinta)" }}>
+      <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>
         {label}
         {note ? <span style={{ color: "var(--sai-color-apagado)" }}> · {note}</span> : null}
       </span>

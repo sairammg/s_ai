@@ -64,7 +64,7 @@ function Seccion({
         </h2>
       </div>
       {descripcion && (
-        <p style={{ margin: "0 0 16px 30px", fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "0 0 20px 32px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
           {descripcion}
         </p>
       )}
@@ -299,7 +299,7 @@ export function Cuenta({
           {claveLista && (
             <FeedbackState
               tone={claveLista.startsWith("Listo") ? "correcto" : "revisar"}
-              style={{ marginTop: 16 }}
+              style={{ marginTop: 20 }}
             >
               {claveLista}
             </FeedbackState>
@@ -391,7 +391,7 @@ export function Cuenta({
               </div>
             </form>
             {resultado && (
-              <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 16 }}>
+              <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 20 }}>
                 {resultado.mensaje}
               </FeedbackState>
             )}
@@ -453,7 +453,7 @@ export function Cuenta({
                 Agregar recordatorio a mi calendario
               </Button>
             </div>
-            <p style={{ margin: "10px 0 0", fontSize: 12, color: "var(--sai-color-apagado-claro)" }}>
+            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
               Se descarga un evento diario hasta el 11 de septiembre. Ábrelo y tu
               calendario lo agenda: suena aunque no tengas la app abierta.
             </p>

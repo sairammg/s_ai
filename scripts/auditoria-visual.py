@@ -10,13 +10,27 @@ RADIOS   = {10,12,16,20,24,28,999}
 ESPACIOS = {0,4,8,12,20,32,44,56,72,96,120}
 TIPOS    = {11,13,15,19,20,34,56,88}
 PESOS    = {300,400,500,700}
-TIEMPOS  = {160,180,220,240}
+# 40 es el PASO del escalonado, no una duración: es el que usa «Escalonado»
+# en «movimiento.tsx». Se declara aquí para que no salga como hallazgo.
+TIEMPOS  = {40,160,180,220,240}
 
 def sin_comentarios(s):
-    """Quita comentarios de bloque y de línea para no marcar prosa."""
-    s = re.sub(r'/\*.*?\*/', lambda m: '\n'*m.group(0).count('\n'), s, flags=re.S)
-    s = re.sub(r'^\s*//.*$', '', s, flags=re.M)
-    s = re.sub(r'\{/\*.*?\*/\}', lambda m: '\n'*m.group(0).count('\n'), s, flags=re.S)
+    """Vacía los comentarios SIN mover una sola línea de sitio.
+
+    La versión anterior los sustituía por saltos de línea y perdía una línea
+    por cada comentario de bloque: un comentario de N líneas contiene N-1
+    saltos, así que la primera y la última se fundían en una. El resultado era
+    que TODOS los números de línea del informe salían corridos —tres o cuatro
+    de más—, y una auditoría que señala la línea equivocada no sirve para nada.
+
+    Ahora se vacía carácter a carácter conservando los saltos: el archivo mide
+    exactamente lo mismo y cada hallazgo cae donde dice que cae.
+    """
+    fuera = []
+    def vaciar(m):
+        return ''.join(c if c == '\n' else ' ' for c in m.group(0))
+    s = re.sub(r'/\*.*?\*/', vaciar, s, flags=re.S)
+    s = re.sub(r'^(\s*)//.*$', lambda m: m.group(1), s, flags=re.M)
     return s
 
 def lineas(s):
@@ -82,6 +96,10 @@ def revisar(ruta):
             if 'sai-tiempo' in l or 'infinite' in l: continue
             t = m.group(1); ms = float(t)*1000 if ('.' in t or 'ms' not in m.group(0)) else float(t)
             if 'ms' in m.group(0): ms = float(t)
+            # «1s linear» en la barra del contrarreloj NO es una transición
+            # de interfaz: es el tic del reloj, y tiene que durar exactamente
+            # lo que dura un segundo. Una cadencia no se ajusta a la escala.
+            if 'linear' in l: continue
             if ms in (0,) or ms > 3000: continue
             if ms not in TIEMPOS: add('duración fuera de escala', n, l, m.group(0))
         # 5b · curva ajena

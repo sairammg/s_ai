@@ -147,7 +147,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
 
       <div
         className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"}
-        style={{ marginTop: 36 }}
+        style={{ marginTop: 32 }}
       >
         {/* El botón de reaparición, no el del sistema: la etiqueta se desliza
             y vuelve con flecha mientras el punto de fuego crece hasta llenarlo.
@@ -220,7 +220,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
           height: 1.05em;
           margin-left: .06em;
           vertical-align: -.16em;
-          border-radius: 1px;
+          border-radius: 0;
           background: var(--sai-acento-nucleo, var(--sai-color-fuego-600));
           animation: sai-cursor 1s steps(1, end) infinite;
         }

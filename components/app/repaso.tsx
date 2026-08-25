@@ -235,7 +235,7 @@ export function Repaso({
           >
             Todo el temario, mezclado
           </h1>
-          <p className="sai-medida" style={{ margin: "10px 0 0", fontSize: 14.5, color: "var(--sai-color-apagado)" }}>
+          <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
             {LARGO_SESION} reactivos de temas distintos, de opción múltiple y de
             escribir el fármaco. No salen al azar: caen más los de lo que peor
             dominas y los temas asesinos. Practicar lo que ya sabes se siente
@@ -279,7 +279,7 @@ export function Repaso({
           <Button size="medio" onClick={empezar}>
             Empezar el repaso
           </Button>
-          <span style={{ fontSize: 12.5, color: "var(--sai-color-apagado)" }}>
+          <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
             {nOpcion} de opción múltiple y {nEscribir} de escribir
             {!deep && " en tu plan"}
           </span>
@@ -344,8 +344,8 @@ export function Repaso({
             <div style={{ display: "grid", gap: 12 }}>
               {fallos.map((f, k) => (
                 <div key={k}>
-                  <p style={{ margin: 0, fontSize: 13.5, color: "var(--sai-color-tinta)" }}>{f.q}</p>
-                  <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "var(--sai-color-apagado)" }}>
+                  <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-tinta)" }}>{f.q}</p>
+                  <p style={{ margin: "4px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
                     {f.tema} · era: {f.correcta}
                   </p>
                 </div>
@@ -378,7 +378,7 @@ export function Repaso({
           <Chip active={false} style={{ cursor: "default" }}>
             {actual.tipo === "opcion" ? "Opción múltiple" : "Escribir"}
           </Chip>
-          <span style={{ marginLeft: "auto", fontSize: 12.5, color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
             {i + 1} / {mazo.length} · {aciertos} {aciertos === 1 ? "acierto" : "aciertos"}
           </span>
         </div>
@@ -396,7 +396,7 @@ export function Repaso({
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
             {actual.caso.vineta}
           </p>
-          <p style={{ margin: "16px 0 0", fontSize: 14.5, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
             {actual.tipo === "opcion"
               ? actual.caso.incisos[0].q
               : actual.caso.q || "¿Qué fármaco corresponde?"}

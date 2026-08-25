@@ -117,7 +117,7 @@ export function Arco({
           strokeLinecap="round"
           strokeDasharray={largoTotal}
           strokeDashoffset={largoTotal * (1 - dibujado / 100)}
-          style={{ transition: "stroke-dashoffset var(--sai-tiempo-profundidad) cubic-bezier(.22,1,.36,1)" }}
+          style={{ transition: "stroke-dashoffset var(--sai-tiempo-profundidad) var(--sai-curva)" }}
         />
 
         {/* El punto de la punta: dice dónde quedó, que en un arco largo no es
@@ -130,7 +130,7 @@ export function Arco({
             fill="var(--sai-color-papel)"
             stroke="var(--sai-color-fuego-600)"
             strokeWidth={3}
-            style={{ transition: "all var(--sai-tiempo-profundidad) cubic-bezier(.22,1,.36,1)" }}
+            style={{ transition: "all var(--sai-tiempo-profundidad) var(--sai-curva)" }}
           />
         )}
       </svg>

@@ -79,7 +79,7 @@ export function Marco({
     padding: compacto ? "0 12px" : "0 14px",
     borderRadius: "var(--sai-radio-xs)",
     fontFamily: "var(--sai-tipo-familia)",
-    fontSize: 14,
+    fontSize: "var(--sai-tipo-cuerpo)",
     letterSpacing: "-.014em",
     cursor: "pointer",
     // Relleno del sistema, no un azul escrito a mano: en nocturno se invierte solo.
@@ -95,7 +95,7 @@ export function Marco({
           style={{
             maxWidth: "var(--sai-espacio-columna)",
             margin: "0 auto",
-            padding: "0 24px",
+            padding: "0 20px",
             height: 56,
             display: "flex",
             alignItems: "center",
@@ -134,7 +134,7 @@ export function Marco({
           maxWidth: "var(--sai-espacio-columna)",
           width: "100%",
           margin: "0 auto",
-          padding: "36px 24px 96px",
+          padding: "32px 20px 96px",
           boxSizing: "border-box",
         }}
       >
@@ -180,9 +180,9 @@ export function Marco({
       <footer
         style={{
           borderTop: "1px solid var(--sai-color-borde)",
-          padding: "22px 24px 88px",
+          padding: "20px 20px 72px",
           textAlign: "center",
-          fontSize: 11.5,
+          fontSize: "var(--sai-tipo-eyebrow)",
           color: "var(--sai-color-apagado-claro)",
         }}
       >
@@ -245,7 +245,7 @@ export function Marco({
                   style={{
                     width: 16,
                     height: 2,
-                    borderRadius: 2,
+                    borderRadius: 999,
                     background: activa ? "var(--sai-color-tinta)" : "transparent",
                   }}
                 />

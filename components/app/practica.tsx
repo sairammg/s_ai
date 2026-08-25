@@ -164,7 +164,7 @@ export function Practica({
           <Badge tone={caso.asesino ? "revision" : "activo"} dot>
             {caso.parcial} · {caso.tema}
           </Badge>
-          <span style={{ marginLeft: "auto", fontSize: 12.5, color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
             Caso {idx + 1} / {ronda.length}
           </span>
         </div>
@@ -182,7 +182,7 @@ export function Practica({
           <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
             {caso.vineta}
           </p>
-          <p style={{ margin: "16px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
             {caso.q || "¿Qué fármaco corresponde?"}
           </p>
         </Card>

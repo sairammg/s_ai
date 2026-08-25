@@ -76,7 +76,7 @@ export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <header style={{ marginBottom: 24 }}>
+      <header style={{ marginBottom: 20 }}>
         <div className="sai-eyebrow">practicar</div>
         <h1
           style={{
@@ -235,7 +235,7 @@ const CSS = `
     border-radius: 999px;
     background: var(--sai-color-tinta);
     color: var(--sai-color-papel);
-    font-size: 12px;
+    font-size: var(--sai-tipo-cuerpo-s);
     letter-spacing: .01em;
     font-variant-numeric: tabular-nums;
   }

@@ -83,11 +83,11 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
         inset: 0,
         zIndex: 60,
         overflowY: "auto",
-        background: "rgba(14,17,19,.22)",
+        background: "var(--sai-color-velo)",
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "center",
-        padding: "clamp(16px, 6vh, 64px) 20px",
+        padding: "clamp(20px, 6vh, 56px) 20px",
         boxSizing: "border-box",
       }}
       onClick={cerrar}
@@ -101,7 +101,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
         width={520}
         footer={<Button size="medio" onClick={cerrar}>Entendido</Button>}
       >
-        <p style={{ margin: "0 0 18px" }}>
+        <p style={{ margin: "0 0 20px" }}>
           Practicas, y tu nivel se mueve solo. No hay porcentajes de adorno: si
           un tema dice «sin practicar», es porque no lo has tocado.
         </p>
@@ -109,12 +109,12 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
         <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
           {PASOS.map((p) => (
             <div key={p.titulo} style={{ display: "flex", gap: 12 }}>
-              <span style={{ color: "var(--sai-color-apagado)", marginTop: 2 }}>{p.glifo}</span>
+              <span style={{ color: "var(--sai-color-apagado)", marginTop: 4 }}>{p.glifo}</span>
               <span>
                 <b style={{ display: "block", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
                   {p.titulo}
                 </b>
-                <span style={{ fontSize: 13.5 }}>{p.texto}</span>
+                <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)" }}>{p.texto}</span>
               </span>
             </div>
           ))}
@@ -122,7 +122,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
 
         <div
           style={{
-            padding: "14px 16px",
+            padding: "12px 20px",
             borderRadius: "var(--sai-radio-fila)",
             background: "var(--sai-color-relleno)",
           }}
@@ -141,7 +141,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
           </span>
         </div>
 
-        <p style={{ margin: "18px 0 0", fontSize: 13 }}>
+        <p style={{ margin: "20px 0 0", fontSize: 13 }}>
           Con el plan gratis recibes unos reactivos por tema y cinco por ronda.
           El banco completo son {PREGUNTAS} preguntas y {masDe(CASOS_CLINICOS)} casos
           clínicos, y se desbloquea con un código desde <b style={{ fontWeight: 500 }}>Cuenta</b>.
