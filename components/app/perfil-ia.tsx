@@ -342,7 +342,7 @@ export function ConfigurarAsistente({
 
             {paso === 3 && (
               <>
-                {cabecera(3, "¿Qué se te atora más?", "Escoge las que quieras. Casi nadie tiene un solo problema.")}
+                {cabecera(3, "¿Qué se te dificulta más?", "Escoge las que quieras. Casi nadie tiene un solo problema.")}
                 {ATORAS.map((o) => (
                   <Opcion key={o.v} titulo={o.t} detalle={o.d}
                           activa={atora.includes(o.v)} onClick={() => alternar(o.v)} />
