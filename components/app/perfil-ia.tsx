@@ -458,7 +458,7 @@ export function ConfigurarAsistente({
 
             {paso === 5 && (
               <>
-                {cabecera(5, "¿Qué tan larga la quieres?")}
+                {cabecera(5, "¿Qué tan extensa quieres la explicación?")}
                 {/* Un role="radio" fuera de su radiogroup es ARIA inválido: el
                     lector no sabría que las opciones se excluyen entre sí. */}
                 <div role="radiogroup" aria-label="Largo de la explicación">

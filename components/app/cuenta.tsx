@@ -266,7 +266,7 @@ export function Cuenta({
         <Seccion
           glifo={<GlifoCuenta size={20} />}
           titulo="Tu asistente"
-          descripcion="Cómo quieres que te expliquen cuando falles un reactivo: qué se te dificulta, si prefieres una analogía o el paso a paso, y qué tan larga la explicación."
+          descripcion="Cómo quieres que te expliquen cuando falles un reactivo: qué se te dificulta, si prefieres una analogía o el paso a paso, y qué tan extensa la quieres."
         >
           <Button variant="secundaria" size="chico" onClick={onAsistente}>
             Configurar mi asistente
