@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Button, Card, TextField, Textarea } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
+import { Acomoda, Aparece, ProveedorMovimiento } from "@/components/app/movimiento";
 import { useModo } from "@/components/app/shell";
 import { useAcento, ACENTOS, MuestraAcento, EstilosAcento } from "@/components/app/apariencia";
 
@@ -411,6 +412,7 @@ export function ConfigurarAsistente({
   );
 
   return (
+    <ProveedorMovimiento>
     <main className="sai-armazon" style={{ minHeight: "100vh" }}>
       <div style={{ maxWidth: 520, margin: "0 auto", padding: "44px 20px 72px" }}>
         {/*
@@ -446,18 +448,36 @@ export function ConfigurarAsistente({
                 background: i < paso
                   ? "var(--sai-color-tinta)"
                   : "color-mix(in srgb, var(--sai-color-tinta) 32%, transparent)",
-                transition: "background .28s ease",
+                // La curva y la duración del sistema, no «.28s ease».
+                transition: "background var(--sai-tiempo-profundidad) var(--sai-curva)",
               }}
             />
           ))}
         </div>
 
+        {/*
+          La card se acomoda al alto de cada paso en vez de dar el salto.
+
+          Medido antes: 466 · 374 · 533 · 516 · 556 · 456 px. Entre el paso 2 y
+          el 3 hay 159 de diferencia y la card los daba de golpe mientras el
+          contenido nuevo apenas empezaba a aparecer, así que el borde de abajo
+          y la nota que va debajo brincaban seis veces durante el alta.
+        */}
         <Card level={0}>
-          <div
-            key={paso}
-            className="sai-perfil-paso"
-            style={{ animation: "sai-entra .3s ease both" }}
-          >
+          <Acomoda>
+          {/*
+            La entrada del paso sale del sistema, no de un keyframe propio.
+
+            Iba con `sai-entra .3s ease`: ni los 300 ms ni la curva `ease`
+            existen en «tiempo.css», que define cinco duraciones y UNA curva.
+            Era una de las siete versiones del mismo gesto que había repartidas
+            por la app. Ahora es la misma que usa todo lo demás.
+
+            `key={paso}` sigue ahí y es lo que hace que el gesto se repita: al
+            cambiar la clave React monta un nodo nuevo y la animación arranca
+            otra vez. Sin ella solo se vería en el primer paso.
+          */}
+          <Aparece key={paso} distancia="media" className="sai-perfil-paso">
             {paso === 1 && (
               <>
                 {cabecera(1, "¿Cómo lo quieres ver?", "Cambia al instante. Y se cambia otra vez desde Cuenta, cuando quieras.")}
@@ -624,7 +644,8 @@ export function ConfigurarAsistente({
                 )}
               </>
             )}
-          </div>
+          </Aparece>
+          </Acomoda>
         </Card>
 
         {paso < 6 && (
@@ -635,7 +656,6 @@ export function ConfigurarAsistente({
       </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes sai-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 
         /* La pista apagada: existe siempre, se enciende al seleccionar. */
         .sai-perfil-pista {
@@ -690,6 +710,7 @@ export function ConfigurarAsistente({
         }
       ` }} />
     </main>
+    </ProveedorMovimiento>
   );
 }
 

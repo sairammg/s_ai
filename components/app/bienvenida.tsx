@@ -225,7 +225,12 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
           animation: sai-cursor 1s steps(1, end) infinite;
         }
 
-        .sai-bienvenida-entra { opacity: 0; transition: opacity .45s var(--sai-curva); }
+        /* 450 ms no es una duración del sistema: «tiempo.css» tiene cinco y
+           ninguna es esa. La más larga que existe para algo que entra son los
+           220 de «entrada», y aquí basta — el botón lleva esperando desde que
+           terminó de teclearse la primera palabra, no hace falta que además se
+           tome medio segundo en aparecer. */
+        .sai-bienvenida-entra { opacity: 0; transition: opacity var(--sai-tiempo-entrada) var(--sai-curva); }
         .sai-bienvenida-entra.visible { opacity: 1; }
 
         /* «.sai-solo-lector» ya NO se declara aquí: es una utilidad global y

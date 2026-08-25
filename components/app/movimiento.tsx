@@ -106,12 +106,33 @@ const HOJA = `
 }
 .sai-mov-alto[data-abierto=no] { opacity: 0; }
 
+/*
+ * El contenedor que se acomoda al alto de su contenido.
+ *
+ * «overflow: clip» con margen en vez de «hidden»: mientras el alto cambia hay
+ * que recortar lo que sobra, pero «hidden» recorta TAMBIÉN el anillo de foco,
+ * que el sistema dibuja por fuera del elemento — y quien navega con teclado se
+ * quedaría sin saber dónde está parado en el último control de la caja. Los 8px
+ * de margen dejan pasar el anillo y siguen recortando el contenido.
+ *
+ * El «hidden» va antes como respaldo: un navegador que no conozca «clip» se
+ * queda con él y recorta de más, que es peor que esto pero mucho mejor que ver
+ * el contenido desbordando la card.
+ */
+.sai-mov-acomoda {
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  transition: height var(--sai-tiempo-profundidad) var(--sai-curva);
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Se apaga el gesto entero y queda el estado final. No se acelera. */
   .sai-mov,
   .sai-mov-espera,
   .sai-mov-espera.sai-mov-entra { animation: none; opacity: 1; transform: none; }
-  .sai-mov-alto { transition: none; }
+  .sai-mov-alto,
+  .sai-mov-acomoda { transition: none; }
 }
 `;
 
@@ -463,6 +484,64 @@ export function Altura({ abierto, children, className, style }: AlturaProps) {
         data-abierto={abierto ? "si" : "no"}
         aria-hidden={!abierto || undefined}
         style={{ height: abierto ? alto : 0, ...style }}
+      >
+        <div ref={interior}>{children}</div>
+      </div>
+    </Estilos>
+  );
+}
+
+/**
+ * Acomodarse al alto del contenido.
+ *
+ * Hermano de `Altura`: la misma maquinaria, sin el eje de abrir y cerrar. Aquí
+ * el bloque siempre está abierto y lo único que hace es seguir a su contenido
+ * cuando cambia.
+ *
+ * ── PARA QUÉ ──────────────────────────────────────────────────────────────
+ * El cuestionario de entrada tiene seis pasos dentro de la misma card, y cada
+ * uno mide distinto. Medido: 466 · 374 · 533 · 516 · 556 · 456 px. Entre el
+ * paso 2 y el 3 hay 159px de diferencia, y la card los daba de un golpe seco
+ * mientras el contenido nuevo apenas empezaba a aparecer. El borde de abajo y
+ * la nota que va debajo pegaban un brinco SEIS veces durante el alta.
+ *
+ * Un contenedor que cambia de tamaño de golpe rompe la ilusión de que es el
+ * mismo contenedor. Con la transición se lee como una card que se acomoda, que
+ * es lo que es.
+ *
+ * ── EL PRIMER PINTADO NO LLEVA ALTO ───────────────────────────────────────
+ * `alto` arranca en `null` y eso deja el alto natural, sin número. Es lo que
+ * hace que el servidor y el cliente pinten lo mismo —si el servidor mandara un
+ * alto medido, que no puede medir, la hidratación se rompería— y también que
+ * la caja se vea bien si el JavaScript nunca llega a correr.
+ */
+export function Acomoda({
+  children,
+  className,
+  style,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const interior = React.useRef<HTMLDivElement | null>(null);
+  const [alto, setAlto] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    const el = interior.current;
+    if (!el) return;
+    if (typeof ResizeObserver === "undefined") return;
+
+    const observador = new ResizeObserver(() => setAlto(el.offsetHeight));
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
+  return (
+    <Estilos>
+      <div
+        className={["sai-mov-acomoda", className].filter(Boolean).join(" ")}
+        style={{ height: alto ?? undefined, ...style }}
       >
         <div ref={interior}>{children}</div>
       </div>
