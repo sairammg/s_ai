@@ -174,10 +174,13 @@ function Opcion({
         minHeight: 56,
         borderRadius: "var(--sai-radio-fila)",
         background: "var(--sai-color-papel)",
+        // Un solo filo, sin sombra encima. Antes el borde llevaba además un
+        // `inset` del mismo color: dos trazos apilados que engordaban la
+        // orilla y convertían la selección en un subrayado grueso. La marca
+        // ya se llena; el filo solo tiene que cambiar de color, no de peso.
         border: `1px solid ${activa ? "var(--sai-color-azul-600)" : "var(--sai-color-filo)"}`,
-        boxShadow: activa ? "inset 0 0 0 1px var(--sai-color-azul-600)" : "none",
         transition:
-          "border-color var(--sai-tiempo-hover) var(--sai-curva), box-shadow var(--sai-tiempo-hover) var(--sai-curva), transform var(--sai-tiempo-presion) var(--sai-curva)",
+          "border-color var(--sai-tiempo-hover) var(--sai-curva), transform var(--sai-tiempo-presion) var(--sai-curva)",
       }}
     >
       <span
