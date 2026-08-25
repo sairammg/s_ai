@@ -8,3 +8,7 @@ node_modules
 *.log
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# Referencias visuales que se le pasan a un agente para que las mire. Son
+# capturas de megabytes y no son del producto: viven en disco, no en el repo.
+/refs/
