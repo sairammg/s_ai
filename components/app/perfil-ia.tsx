@@ -2,22 +2,47 @@
 
 import * as React from "react";
 import { Button, Card, TextField, Textarea } from "@/components/sai";
+import { useModo } from "@/components/app/shell";
+import { useAcento, ACENTOS, MuestraAcento, EstilosAcento } from "@/components/app/apariencia";
 
 /**
- * «Configura tu asistente»: cómo quiere ESTE alumno que le expliquen.
+ * «Déjalo a tu manera»: la configuración que contesta el alumno al entrar.
  *
  * Una pregunta por pantalla y las de opción avanzan solas al tocar. Se
  * contesta el día que se abre la cuenta, cuando nadie tiene ganas de llenar un
  * formulario: si pide dos minutos, se salta, y un asistente sin configurar es
  * el que estábamos tratando de arreglar.
  *
- * Todo lo que se pregunta aquí cambia algo en la respuesta. Una pregunta que
- * no cambia nada no es configuración, es una encuesta — y esa se contesta una
- * vez y ya nadie vuelve.
+ * Todo lo que se pregunta aquí cambia algo. Una pregunta que no cambia nada no
+ * es configuración, es una encuesta — y esa se contesta una vez y ya nadie
+ * vuelve. Los pasos 4 y 5 lo enseñan literalmente: debajo de las opciones hay
+ * una respuesta de ejemplo que se reescribe con lo que eliges.
+ *
+ * ── POR QUÉ SON SEIS PASOS Y NO OCHO ──────────────────────────────────────
+ * Se pidieron tres cosas nuevas —tema, acento y nombre del tutor— y meterlas
+ * como tres pasos más habría dejado un cuestionario de ocho preguntas en el
+ * primer minuto de uso, que es exactamente lo que este archivo lleva
+ * advirtiendo desde que se escribió. Van agrupadas donde ya tienen sentido:
+ * tema y acento son la misma pregunta («¿cómo lo quieres ver?») y se resuelven
+ * de un vistazo; tu nombre y el del tutor son la misma pregunta también
+ * («¿cómo nos decimos?»). Seis pasos, uno más que antes.
+ *
+ * ── POR QUÉ LA APARIENCIA VA PRIMERO ──────────────────────────────────────
+ * Porque es la única que se ve al instante. Cambia la pantalla entera debajo
+ * de la mano del alumno, y eso enseña —sin decirlo— que lo que contesta aquí
+ * sirve para algo. Las cinco de después piden confianza; ésta la gana.
+ *
+ * ── LA INTRO SE FUE ───────────────────────────────────────────────────────
+ * Había una card de bienvenida antes del paso 1. Ahora el saludo escrito a
+ * mano vive en `bienvenida.tsx` y va delante, así que dejarla habría sido dar
+ * la bienvenida dos veces seguidas — el mismo error de «cuatro pantallas en el
+ * primer segundo» que ya arregló `aplicacion.tsx`. El «Ahorita no» se mudó al
+ * pie de la primera pregunta, que es donde sigue haciendo falta.
  */
 
 export type Perfil = {
   nombre: string | null;
+  tutor: string | null;
   atora: string[];
   estilo: string | null;
   largo: string | null;
@@ -45,6 +70,53 @@ const LARGOS = [
   { v: "amplio", t: "Con contexto", d: "de dónde sale y con qué se conecta" },
 ];
 
+const TEMAS = [
+  { v: "claro", t: "Claro", d: "arena cálida" },
+  { v: "nocturno", t: "Nocturno", d: "tierra quemada" },
+];
+
+/**
+ * La respuesta de ejemplo, para que «cada pregunta cambia algo» se vea y no
+ * se prometa. Es farmacología de verdad —propranolol no selectivo y riesgo de
+ * broncoespasmo— y no texto de relleno: un ejemplo falso en la primera
+ * pantalla enseña que la app rellena huecos, que es justo lo contrario de lo
+ * que vende.
+ */
+const EJEMPLO: Record<string, { corto: string; normal: string }> = {
+  analogia: {
+    corto: "el propranolol también le suelta la puerta al bronquio, porque no distingue β1 de β2.",
+    normal:
+      "piensa en el receptor β2 del bronquio como la mano que mantiene la puerta abierta. El propranolol no distingue β1 de β2, así que también le suelta esa puerta.",
+  },
+  contraste: {
+    corto: "a diferencia del metoprolol, el propranolol también bloquea el β2 del bronquio.",
+    normal:
+      "el metoprolol va sobre todo al β1 del corazón; el propranolol bloquea β1 y β2, y el β2 es el que mantiene abierto el bronquio. Ahí está toda la diferencia.",
+  },
+  literal: {
+    corto: "1) Bloquea β1 y β2. 2) Sin β2 no hay broncodilatación. 3) Riesgo de broncoespasmo.",
+    normal:
+      "1) El propranolol bloquea β1 y β2. 2) En el bronquio, el β2 broncodilata. 3) Al bloquearlo se pierde esa broncodilatación. 4) De ahí el riesgo de broncoespasmo.",
+  },
+  regla: {
+    corto: "«beta bloqueador sin apellido, bronquio comprometido».",
+    normal:
+      "quédate con esto: «beta bloqueador sin apellido, bronquio comprometido». Si no dice que es selectivo, bloquea también el β2 que mantiene abierto el bronquio.",
+  },
+};
+
+const COLA =
+  " Por eso en un paciente con asma se prefiere un β1 selectivo, y aun así con vigilancia.";
+
+function ejemplo(estilo: string, largo: string, nombre: string, tutor: string) {
+  const base = EJEMPLO[estilo];
+  if (!base) return "Elige una forma arriba y esta respuesta se reescribe.";
+  const hola = nombre.trim() ? nombre.trim().split(" ")[0] + ", " : "";
+  const cuerpo =
+    largo === "corto" ? base.corto : base.normal + (largo === "amplio" ? COLA : "");
+  return "« " + hola + cuerpo + " »  — " + (tutor.trim() || "tu tutor");
+}
+
 /** Una opción del cuestionario. El borde marca la selección, no un relleno. */
 function Opcion({
   titulo, detalle, activa, onClick,
@@ -53,14 +125,16 @@ function Opcion({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={activa}
       className="sai-perfil-opcion"
       style={{
         display: "block", width: "100%", textAlign: "left", cursor: "pointer",
+        position: "relative", overflow: "hidden",
         padding: "13px 15px", marginBottom: 8, borderRadius: 12,
         background: "var(--sai-color-papel)",
         border: `1px solid ${activa ? "var(--sai-color-azul-600)" : "var(--sai-color-filo)"}`,
         boxShadow: activa ? "inset 0 0 0 1px var(--sai-color-azul-600)" : "none",
-        transition: "border-color .16s ease, box-shadow .16s ease",
+        transition: "border-color .16s ease, box-shadow .16s ease, transform .16s ease",
       }}
     >
       <span style={{ display: "block", fontSize: 14.5, color: "var(--sai-color-tinta)" }}>{titulo}</span>
@@ -83,8 +157,11 @@ export function ConfigurarAsistente({
   onSaltar?: () => void;
 }) {
   const editando = inicial != null;
-  const [paso, setPaso] = React.useState(editando ? 1 : 0);
+  const [paso, setPaso] = React.useState(1);
+  const { modo, setModo } = useModo();
+  const { acento, setAcento } = useAcento();
   const [nombre, setNombre] = React.useState(inicial?.nombre ?? "");
+  const [tutor, setTutor] = React.useState(inicial?.tutor ?? "");
   const [atora, setAtora] = React.useState<string[]>(inicial?.atora ?? []);
   const [estilo, setEstilo] = React.useState(inicial?.estilo ?? "");
   const [largo, setLargo] = React.useState(inicial?.largo ?? "normal");
@@ -92,7 +169,7 @@ export function ConfigurarAsistente({
   const [guardando, setGuardando] = React.useState(false);
   const [aviso, setAviso] = React.useState<string | null>(null);
 
-  const TOTAL = 5; // pasos 1..5; el 0 es la bienvenida
+  const TOTAL = 6;
 
   async function guardar() {
     setGuardando(true);
@@ -101,7 +178,7 @@ export function ConfigurarAsistente({
       const r = await fetch("/api/perfil-ia", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, atora, estilo, largo, notas }),
+        body: JSON.stringify({ nombre, tutor, atora, estilo, largo, notas }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setAviso(d?.mensaje ?? "No se pudo guardar. Intenta de nuevo."); return; }
@@ -123,9 +200,59 @@ export function ConfigurarAsistente({
     setTimeout(() => setPaso((p) => p + 1), 140);
   }
 
+  /**
+   * El efecto de cursor: cada opción se ilumina donde está el puntero.
+   *
+   * Va delegado en el contenedor y no con un `onMouseMove` por botón: son
+   * hasta cinco opciones por paso y cada una montaría su propio manejador,
+   * que es mucho trabajo por cada píxel que se mueve el ratón.
+   *
+   * Solo con cursor fino. En un teléfono no hay puntero, y los navegadores
+   * táctiles sintetizan uno que se queda pegado después del toque: el alumno
+   * del celular vería una opción iluminada para siempre.
+   */
+  function seguirPuntero(e: React.PointerEvent<HTMLDivElement>) {
+    const b = (e.target as HTMLElement).closest<HTMLElement>(".sai-perfil-opcion");
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty("--sai-px", `${e.clientX - r.left}px`);
+    b.style.setProperty("--sai-py", `${e.clientY - r.top}px`);
+  }
+
+  const cabecera = (n: number, titulo: string, detalle?: string) => (
+    <>
+      <div className="sai-eyebrow" style={{ marginBottom: 8 }}>{n} de {TOTAL}</div>
+      <h2 style={{
+        margin: detalle ? "0 0 4px" : "0 0 14px",
+        fontSize: "var(--sai-tipo-titulo)", fontWeight: 400,
+        letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)",
+      }}>
+        {titulo}
+      </h2>
+      {detalle && (
+        <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+          {detalle}
+        </p>
+      )}
+    </>
+  );
+
+  const previa = (
+    <div style={{
+      marginTop: 20, padding: 16, borderRadius: 12,
+      background: "var(--sai-color-superficie-alta)",
+      border: "1px solid var(--sai-color-filo)",
+    }}>
+      <div className="sai-eyebrow" style={{ marginBottom: 6 }}>así te va a contestar</div>
+      <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
+        {ejemplo(estilo, largo, nombre, tutor)}
+      </p>
+    </div>
+  );
+
   return (
-    <main style={{ maxWidth: 520, margin: "0 auto", padding: "40px 20px 80px" }}>
-      {paso > 0 && (
+    <main className="sai-armazon" style={{ minHeight: "100vh" }}>
+      <div style={{ maxWidth: 520, margin: "0 auto", padding: "44px 20px 80px" }}>
         <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32 }}>
           {Array.from({ length: TOTAL }).map((_, i) => (
             <span
@@ -140,139 +267,189 @@ export function ConfigurarAsistente({
             />
           ))}
         </div>
-      )}
 
-      <Card level={0} padding={28}>
-        <div key={paso} className="sai-perfil-paso" style={{ animation: "sai-entra .3s ease both" }}>
-          {paso === 0 && (
-            <div style={{ textAlign: "center" }}>
-              <h1 style={{ margin: "0 0 10px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", lineHeight: 1.14, color: "var(--sai-color-tinta)" }}>
-                Configura tu asistente
-              </h1>
-              <p style={{ margin: "0 0 22px", fontSize: 14, lineHeight: 1.62, color: "var(--sai-color-texto-medio)" }}>
-                Cuando falles un reactivo vas a poder pedir que te lo expliquen de otra
-                forma. Cinco preguntas para que esa explicación se parezca a como tú
-                entiendes, y no a un libro.
-              </p>
-              <Button variant="primaria" onClick={() => setPaso(1)}>Empezar</Button>
-              {onSaltar && (
-                <div style={{ marginTop: 12 }}>
-                  <Button variant="texto" size="chico" onClick={onSaltar}>
-                    Ahorita no
-                  </Button>
+        <Card level={0} padding={28}>
+          <div
+            key={paso}
+            className="sai-perfil-paso"
+            onPointerMove={seguirPuntero}
+            style={{ animation: "sai-entra .3s ease both" }}
+          >
+            {paso === 1 && (
+              <>
+                {cabecera(1, "¿Cómo lo quieres ver?", "Cambia al instante. Y se cambia otra vez desde Cuenta, cuando quieras.")}
+                {TEMAS.map((o) => (
+                  <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                          activa={modo === o.v}
+                          onClick={() => setModo(o.v as "claro" | "nocturno")} />
+                ))}
+
+                <div className="sai-eyebrow" style={{ margin: "20px 0 8px" }}>de qué color es la luz</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {ACENTOS.map((a) => (
+                    <MuestraAcento
+                      key={a.v}
+                      acento={a}
+                      activo={acento === a.v}
+                      onClick={() => setAcento(a.v)}
+                    />
+                  ))}
                 </div>
-              )}
-            </div>
-          )}
-
-          {paso === 1 && (
-            <>
-              <div className="sai-eyebrow" style={{ marginBottom: 8 }}>1 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 16px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
-                ¿Cómo te digo?
-              </h2>
-              <TextField
-                value={nombre}
-                autoFocus
-                optional
-                placeholder="Tu nombre"
-                help="Solo para que el asistente te hable a ti y no a «el alumno»."
-                onChange={(e) => setNombre(e.currentTarget.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") setPaso(2); }}
-              />
-              <div style={{ marginTop: 20 }}>
-                <Button variant="primaria" size="chico" onClick={() => setPaso(2)}>Seguir</Button>
-              </div>
-            </>
-          )}
-
-          {paso === 2 && (
-            <>
-              <div className="sai-eyebrow" style={{ marginBottom: 8 }}>2 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
-                ¿Qué se te atora más?
-              </h2>
-              <p style={{ margin: "0 0 14px", fontSize: 13, color: "var(--sai-color-apagado)" }}>
-                Escoge las que quieras. Casi nadie tiene un solo problema.
-              </p>
-              {ATORAS.map((o) => (
-                <Opcion key={o.v} titulo={o.t} detalle={o.d}
-                        activa={atora.includes(o.v)} onClick={() => alternar(o.v)} />
-              ))}
-              <div style={{ marginTop: 12 }}>
-                <Button variant="primaria" size="chico" onClick={() => setPaso(3)}>Seguir</Button>
-              </div>
-            </>
-          )}
-
-          {paso === 3 && (
-            <>
-              <div className="sai-eyebrow" style={{ marginBottom: 8 }}>3 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 14px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
-                ¿Cómo te cae mejor una explicación?
-              </h2>
-              {ESTILOS.map((o) => (
-                <Opcion key={o.v} titulo={o.t} detalle={o.d}
-                        activa={estilo === o.v} onClick={() => escoger(setEstilo, o.v)} />
-              ))}
-            </>
-          )}
-
-          {paso === 4 && (
-            <>
-              <div className="sai-eyebrow" style={{ marginBottom: 8 }}>4 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 14px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
-                ¿Qué tan larga la quieres?
-              </h2>
-              {LARGOS.map((o) => (
-                <Opcion key={o.v} titulo={o.t} detalle={o.d}
-                        activa={largo === o.v} onClick={() => escoger(setLargo, o.v)} />
-              ))}
-            </>
-          )}
-
-          {paso === 5 && (
-            <>
-              <div className="sai-eyebrow" style={{ marginBottom: 8 }}>5 de {TOTAL}</div>
-              <h2 style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
-                ¿Algo más que deba saber de ti?
-              </h2>
-              <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
-                Opcional, y es lo que más sirve. «Vengo arrastrando desde el primer
-                parcial», «nunca entendí farmacocinética», «soy de la sección de la
-                Dra. Ramírez».
-              </p>
-              <Textarea
-                value={notas}
-                rows={4}
-                maxLength={400}
-                placeholder="Escríbelo como se lo dirías a un compañero."
-                onChange={(e) => setNotas(e.currentTarget.value)}
-              />
-              {aviso && (
-                <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
-                  {aviso}
+                <EstilosAcento />
+                <p style={{ margin: "12px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+                  Pinta el resplandor del fondo y nada más. Los colores que significan
+                  algo —correcto, atención, lo que infirió la IA— no se mueven.
                 </p>
-              )}
-              <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
-                <Button variant="primaria" disabled={guardando} onClick={() => void guardar()}>
-                  {guardando ? "Guardando…" : editando ? "Guardar cambios" : "Listo"}
-                </Button>
-                <Button variant="texto" size="chico" onClick={() => setPaso(4)}>Atrás</Button>
-              </div>
-            </>
-          )}
-        </div>
-      </Card>
 
-      {paso > 0 && paso < 5 && (
-        <p style={{ margin: "16px 0 0", textAlign: "center", fontSize: 12.5, color: "var(--sai-color-apagado-claro)" }}>
-          Puedes cambiar todo esto después, en Cuenta.
-        </p>
-      )}
+                <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
+                  <Button variant="primaria" size="chico" onClick={() => setPaso(2)}>Seguir</Button>
+                  {onSaltar && (
+                    <Button variant="texto" size="chico" onClick={onSaltar}>Ahorita no</Button>
+                  )}
+                </div>
+              </>
+            )}
+
+            {paso === 2 && (
+              <>
+                {cabecera(2, "¿Cómo nos decimos?")}
+                <TextField
+                  value={nombre}
+                  autoFocus
+                  optional
+                  placeholder="Tu nombre"
+                  label="Tú"
+                  help="Para que el tutor te hable a ti y no a «el alumno»."
+                  onChange={(e) => setNombre(e.currentTarget.value)}
+                />
+                <div style={{ marginTop: 20 }}>
+                  <TextField
+                    value={tutor}
+                    optional
+                    placeholder="Tutor"
+                    label="Tu tutor"
+                    help="Con este nombre te va a firmar sus explicaciones."
+                    onChange={(e) => setTutor(e.currentTarget.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") setPaso(3); }}
+                  />
+                </div>
+                <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
+                  <Button variant="primaria" size="chico" onClick={() => setPaso(3)}>Seguir</Button>
+                  <Button variant="texto" size="chico" onClick={() => setPaso(1)}>Atrás</Button>
+                </div>
+              </>
+            )}
+
+            {paso === 3 && (
+              <>
+                {cabecera(3, "¿Qué se te atora más?", "Escoge las que quieras. Casi nadie tiene un solo problema.")}
+                {ATORAS.map((o) => (
+                  <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                          activa={atora.includes(o.v)} onClick={() => alternar(o.v)} />
+                ))}
+                <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 12 }}>
+                  <Button variant="primaria" size="chico" onClick={() => setPaso(4)}>Seguir</Button>
+                  <Button variant="texto" size="chico" onClick={() => setPaso(2)}>Atrás</Button>
+                </div>
+              </>
+            )}
+
+            {paso === 4 && (
+              <>
+                {cabecera(4, "¿Cómo te cae mejor una explicación?", "Mira abajo: el ejemplo se reescribe con lo que elijas.")}
+                {ESTILOS.map((o) => (
+                  <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                          activa={estilo === o.v} onClick={() => escoger(setEstilo, o.v)} />
+                ))}
+                {previa}
+                <div style={{ marginTop: 16 }}>
+                  <Button variant="texto" size="chico" onClick={() => setPaso(3)}>Atrás</Button>
+                </div>
+              </>
+            )}
+
+            {paso === 5 && (
+              <>
+                {cabecera(5, "¿Qué tan larga la quieres?")}
+                {LARGOS.map((o) => (
+                  <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                          activa={largo === o.v} onClick={() => escoger(setLargo, o.v)} />
+                ))}
+                {previa}
+                <div style={{ marginTop: 16 }}>
+                  <Button variant="texto" size="chico" onClick={() => setPaso(4)}>Atrás</Button>
+                </div>
+              </>
+            )}
+
+            {paso === 6 && (
+              <>
+                {cabecera(6, "¿Algo más que deba saber de ti?",
+                  "Opcional, y es lo que más sirve. «Vengo arrastrando desde el primer parcial», «nunca entendí farmacocinética», «soy de la sección de la Dra. Ramírez».")}
+                <Textarea
+                  value={notas}
+                  rows={4}
+                  maxLength={400}
+                  placeholder="Escríbelo como se lo dirías a un compañero."
+                  onChange={(e) => setNotas(e.currentTarget.value)}
+                />
+                {aviso && (
+                  <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
+                    {aviso}
+                  </p>
+                )}
+
+                {guardando ? (
+                  <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
+                    <Anillo />
+                    <span style={{ fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
+                      Guardando tu configuración…
+                    </span>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
+                    <Button variant="primaria" onClick={() => void guardar()}>
+                      {editando ? "Guardar cambios" : "Listo"}
+                    </Button>
+                    <Button variant="texto" size="chico" onClick={() => setPaso(5)}>Atrás</Button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </Card>
+
+        {paso < 6 && (
+          <p style={{ margin: "16px 0 0", textAlign: "center", fontSize: 12.5, color: "var(--sai-color-apagado-claro)" }}>
+            Puedes cambiar todo esto después, en Cuenta.
+          </p>
+        )}
+      </div>
 
       <style>{`
         @keyframes sai-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+
+        /* El puntero ilumina la opción por donde va pasando. El destello sale
+           del acento que el alumno acaba de elegir en el paso 1, así que la
+           primera pregunta se sigue notando en las cinco de después. */
+        .sai-perfil-opcion::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background: radial-gradient(120px circle at var(--sai-px, 50%) var(--sai-py, 50%),
+            color-mix(in srgb, var(--sai-acento-nucleo) 14%, transparent), transparent 68%);
+          opacity: 0;
+          transition: opacity .2s var(--sai-curva);
+        }
+        @media (hover: hover) and (pointer: fine) {
+          .sai-perfil-opcion:hover::after { opacity: 1 }
+          .sai-perfil-opcion:hover { border-color: var(--sai-color-borde) }
+        }
+        /* El toque responde en táctil, que es donde no hay cursor que dé señal. */
+        .sai-perfil-opcion:active { transform: scale(.995) }
+
+        @keyframes sai-anillo-gira { to { transform: rotate(360deg) } }
 
         /* Es la primera pantalla que ve un alumno nuevo: cada paso entra
            animado, la barra de avance crece y cada opción transiciona. Sin
@@ -281,8 +458,33 @@ export function ConfigurarAsistente({
         @media (prefers-reduced-motion: reduce) {
           .sai-perfil-paso { animation: none !important }
           .sai-perfil-tramo, .sai-perfil-opcion { transition: none !important }
+          .sai-perfil-opcion:active { transform: none }
+          .sai-anillo-arco { animation: none !important }
         }
       `}</style>
     </main>
+  );
+}
+
+/**
+ * El anillo de guardado.
+ *
+ * Es INDETERMINADO a propósito: no lleva porcentaje. Detrás hay una sola
+ * llamada HTTP y un `fetch` no informa su avance, así que un número subiendo
+ * ahí sería inventado — y este producto se vende justamente sobre no inventar
+ * números. Gira mientras la petición está en vuelo y se va cuando vuelve.
+ */
+function Anillo() {
+  return (
+    <span style={{ display: "grid", placeItems: "center", width: 28, height: 28 }} aria-hidden>
+      <svg width="28" height="28" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="11" fill="none"
+                stroke="var(--sai-color-relleno)" strokeWidth="3" />
+        <circle className="sai-anillo-arco" cx="14" cy="14" r="11" fill="none"
+                stroke="var(--sai-acento-nucleo)" strokeWidth="3" strokeLinecap="round"
+                strokeDasharray="18 52"
+                style={{ transformOrigin: "50% 50%", animation: "sai-anillo-gira 1s linear infinite" }} />
+      </svg>
+    </span>
   );
 }

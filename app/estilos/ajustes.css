@@ -186,6 +186,48 @@
    El degradado se apaga solo antes del borde de la caja (`transparent 70%`
    con radio vertical del 100% y centro en −8%), así que el desenfoque no
    tiene un canto que arrastrar y no hace falta recortar con máscara. */
+/* ── El acento, que pinta la luz y NADA MÁS ───────────────────────────────
+   El alumno elige de qué color es el resplandor desde Cuenta → Apariencia.
+   Se resuelve con dos tokens y `data-acento` en el <html>, así que lo único
+   que cambia de color en toda la app es este pseudo-elemento.
+
+   Los estados NO se tocan: menta sigue siendo «correcto», terracota sigue
+   siendo «atención» y lavanda sigue siendo «lo infirió el modelo», elija lo
+   que elija. Es la regla 3 del CLAUDE.md respetada por construcción: no hay
+   forma de que un acento del alumno llegue a un trazo de señal, porque estos
+   tokens solo los lee el resplandor.
+
+   Fuego no lleva atributo: es lo que `:root` ya trae y es el acento de marca.
+
+   Terracota es la única familia sin corte 300 —va 050/100/fondo/600/900— así
+   que su luz suave sale del 100. En nocturno ese 100 es #371D15, tierra
+   quemada: sobre un fondo negro el resplandor desaparecería, así que ahí sube
+   al 900, que es el corte claro de la familia. Las otras cuatro no necesitan
+   la excepción: sus 300 ya son pasteles claros en los dos modos. */
+:root {
+  --sai-acento-luz: var(--sai-color-fuego-300);
+  --sai-acento-nucleo: var(--sai-color-fuego-600);
+}
+[data-acento="terracota"] {
+  --sai-acento-luz: var(--sai-color-terracota-100);
+  --sai-acento-nucleo: var(--sai-color-terracota-600);
+}
+[data-acento="menta"] {
+  --sai-acento-luz: var(--sai-color-menta-300);
+  --sai-acento-nucleo: var(--sai-color-menta-600);
+}
+[data-acento="azul"] {
+  --sai-acento-luz: var(--sai-color-azul-300);
+  --sai-acento-nucleo: var(--sai-color-azul-600);
+}
+[data-acento="lavanda"] {
+  --sai-acento-luz: var(--sai-color-lavanda-300);
+  --sai-acento-nucleo: var(--sai-color-lavanda-600);
+}
+[data-modo="nocturno"][data-acento="terracota"] {
+  --sai-acento-luz: var(--sai-color-terracota-900);
+}
+
 .sai-armazon {
   position: relative;
   isolation: isolate;
@@ -204,8 +246,8 @@
   transform: translateX(-50%);
   background: radial-gradient(
     58% 100% at 50% -8%,
-    var(--sai-color-fuego-300),
-    var(--sai-color-fuego-600) 40%,
+    var(--sai-acento-luz),
+    var(--sai-acento-nucleo) 40%,
     transparent 70%
   );
   filter: blur(90px);

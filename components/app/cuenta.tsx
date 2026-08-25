@@ -17,6 +17,7 @@ import { Hilos } from "@/components/app/hilos";
 import { Interruptor } from "@/components/app/controles";
 import { createClient } from "@/lib/supabase/client";
 import { useModo } from "@/components/app/shell";
+import { useAcento, ACENTOS, MuestraAcento, EstilosAcento } from "@/components/app/apariencia";
 import { borrarProgreso, leerDias, leerProgreso } from "@/lib/progreso";
 import {
   diasParaParcial,
@@ -83,6 +84,7 @@ export function Cuenta({
   onAsistente?: () => void;
 }) {
   const { modo, setModo } = useModo();
+  const { acento, setAcento } = useAcento();
   const [yo, setYo] = React.useState<Estado>(null);
   const [codigo, setCodigo] = React.useState("");
   const [enviando, setEnviando] = React.useState(false);
@@ -316,6 +318,39 @@ export function Cuenta({
           note={modo === "nocturno" ? "Encendido" : "Apagado"}
           onChange={(v: boolean) => setModo(v ? "nocturno" : "claro")}
         />
+
+        {/* El acento pinta el resplandor del fondo y NADA más. Los cinco
+            estados —correcto, atención, en rango, inferido, señal— se quedan
+            donde estaban: si el alumno pudiera recolorearlos, «correcto»
+            dejaría de querer decir algo. Es la regla 3 del CLAUDE.md.
+
+            Vive en el navegador, junto a `sai-modo`, y no en la cuenta:
+            `profiles.accent` está marcada como muerta y no se resucita para
+            algo que es preferencia del aparato. */}
+        <div className="sai-sangria-seccion" style={{ marginTop: 20 }}>
+          <div className="sai-eyebrow" style={{ marginBottom: 8 }}>De qué color es la luz</div>
+          <div
+            role="radiogroup"
+            aria-label="Color de la luz"
+            style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
+          >
+            {ACENTOS.map((a) => (
+              <MuestraAcento
+                key={a.v}
+                acento={a}
+                activo={acento === a.v}
+                comoRadio
+                onClick={() => setAcento(a.v)}
+              />
+            ))}
+          </div>
+          <p style={{ margin: "12px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+            Pinta el resplandor del fondo. Los colores que significan algo
+            —correcto, atención, lo que infirió la IA— no se mueven.
+          </p>
+        </div>
+
+        <EstilosAcento />
       </Seccion>
 
       <Seccion

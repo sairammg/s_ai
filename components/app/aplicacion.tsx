@@ -17,6 +17,7 @@ import { Modos, type Modo as ModoLibre } from "@/components/app/modos";
 import { Chat } from "@/components/app/chat";
 import { Guia, guiaPendiente } from "@/components/app/guia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
+import { Bienvenida, bienvenidaPendiente } from "@/components/app/bienvenida";
 import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
@@ -54,6 +55,10 @@ export function Aplicacion() {
   const [configurar, setConfigurar] = React.useState(false);
   /** «Ahorita no». Dura lo que dure la sesión: sin perfil, vuelve a ofrecerse. */
   const [pospuesto, setPospuesto] = React.useState(false);
+  /** El saludo escrito a mano. Se decide en un efecto porque lee localStorage:
+   *  leerlo al renderizar rompe la hidratación —el servidor no lo tiene— y
+   *  React repinta con un aviso en consola. */
+  const [saludo, setSaludo] = React.useState(false);
 
   /**
    * La guía espera a que se sepa si hay perfil.
@@ -69,6 +74,15 @@ export function Aplicacion() {
   React.useEffect(() => {
     if (perfil === undefined) return;
     if (guiaPendiente()) setGuia(true);
+  }, [perfil]);
+
+  // El saludo va delante del cuestionario y solo para quien nunca lo ha
+  // contestado: es la bienvenida a la app, no un separador entre pantallas.
+  // Espera a `perfil` por lo mismo que la guía — con dependencias vacías se
+  // dispararía al montar, cuando todavía no se sabe si el alumno es nuevo.
+  React.useEffect(() => {
+    if (perfil !== null) return;
+    if (bienvenidaPendiente()) setSaludo(true);
   }, [perfil]);
 
   // El cuestionario del asistente se lanza solo al alumno que nunca lo
@@ -113,6 +127,9 @@ export function Aplicacion() {
   // Antes que nada: el alumno nuevo configura su asistente. Va antes del marco
   // porque no es una zona más — es la pantalla completa, sin navegación que
   // invite a irse a la mitad.
+  if (saludo && perfil === null && !configurar) {
+    return <Bienvenida onSeguir={() => setSaludo(false)} />;
+  }
   if (perfil === null && !pospuesto && !configurar) {
     return (
       <ConfigurarAsistente
