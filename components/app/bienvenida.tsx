@@ -155,7 +155,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
             3 del CLAUDE.md, y le toca justo a la acción principal.
             Se compone, no se copia: el efecto ya vive en `boton-vivo.tsx` y si
             se ajusta, se ajusta en un solo sitio. */}
-        <BotonVivo texto="Empezar" onClick={onSeguir} />
+        <BotonVivo texto="Empezar" tono="tinta" onClick={onSeguir} />
       </div>
 
       <style>{`

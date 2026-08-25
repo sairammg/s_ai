@@ -44,6 +44,18 @@ export type BotonVivoProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   texto?: string;
   /** grande 52 · medio 44 · chico 38, como en el sistema. */
   tamano?: Tamano;
+  /**
+   * De qué se tiñe al activarse.
+   *
+   * `fuego` es el de siempre y sigue siendo el valor por omisión: lo llevan el
+   * botón que cobra («Pídelo por WhatsApp», en `muro.tsx`) y el panel lateral,
+   * y ese relleno es el momento cromático que aprueba la regla 3 del
+   * CLAUDE.md. No se les cambia el color de rebote porque otra pantalla pidió
+   * otra cosa.
+   *
+   * `tinta` es el de la bienvenida: se tiñe de negro, sin punto en reposo.
+   */
+  tono?: "fuego" | "tinta";
 };
 
 /**
@@ -189,6 +201,34 @@ const HOJA = `
 .sai-vivo:disabled .sai-vivo-fondo { display: none; }
 
 /**
+ * Variante «tinta».
+ *
+ * Se tiñe de negro en vez de fuego, y sin punto de reposo: el relleno nace de
+ * la izquierda al activarse en lugar de estar ahí esperando. Se quita con la
+ * escala, no con la opacidad — un relleno a media opacidad deja ver el papel
+ * por debajo y se lee turbio; a escala 0 simplemente no está.
+ *
+ * Aquí NO hace falta la tinta que no se invierte: el relleno es «tinta» y la
+ * etiqueta es «papel», y esos dos se intercambian juntos con el modo. De día
+ * es negro sobre el que va papel; de noche, crema sobre el que va papel
+ * oscuro. 17.76:1 y 16.76:1. El problema del fuego era justo que él no se
+ * invertía y su etiqueta sí.
+ *
+ * El peso 700 existe en el sistema —«fonts.css» declara el corte Bold— pero no
+ * tiene token propio en «tipo.css», que solo nombra 300, 400 y 500. Se escribe
+ * el número y queda anotado: si algún día se agrega «--sai-tipo-peso-negra»,
+ * este es el sitio que hay que cambiar.
+ */
+.sai-vivo-tinta .sai-vivo-fondo {
+  background: var(--sai-color-tinta);
+  transform: scale(calc(var(--vivo) * 1.7));
+}
+.sai-vivo-tinta .sai-vivo-entra {
+  color: var(--sai-color-papel);
+  font-weight: 700;
+}
+
+/**
  * Sin movimiento.
  *
  * Los tokens de tiempo ya se van a 0ms solos, pero eso deja los saltos: la
@@ -228,6 +268,7 @@ function Flecha() {
 export function BotonVivo({
   texto,
   tamano = "grande",
+  tono = "fuego",
   type = "button",
   className,
   style,
@@ -236,11 +277,14 @@ export function BotonVivo({
 }: BotonVivoProps) {
   const etiqueta = texto ?? children;
   const aire = AIRES[tamano];
+  const clases = ["sai-vivo", tono === "tinta" ? "sai-vivo-tinta" : null, className]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <button
       type={type}
-      className={className ? `sai-vivo ${className}` : "sai-vivo"}
+      className={clases}
       style={{
         height: ALTOS[tamano],
         minWidth: aire.minimo,
