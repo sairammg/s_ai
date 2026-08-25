@@ -29,10 +29,23 @@ import { Button } from "@/components/sai";
  * se lee como un error de carga, no como una decisión. Cada familia lleva su
  * factor para que las cinco ocupen aproximadamente lo mismo.
  *
+ * ── LAS CINCO SON DE CATEGORÍAS DISTINTAS, Y NO ES CAPRICHO ───────────────
+ * La primera lista era Georgia → Courier → Palatino → Trebuchet → la casa.
+ * Sobre el papel son cinco tipografías; en pantalla son serif, mono, SERIF,
+ * palo seco, PALO SECO. Georgia y Palatino se parecen tanto que ese cambio no
+ * se ve, y Trebuchet y Suisse tampoco: de cuatro relevos solo uno era
+ * evidente, y el efecto entero se leía como «no cambia nada».
+ *
+ * Ahora cada pareja consecutiva salta de categoría: serif de alto contraste →
+ * display pesada → máquina de escribir → geométrica → la de la casa. Encima
+ * cambia el peso con la familia, así que el relevo se nota también en la
+ * mancha de tinta y no solo en el dibujo de las letras.
+ *
  * Las familias son LOCALES a propósito: una fuente traída de un CDN se cae en
  * silencio —la bloquea el CSP en unos sitios y la red en otros— y el efecto
- * desaparecería sin que nadie se entere. Suisse Intl cierra la serie porque es
- * la de la casa: la palabra aterriza donde vive el resto de la app.
+ * desaparecería sin que nadie se entere. Cada una lleva respaldos para que en
+ * Windows y en Android el salto de categoría se conserve aunque cambie el
+ * dibujo exacto.
  *
  * ── POR QUÉ SE VE UNA SOLA VEZ ────────────────────────────────────────────
  * `lienzo.css` ya lo dejó escrito: «una animación que se nota en una pantalla
@@ -57,13 +70,18 @@ function marcarVista() {
  * palabra no salte; se midió a ojo sobre «Bienvenido», que es la única
  * palabra que va a pasar por aquí.
  */
-const VOCES: { familia: string; escala: number }[] = [
-  { familia: 'Georgia, "Times New Roman", serif', escala: 1 },
-  { familia: '"Courier New", ui-monospace, monospace', escala: 0.78 },
-  { familia: '"Palatino Linotype", "Book Antiqua", Palatino, serif', escala: 1 },
-  { familia: '"Trebuchet MS", "Segoe UI", sans-serif', escala: 1.02 },
+const VOCES: { familia: string; escala: number; peso: number }[] = [
+  // Serif de alto contraste: fina, elegante, con remates marcados.
+  { familia: 'Didot, "Bodoni MT", Georgia, serif', escala: 1.06, peso: 400 },
+  // Display condensada y pesadísima. El salto desde la anterior es brutal, y
+  // esa es exactamente la idea: el primer cambio tiene que despejar la duda.
+  { familia: 'Impact, "Arial Black", sans-serif', escala: 1.18, peso: 400 },
+  // Máquina de escribir. Ancho fijo, remates rectos: no se parece a nada.
+  { familia: '"Courier New", ui-monospace, monospace', escala: 0.78, peso: 400 },
+  // Geométrica: círculos perfectos, sin remates. Otra familia entera.
+  { familia: 'Futura, "Century Gothic", "Trebuchet MS", sans-serif', escala: 0.94, peso: 500 },
   // La de la casa. Siempre al final: la palabra aterriza donde vive la app.
-  { familia: "var(--sai-tipo-familia)", escala: 1 },
+  { familia: "var(--sai-tipo-familia)", escala: 1, peso: 400 },
 ];
 
 /**
@@ -76,8 +94,8 @@ const VOCES: { familia: string; escala: number }[] = [
  * segundos. Encabalgado nunca hay pantalla vacía, que es lo que hace que se
  * lea como un relevo y no como un fallo.
  */
-const QUIETO = 700;
-const CRUCE = 320;
+const QUIETO = 900;
+const CRUCE = 300;
 
 export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
   const [voz, setVoz] = React.useState(0);
@@ -129,7 +147,13 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
 
   const cuerpo = (i: number) => ({
     fontFamily: VOCES[i].familia,
+    // Cada familia trae su factor: «Bienvenido» en Courier mide bastante más
+    // que en Didot al mismo tamaño en píxeles, y sin corregirlo la palabra
+    // pega un salto de ancho en cada cambio y se lee como un error de carga.
     fontSize: `calc(var(--sai-saludo-cuerpo) * ${VOCES[i].escala})`,
+    // El peso cambia con la familia: hace que el relevo se note en la mancha
+    // y no solo en el dibujo de las letras.
+    fontWeight: VOCES[i].peso,
   });
 
   return (
