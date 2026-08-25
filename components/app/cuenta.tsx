@@ -344,7 +344,7 @@ export function Cuenta({
               />
             ))}
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
             Pinta el resplandor del fondo. Los colores que significan algo
             —correcto, atención, lo que infirió la IA— no se mueven.
           </p>

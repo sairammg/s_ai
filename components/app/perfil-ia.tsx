@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Button, Card, TextField, Textarea } from "@/components/sai";
+import { BotonVivo } from "@/components/app/boton-vivo";
 import { useModo } from "@/components/app/shell";
 import { useAcento, ACENTOS, MuestraAcento, EstilosAcento } from "@/components/app/apariencia";
 
@@ -294,18 +295,35 @@ export function ConfigurarAsistente({
     setAtora((a) => (a.includes(v) ? a.filter((x) => x !== v) : [...a, v]));
   }
 
-  /** Escoger y avanzar: un paso, un toque. */
+  /**
+   * Escoger y avanzar: un paso, un toque.
+   *
+   * ── POR QUÉ EL TOPE ───────────────────────────────────────────────────────
+   * El avance iba en un `setTimeout` de 140 ms y sin límite. Dos toques dentro
+   * de esa ventana —cambiar de opinión en el último paso que avanza solo, que
+   * en un celular pasa— encolaban DOS avances y el paso se iba a 7. No hay
+   * rama para el 7: la card se pinta vacía, sin título, sin opciones y sin
+   * «Atrás». Callejón sin salida, y el alumno ya no puede ni terminar ni
+   * volver; le queda recargar y empezar de cero.
+   *
+   * Se reprodujo en el navegador y quedó a la vista en la barra de avance: los
+   * seis tramos llenos con la card en blanco debajo.
+   *
+   * El tope va aquí y no en cada llamada porque el problema no es el número
+   * que se pide, es que nada impedía pasarse. `Math.min` con TOTAL cierra la
+   * puerta para siempre, cueste lo que cueste el temporizador.
+   */
   function escoger(set: (v: string) => void, v: string) {
     set(v);
-    setTimeout(() => setPaso((p) => p + 1), 140);
+    setTimeout(() => setPaso((p) => Math.min(p + 1, TOTAL)), 140);
   }
 
   const cabecera = (n: number, titulo: string, detalle?: string) => (
     <>
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>{n} de {TOTAL}</div>
       <h2 style={{
-        margin: detalle ? "0 0 4px" : "0 0 14px",
-        fontSize: "var(--sai-tipo-titulo)", fontWeight: 400,
+        margin: detalle ? "0 0 4px" : "0 0 12px",
+        fontSize: "var(--sai-tipo-titulo)", fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
         letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)",
       }}>
         {titulo}
@@ -318,13 +336,74 @@ export function ConfigurarAsistente({
     </>
   );
 
+  /**
+   * La muestra de respuesta: una CITA, no una caja.
+   *
+   * Antes era un recuadro con relleno de `superficie-alta` y filo de 1px, o
+   * sea la misma silueta que una opción — y en una pantalla donde todo lo
+   * encuadrado se toca, eso invita a picarle a algo que no es un control.
+   *
+   * El relleno además no existía: medido sobre el papel de la card da 1.11:1
+   * de día y 1.08:1 de noche (ΔE 5.31 / 4.37). Por debajo del ΔE 8 con el que
+   * se separaron las tarjetas de modos, así que el ojo no lo resolvía: quien
+   * distinguía el bloque lo hacía por el filo, no por el color. Un tono de
+   * superficie más en el sistema a cambio de nada.
+   *
+   * Queda un trazo a la izquierda en lavanda, que en v3.6 es «inferido por el
+   * modelo» — que es exactamente lo que es esta muestra. 5.35:1 de día y
+   * 6.48:1 de noche sobre papel: muy por encima del 3:1 que pide la 1.4.11
+   * para un objeto gráfico. Y el texto gana contraste al salirse del tinte:
+   * 9.7 → 9.7 de día, 10.59 → 11.43 de noche.
+   */
+  /**
+   * La fila de acciones, definida UNA vez.
+   *
+   * Estaba escrita a mano en los seis pasos y ya se había despegado: el paso 3
+   * abría con `marginTop: 12` y los otros cinco con 20, un escalón entero de
+   * la escala de diferencia entre dos pantallas que el alumno ve seguidas.
+   * Eso es literalmente lo que se siente como «dispareja» sin que se pueda
+   * señalar qué.
+   *
+   * `flexWrap` porque a 390px «Guardar cambios» y «Atrás» caben por doce
+   * píxeles, y basta que alguien tenga el cuerpo de letra del sistema en
+   * grande para que no.
+   */
+  const acciones = (principal: React.ReactNode, atras: React.ReactNode) => (
+    <div style={{
+      marginTop: 20,
+      display: "flex",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: 12,
+      /*
+       * Corrección óptica, no espacio.
+       *
+       * `Button variant="texto"` del paquete lleva `padding: 0 6px`. Cuando el
+       * botón de texto es el PRIMERO de la fila —los pasos donde escoger ya
+       * avanza y solo queda «Atrás»— esos 6px meten la palabra hacia adentro y
+       * queda desalineada del título, del detalle y del filo izquierdo de las
+       * opciones, que arrancan todos en la misma vertical. Seis píxeles bastan
+       * para que la columna se vea chueca sin que se sepa por qué.
+       *
+       * Se cancelan con el mismo valor en negativo, y solo en ese caso: cuando
+       * va después del principal, esos 6px son aire entre dos botones y ahí sí
+       * hacen falta. Por eso el número no sale de la escala de espacios: no es
+       * una separación, es la resta exacta de un relleno ajeno.
+       */
+      marginLeft: principal ? 0 : -6,
+    }}>
+      {principal}
+      {atras}
+    </div>
+  );
+
   const previa = (
     <div style={{
-      marginTop: 20, padding: 20, borderRadius: "var(--sai-radio-fila)",
-      background: "var(--sai-color-superficie-alta)",
-      border: "1px solid var(--sai-color-filo)",
+      marginTop: 20,
+      paddingLeft: 20,
+      borderLeft: "2px solid var(--sai-color-lavanda-600)",
     }}>
-      <div className="sai-eyebrow" style={{ marginBottom: 6 }}>así te va a contestar</div>
+      <div className="sai-eyebrow" style={{ marginBottom: 8 }}>así te va a contestar</div>
       <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
         {ejemplo(estilo, largo, nombre, tutor)}
       </p>
@@ -333,23 +412,47 @@ export function ConfigurarAsistente({
 
   return (
     <main className="sai-armazon" style={{ minHeight: "100vh" }}>
-      <div style={{ maxWidth: 520, margin: "0 auto", padding: "44px 20px 80px" }}>
+      <div style={{ maxWidth: 520, margin: "0 auto", padding: "44px 20px 72px" }}>
+        {/*
+          El avance: seis tramos IGUALES, y lo único que cambia es el tono.
+
+          Antes el lleno medía 32 y el vacío 12, y encima el vacío iba de
+          «filo», que sobre el fondo de la app da 1.12:1 de día y 1.06:1 de
+          noche — o sea que no estaba. Se veía un guion suelto arriba de la
+          card, no un avance de seis pasos.
+
+          Cambiar ancho Y color a la vez es decir lo mismo dos veces y ninguna
+          bien. Con los seis del mismo tamaño la barra tiene largo fijo, no
+          brinca al pasar de paso, y el contraste hace todo el trabajo: 14.58:1
+          el hecho contra 2.03:1 el pendiente. Siete veces de separación entre
+          los dos estados.
+
+          El pendiente va en alfa y no en un token de gris porque encima corre
+          el resplandor: un color opaco elegido contra el fondo plano se
+          despinta en la parte caliente, que es justo lo que le pasaba a las
+          tarjetas de modos. Con alfa la relación se mantiene (2.03 plano /
+          1.98 caliente).
+
+          Y no es la única señal de dónde va: la cabecera de cada paso dice
+          «N DE 6» con letras. Los tramos acompañan, no informan solos.
+        */}
         <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32 }}>
           {Array.from({ length: TOTAL }).map((_, i) => (
             <span
               key={i}
               className="sai-perfil-tramo"
               style={{
-                height: 4, borderRadius: 999,
-                width: i < paso ? 26 : 12,
-                background: i < paso ? "var(--sai-color-tinta)" : "var(--sai-color-filo)",
-                transition: "width .28s ease, background .28s ease",
+                width: 20, height: 4, borderRadius: 999,
+                background: i < paso
+                  ? "var(--sai-color-tinta)"
+                  : "color-mix(in srgb, var(--sai-color-tinta) 32%, transparent)",
+                transition: "background .28s ease",
               }}
             />
           ))}
         </div>
 
-        <Card level={0} padding={28}>
+        <Card level={0}>
           <div
             key={paso}
             className="sai-perfil-paso"
@@ -385,12 +488,10 @@ export function ConfigurarAsistente({
                   algo —correcto, atención, lo que infirió la IA— no se mueven.
                 </p>
 
-                <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
-                  <Button variant="primaria" size="chico" onClick={() => setPaso(2)}>Seguir</Button>
-                  {onSaltar && (
-                    <Button variant="texto" size="chico" onClick={onSaltar}>Ahorita no</Button>
-                  )}
-                </div>
+                {acciones(
+                  <BotonVivo tamano="medio" tono="tinta" texto="Seguir" onClick={() => setPaso(2)} />,
+                  onSaltar ? <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={onSaltar}>Ahorita no</Button> : null
+                )}
               </>
             )}
 
@@ -417,10 +518,10 @@ export function ConfigurarAsistente({
                     onKeyDown={(e) => { if (e.key === "Enter") setPaso(3); }}
                   />
                 </div>
-                <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
-                  <Button variant="primaria" size="chico" onClick={() => setPaso(3)}>Seguir</Button>
-                  <Button variant="texto" size="chico" onClick={() => setPaso(1)}>Atrás</Button>
-                </div>
+                {acciones(
+                  <BotonVivo tamano="medio" tono="tinta" texto="Seguir" onClick={() => setPaso(3)} />,
+                  <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(1)}>Atrás</Button>
+                )}
               </>
             )}
 
@@ -431,10 +532,10 @@ export function ConfigurarAsistente({
                   <Opcion key={o.v} titulo={o.t} detalle={o.d} varias
                           activa={atora.includes(o.v)} onClick={() => alternar(o.v)} />
                 ))}
-                <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 12 }}>
-                  <Button variant="primaria" size="chico" onClick={() => setPaso(4)}>Seguir</Button>
-                  <Button variant="texto" size="chico" onClick={() => setPaso(2)}>Atrás</Button>
-                </div>
+                {acciones(
+                  <BotonVivo tamano="medio" tono="tinta" texto="Seguir" onClick={() => setPaso(4)} />,
+                  <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(2)}>Atrás</Button>
+                )}
               </>
             )}
 
@@ -450,9 +551,7 @@ export function ConfigurarAsistente({
                   ))}
                 </div>
                 {previa}
-                <div style={{ marginTop: 16 }}>
-                  <Button variant="texto" size="chico" onClick={() => setPaso(3)}>Atrás</Button>
-                </div>
+                {acciones(null, <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(3)}>Atrás</Button>)}
               </>
             )}
 
@@ -468,9 +567,7 @@ export function ConfigurarAsistente({
                   ))}
                 </div>
                 {previa}
-                <div style={{ marginTop: 16 }}>
-                  <Button variant="texto" size="chico" onClick={() => setPaso(4)}>Atrás</Button>
-                </div>
+                {acciones(null, <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(4)}>Atrás</Button>)}
               </>
             )}
 
@@ -486,25 +583,28 @@ export function ConfigurarAsistente({
                   onChange={(e) => setNotas(e.currentTarget.value)}
                 />
                 {aviso && (
-                  <p style={{ margin: "10px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
+                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
                     {aviso}
                   </p>
                 )}
 
                 {guardando ? (
-                  <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
-                    <Anillo />
+                  acciones(
+                    <Anillo />,
                     <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
                       Guardando tu configuración…
                     </span>
-                  </div>
+                  )
                 ) : (
-                  <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
-                    <Button variant="primaria" onClick={() => void guardar()}>
-                      {editando ? "Guardar cambios" : "Listo"}
-                    </Button>
-                    <Button variant="texto" size="chico" onClick={() => setPaso(5)}>Atrás</Button>
-                  </div>
+                  acciones(
+                    <BotonVivo
+                      tamano="medio"
+                      tono="tinta"
+                      texto={editando ? "Guardar cambios" : "Listo"}
+                      onClick={() => void guardar()}
+                    />,
+                    <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(5)}>Atrás</Button>
+                  )
                 )}
               </>
             )}
@@ -512,7 +612,7 @@ export function ConfigurarAsistente({
         </Card>
 
         {paso < 6 && (
-          <p style={{ margin: "16px 0 0", textAlign: "center", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
+          <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
             Puedes cambiar todo esto después, en Cuenta.
           </p>
         )}

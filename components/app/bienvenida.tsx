@@ -164,11 +164,11 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
           font-size: clamp(30px, 6.4vw, 62px);
           line-height: 1.08;
           letter-spacing: -.03em;
-          font-weight: 400;
+          font-weight: var(--sai-tipo-peso-display);
           color: var(--sai-color-tinta);
           text-wrap: balance;
         }
-        .sai-saludo-titular b { font-weight: 500; }
+        .sai-saludo-titular b { font-weight: var(--sai-tipo-peso-titulo); }
 
         /* Alto reservado en em: la línea que se teclea cambia de ancho todo el
            tiempo y en pantallas angostas pasa de una línea a dos. Sin la caja
@@ -184,7 +184,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
         }
         .sai-saludo-rota {
           color: var(--sai-color-tinta);
-          font-weight: 500;
+          font-weight: var(--sai-tipo-peso-titulo);
         }
         /* El cursor, como en la referencia de Framer: un BLOQUE macizo, no una
            raya. Es lo que distingue ese efecto de un typewriter cualquiera —
@@ -201,8 +201,16 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
 
         /* El bloque tenía clase en el JSX y NINGUNA regla base: su único
            estilo vivía dentro del @media de movimiento reducido, así que para
-           todo el mundo era un <span> vacío que no pintaba nada. Se verificó
-           en la maqueta, que es otro archivo, y no en el componente. */
+           todo el mundo era un «span» vacío que no pintaba nada. Se verificó
+           en la maqueta, que es otro archivo, y no en el componente.
+
+           Y ese «span» iba escrito con signos de menor y mayor de verdad, lo
+           que costó una hidratación entera: dentro de un bloque de estilo el
+           servidor los serializa escapados y el cliente no, así que React
+           veía dos hojas distintas, tiraba el HTML del servidor y volvía a
+           pintar la raíz completa en el navegador. En un bloque de estilo no
+           se escriben etiquetas ni acentos graves; van entre comillas
+           angulares, como el resto de los comentarios de este archivo. */
         .sai-saludo-cursor {
           display: inline-block;
           /* En em y no en px: la línea usa clamp() de 16 a 21 px, y un bloque

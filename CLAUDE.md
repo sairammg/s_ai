@@ -88,6 +88,20 @@ Vocabulario disponible:
 
 Si necesitas un valor que no existe, **no lo inventes**: pregunta.
 
+### 2c. Los 600 son trazo; los 900 son texto
+
+Cada corte tiene su oficio y el comentario de `sai/color.css` lo dice con su
+ratio real medido: **600 para filos, puntos e iconos** —el mínimo de un objeto
+gráfico es 3:1— y **900 para texto**, que necesita 4.5:1.
+
+Los 600 de la paleta cálida quedan entre 4.02 y 4.46 sobre papel: cumplen como
+trazo y **no** como texto. Los 900 van de 6.35 a 8.63 y cumplen de sobra.
+
+Los comentarios de ese archivo llegaron a mentir en 1.7 puntos porque se
+escribieron para la paleta fría y no se recalcularon al retemplarla. Si mueves
+un valor, **recalcula su comentario**: un ratio escrito a mano envejece sin
+avisar y el siguiente que lo lea confiará en él.
+
 ### 2b. Hay una desviación aprobada: la forma
 
 `app/estilos/ajustes.css` sobrescribe los radios. El sistema dice «campo =

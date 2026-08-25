@@ -31,10 +31,19 @@ const ALTOS = { grande: 52, medio: 44, chico: 38 } as const;
 
 /** Aire a los lados y ancho mínimo. El mínimo le da pista al deslizamiento:
  *  sin él, una etiqueta de dos letras deja el efecto sin recorrido. */
+/*
+ * Los lados y el cuerpo de letra salen de `components/sai/.../Button.jsx`, no
+ * de una escala paralela: 30px y 15.5 en grande, 22px y 14 en todo lo demás.
+ * Antes iban 24/14.5 en medio y 20/14 en chico, y como este botón convive con
+ * el del paquete en la misma fila —el «Seguir» vivo junto al «Atrás» de
+ * texto— esos dos píxeles y esa media unidad se veían como un desnivel sin
+ * causa aparente. La única medida propia es el ancho mínimo, que el paquete
+ * no tiene porque su etiqueta no se desliza.
+ */
 const AIRES = {
   grande: { lados: 30, minimo: 128, fuente: 15.5 },
-  medio: { lados: 24, minimo: 116, fuente: 14.5 },
-  chico: { lados: 20, minimo: 104, fuente: 14 },
+  medio: { lados: 22, minimo: 116, fuente: 14 },
+  chico: { lados: 22, minimo: 104, fuente: 14 },
 } as const;
 
 type Tamano = keyof typeof ALTOS;
@@ -219,6 +228,33 @@ const HOJA = `
  * el número y queda anotado: si algún día se agrega «--sai-tipo-peso-negra»,
  * este es el sitio que hay que cambiar.
  */
+/*
+ * El filo en reposo.
+ *
+ * El botón base lleva «borde», que sobre papel da 1.52:1 de día y 1.28:1 de
+ * noche. En un botón que solo se llena al pasar el cursor, ese filo ES el
+ * botón durante todo el reposo — y a 1.5:1 se lee como un rectángulo tenue, no
+ * como la acción principal. Al lado, el «Atrás» de texto se veía tres veces
+ * más. La 1.4.11 pide 3:1 para el contorno que identifica un control, así que
+ * además de verse mal, no llegaba.
+ *
+ * Una mezcla de tinta al 55% con el papel sube a 4.05:1 de día y 5.66:1 de
+ * noche. Se escribe con color-mix sobre los dos tokens y no con un gris
+ * elegido a mano: tinta y papel se intercambian solos con el modo, así que la
+ * mezcla se invierte sola y nocturno no queda pendiente.
+ *
+ * Solo la variante «tinta». El botón que cobra («muro.tsx») es «fuego» y no se
+ * toca: su filo es una decisión aparte y ya está aprobada.
+ */
+.sai-vivo-tinta {
+  /* En reposo, 55% (4.03:1 de día · 5.66:1 de noche). Encendido, tinta plena,
+     así que el filo llega al relleno en la misma curva y no se ve un contorno
+     más claro alrededor del negro. */
+  border-color: color-mix(in srgb,
+    var(--sai-color-tinta) calc(55% + var(--vivo) * 45%),
+    var(--sai-color-papel));
+}
+
 .sai-vivo-tinta .sai-vivo-fondo {
   background: var(--sai-color-tinta);
   transform: scale(calc(var(--vivo) * 1.7));

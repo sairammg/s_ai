@@ -55,29 +55,29 @@
 --sai-color-azul-050:#D9F2F9;      /* L*93.9 · C9.1 · h222° */
 --sai-color-azul-100:#D6E2F8;
 --sai-color-azul-300:#7FB5AF;
---sai-color-azul-600:#35807A;           /* 6.1:1 sobre papel */
---sai-color-azul-900:#2C6660;
+--sai-color-azul-600:#35807A; /* trazo · 4.46:1 sobre papel — NO lleva texto */
+--sai-color-azul-900:#2C6660; /* texto · 6.35:1 sobre papel */
 
 /* menta biológica · verificado, en rango */
 --sai-color-menta-050:#DFF3E8;     /* L*94.2 · C9.1 · h160° */
 --sai-color-menta-100:#D2EAE2;
 --sai-color-menta-300:#84C3B0;
---sai-color-menta-600:#3E8A62;           /* 4.7:1 sobre papel */
---sai-color-menta-900:#2E5B44;
+--sai-color-menta-600:#3E8A62; /* trazo · 4.02:1 sobre papel — NO lleva texto */
+--sai-color-menta-900:#2E5B44; /* texto · 7.49:1 sobre papel */
 
 /* lavanda neural · inferido por el modelo */
 --sai-color-lavanda-050:#F0EBFE;   /* L*93.9 · C10.0 · h301° */
 --sai-color-lavanda-100:#DFDCF7;
 --sai-color-lavanda-300:#A29AE0;
---sai-color-lavanda-600:#6E5F9B;         /* 6.4:1 sobre papel */
---sai-color-lavanda-900:#4E4270;
+--sai-color-lavanda-600:#6E5F9B; /* trazo · 5.35:1 sobre papel — NO lleva texto */
+--sai-color-lavanda-900:#4E4270; /* texto · 8.63:1 sobre papel */
 
 /* terracota · atención, nunca rojo */
 --sai-color-terracota-050:#FAEBE6; /* L*94.1 · C6.0 · h45° */
 --sai-color-terracota-100:#F7E2DB;
 --sai-color-terracota-fondo:#FDF4F1;
---sai-color-terracota-600:#C0533A;
---sai-color-terracota-900:#8C3A26;
+--sai-color-terracota-600:#C0533A; /* trazo · 4.45:1 sobre papel — NO lleva texto */
+--sai-color-terracota-900:#8C3A26; /* texto · 7.34:1 sobre papel */
 --sai-color-terracota-tinta:#6B2A1B;
 }
 
@@ -90,7 +90,7 @@
 :root{
 --sai-color-fuego-050:#FEEBD6;     /* L*94.0 · C12.9 · h76° */
 --sai-color-fuego-300:#F8B776;
---sai-color-fuego-600:#F0871F;
---sai-color-fuego-900:#8A4A12;
+--sai-color-fuego-600:#F0871F; /* trazo · 2.46:1 sobre papel — NO lleva texto */
+--sai-color-fuego-900:#8A4A12; /* texto · 6.58:1 sobre papel */
 }
 

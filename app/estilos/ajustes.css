@@ -13,16 +13,12 @@
  * Para volver al sistema puro: borrar este archivo y su @import en global.css.
  */
 
-:root {
-  /* Botones y chips: de píldora a esquina suave. */
-  --sai-radio-pildora: 12px;
-  /* Campos: de 28 a la misma esquina, para que la familia se lea pareja. */
-  --sai-radio-campo: 12px;
-  /* Las filas y los distintivos bajan un paso para no verse más redondos
-     que el botón que tienen al lado. */
-  --sai-radio-fila: 12px;
-  --sai-radio-xs: 10px;
-}
+/* Los radios NO se declaran aquí. Estaban en este bloque y otra vez 130 líneas
+   más abajo, los dos en `:root`, misma especificidad: ganaba el de abajo y
+   `campo` acababa en 28 aunque este dijera 12, y `fila` en 16 aunque este
+   dijera 12. O sea que el comentario de arriba llevaba tiempo describiendo
+   algo que la hoja no hacía. Ahora la familia entera se declara UNA vez, en
+   «Silueta». */
 
 /* Los puntos de estado y el interruptor siguen redondos: el sistema los dibuja
    con 999 fijo, no con el token de píldora. No hay nada que corregir ahí. */
@@ -143,19 +139,75 @@
  * Aquí va lo que la paleta sola no puede: la silueta y la atmósfera.
  */
 
-/* ── Silueta ──────────────────────────────────────────────────────────────
-   La referencia es notablemente más redonda: las tarjetas grandes rondan los
-   28 y las de opción los 20. La escala sube un escalón entero.
-   La píldora sigue en 12 por la desviación aprobada de arriba: los campos y
-   los botones con esquinas suaves son una decisión tomada, no un descuido. */
+/* ── Silueta · la única declaración de radios de la app ───────────────────
+   La referencia es notablemente más redonda: la escala sube un escalón entero.
+
+   La familia se lee de fuera hacia dentro y no se salta pasos:
+
+     card / campo   28   la caja grande y lo que se escribe
+     tile           24   popovers, desplegables, navegación
+     campo-lista    20   filas densas, selects compactos
+     fila           16   TODO lo que se anida dentro de una card
+     píldora        12   botones y chips
+     xs             10   distintivos
+
+   Los 28 de la card con 28 de relleno dejan el bloque interior de 16 casi
+   concéntrico, que es por qué una opción dentro de una card no se ve pegada.
+   Y 16 dentro, 12 en el botón: lo que se toca es siempre lo menos redondo de
+   la pantalla, así que la jerarquía se lee sin leer.
+
+   La píldora en 12 es la desviación aprobada del encabezado —la convención de
+   Instagram y WhatsApp que los alumnos ven a diario—; el campo se quedó en 28
+   porque a 12 no se distinguía de un botón, que es justo lo que la desviación
+   quería evitar. No lo regreses a 999 ni a 12: las dos son decisiones tomadas.
+
+   Si un componente necesita un radio, sale de esta lista. Un `borderRadius: 14`
+   escrito a mano es exactamente lo que hace que una pantalla se vea «casi»
+   alineada sin que nadie sepa decir por qué. */
 :root {
   --sai-radio-xs: 10px;
+  --sai-radio-pildora: 12px;
   --sai-radio-fila: 16px;
   --sai-radio-campo-lista: 20px;
   --sai-radio-tile: 24px;
   --sai-radio-card: 28px;
   --sai-radio-campo: 28px;
 }
+
+/**
+ * El botón de texto CALLADO.
+ *
+ * En el cuestionario de entrada conviven dos botones en la misma fila: la
+ * acción principal («Seguir», «Listo») con el efecto de reaparición, y la
+ * salida («Atrás», «Ahorita no») como botón de texto del paquete.
+ *
+ * En reposo el principal es papel con un filo de `borde`: 1.52:1 contra el
+ * fondo. El de texto va en `azul-600`: 4.46:1. O sea que lo que el alumno NO
+ * tiene que hacer se ve tres veces más que lo que sí. El relleno del principal
+ * solo aparece al pasar el cursor o al presionar, así que durante todo el
+ * reposo —que es cuando se decide a dónde ir— la jerarquía está invertida.
+ *
+ * Y además el azul es la señal: en v3.6 `azul` significa «señal», y gastarlo
+ * en un «Atrás» le quita significado al azul de todo lo demás. Un retroceso no
+ * es una señal; es una puerta de salida, y las puertas de salida se ven cuando
+ * se buscan.
+ *
+ * `apagado` da 6.99:1 de día y 6.47:1 de noche: se lee MEJOR que el azul que
+ * sustituye (4.46:1, que además no llega al 4.5 de AA para texto de menos de
+ * 18px). Se gana jerarquía y contraste a la vez.
+ *
+ * El !important es porque `components/sai/.../Button.jsx` escribe el color en
+ * línea y el paquete no se toca; un estilo en línea le gana a una clase. Es la
+ * misma salida de los dos parches de arriba, y solo aplica a quien pida la
+ * clase.
+ */
+.sai-boton-quieto { color: var(--sai-color-apagado) !important; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-boton-quieto:hover { color: var(--sai-color-tinta) !important; }
+}
+/* En táctil no hay hover: la respuesta al dedo es la presión. */
+.sai-boton-quieto:active { color: var(--sai-color-tinta) !important; }
 
 /* ── Atmósfera ────────────────────────────────────────────────────────────
    El resplandor que en la referencia va detrás del contenido. Es lo único
