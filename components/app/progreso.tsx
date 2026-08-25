@@ -17,6 +17,7 @@ import { Calendario } from "@/components/app/calendario";
 import type { Actividad } from "@/lib/agenda";
 import { Arco } from "@/components/app/arco";
 import { TEMARIO } from "@/lib/temario";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * Una cifra con su rótulo, como las tarjetas de dos en dos de la referencia.
@@ -271,9 +272,13 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
         </p>
 
         {!mapa && (
-          <Button size="medio" onClick={armarMapa} disabled={armando}>
-            {armando ? "Armando tu mapa…" : "Armar mi mapa"}
-          </Button>
+          <BotonVivo
+            tamano="medio"
+            tono="tinta"
+            onClick={armarMapa}
+            cargando={armando}
+            texto="Armar mi mapa"
+          />
         )}
         {avisoMapa && <Banner tone="aviso" style={{ marginTop: 12 }}>{avisoMapa}</Banner>}
 

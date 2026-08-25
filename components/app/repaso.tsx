@@ -15,6 +15,7 @@ import {
 } from "@/components/sai";
 import { Ficha } from "@/components/app/controles";
 import { Opciones } from "@/components/app/opcion";
+import { BotonVivo } from "@/components/app/boton-vivo";
 import { Sugerencias } from "@/components/app/sugerencias";
 import { armarMazo, dominioSuave, LARGO_SESION } from "@/lib/repaso";
 import { barajar, esCorrecta, pista, sugerencias, type Caso } from "@/lib/practica";
@@ -276,9 +277,7 @@ export function Repaso({
         </Card>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-          <Button size="medio" onClick={empezar}>
-            Empezar el repaso
-          </Button>
+          <BotonVivo tamano="medio" tono="tinta" onClick={empezar} texto="Empezar el repaso" />
           <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
             {nOpcion} de opción múltiple y {nEscribir} de escribir
             {!deep && " en tu plan"}
@@ -355,8 +354,8 @@ export function Repaso({
         )}
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <Button size="medio" onClick={() => setFase("config")}>Otra ronda</Button>
-          <Button variant="texto" size="medio" onClick={onTemario}>Ir al temario</Button>
+          <BotonVivo tamano="medio" tono="tinta" onClick={() => setFase("config")} texto="Otra ronda" />
+          <Button variant="texto" size="medio" className="sai-boton-quieto" onClick={onTemario}>Ir al temario</Button>
         </div>
       </>
     );
@@ -484,15 +483,20 @@ export function Repaso({
 
       <div style={{ display: "flex", gap: 12 }}>
         {contestado ? (
-          <Button onClick={siguiente}>
-            {i >= mazo.length - 1 ? "Ver resultado" : "Siguiente"}
-          </Button>
+          <BotonVivo
+            tono="tinta"
+            onClick={siguiente}
+            texto={i >= mazo.length - 1 ? "Ver resultado" : "Siguiente"}
+          />
         ) : actual.tipo === "escribir" ? (
-          <Button onClick={() => comprobarEscrito()} disabled={valor.trim().length < 3}>
-            Comprobar respuesta
-          </Button>
+          <BotonVivo
+            tono="tinta"
+            onClick={() => comprobarEscrito()}
+            disabled={valor.trim().length < 3}
+            texto="Comprobar respuesta"
+          />
         ) : null}
-        <Button variant="texto" onClick={cerrar}>Terminar</Button>
+        <Button variant="texto" className="sai-boton-quieto" onClick={cerrar}>Terminar</Button>
       </div>
     </>
   );

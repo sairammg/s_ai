@@ -14,6 +14,7 @@ import { LIMITE_GRATIS } from "@/lib/practica";
 import { AVISO_PROGRESO, dominio, leerProgreso, registrarRepaso, type Progreso } from "@/lib/progreso";
 import { PARCIALES } from "@/lib/temario";
 import { nivelDesde } from "@/components/ui/menisco";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * s-cards / s-deck: índice de mazos por tema y repaso de tarjetas.
@@ -440,14 +441,14 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
             </Button>
           </>
         ) : (
-          <Button onClick={() => setVolteada(true)}>Voltear</Button>
+          <BotonVivo tono="tinta" onClick={() => setVolteada(true)} texto="Voltear" />
         )}
         {i > 0 && !volteada && (
           <Button variant="secundaria" onClick={retroceder}>
             Anterior
           </Button>
         )}
-        <Button variant="texto" onClick={() => setTema(null)}>Salir del mazo</Button>
+        <Button variant="texto" className="sai-boton-quieto" onClick={() => setTema(null)}>Salir del mazo</Button>
       </div>
     </>
   );

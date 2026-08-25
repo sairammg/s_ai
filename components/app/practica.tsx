@@ -20,6 +20,7 @@ import {
 } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
 import { Sugerencias } from "@/components/app/sugerencias";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * s-doctor, modo "escribir": una viñeta clínica por fármaco y el alumno escribe
@@ -229,15 +230,20 @@ export function Practica({
 
       <div style={{ display: "flex", gap: 12 }}>
         {resuelto ? (
-          <Button onClick={siguiente}>
-            {idx >= ronda.length - 1 ? "Terminar" : "Siguiente caso"}
-          </Button>
+          <BotonVivo
+            tono="tinta"
+            onClick={siguiente}
+            texto={idx >= ronda.length - 1 ? "Terminar" : "Siguiente caso"}
+          />
         ) : (
-          <Button onClick={() => comprobar()} disabled={valor.trim().length < 3}>
-            Comprobar respuesta
-          </Button>
+          <BotonVivo
+            tono="tinta"
+            onClick={() => comprobar()}
+            disabled={valor.trim().length < 3}
+            texto="Comprobar respuesta"
+          />
         )}
-        <Button variant="texto" onClick={onSalir}>Salir</Button>
+        <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
       </div>
     </>
   );

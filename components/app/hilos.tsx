@@ -140,12 +140,12 @@ export function Hilos() {
                       <Button variant="secundaria" size="chico" onClick={() => void borrar(h.id)}>
                         Sí, borrar
                       </Button>
-                      <Button variant="texto" size="chico" onClick={() => setPorBorrar(null)}>
+                      <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={() => setPorBorrar(null)}>
                         Cancelar
                       </Button>
                     </span>
                   ) : (
-                    <Button variant="texto" size="chico" onClick={() => setPorBorrar(h.id)}>
+                    <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={() => setPorBorrar(h.id)}>
                       Borrar
                     </Button>
                   )}

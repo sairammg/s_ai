@@ -181,7 +181,7 @@ export function Explicame({
   if (estado === "idle" || estado === "error") {
     return (
       <div style={{ marginBottom: 20 }}>
-        <Button variant="texto" size="chico" onClick={() => void conversar([])}>
+        <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={() => void conversar([])}>
           No me quedó claro · explícamelo de otra forma
         </Button>
         {aviso && (

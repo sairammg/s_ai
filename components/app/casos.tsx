@@ -15,6 +15,7 @@ import { barajar, limitarGratis } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
 import { Explicame } from "@/components/app/explicame";
 import { Opciones } from "@/components/app/opcion";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * s-casos: caso clínico con incisos de opción múltiple. Sirve a los dos bancos
@@ -211,11 +212,13 @@ export function Casos({
 
       <div style={{ display: "flex", gap: 12 }}>
         {elegida != null && (
-          <Button onClick={siguiente}>
-            {ultimoInciso && ultimoCaso ? "Terminar" : ultimoInciso ? "Siguiente caso" : "Siguiente inciso"}
-          </Button>
+          <BotonVivo
+            tono="tinta"
+            onClick={siguiente}
+            texto={ultimoInciso && ultimoCaso ? "Terminar" : ultimoInciso ? "Siguiente caso" : "Siguiente inciso"}
+          />
         )}
-        <Button variant="texto" onClick={onSalir}>Salir</Button>
+        <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
       </div>
     </>
   );

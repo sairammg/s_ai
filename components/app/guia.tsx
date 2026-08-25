@@ -5,6 +5,7 @@ import { useModalAccesible } from "@/components/app/modal-accesible";
 import { Button, Icon, LevelSymbol, Modal } from "@/components/sai";
 import { GlifoFlashcards, GlifoTemario } from "@/components/app/glifos";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * Cómo se usa la app, en una pantalla.
@@ -99,7 +100,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
         backdrop={false}
         title="Cómo funciona s.ai"
         width={520}
-        footer={<Button size="medio" onClick={cerrar}>Entendido</Button>}
+        footer={<BotonVivo tamano="medio" tono="tinta" onClick={cerrar} texto="Entendido" />}
       >
         <p style={{ margin: "0 0 20px" }}>
           Practicas, y tu nivel se mueve solo. No hay porcentajes de adorno: si

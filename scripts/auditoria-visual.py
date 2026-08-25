@@ -126,7 +126,20 @@ def revisar(ruta):
     return h
 
 todo = {}
-for ruta in sorted(glob.glob('components/app/*.tsx')):
+# El alcance: TODO lo que pinta pantalla y es nuestro.
+#
+# Antes era solo «components/app/*.tsx», y eso dejaba fuera «app/page.tsx» —la
+# pantalla de entrada, la primera que ve cualquier alumno— y las rutas de
+# «app/auth/». Un informe que dice «cero hallazgos» mientras no mira la
+# portada no está diciendo la verdad; solo está diciendo dónde miró.
+#
+# «components/sai/» queda fuera A PROPÓSITO: es el paquete V3.6 y no se toca.
+ARCHIVOS = sorted(
+    set(glob.glob('components/app/*.tsx'))
+    | set(glob.glob('app/**/*.tsx', recursive=True))
+)
+
+for ruta in ARCHIVOS:
     hs = revisar(ruta)
     if hs: todo[ruta] = hs
 

@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button, Card, EmptyState, NumericValue } from "@/components/sai";
 import type { CasoMultiple } from "@/components/app/casos";
 import { Opciones } from "@/components/app/opcion";
+import { BotonVivo } from "@/components/app/boton-vivo";
 import { armarMazo } from "@/lib/repaso";
 import { leerProgreso, registrarIntento } from "@/lib/progreso";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -214,8 +215,8 @@ export function Contrarreloj({
             </p>
           )}
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <Button onClick={empezar} disabled={!banco.length}>Empezar</Button>
-            <Button variant="texto" size="chico" onClick={onSalir}>Salir</Button>
+            <BotonVivo tono="tinta" onClick={empezar} disabled={!banco.length} texto="Empezar" />
+            <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onSalir}>Salir</Button>
           </div>
           {!banco.length && (
             <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--sai-color-apagado)" }}>
@@ -279,10 +280,10 @@ export function Contrarreloj({
           )}
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 20 }}>
-            <Button onClick={empezar}>Otra vez</Button>
-            <Button variant="texto" size="chico" onClick={onSalir}>Salir</Button>
+            <BotonVivo tono="tinta" onClick={empezar} texto="Otra vez" />
+            <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onSalir}>Salir</Button>
             {!deep && onMuro && (
-              <Button variant="texto" size="chico" onClick={onMuro}>
+              <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onMuro}>
                 Jugar con el banco completo
               </Button>
             )}
@@ -370,7 +371,7 @@ export function Contrarreloj({
       </div>
 
       <div style={{ marginTop: 12 }}>
-        <Button variant="texto" size="chico" onClick={() => setFase("fin")}>
+        <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={() => setFase("fin")}>
           Terminar antes
         </Button>
       </div>

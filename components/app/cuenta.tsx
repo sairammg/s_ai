@@ -29,6 +29,7 @@ import {
   recordatorioICS,
 } from "@/lib/agenda";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * Cuenta y ajustes: quién está adentro, cómo se ve la app, qué plan tiene y
@@ -218,9 +219,8 @@ export function Cuenta({
               Cerrar sesión
             </Button>
           ) : (
-            <Button size="medio" onClick={() => { window.location.href = "/"; }}>
-              Iniciar sesión
-            </Button>
+            <BotonVivo tamano="medio" tono="tinta" texto="Iniciar sesión"
+                       onClick={() => { window.location.href = "/"; }} />
           )}
         </div>
       </Seccion>
@@ -291,9 +291,14 @@ export function Cuenta({
               autoComplete="new-password"
             />
             <div>
-              <Button type="submit" size="medio" disabled={guardandoClave || clave.length < MINIMO_CLAVE}>
-                {guardandoClave ? "Guardando…" : "Guardar contraseña"}
-              </Button>
+              <BotonVivo
+                type="submit"
+                tamano="medio"
+                tono="tinta"
+                cargando={guardandoClave}
+                disabled={clave.length < MINIMO_CLAVE}
+                texto="Guardar contraseña"
+              />
             </div>
           </form>
           {claveLista && (
@@ -367,7 +372,7 @@ export function Cuenta({
             {yo.deep ? "s_ai profundo" : "plan gratis"}
           </Badge>
           {!yo.deep && onMuro && (
-            <Button variant="texto" size="chico" onClick={onMuro}>
+            <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onMuro}>
               Ver planes y precios
             </Button>
           )}
@@ -385,9 +390,14 @@ export function Cuenta({
                 autoComplete="off"
               />
               <div>
-                <Button type="submit" size="medio" disabled={enviando || !codigo.trim()}>
-                  {enviando ? "Canjeando…" : "Canjear código"}
-                </Button>
+                <BotonVivo
+                  type="submit"
+                  tamano="medio"
+                  tono="tinta"
+                  cargando={enviando}
+                  disabled={!codigo.trim()}
+                  texto="Canjear código"
+                />
               </div>
             </form>
             {resultado && (
@@ -473,6 +483,7 @@ export function Cuenta({
         {!confirmando ? (
           <Button
             variant="texto"
+            className="sai-boton-quieto"
             size="chico"
             disabled={practicados === 0 || borrado}
             onClick={() => { setConfirmando(true); setBorrado(false); }}
@@ -500,7 +511,7 @@ export function Cuenta({
               >
                 Sí, borrar todo
               </Button>
-              <Button variant="texto" size="medio" onClick={() => setConfirmando(false)}>
+              <Button variant="texto" className="sai-boton-quieto" size="medio" onClick={() => setConfirmando(false)}>
                 Cancelar
               </Button>
             </div>

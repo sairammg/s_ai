@@ -110,7 +110,7 @@ export function Muro({
         width={480}
         footer={
           <>
-            <Button variant="texto" size="medio" onClick={onCerrar}>Ahora no</Button>
+            <Button variant="texto" className="sai-boton-quieto" size="medio" onClick={onCerrar}>Ahora no</Button>
             <BotonVivo tamano="medio" onClick={pedirPorWhatsApp}>Pídelo por WhatsApp</BotonVivo>
           </>
         }
