@@ -166,8 +166,6 @@ function Opcion({
         width: "100%",
         textAlign: "left",
         cursor: "pointer",
-        position: "relative",
-        overflow: "hidden",
         // 12 y 20 son de la escala; 13 y 15, que había antes, no existen.
         padding: "12px 20px",
         marginBottom: 8,
@@ -196,23 +194,29 @@ function Opcion({
           borderRadius: varias ? 6 : 999,
           border: `1.5px solid ${activa ? "var(--sai-color-azul-600)" : "var(--sai-color-borde)"}`,
           background: activa ? "var(--sai-color-azul-600)" : "transparent",
+          // La pista hereda este color. Seleccionada, la marca está llena de
+          // azul y el dibujo va en papel; apagada, el fondo es el de la card y
+          // el dibujo tiene que ser azul o no se vería: papel sobre papel es
+          // nada. Ese era el error de la primera versión de este hover.
+          color: activa ? "var(--sai-color-papel)" : "var(--sai-color-azul-600)",
           transition:
             "border-color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva)",
         }}
       >
-        {activa && (
-          varias ? (
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
-                 stroke="var(--sai-color-papel)" strokeWidth="3.4"
-                 strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 12.5l5.5 5.5L20 6" />
-            </svg>
-          ) : (
-            <span style={{
-              width: 8, height: 8, borderRadius: 999,
-              background: "var(--sai-color-papel)",
-            }} />
-          )
+        {/* La pista se dibuja SIEMPRE, aunque esté apagada: así el hover puede
+            enseñarla a media tinta sin montar y desmontar nodos en cada
+            movimiento del ratón. */}
+        {varias ? (
+          <svg className="sai-perfil-pista" width="11" height="11" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" strokeWidth="3.4"
+               strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 12.5l5.5 5.5L20 6" />
+          </svg>
+        ) : (
+          <span className="sai-perfil-pista" style={{
+            width: 8, height: 8, borderRadius: 999,
+            background: "currentColor",
+          }} />
         )}
       </span>
 
@@ -296,25 +300,6 @@ export function ConfigurarAsistente({
     setTimeout(() => setPaso((p) => p + 1), 140);
   }
 
-  /**
-   * El efecto de cursor: cada opción se ilumina donde está el puntero.
-   *
-   * Va delegado en el contenedor y no con un `onMouseMove` por botón: son
-   * hasta cinco opciones por paso y cada una montaría su propio manejador,
-   * que es mucho trabajo por cada píxel que se mueve el ratón.
-   *
-   * Solo con cursor fino. En un teléfono no hay puntero, y los navegadores
-   * táctiles sintetizan uno que se queda pegado después del toque: el alumno
-   * del celular vería una opción iluminada para siempre.
-   */
-  function seguirPuntero(e: React.PointerEvent<HTMLDivElement>) {
-    const b = (e.target as HTMLElement).closest<HTMLElement>(".sai-perfil-opcion");
-    if (!b) return;
-    const r = b.getBoundingClientRect();
-    b.style.setProperty("--sai-px", `${e.clientX - r.left}px`);
-    b.style.setProperty("--sai-py", `${e.clientY - r.top}px`);
-  }
-
   const cabecera = (n: number, titulo: string, detalle?: string) => (
     <>
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>{n} de {TOTAL}</div>
@@ -368,7 +353,6 @@ export function ConfigurarAsistente({
           <div
             key={paso}
             className="sai-perfil-paso"
-            onPointerMove={seguirPuntero}
             style={{ animation: "sai-entra .3s ease both" }}
           >
             {paso === 1 && (
@@ -537,23 +521,43 @@ export function ConfigurarAsistente({
       <style>{`
         @keyframes sai-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 
-        /* El puntero ilumina la opción por donde va pasando. El destello sale
-           del acento que el alumno acaba de elegir en el paso 1, así que la
-           primera pregunta se sigue notando en las cinco de después. */
-        .sai-perfil-opcion::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          background: radial-gradient(120px circle at var(--sai-px, 50%) var(--sai-py, 50%),
-            color-mix(in srgb, var(--sai-acento-nucleo) 14%, transparent), transparent 68%);
+        /* La pista apagada: existe siempre, se enciende al seleccionar. */
+        .sai-perfil-pista {
           opacity: 0;
-          transition: opacity .2s var(--sai-curva);
+          transition: opacity var(--sai-tiempo-hover) var(--sai-curva);
         }
+        .sai-perfil-opcion[aria-checked="true"] .sai-perfil-pista,
+        .sai-perfil-opcion[aria-pressed="true"] .sai-perfil-pista { opacity: 1; }
+
+        /**
+         * El efecto de cursor: un ENSAYO de lo que va a pasar.
+         *
+         * Antes era un resplandor que seguía al puntero por dentro de la
+         * opción. Se veía bonito y no decía nada — decoración que además
+         * obligaba a escuchar cada píxel que se movía el ratón.
+         *
+         * Ahora, al pasar por encima, la opción enseña su marca a media tinta:
+         * el punto si es de una sola, la palomita si son varias. Es el mismo
+         * dibujo que va a quedarse al hacer clic, así que el hover no adorna,
+         * ENSEÑA — y de paso resuelve por segunda vía la pregunta de «¿puedo
+         * elegir más de una?», ahora antes incluso de tocar.
+         *
+         * El filo se afila a la vez, que es el gesto que ya usan las filas del
+         * temario y las opciones de un reactivo. Misma casa, mismo idioma.
+         */
         @media (hover: hover) and (pointer: fine) {
-          .sai-perfil-opcion:hover::after { opacity: 1 }
-          .sai-perfil-opcion:hover { border-color: var(--sai-color-borde) }
+          .sai-perfil-opcion:hover { border-color: var(--sai-color-borde); }
+          .sai-perfil-opcion:hover .sai-perfil-marca { border-color: var(--sai-color-apagado); }
+          .sai-perfil-opcion:hover .sai-perfil-pista { opacity: .45; }
+          /* Ya seleccionada, el hover no la atenúa: se queda entera. */
+          .sai-perfil-opcion[aria-checked="true"]:hover .sai-perfil-pista,
+          .sai-perfil-opcion[aria-pressed="true"]:hover .sai-perfil-pista { opacity: 1; }
+          .sai-perfil-opcion[aria-checked="true"]:hover .sai-perfil-marca,
+          .sai-perfil-opcion[aria-pressed="true"]:hover .sai-perfil-marca {
+            border-color: var(--sai-color-azul-600);
+          }
         }
+
         /* El toque responde en táctil, que es donde no hay cursor que dé señal. */
         .sai-perfil-opcion:active { transform: scale(.995) }
 
@@ -565,7 +569,8 @@ export function ConfigurarAsistente({
            contrario en su primer minuto con la app. */
         @media (prefers-reduced-motion: reduce) {
           .sai-perfil-paso { animation: none !important }
-          .sai-perfil-tramo, .sai-perfil-opcion { transition: none !important }
+          .sai-perfil-tramo, .sai-perfil-opcion, .sai-perfil-marca,
+          .sai-perfil-pista { transition: none !important }
           .sai-perfil-opcion:active { transform: none }
           .sai-anillo-arco { animation: none !important }
         }
