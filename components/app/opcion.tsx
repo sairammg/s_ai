@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Icon } from "@/components/sai";
+import { Fila, Grupo, type Senal } from "@/components/app/seleccion";
 
 /**
  * Las opciones de un reactivo de opción múltiple.
@@ -14,6 +15,16 @@ import { Icon } from "@/components/sai";
  *
  * Aquí, una sola vez. Lo que varía entre pantallas es un interruptor, no un
  * dibujo distinto.
+ *
+ * ── Y AHORA TAMPOCO SE DIBUJA AQUÍ ─────────────────────────────────────────
+ * Unificar las tres pantallas de práctica dejó fuera al ALTA, que tenía su
+ * propia fila de selección con otra marca, otro alto y otro mecanismo. Así que
+ * la fila ya no vive en este archivo: vive en «seleccion.tsx», y esta pantalla
+ * solo decide qué significa cada opción.
+ *
+ * Lo que se ganó, medido: el alumno pasa del alta a responder sin que la app
+ * cambie de idioma. Misma marca de 22px en el mismo sitio, mismo alto de 56,
+ * mismo filo, y un solo mecanismo para decir «esta es».
  */
 
 export type OpcionReactivo = { t: string; ok?: boolean; why?: string };
@@ -44,77 +55,67 @@ export function Opciones({
   const resuelto = elegida != null;
 
   return (
-    <div style={{ display: "grid", gap: 8 }}>
+    <Grupo etiqueta="Opciones del reactivo">
       {opciones.map((o, k) => {
         const acertada = resuelto && k === correcta;
         const fallada = elegida === k && !o.ok;
-        const borde = acertada
-          ? "var(--sai-color-menta-600)"
+
+        /*
+         * La señal sale del SIGNIFICADO, no de un color escrito aquí.
+         *
+         * Sin resolver, la que tocaste se marca como «elegida» —azul, señal—.
+         * Resuelto, la correcta es «correcta» —menta, verificado— y la tuya, si
+         * te equivocaste, es «fallada» —terracota, atención, nunca rojo—.
+         */
+        const senal: Senal = acertada
+          ? "correcta"
           : fallada
-            ? "var(--sai-color-terracota-600)"
-            : "var(--sai-color-filo)";
+            ? "fallada"
+            : !resuelto && elegida === k
+              ? "elegida"
+              : "ninguna";
 
         return (
-          <button
+          <Fila
             key={`${k}-${o.t}`}
-            type="button"
-            className="sai-opcion"
-            data-estado={acertada ? "bien" : fallada ? "mal" : undefined}
+            forma="letra"
+            /* Se calcula, no se lee de «ABCD»: un inciso con cinco opciones
+               dejaba la última sin letra. */
+            letra={String.fromCharCode(65 + k)}
+            titulo={o.t}
+            senal={senal}
+            activa={elegida === k}
+            desactivada={resuelto}
             onClick={() => onElegir(k)}
-            disabled={resuelto}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              textAlign: "left",
-              // 44 es lo que pide un dedo, y estas se tocan cuatro veces por
-              // reactivo en un teléfono.
-              minHeight: 44,
-              padding: "14px 16px",
-              borderRadius: "var(--sai-radio-fila)",
-              border: `1px solid ${borde}`,
-              // El estado se refuerza con un filo interior en vez de rellenar
-              // de color: el color va en trazos.
-              boxShadow: acertada || fallada ? `inset 0 0 0 1px ${borde}` : "none",
-              background: "var(--sai-color-papel)",
-              fontFamily: "var(--sai-tipo-familia)",
-              fontSize: "var(--sai-tipo-cuerpo)",
-              lineHeight: 1.45,
-              color: "var(--sai-color-tinta)",
-              cursor: resuelto ? "default" : "pointer",
-            }}
-          >
-            <span
-              style={{
-                width: 22,
-                flex: "none",
-                fontSize: "var(--sai-tipo-cuerpo-s)",
-                fontVariantNumeric: "tabular-nums",
-                color: "var(--sai-color-apagado)",
-              }}
-            >
-              {/* Se calcula, no se lee de «ABCD»: un inciso con cinco opciones
-                  dejaba la última sin letra. */}
-              {String.fromCharCode(65 + k)}
-            </span>
-
-            <span style={{ flex: 1, minWidth: 0 }}>{o.t}</span>
-
-            {etiquetas && acertada && (
-              <span style={{ display: "flex", alignItems: "center", gap: 8, flex: "none", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-menta-900)" }}>
-                <Icon name="correcto" size={16} color="var(--sai-color-menta-600)" />
-                correcta
-              </span>
-            )}
-            {etiquetas && fallada && (
-              <span style={{ display: "flex", alignItems: "center", gap: 8, flex: "none", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
-                <Icon name="revisar" size={16} color="var(--sai-color-terracota-600)" />
-                tu elección
-              </span>
-            )}
-          </button>
+            cola={
+              etiquetas && (acertada || fallada) ? (
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    fontSize: "var(--sai-tipo-cuerpo-s)",
+                    color: acertada
+                      ? "var(--sai-color-menta-900)"
+                      : "var(--sai-color-terracota-900)",
+                  }}
+                >
+                  <Icon
+                    name={acertada ? "correcto" : "revisar"}
+                    size={16}
+                    color={
+                      acertada
+                        ? "var(--sai-color-menta-600)"
+                        : "var(--sai-color-terracota-600)"
+                    }
+                  />
+                  {acertada ? "correcta" : "tu elección"}
+                </span>
+              ) : null
+            }
+          />
         );
       })}
-    </div>
+    </Grupo>
   );
 }

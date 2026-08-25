@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button, Card, TextField, Textarea } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { Acomoda, Aparece, ProveedorMovimiento } from "@/components/app/movimiento";
+import { Fila, Grupo } from "@/components/app/seleccion";
 import { useModo } from "@/components/app/shell";
 import { useAcento, ACENTOS, MuestraAcento, EstilosAcento } from "@/components/app/apariencia";
 
@@ -119,133 +120,6 @@ function ejemplo(estilo: string, largo: string, nombre: string, tutor: string) {
   return "« " + hola + cuerpo + " »  — " + (tutor.trim() || "tu tutor");
 }
 
-/**
- * Una opción del cuestionario.
- *
- * ── LA FORMA DICE CUÁNTAS PUEDES ELEGIR ───────────────────────────────────
- * Redonda = una sola; cuadrada = las que quieras. Es la convención de
- * cualquier formulario desde hace treinta años y no hay que explicarla.
- *
- * Antes las cinco preguntas se veían idénticas, así que «¿Qué se te dificulta
- * más?» —la única de selección múltiple— no daba ninguna pista: el alumno
- * tocaba una, veía que se marcaba, y seguía. La frase «escoge las que
- * quieras» estaba ahí, pero pedirle a la copia que arregle lo que la forma
- * está diciendo mal es pedirle que la contradiga.
- *
- * ── EL BORDE MARCA, NO EL RELLENO ─────────────────────────────────────────
- * Regla 3 del CLAUDE.md: el color va en filos y trazos. Seleccionada, la
- * opción gana orilla de azul —que es el color de señal— y la marca se llena.
- * El fondo se queda en papel.
- *
- * ── MEDIDAS ───────────────────────────────────────────────────────────────
- * Todo sale de las escalas. Antes había `padding: 13px 15px`, `borderRadius:
- * 12` y `fontSize: 14.5` escritos a mano: ninguno de esos números existe en
- * el sistema, y son los que hacen que una pantalla se vea «casi» alineada con
- * el resto sin que nadie sepa decir por qué.
- */
-function Opcion({
-  titulo, detalle, activa, varias = false, onClick,
-}: {
-  titulo: string;
-  detalle?: string;
-  activa: boolean;
-  /** De selección múltiple: la marca se dibuja cuadrada. */
-  varias?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      role={varias ? undefined : "radio"}
-      aria-checked={varias ? undefined : activa}
-      aria-pressed={varias ? activa : undefined}
-      className="sai-perfil-opcion"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        width: "100%",
-        textAlign: "left",
-        cursor: "pointer",
-        // 12 y 20 son de la escala; 13 y 15, que había antes, no existen.
-        padding: "12px 20px",
-        marginBottom: 8,
-        minHeight: 56,
-        borderRadius: "var(--sai-radio-fila)",
-        background: "var(--sai-color-papel)",
-        // Un solo filo, sin sombra encima. Antes el borde llevaba además un
-        // `inset` del mismo color: dos trazos apilados que engordaban la
-        // orilla y convertían la selección en un subrayado grueso. La marca
-        // ya se llena; el filo solo tiene que cambiar de color, no de peso.
-        border: `1px solid ${activa ? "var(--sai-color-azul-600)" : "var(--sai-color-filo)"}`,
-        transition:
-          "border-color var(--sai-tiempo-hover) var(--sai-curva), transform var(--sai-tiempo-presion) var(--sai-curva)",
-      }}
-    >
-      <span
-        aria-hidden
-        className="sai-perfil-marca"
-        style={{
-          flex: "0 0 auto",
-          display: "grid",
-          placeItems: "center",
-          width: 20,
-          height: 20,
-          // Redonda si es una sola, cuadrada si son varias.
-          borderRadius: varias ? 6 : 999,
-          border: `1.5px solid ${activa ? "var(--sai-color-azul-600)" : "var(--sai-color-borde)"}`,
-          background: activa ? "var(--sai-color-azul-600)" : "transparent",
-          // La pista hereda este color. Seleccionada, la marca está llena de
-          // azul y el dibujo va en papel; apagada, el fondo es el de la card y
-          // el dibujo tiene que ser azul o no se vería: papel sobre papel es
-          // nada. Ese era el error de la primera versión de este hover.
-          color: activa ? "var(--sai-color-papel)" : "var(--sai-color-azul-600)",
-          transition:
-            "border-color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva)",
-        }}
-      >
-        {/* La pista se dibuja SIEMPRE, aunque esté apagada: así el hover puede
-            enseñarla a media tinta sin montar y desmontar nodos en cada
-            movimiento del ratón. */}
-        {varias ? (
-          <svg className="sai-perfil-pista" width="11" height="11" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" strokeWidth="3.4"
-               strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 12.5l5.5 5.5L20 6" />
-          </svg>
-        ) : (
-          <span className="sai-perfil-pista" style={{
-            width: 8, height: 8, borderRadius: 999,
-            background: "currentColor",
-          }} />
-        )}
-      </span>
-
-      <span style={{ minWidth: 0 }}>
-        <span style={{
-          display: "block",
-          fontSize: "var(--sai-tipo-cuerpo)",
-          lineHeight: 1.35,
-          color: "var(--sai-color-tinta)",
-        }}>
-          {titulo}
-        </span>
-        {detalle && (
-          <span style={{
-            display: "block",
-            marginTop: 4,
-            fontSize: "var(--sai-tipo-cuerpo-s)",
-            lineHeight: 1.4,
-            color: "var(--sai-color-apagado)",
-          }}>
-            {detalle}
-          </span>
-        )}
-      </span>
-    </button>
-  );
-}
 
 export function ConfigurarAsistente({
   inicial,
@@ -483,13 +357,14 @@ export function ConfigurarAsistente({
                 {cabecera(1, "¿Cómo lo quieres ver?", "Cambia al instante. Y se cambia otra vez desde Cuenta, cuando quieras.")}
                 {/* Un role="radio" fuera de su radiogroup es ARIA inválido: el
                     lector no sabría que las opciones se excluyen entre sí. */}
-                <div role="radiogroup" aria-label="Tema de la pantalla">
+                <Grupo etiqueta="Tema de la pantalla">
                   {TEMAS.map((o) => (
-                    <Opcion key={o.v} titulo={o.t} detalle={o.d}
-                            activa={modo === o.v}
-                            onClick={() => setModo(o.v as "claro" | "nocturno")} />
+                    <Fila key={o.v} forma="una" titulo={o.t} detalle={o.d}
+                          senal={modo === o.v ? "elegida" : "ninguna"}
+                          activa={modo === o.v}
+                          onClick={() => setModo(o.v as "claro" | "nocturno")} />
                   ))}
-                </div>
+                </Grupo>
 
                 <div className="sai-eyebrow" style={{ margin: "20px 0 8px" }}>de qué color es la luz</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -548,10 +423,13 @@ export function ConfigurarAsistente({
             {paso === 3 && (
               <>
                 {cabecera(3, "¿Qué se te dificulta más?", "Escoge las que quieras. Casi nadie tiene un solo problema.")}
+                <Grupo etiqueta="Lo que se te dificulta" varias>
                 {ATORAS.map((o) => (
-                  <Opcion key={o.v} titulo={o.t} detalle={o.d} varias
-                          activa={atora.includes(o.v)} onClick={() => alternar(o.v)} />
+                  <Fila key={o.v} forma="varias" titulo={o.t} detalle={o.d}
+                        senal={atora.includes(o.v) ? "elegida" : "ninguna"}
+                        activa={atora.includes(o.v)} onClick={() => alternar(o.v)} />
                 ))}
+                </Grupo>
                 {acciones(
                   <BotonVivo tamano="medio" tono="tinta" texto="Seguir" onClick={() => setPaso(4)} />,
                   <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(2)}>Atrás</Button>
@@ -564,12 +442,13 @@ export function ConfigurarAsistente({
                 {cabecera(4, "¿Cómo te cae mejor una explicación?", "Mira abajo: el ejemplo se reescribe con lo que elijas.")}
                 {/* Un role="radio" fuera de su radiogroup es ARIA inválido: el
                     lector no sabría que las opciones se excluyen entre sí. */}
-                <div role="radiogroup" aria-label="Forma de la explicación">
+                <Grupo etiqueta="Forma de la explicación">
                   {ESTILOS.map((o) => (
-                    <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                    <Fila key={o.v} forma="una" titulo={o.t} detalle={o.d}
+                            senal={estilo === o.v ? "elegida" : "ninguna"}
                             activa={estilo === o.v} onClick={() => escoger(setEstilo, o.v)} />
                   ))}
-                </div>
+                </Grupo>
                 {previa}
                 {acciones(null, <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(3)}>Atrás</Button>)}
               </>
@@ -580,12 +459,13 @@ export function ConfigurarAsistente({
                 {cabecera(5, "¿Qué tan extensa quieres la explicación?")}
                 {/* Un role="radio" fuera de su radiogroup es ARIA inválido: el
                     lector no sabría que las opciones se excluyen entre sí. */}
-                <div role="radiogroup" aria-label="Largo de la explicación">
+                <Grupo etiqueta="Largo de la explicación">
                   {LARGOS.map((o) => (
-                    <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                    <Fila key={o.v} forma="una" titulo={o.t} detalle={o.d}
+                            senal={largo === o.v ? "elegida" : "ninguna"}
                             activa={largo === o.v} onClick={() => escoger(setLargo, o.v)} />
                   ))}
-                </div>
+                </Grupo>
                 {previa}
                 {acciones(null, <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(4)}>Atrás</Button>)}
               </>
@@ -658,12 +538,6 @@ export function ConfigurarAsistente({
       <style dangerouslySetInnerHTML={{ __html: `
 
         /* La pista apagada: existe siempre, se enciende al seleccionar. */
-        .sai-perfil-pista {
-          opacity: 0;
-          transition: opacity var(--sai-tiempo-hover) var(--sai-curva);
-        }
-        .sai-perfil-opcion[aria-checked=true] .sai-perfil-pista,
-        .sai-perfil-opcion[aria-pressed=true] .sai-perfil-pista { opacity: 1; }
 
         /**
          * El efecto de cursor: un ENSAYO de lo que va a pasar.
@@ -682,21 +556,10 @@ export function ConfigurarAsistente({
          * temario y las opciones de un reactivo. Misma casa, mismo idioma.
          */
         @media (hover: hover) and (pointer: fine) {
-          .sai-perfil-opcion:hover { border-color: var(--sai-color-borde); }
-          .sai-perfil-opcion:hover .sai-perfil-marca { border-color: var(--sai-color-apagado); }
-          .sai-perfil-opcion:hover .sai-perfil-pista { opacity: .45; }
           /* Ya seleccionada, el hover no la atenúa: se queda entera. */
-          .sai-perfil-opcion[aria-checked=true]:hover .sai-perfil-pista,
-          .sai-perfil-opcion[aria-pressed=true]:hover .sai-perfil-pista { opacity: 1; }
-          .sai-perfil-opcion[aria-checked=true]:hover .sai-perfil-marca,
-          .sai-perfil-opcion[aria-pressed=true]:hover .sai-perfil-marca {
-            border-color: var(--sai-color-azul-600);
-          }
         }
 
         /* El toque responde en táctil, que es donde no hay cursor que dé señal. */
-        .sai-perfil-opcion:active { transform: scale(.995) }
-
 
         /* Es la primera pantalla que ve un alumno nuevo: cada paso entra
            animado, la barra de avance crece y cada opción transiciona. Sin
@@ -704,9 +567,6 @@ export function ConfigurarAsistente({
            contrario en su primer minuto con la app. */
         @media (prefers-reduced-motion: reduce) {
           .sai-perfil-paso { animation: none !important }
-          .sai-perfil-tramo, .sai-perfil-opcion, .sai-perfil-marca,
-          .sai-perfil-pista { transition: none !important }
-          .sai-perfil-opcion:active { transform: none }
         }
       ` }} />
     </main>
