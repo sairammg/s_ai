@@ -120,7 +120,11 @@ const HOJA = `
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--sai-color-tinta);
+  /* NO es «tinta»: «tinta» se invierte con el modo y este fondo no. El fuego
+     es naranja claro en los dos, así que de noche la etiqueta quedaba crema
+     sobre naranja — 2.06:1, ilegible, en el botón que cobra. La explicación
+     completa está en «ajustes.css», bloque «La tinta que va ENCIMA del fuego». */
+  color: var(--sai-color-sobre-fuego);
   transform: translateX(calc((1 - var(--vivo)) * var(--vivo-desliz)));
   opacity: var(--vivo);
 }

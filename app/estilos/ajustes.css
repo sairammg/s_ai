@@ -186,6 +186,32 @@
    El degradado se apaga solo antes del borde de la caja (`transparent 70%`
    con radio vertical del 100% y centro en −8%), así que el desenfoque no
    tiene un canto que arrastrar y no hace falta recortar con máscara. */
+/* ── La tinta que va ENCIMA del fuego ─────────────────────────────────────
+   Este es el único color del sistema que NO se invierte con el modo, y tiene
+   que ser así.
+
+   Todos los demás se dan la vuelta porque su fondo se da la vuelta: `tinta`
+   es casi negra sobre papel claro y casi blanca sobre papel oscuro, y por eso
+   funciona sin condiciones. Pero el relleno de fuego NO se invierte: es
+   naranja claro en los dos modos (#F0871F de día, #F59433 de noche). Una
+   tinta que se invierte encima de un fondo que no lo hace da esto:
+
+     claro     #17130F sobre #F0871F   7.21:1   pasa
+     nocturno  #F7F2EC sobre #F59433   2.06:1   ILEGIBLE
+
+   Y no era teórico: `BotonVivo` es quien lleva ese relleno, y lo usan el
+   botón de «Pídelo por WhatsApp» del muro de pago —el que cobra— y el panel
+   lateral. De noche la etiqueta desaparecía.
+
+   Así que aquí se define una vez, en `:root`, y deliberadamente NO se
+   redefine en nocturno. Con la tinta oscura fija: 7.21:1 de día y 8.07:1 de
+   noche. Si algún día el fuego sí se invirtiera, este token tendría que
+   invertirse con él — por eso vive junto al bloque del acento y no perdido
+   entre los tokens del paquete. */
+:root {
+  --sai-color-sobre-fuego: #17130F;
+}
+
 /* ── El acento, que pinta la luz y NADA MÁS ───────────────────────────────
    El alumno elige de qué color es el resplandor desde Cuenta → Apariencia.
    Se resuelve con dos tokens y `data-acento` en el <html>, así que lo único

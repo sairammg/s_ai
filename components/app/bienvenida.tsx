@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button } from "@/components/sai";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * La bienvenida: el titular fijo y, debajo, la promesa tecleándose.
@@ -149,7 +149,13 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
         className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"}
         style={{ marginTop: 36 }}
       >
-        <Button variant="primaria" onClick={onSeguir}>Empezar</Button>
+        {/* El botón de reaparición, no el del sistema: la etiqueta se desliza
+            y vuelve con flecha mientras el punto de fuego crece hasta llenarlo.
+            Ese relleno es el único momento cromático pleno que permite la regla
+            3 del CLAUDE.md, y le toca justo a la acción principal.
+            Se compone, no se copia: el efecto ya vive en `boton-vivo.tsx` y si
+            se ajusta, se ajusta en un solo sitio. */}
+        <BotonVivo texto="Empezar" onClick={onSeguir} />
       </div>
 
       <style>{`
