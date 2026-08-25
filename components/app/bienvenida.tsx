@@ -4,30 +4,34 @@ import * as React from "react";
 import { Button } from "@/components/sai";
 
 /**
- * La bienvenida: «Bienvenido» pasando por un muestrario de tipografías.
+ * La bienvenida: el titular fijo y, debajo, la promesa tecleándose.
  *
- * ── QUÉ CAMBIA Y QUÉ NO ───────────────────────────────────────────────────
- * Cambia SOLO la palabra. La marca y la línea de abajo se quedan quietas en
- * la tipografía de la casa: son el suelo contra el que se mide el muestrario.
- * Cuando relevaba el bloque entero no había nada quieto con qué comparar, y
- * un muestrario sin referencia no se lee como muestrario.
+ * ── SOLO ROTA EL ADJETIVO ─────────────────────────────────────────────────
+ * «Aquí aprenderás de una manera » se queda quieto y lo único que se teclea y
+ * se borra es la última palabra. Teclear la frase entera cada vuelta obliga a
+ * releer lo mismo cinco veces y tarda el triple; con el arranque fijo, el ojo
+ * ya sabe dónde mirar y solo cambia el remate. Es el patrón que funciona.
  *
- * ── POR QUÉ CORTE SECO Y NO DISOLVENCIA ───────────────────────────────────
- * Esto ya no es el «hello» de Apple —aquel encabalga porque cada saludo es
- * una parada—, es el muestrario de un arranque: pasa rápido, a cortes, como
- * quien hojea un catálogo. Una disolvencia de 300 ms sobre una parada de 180
- * convertiría el muestrario en una mancha.
+ * ── LAS VELOCIDADES NO SON IGUALES ────────────────────────────────────────
+ * Escribe a 55 ms por letra y borra a 32. Una mano escribe pensando y borra
+ * de un tirón: con la misma velocidad en los dos sentidos el efecto se siente
+ * mecánico, y borrar es la parte que nadie quiere ver.
  *
- * ── POR QUÉ FRENA AL FINAL ────────────────────────────────────────────────
- * Las duraciones suben de 140 ms a 320: arranca a toda velocidad y va
- * frenando hasta posarse en la de la casa. Sin esa curva el muestrario se
- * corta en seco y parece que se trabó; con ella, aterriza.
+ * ── EL BOTÓN NO ESPERA AL BUCLE ───────────────────────────────────────────
+ * Aparece en cuanto termina el primer adjetivo, no cuando acaba la vuelta
+ * entera: el bucle es ambiente, no un trámite. Quien ya sabe a qué viene
+ * entra al segundo y medio.
  *
- * ── LAS OCHO SON DEL SISTEMA, Y SON BONITAS ───────────────────────────────
- * Nada de CDN: una fuente que se baja se cae en silencio y el efecto
- * desaparece sin que nadie se entere. macOS e iOS traen este catálogo de
- * fábrica y por ahí entra la mayoría de los alumnos. Los respaldos conservan
- * la categoría cuando no está la de Apple.
+ * ── ACCESIBILIDAD ─────────────────────────────────────────────────────────
+ * El texto que se teclea cambia varias veces por segundo. Si estuviera en el
+ * árbol accesible, un lector de pantalla lo anunciaría en bucle sin parar.
+ * Va `aria-hidden` y la frase completa se escribe una sola vez, fuera de la
+ * vista pero dentro del árbol.
+ *
+ * ── POR QUÉ SE VE UNA SOLA VEZ ────────────────────────────────────────────
+ * `lienzo.css` ya lo dejó escrito: «una animación que se nota en una pantalla
+ * de entrada se vuelve un tic al tercer inicio de sesión». Un alumno entra a
+ * esto todos los días hasta el parcial.
  */
 
 const CLAVE_VISTA = "sai-bienvenida-vista";
@@ -41,69 +45,73 @@ function marcarVista() {
   try { localStorage.setItem(CLAVE_VISTA, "1"); } catch {}
 }
 
-/**
- * `escala` corrige el ancho de cada familia. A corte seco importa más que
- * nunca: «Bienvenido» en American Typewriter mide bastante más que en Didot
- * al mismo tamaño en píxeles, y sin corregirlo la palabra tiembla de ancho
- * ocho veces en segundo y medio.
- */
-const VOCES: { familia: string; escala: number; peso: number; interletra: string }[] = [
-  { familia: 'Didot, "Bodoni MT", Georgia, serif', escala: 1.04, peso: 400, interletra: "-.02em" },
-  { familia: 'Optima, Candara, "Gill Sans", sans-serif', escala: 1.0, peso: 400, interletra: "-.01em" },
-  { familia: '"American Typewriter", Rockwell, "Courier New", serif', escala: 0.9, peso: 400, interletra: "-.03em" },
-  { familia: 'Baskerville, "Libre Baskerville", Constantia, Georgia, serif', escala: 1.0, peso: 400, interletra: "-.02em" },
-  { familia: 'Futura, "Century Gothic", "Trebuchet MS", sans-serif', escala: 0.95, peso: 500, interletra: "-.025em" },
-  { familia: '"Hoefler Text", "Iowan Old Style", Palatino, serif', escala: 1.0, peso: 400, interletra: "-.02em" },
-  { familia: '"Avenir Next", Avenir, "Segoe UI", sans-serif', escala: 0.97, peso: 500, interletra: "-.025em" },
-  // La de la casa. Siempre al final: la palabra aterriza donde vive la app.
-  { familia: "var(--sai-tipo-familia)", escala: 1.0, peso: 400, interletra: "-.03em" },
-];
+const ARRANQUE = "Aquí aprenderás de una manera ";
 
-/** Cuánto dura cada muestra. Sube: arranca rápido y frena al posarse. */
-const PARADAS = [140, 150, 165, 185, 215, 255, 320];
+/** Femeninos, porque el arranque dice «de una manera». */
+const ADJETIVOS = ["diferente", "única", "divertida", "clara", "tuya"];
+
+const VEL_ESCRIBE = 55;
+const VEL_BORRA = 32;
+const ESPERA_LLENO = 1400;
+const ESPERA_VACIO = 260;
 
 export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
-  const [voz, setVoz] = React.useState(0);
+  const [texto, setTexto] = React.useState("");
   const [listo, setListo] = React.useState(false);
 
   React.useEffect(() => {
     marcarVista();
 
-    // Quien pidió menos movimiento recibe el saludo ya puesto, en la de la
-    // casa. Se salta entero, no se acelera: un muestrario rápido es justo lo
-    // que esa preferencia está pidiendo evitar.
+    // Quien pidió menos movimiento recibe la frase completa, sin teclado y
+    // sin bucle. Se salta entero, no se acelera.
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVoz(VOCES.length - 1);
+      setTexto(ADJETIVOS[0]);
       setListo(true);
       return;
     }
 
-    const relojes: ReturnType<typeof setTimeout>[] = [];
+    let reloj: ReturnType<typeof setTimeout>;
     let i = 0;
-    const paso = () => {
-      if (i >= VOCES.length - 1) { setListo(true); return; }
-      const espera = PARADAS[i];
-      i += 1;
-      setVoz(i);
-      relojes.push(setTimeout(paso, espera));
+    let n = 0;
+    let borrando = false;
+
+    const tic = () => {
+      const palabra = ADJETIVOS[i];
+      if (!borrando) {
+        n += 1;
+        setTexto(palabra.slice(0, n));
+        if (n >= palabra.length) {
+          borrando = true;
+          reloj = setTimeout(tic, ESPERA_LLENO);
+          return;
+        }
+        reloj = setTimeout(tic, VEL_ESCRIBE);
+      } else {
+        n -= 1;
+        setTexto(palabra.slice(0, n));
+        if (n <= 0) {
+          borrando = false;
+          i = (i + 1) % ADJETIVOS.length;
+          reloj = setTimeout(tic, ESPERA_VACIO);
+          return;
+        }
+        reloj = setTimeout(tic, VEL_BORRA);
+      }
     };
-    relojes.push(setTimeout(paso, PARADAS[0]));
-    return () => relojes.forEach(clearTimeout);
+
+    reloj = setTimeout(tic, 420);
+    // El botón entra al terminar la primera palabra, no al cerrar la vuelta.
+    const abre = setTimeout(
+      () => setListo(true),
+      420 + ADJETIVOS[0].length * VEL_ESCRIBE + 200
+    );
+
+    return () => { clearTimeout(reloj); clearTimeout(abre); };
   }, []);
-
-  /** Quien tiene prisa no debería esperar a que termine el muestrario. */
-  function saltar() {
-    if (listo) return;
-    setVoz(VOCES.length - 1);
-    setListo(true);
-  }
-
-  const v = VOCES[voz];
 
   return (
     <main
       className="sai-armazon sai-bienvenida"
-      onClick={saltar}
       style={{
         minHeight: "100vh",
         display: "flex",
@@ -114,82 +122,68 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
         textAlign: "center",
       }}
     >
-      {/* El contenido accesible se escribe una vez y lo visible va oculto al
-          lector: si no, cambiar de tipografía ocho veces podría hacer que lo
-          anunciara ocho veces. */}
-      <h1 className="sai-solo-lector">Bienvenido a s.ai lab</h1>
-      <p className="sai-solo-lector">
-        Antes de empezar, unas preguntas para dejarlo a tu manera.
+      {/* Lo que lee un lector de pantalla: una vez, completo y sin bucle. */}
+      <h1 className="sai-solo-lector">
+        Bienvenido a s.ai lab. Aquí aprenderás de una manera diferente.
+      </h1>
+
+      <p className="sai-saludo-titular" aria-hidden>
+        Bienvenido a <b>s.ai lab</b>
       </p>
 
-      <div className="sai-saludo" aria-hidden>
-        {/* Lo único que se mueve. */}
-        <span
-          className="sai-saludo-palabra"
-          style={{
-            fontFamily: v.familia,
-            fontWeight: v.peso,
-            letterSpacing: v.interletra,
-            fontSize: `calc(var(--sai-saludo-cuerpo) * ${v.escala})`,
-          }}
-        >
-          Bienvenido
-        </span>
-        {/* Lo que se queda quieto: el suelo contra el que se mide el resto. */}
-        <span className="sai-saludo-marca">a <b>s.ai lab</b></span>
-        <span className="sai-saludo-pie">
-          Antes de empezar, unas preguntas para dejarlo a tu manera.
-        </span>
-      </div>
+      <p className="sai-saludo-promesa" aria-hidden>
+        {ARRANQUE}
+        <span className="sai-saludo-rota">{texto}</span>
+        <span className="sai-saludo-cursor" />
+      </p>
 
       <div
         className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"}
         style={{ marginTop: 36 }}
       >
-        <Button variant="primaria" onClick={(e) => { e.stopPropagation(); onSeguir(); }}>
-          Empezar
-        </Button>
+        <Button variant="primaria" onClick={onSeguir}>Empezar</Button>
       </div>
 
       <style>{`
-        .sai-bienvenida { --sai-saludo-cuerpo: clamp(40px, 9vw, 84px); }
-
-        .sai-saludo {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 12px;
+        .sai-saludo-titular {
+          margin: 0;
+          font-size: clamp(30px, 6.4vw, 62px);
+          line-height: 1.08;
+          letter-spacing: -.03em;
+          font-weight: 400;
           color: var(--sai-color-tinta);
+          text-wrap: balance;
         }
-        /* Alto y ancho fijos: a corte seco, cada familia tiene su propia
-           altura y sin reservar la caja el bloque entero brinca en cada
-           muestra. La rejilla centra la palabra dentro de esa caja. */
-        .sai-saludo-palabra {
-          display: grid;
-          place-items: center;
-          min-height: calc(var(--sai-saludo-cuerpo) * 1.24);
-          line-height: 1.1;
-          white-space: nowrap;
-        }
-        .sai-saludo-marca {
-          font-family: var(--sai-tipo-familia);
-          font-size: clamp(17px, 3.2vw, 24px);
-          letter-spacing: -.02em;
-        }
-        .sai-saludo-marca b { font-weight: 500; }
-        /* El ancho va en px y no en unidades de carácter: un ch mide distinto
-           en cada familia. Aquí la familia no cambia, pero se deja fijo para
-           que el bloque no dependa de eso.
-           (Ojo: nada de acentos graves aquí dentro — esta hoja vive en un
-           literal de plantilla y un acento grave la cierra a media regla.) */
-        .sai-saludo-pie {
-          font-family: var(--sai-tipo-familia);
-          font-size: 15px;
+        .sai-saludo-titular b { font-weight: 500; }
+
+        /* Alto reservado en em: la línea que se teclea cambia de ancho todo el
+           tiempo y en pantallas angostas pasa de una línea a dos. Sin la caja
+           reservada, el botón de abajo brincaría en cada letra. */
+        .sai-saludo-promesa {
+          margin: 20px 0 0;
+          min-height: 3.2em;
+          font-size: clamp(16px, 2.6vw, 21px);
           line-height: 1.55;
-          max-width: 30rem;
-          letter-spacing: -.006em;
-          color: var(--sai-color-apagado);
+          letter-spacing: -.01em;
+          color: var(--sai-color-texto-medio);
+          max-width: 34rem;
         }
+        .sai-saludo-rota {
+          color: var(--sai-color-tinta);
+          font-weight: 500;
+        }
+        /* El cursor. Va pegado al texto y parpadea a pasos, no con una curva:
+           un cursor que se desvanece parece un error de pintado. */
+        .sai-saludo-cursor {
+          display: inline-block;
+          width: 2px;
+          height: 1.05em;
+          margin-left: 2px;
+          vertical-align: -.16em;
+          background: var(--sai-acento-nucleo);
+          animation: sai-cursor 1.05s steps(1) infinite;
+        }
+        @keyframes sai-cursor { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
 
         .sai-bienvenida-entra { opacity: 0; transition: opacity .45s var(--sai-curva); }
         .sai-bienvenida-entra.visible { opacity: 1; }
@@ -206,6 +200,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
         }
 
         @media (prefers-reduced-motion: reduce) {
+          .sai-saludo-cursor { animation: none; opacity: 1; }
           .sai-bienvenida-entra { transition: none; }
         }
       `}</style>
