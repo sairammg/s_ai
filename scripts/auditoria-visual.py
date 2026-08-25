@@ -80,6 +80,31 @@ def revisar(ruta):
             for num in re.findall(r'(\d+)px', m.group(1)):
                 if int(num) not in ESPACIOS:
                     add('espacio fuera de escala', n, l, num+'px')
+
+        # ── TERNARIOS ────────────────────────────────────────────────────────
+        # `padding: manda ? "20px 20px" : "16px 18px"` se le escapaba a todo lo
+        # de arriba, porque esos patrones exigen que el valor venga pegado a los
+        # dos puntos. Un valor dentro de un ternario es tan valor como los
+        # demás — y ahí es justo donde se esconden, porque son los estados.
+        # Encontrado a ojo en «temario.tsx» DESPUÉS de que el informe dijera
+        # cero hallazgos en ese archivo.
+        if re.search(r'\b(padding|margin|gap|marginTop|marginBottom|paddingTop|paddingBottom)\w*:', l):
+            for cad in re.findall(r'"((?:\d+px\s*)+)"', l):
+                for num in re.findall(r'(\d+)px', cad):
+                    if int(num) not in ESPACIOS:
+                        add('espacio fuera de escala (ternario)', n, l, num+'px')
+            for a, b in re.findall(r'\w*(?:padding|margin|gap)\w*:\s*[^,;]*?\?\s*(\d+)\s*:\s*(\d+)', l):
+                for num in (a, b):
+                    if int(num) not in ESPACIOS:
+                        add('espacio fuera de escala (ternario)', n, l, num)
+        for a, b in re.findall(r'fontSize:\s*[^,;]*?\?\s*"?(\d+(?:\.\d+)?)"?\s*:\s*"?(\d+(?:\.\d+)?)"?', l):
+            for num in (a, b):
+                if float(num) not in TIPOS:
+                    add('tipo fuera de escala (ternario)', n, l, num)
+        for a, b in re.findall(r'borderRadius:\s*[^,;]*?\?\s*(\d+)\s*:\s*(\d+)', l):
+            for num in (a, b):
+                if int(num) not in RADIOS:
+                    add('radio fuera de escala (ternario)', n, l, num)
         # 4 · tipografía
         for m in re.finditer(r'fontSize:\s*"?(\d+(?:\.\d+)?)', l):
             v = float(m.group(1))

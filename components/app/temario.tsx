@@ -189,7 +189,34 @@ export function Temario({
             <sup>{PARCIALES[parcial].ordinal}</sup> parcial
           </div>
 
-          <div style={{ display: "grid", gap: 8 }}>
+          {/*
+            DOS COLUMNAS, no una.
+
+            Medido en la app: la columna de contenido mide 1136px y cada fila
+            la ocupaba entera — con el nombre pegado a la izquierda, los
+            números pegados a la derecha y unos 480px de nada en medio. Los 18
+            temas en fila india daban 1917px de alto: dos pantallas y media
+            para ver un temario que cabe en una.
+
+            `auto-fill` con un mínimo de 420 da dos columnas en escritorio y
+            una sola en cuanto no caben —el móvil no necesita una consulta de
+            medio aparte—. El alto baja a la mitad y el ancho deja de
+            desperdiciarse.
+
+            El tema recomendado se sale de la rejilla y ocupa el renglón
+            completo: es UNA recomendación, no una opción más entre 18, y
+            partirla a media anchura la volvería una tarjeta como las otras.
+          */}
+          <div style={{
+            display: "grid",
+            // `min(420px, 100%)` y no `420px` a secas: un mínimo fijo en `minmax`
+            // NO se encoge, así que en una ventana de 390 la tarjeta seguía
+            // midiendo 420 y la página se desplazaba de lado. Medido: el
+            // documento daba 390 de ancho y 526 de scroll. El `min` deja que
+            // el mínimo ceda cuando el contenedor es más angosto que él.
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(420px, 100%), 1fr))",
+            gap: 8,
+          }}>
             {topicos.map((t) => {
               const pct = dominio(progreso, t.temas);
               const n = cuantos(t);
@@ -203,13 +230,23 @@ export function Temario({
                   style={{
                     border: 0,
                     textAlign: "left",
+                    // El recomendado cruza la rejilla entera Y va primero.
+                    //
+                    // Sin el `order`, la tarjeta ancha parte la rejilla por la
+                    // mitad y deja un hueco vacío a su derecha en la fila de
+                    // arriba — se ve en la pantalla como un agujero. Puesta
+                    // delante, encabeza el parcial y las demás caen en pares
+                    // limpios. Además es lo correcto de leer: la
+                    // recomendación va antes que la lista, no en medio de ella.
+                    gridColumn: manda ? "1 / -1" : undefined,
+                    order: manda ? -1 : 0,
                     // El destacado sube a papel y gana sombra; el resto se
                     // queda en relleno. Un solo plano de diferencia basta —
                     // dos ya son dos listas.
                     background: manda ? "var(--sai-color-papel)" : "var(--sai-color-relleno)",
                     boxShadow: manda ? "var(--sai-sombra-2)" : "none",
                     borderRadius: "var(--sai-radio-fila)",
-                    padding: manda ? "20px 20px" : "16px 18px",
+                    padding: manda ? 20 : "12px 20px",
                     display: "grid",
                     gridTemplateColumns: "auto 1fr auto",
                     alignItems: "center",

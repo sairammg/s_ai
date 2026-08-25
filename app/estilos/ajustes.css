@@ -260,6 +260,57 @@
 :root { --sai-color-velo: rgba(23,19,15,.22); }
 [data-modo="nocturno"] { --sai-color-velo: rgba(0,0,0,.38); }
 
+/**
+ * EL PANEL LATERAL SE QUEDA QUIETO.
+ *
+ * ── LO QUE PASABA ─────────────────────────────────────────────────────────
+ * Medido en la app: el lateral mide 1406px —casi dos pantallas— y el
+ * contenido de una pantalla de práctica ronda los 500. O sea que la página
+ * hacía scroll POR EL PANEL, no por lo que el alumno vino a leer. En Temario
+ * la página entera daba 2348px = tres pantallas.
+ *
+ * Y lo que se iba scrolleando era justo lo que tiene que estar siempre a la
+ * vista: la cuenta regresiva al examen, el tema por el que empezar y cuántos
+ * reactivos llevas hoy. Contexto permanente que desaparecía en cuanto bajabas.
+ *
+ * ── EL ARREGLO ────────────────────────────────────────────────────────────
+ * El panel se ancla debajo de la cabecera y hace su propio desplazamiento
+ * cuando no cabe. Con eso el alto de la página lo fija el CONTENIDO, que es
+ * quien debe fijarlo, y el panel deja de empujar.
+ *
+ * `overscroll-behavior: contain` para que al llegar al final del panel el
+ * gesto no se contagie a la página: si se contagia, el alumno cree que la
+ * lista se acabó cuando en realidad saltó de contenedor.
+ *
+ * Solo de 901px para arriba. Por debajo, `global.css` ya apila el panel encima
+ * del contenido y ahí anclarlo no tendría sentido.
+ *
+ * ── POR QUÉ AQUÍ Y NO EN global.css ───────────────────────────────────────
+ * Porque `global.css` no se toca. Este archivo se importa desde su línea 2, o
+ * sea ANTES, así que a igualdad de especificidad perdería: por eso el selector
+ * lleva el padre (0,2,0 contra 0,1,0). No es un truco, es lo que hace que la
+ * desviación viva donde viven las desviaciones.
+ *
+ * La cabecera mide 56 de alto más 1 de filo. Los 56 salen del token de la
+ * barra; el píxel del filo se suma aparte para que si el token cambia, esto
+ * cambie con él.
+ */
+:root { --sai-alto-cabecera: calc(var(--sai-espacio-barra-inferior) + 1px); }
+
+@media (min-width: 901px) {
+  .sai-columnas > .sai-lateral {
+    position: sticky;
+    top: calc(var(--sai-alto-cabecera) + var(--sai-espacio-4));
+    max-height: calc(100vh - var(--sai-alto-cabecera) - var(--sai-espacio-5));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* La barra de desplazamiento del panel es cromo, no contenido: fina y en
+       el gris del sistema, para que no compita con la del documento. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--sai-color-borde) transparent;
+  }
+}
+
 /* ── Atmósfera ────────────────────────────────────────────────────────────
    El resplandor que en la referencia va detrás del contenido. Es lo único
    saturado de la pantalla y no lleva texto encima nunca: el fuego sobre papel
@@ -360,6 +411,27 @@
 .sai-armazon {
   position: relative;
   isolation: isolate;
+
+  /*
+   * El resplandor mide `min(1600px, 170vw)` y va centrado con un
+   * `translateX(-50%)`: a propósito es MÁS ANCHO que la ventana, porque una
+   * luz que termina justo en el borde se lee como un rectángulo con degradado,
+   * no como luz.
+   *
+   * El precio era que ensanchaba el área desplazable. Medido en una ventana de
+   * 390: el documento daba 390 de ancho y 526 de scroll, o sea que la página
+   * se movía de lado en el teléfono — donde entra la mayoría de los alumnos.
+   * Ningún elemento del DOM se salía; el culpable era este pseudo-elemento,
+   * que `getBoundingClientRect` no ve.
+   *
+   * `clip` y NO `hidden`: los dos recortan igual, pero `hidden` convierte al
+   * elemento en contenedor de desplazamiento y eso rompe cualquier
+   * `position: sticky` que cuelgue de él — la cabecera y el panel lateral, sin
+   * ir más lejos. `clip` recorta sin crear contenedor.
+   *
+   * Solo el eje horizontal: hacia abajo la página tiene que seguir corriendo.
+   */
+  overflow-x: clip;
 }
 .sai-armazon::before {
   content: "";

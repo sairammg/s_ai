@@ -58,7 +58,7 @@ function Seccion({
 }) {
   return (
     <Card level={0} padding={28} style={{ marginBottom: 12 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: descripcion ? 4 : 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: descripcion ? 4 : 20 }}>
         <span style={{ color: "var(--sai-color-apagado)" }}>{glifo}</span>
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
           {titulo}
@@ -367,7 +367,7 @@ export function Cuenta({
             : "Probadita: unos reactivos por tema y cinco por ronda."
         }
       >
-        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: yo.deep ? 0 : 18 }}>
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: yo.deep ? 0 : 20 }}>
           <Badge tone={yo.deep ? "verificado" : "activo"} dot>
             {yo.deep ? "s_ai profundo" : "plan gratis"}
           </Badge>

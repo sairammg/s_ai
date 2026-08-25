@@ -205,7 +205,7 @@ export function Explicame({
 
       {hilo.map((t, i) =>
         t.rol === "tutor" ? (
-          <div key={i} style={{ marginTop: i ? 18 : 0 }}>
+          <div key={i} style={{ marginTop: i ? 20 : 0 }}>
             {t.texto.split(/\n{2,}/).map((p, j) => (
               <Parrafo key={j} texto={p} indice={j} />
             ))}
@@ -230,7 +230,7 @@ export function Explicame({
       )}
 
       {pensando && (
-        <div style={{ marginTop: hilo.length ? 18 : 0 }}>
+        <div style={{ marginTop: hilo.length ? 20 : 0 }}>
           {!hilo.length && (
             <div className="sai-eyebrow" style={{ marginBottom: 12 }}>explicándotelo…</div>
           )}

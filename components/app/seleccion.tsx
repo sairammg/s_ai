@@ -109,7 +109,7 @@ function Marca({
         // Redonda si es una sola; cuadrada si son varias o si lleva letra.
         // La letra necesita el cuadro: dentro de un círculo de 22 una «B» con
         // su acento queda apretada contra la curva.
-        borderRadius: forma === "una" ? 999 : 6,
+        borderRadius: forma === "una" ? 999 : "var(--sai-radio-xs)",
         border: `1.5px solid ${encendida ? color : "var(--sai-color-borde)"}`,
         background: encendida ? color : "transparent",
         // La pista hereda este color: llena, el dibujo va en papel; apagada, el
