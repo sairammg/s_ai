@@ -117,29 +117,122 @@ function ejemplo(estilo: string, largo: string, nombre: string, tutor: string) {
   return "« " + hola + cuerpo + " »  — " + (tutor.trim() || "tu tutor");
 }
 
-/** Una opción del cuestionario. El borde marca la selección, no un relleno. */
+/**
+ * Una opción del cuestionario.
+ *
+ * ── LA FORMA DICE CUÁNTAS PUEDES ELEGIR ───────────────────────────────────
+ * Redonda = una sola; cuadrada = las que quieras. Es la convención de
+ * cualquier formulario desde hace treinta años y no hay que explicarla.
+ *
+ * Antes las cinco preguntas se veían idénticas, así que «¿Qué se te dificulta
+ * más?» —la única de selección múltiple— no daba ninguna pista: el alumno
+ * tocaba una, veía que se marcaba, y seguía. La frase «escoge las que
+ * quieras» estaba ahí, pero pedirle a la copia que arregle lo que la forma
+ * está diciendo mal es pedirle que la contradiga.
+ *
+ * ── EL BORDE MARCA, NO EL RELLENO ─────────────────────────────────────────
+ * Regla 3 del CLAUDE.md: el color va en filos y trazos. Seleccionada, la
+ * opción gana orilla de azul —que es el color de señal— y la marca se llena.
+ * El fondo se queda en papel.
+ *
+ * ── MEDIDAS ───────────────────────────────────────────────────────────────
+ * Todo sale de las escalas. Antes había `padding: 13px 15px`, `borderRadius:
+ * 12` y `fontSize: 14.5` escritos a mano: ninguno de esos números existe en
+ * el sistema, y son los que hacen que una pantalla se vea «casi» alineada con
+ * el resto sin que nadie sepa decir por qué.
+ */
 function Opcion({
-  titulo, detalle, activa, onClick,
-}: { titulo: string; detalle: string; activa: boolean; onClick: () => void }) {
+  titulo, detalle, activa, varias = false, onClick,
+}: {
+  titulo: string;
+  detalle?: string;
+  activa: boolean;
+  /** De selección múltiple: la marca se dibuja cuadrada. */
+  varias?: boolean;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-pressed={activa}
+      role={varias ? undefined : "radio"}
+      aria-checked={varias ? undefined : activa}
+      aria-pressed={varias ? activa : undefined}
       className="sai-perfil-opcion"
       style={{
-        display: "block", width: "100%", textAlign: "left", cursor: "pointer",
-        position: "relative", overflow: "hidden",
-        padding: "13px 15px", marginBottom: 8, borderRadius: 12,
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        width: "100%",
+        textAlign: "left",
+        cursor: "pointer",
+        position: "relative",
+        overflow: "hidden",
+        // 12 y 20 son de la escala; 13 y 15, que había antes, no existen.
+        padding: "12px 20px",
+        marginBottom: 8,
+        minHeight: 56,
+        borderRadius: "var(--sai-radio-fila)",
         background: "var(--sai-color-papel)",
         border: `1px solid ${activa ? "var(--sai-color-azul-600)" : "var(--sai-color-filo)"}`,
         boxShadow: activa ? "inset 0 0 0 1px var(--sai-color-azul-600)" : "none",
-        transition: "border-color .16s ease, box-shadow .16s ease, transform .16s ease",
+        transition:
+          "border-color var(--sai-tiempo-hover) var(--sai-curva), box-shadow var(--sai-tiempo-hover) var(--sai-curva), transform var(--sai-tiempo-presion) var(--sai-curva)",
       }}
     >
-      <span style={{ display: "block", fontSize: 14.5, color: "var(--sai-color-tinta)" }}>{titulo}</span>
-      <span style={{ display: "block", marginTop: 2, fontSize: 12.5, color: "var(--sai-color-apagado)" }}>
-        {detalle}
+      <span
+        aria-hidden
+        className="sai-perfil-marca"
+        style={{
+          flex: "0 0 auto",
+          display: "grid",
+          placeItems: "center",
+          width: 20,
+          height: 20,
+          // Redonda si es una sola, cuadrada si son varias.
+          borderRadius: varias ? 6 : 999,
+          border: `1.5px solid ${activa ? "var(--sai-color-azul-600)" : "var(--sai-color-borde)"}`,
+          background: activa ? "var(--sai-color-azul-600)" : "transparent",
+          transition:
+            "border-color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva)",
+        }}
+      >
+        {activa && (
+          varias ? (
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                 stroke="var(--sai-color-papel)" strokeWidth="3.4"
+                 strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 12.5l5.5 5.5L20 6" />
+            </svg>
+          ) : (
+            <span style={{
+              width: 8, height: 8, borderRadius: 999,
+              background: "var(--sai-color-papel)",
+            }} />
+          )
+        )}
+      </span>
+
+      <span style={{ minWidth: 0 }}>
+        <span style={{
+          display: "block",
+          fontSize: "var(--sai-tipo-cuerpo)",
+          lineHeight: 1.35,
+          color: "var(--sai-color-tinta)",
+        }}>
+          {titulo}
+        </span>
+        {detalle && (
+          <span style={{
+            display: "block",
+            marginTop: 4,
+            fontSize: "var(--sai-tipo-cuerpo-s)",
+            lineHeight: 1.4,
+            color: "var(--sai-color-apagado)",
+          }}>
+            {detalle}
+          </span>
+        )}
       </span>
     </button>
   );
@@ -230,7 +323,7 @@ export function ConfigurarAsistente({
         {titulo}
       </h2>
       {detalle && (
-        <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
           {detalle}
         </p>
       )}
@@ -239,12 +332,12 @@ export function ConfigurarAsistente({
 
   const previa = (
     <div style={{
-      marginTop: 20, padding: 16, borderRadius: 12,
+      marginTop: 20, padding: 20, borderRadius: "var(--sai-radio-fila)",
       background: "var(--sai-color-superficie-alta)",
       border: "1px solid var(--sai-color-filo)",
     }}>
       <div className="sai-eyebrow" style={{ marginBottom: 6 }}>así te va a contestar</div>
-      <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
+      <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
         {ejemplo(estilo, largo, nombre, tutor)}
       </p>
     </div>
@@ -278,11 +371,15 @@ export function ConfigurarAsistente({
             {paso === 1 && (
               <>
                 {cabecera(1, "¿Cómo lo quieres ver?", "Cambia al instante. Y se cambia otra vez desde Cuenta, cuando quieras.")}
-                {TEMAS.map((o) => (
-                  <Opcion key={o.v} titulo={o.t} detalle={o.d}
-                          activa={modo === o.v}
-                          onClick={() => setModo(o.v as "claro" | "nocturno")} />
-                ))}
+                {/* Un role="radio" fuera de su radiogroup es ARIA inválido: el
+                    lector no sabría que las opciones se excluyen entre sí. */}
+                <div role="radiogroup" aria-label="Tema de la pantalla">
+                  {TEMAS.map((o) => (
+                    <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                            activa={modo === o.v}
+                            onClick={() => setModo(o.v as "claro" | "nocturno")} />
+                  ))}
+                </div>
 
                 <div className="sai-eyebrow" style={{ margin: "20px 0 8px" }}>de qué color es la luz</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -296,7 +393,7 @@ export function ConfigurarAsistente({
                   ))}
                 </div>
                 <EstilosAcento />
-                <p style={{ margin: "12px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+                <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
                   Pinta el resplandor del fondo y nada más. Los colores que significan
                   algo —correcto, atención, lo que infirió la IA— no se mueven.
                 </p>
@@ -344,7 +441,7 @@ export function ConfigurarAsistente({
               <>
                 {cabecera(3, "¿Qué se te dificulta más?", "Escoge las que quieras. Casi nadie tiene un solo problema.")}
                 {ATORAS.map((o) => (
-                  <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                  <Opcion key={o.v} titulo={o.t} detalle={o.d} varias
                           activa={atora.includes(o.v)} onClick={() => alternar(o.v)} />
                 ))}
                 <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 12 }}>
@@ -357,10 +454,14 @@ export function ConfigurarAsistente({
             {paso === 4 && (
               <>
                 {cabecera(4, "¿Cómo te cae mejor una explicación?", "Mira abajo: el ejemplo se reescribe con lo que elijas.")}
-                {ESTILOS.map((o) => (
-                  <Opcion key={o.v} titulo={o.t} detalle={o.d}
-                          activa={estilo === o.v} onClick={() => escoger(setEstilo, o.v)} />
-                ))}
+                {/* Un role="radio" fuera de su radiogroup es ARIA inválido: el
+                    lector no sabría que las opciones se excluyen entre sí. */}
+                <div role="radiogroup" aria-label="Forma de la explicación">
+                  {ESTILOS.map((o) => (
+                    <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                            activa={estilo === o.v} onClick={() => escoger(setEstilo, o.v)} />
+                  ))}
+                </div>
                 {previa}
                 <div style={{ marginTop: 16 }}>
                   <Button variant="texto" size="chico" onClick={() => setPaso(3)}>Atrás</Button>
@@ -371,10 +472,14 @@ export function ConfigurarAsistente({
             {paso === 5 && (
               <>
                 {cabecera(5, "¿Qué tan larga la quieres?")}
-                {LARGOS.map((o) => (
-                  <Opcion key={o.v} titulo={o.t} detalle={o.d}
-                          activa={largo === o.v} onClick={() => escoger(setLargo, o.v)} />
-                ))}
+                {/* Un role="radio" fuera de su radiogroup es ARIA inválido: el
+                    lector no sabría que las opciones se excluyen entre sí. */}
+                <div role="radiogroup" aria-label="Largo de la explicación">
+                  {LARGOS.map((o) => (
+                    <Opcion key={o.v} titulo={o.t} detalle={o.d}
+                            activa={largo === o.v} onClick={() => escoger(setLargo, o.v)} />
+                  ))}
+                </div>
                 {previa}
                 <div style={{ marginTop: 16 }}>
                   <Button variant="texto" size="chico" onClick={() => setPaso(4)}>Atrás</Button>
@@ -394,7 +499,7 @@ export function ConfigurarAsistente({
                   onChange={(e) => setNotas(e.currentTarget.value)}
                 />
                 {aviso && (
-                  <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "var(--sai-color-terracota-900)" }}>
+                  <p style={{ margin: "10px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
                     {aviso}
                   </p>
                 )}
@@ -402,7 +507,7 @@ export function ConfigurarAsistente({
                 {guardando ? (
                   <div style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 12 }}>
                     <Anillo />
-                    <span style={{ fontSize: 13.5, color: "var(--sai-color-apagado)" }}>
+                    <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
                       Guardando tu configuración…
                     </span>
                   </div>
@@ -420,7 +525,7 @@ export function ConfigurarAsistente({
         </Card>
 
         {paso < 6 && (
-          <p style={{ margin: "16px 0 0", textAlign: "center", fontSize: 12.5, color: "var(--sai-color-apagado-claro)" }}>
+          <p style={{ margin: "16px 0 0", textAlign: "center", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
             Puedes cambiar todo esto después, en Cuenta.
           </p>
         )}
