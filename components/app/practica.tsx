@@ -162,7 +162,12 @@ export function Practica({
     <>
       <header style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <Badge tone={caso.asesino ? "revision" : "activo"} dot>
+          {/* Invertido a propósito. Un tema asesino pesa ×1.6 y la lista lo
+              pone primero: es el importante. Tenía el tono apagado mientras
+              el tema ordinario se llevaba el acento — o sea, el énfasis
+              justo al revés, y el acento gastado en el caso más común.
+              Ahora el acento marca lo raro, que es para lo que sirve. */}
+          <Badge tone={caso.asesino ? "activo" : "revision"} dot>
             {caso.parcial} · {caso.tema}
           </Badge>
           <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
@@ -180,9 +185,19 @@ export function Practica({
             armazón dé más ancho. Una viñeta clínica a 100 caracteres por
             línea obliga a rastrear con el dedo para no perder el renglón. */}
         <Card level={0} padding={28} style={{ maxWidth: 780, marginBottom: 20 }}>
-          <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
+          {/* La viñeta va en tinta, no en texto medio. Es el ÚNICO texto de la
+              pantalla que contiene la respuesta: el alumno la lee buscando el
+              dato que resuelve, y pintarla de secundaria le dice al ojo
+              «esto se hojea». La pregunta de abajo casi siempre es la misma
+              —«¿Qué fármaco corresponde?»— así que la jerarquía estaba al
+              revés: lo predecible en primario, lo que hay que leer en
+              secundario. Medido: 6.49 → 14.73 de día, 5.73 → 13.71 de noche. */}
+          <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-tinta)" }}>
             {caso.vineta}
           </p>
+          {/* La pregunta sigue en título: no compite con la viñeta porque no
+              es más texto que leer, es el cambio de tarea —de leer a
+              responder. Se distinguen por función, no por atenuar una. */}
           <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
             {caso.q || "¿Qué fármaco corresponde?"}
           </p>
