@@ -238,7 +238,13 @@ export function Cuenta({
           }
         >
           <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-            <Badge tone={yo.explicaciones === 0 ? "activo" : "verificado"} dot>
+            {/* Estaba al revés en los dos extremos. Quedarse sin saldo iba en
+                acento —el color de «mira esto», usado para el estado que
+                bloquea— y tener saldo iba en `verificado`, que es menta, o sea
+                el verde de «respuesta correcta» gastado en un dato de cuenta.
+                Ahora: sin saldo va en `fuera`, que es literalmente lo que
+                pasa, y tener saldo se lleva el acento. */}
+            <Badge tone={yo.explicaciones === 0 ? "fuera" : "activo"} dot>
               {yo.explicaciones == null
                 ? "5 de cortesía"
                 : `${yo.explicaciones} ${yo.explicaciones === 1 ? "explicación" : "explicaciones"}`}
@@ -368,7 +374,12 @@ export function Cuenta({
         }
       >
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: yo.deep ? 0 : 20 }}>
-          <Badge tone={yo.deep ? "verificado" : "activo"} dot>
+          {/* El plan gratis se llevaba el acento y el de pago iba en menta.
+              Dos problemas: menta significa «correcta» y no «pagaste», y el
+              acento estaba puesto en el estado que tiene casi todo el mundo.
+              El acento marca lo que distingue, así que va en el plan profundo;
+              el gratis, que es el punto de partida, va en neutro. */}
+          <Badge tone={yo.deep ? "activo" : "revision"} dot>
             {yo.deep ? "s_ai profundo" : "plan gratis"}
           </Badge>
           {!yo.deep && onMuro && (

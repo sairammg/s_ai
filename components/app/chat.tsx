@@ -304,7 +304,12 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
                 className="sai-chat-burbuja"
                 style={{
                   margin: 0, maxWidth: "78%", padding: "12px 20px", borderRadius: "var(--sai-radio-campo-lista)",
-                  background: "var(--sai-color-relleno)",
+                  // `relleno` es fondo de CONTROL, no superficie: sobre el
+                  // hilo daba dE 3.29 de día, el mismo número que tenían las
+                  // tarjetas de Temario antes de arreglarlas. Una burbuja
+                  // contiene texto, así que va en la escalera de elevación —
+                  // nivel 1, dE 6.90 de día y 15.84 de noche.
+                  background: "var(--sai-color-superficie-alta)",
                   fontSize: 15, lineHeight: 1.55, color: "var(--sai-color-tinta)",
                   animation: "sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both",
                 }}

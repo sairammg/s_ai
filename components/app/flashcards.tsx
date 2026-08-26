@@ -354,7 +354,11 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
       <header style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <Badge tone={carta.killer ? "revision" : "activo"} dot>
+          {/* Mismo arreglo que en Práctica: la carta asesina llevaba el tono
+              apagado y la ordinaria el acento, o sea el énfasis al revés.
+              Aquí se notaba más porque la palabra «asesino» ya viene en la
+              etiqueta: el texto gritaba y el color susurraba. */}
+          <Badge tone={carta.killer ? "activo" : "revision"} dot>
             {carta.tema}{carta.killer ? " · asesino" : ""}
           </Badge>
           <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
