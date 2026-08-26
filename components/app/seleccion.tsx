@@ -186,6 +186,12 @@ export function Fila({
       onClick={onClick}
       disabled={desactivada}
       className="sai-sel-fila"
+      /* El feedback de respuesta cuelga de este atributo: al cambiar de
+         «ninguna» a «correcta» o «fallada», la regla de la marca es nueva y la
+         animación arranca sola. Sin JavaScript de por medio, que es lo que la
+         hace NO bloqueante — el alumno puede seguir al siguiente reactivo
+         mientras el latido todavía corre. */
+      data-senal={senal !== "ninguna" ? senal : undefined}
       role={forma === "varias" ? undefined : "radio"}
       aria-checked={forma === "varias" ? undefined : !!activa}
       aria-pressed={forma === "varias" ? !!activa : undefined}

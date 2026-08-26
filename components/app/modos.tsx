@@ -60,15 +60,15 @@ type Ficha = {
 };
 
 const FICHAS: Ficha[] = [
-  { id: "repaso", nombre: "Repaso", glifo: "R", tinte: "var(--sai-color-fuego-050)",
+  { id: "repaso", nombre: "Repaso", glifo: "R", tinte: "var(--sai-color-superficie-alta)",
     que: "20 reactivos de todo el temario. Caen más los que peor dominas." },
-  { id: "contrarreloj", nombre: "Contrarreloj", glifo: "90", tinte: "var(--sai-color-terracota-050)",
+  { id: "contrarreloj", nombre: "Contrarreloj", glifo: "90", tinte: "var(--sai-color-superficie-alta)",
     que: "Noventa segundos, los que puedas. Entrena recuperar rápido." },
-  { id: "escribir", nombre: "Escribir el fármaco", glifo: "Rx", tinte: "var(--sai-color-menta-050)",
+  { id: "escribir", nombre: "Escribir el fármaco", glifo: "Rx", tinte: "var(--sai-color-superficie-alta)",
     que: "Una viñeta y lo sacas de la nada, sin opciones.", pideTema: true },
-  { id: "opcion", nombre: "Opción múltiple", glifo: "ABC", tinte: "var(--sai-color-azul-050)",
+  { id: "opcion", nombre: "Opción múltiple", glifo: "ABC", tinte: "var(--sai-color-superficie-alta)",
     que: "Casos con cuatro opciones, como en el examen.", pideTema: true },
-  { id: "farmadle", nombre: "Farmadle", glifo: "F", tinte: "var(--sai-color-lavanda-050)",
+  { id: "farmadle", nombre: "Farmadle", glifo: "F", tinte: "var(--sai-color-superficie-alta)",
     que: "Adivina el fármaco del día por sus atributos." },
 ];
 
@@ -103,6 +103,16 @@ export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => 
             key={f.id}
             type="button"
             className="sai-modo"
+            /* Las cinco tarjetas comparten superficie.
+               Antes cada una llevaba su propio tinte 050 —durazno, rosa,
+               verde, azul, lila— y dos de esos, menta y terracota, son
+               colores de ESTADO: en SOAN existen solo en el feedback de
+               respuesta. Verlos aquí, donde no significan «correcta» ni
+               «fallada», les quita el significado justo donde sí lo tienen.
+               Y el resto tampoco decía nada: el color era decoración.
+               Ahora las cinco son el nivel 1 de la escalera —dE 6.90 sobre
+               el marco de día, 7.95 de noche— y lo que las distingue es su
+               glifo y su nombre, que es lo que de verdad las distingue. */
             style={{ background: f.tinte }}
             onClick={() => onElegir(f.id, !!f.pideTema)}
           >

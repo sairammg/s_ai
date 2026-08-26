@@ -159,6 +159,30 @@
 @keyframes sai-cruza { from { opacity: 0 } to { opacity: 1 } }
 .sai-contenido[data-zona] { animation: sai-cruza 200ms var(--sai-curva) both; }
 
+/* ── FEEDBACK DE RESPUESTA ─────────────────────────────────────────────────
+   200ms, y solo la MARCA. La fila entera no se mueve: el enunciado y las
+   otras opciones tienen que quedarse quietos para poder releerlos, que es
+   justo lo que hace el alumno al equivocarse.
+
+   Un latido corto —1 a 1.14 y de vuelta— es suficiente para que el ojo
+   encuentre dónde pasó algo sin que parezca una celebración. Correcta y
+   fallada usan el MISMO gesto: lo que cambia es el color, no el movimiento.
+   Premiar el acierto con más animación que el error convierte el error en un
+   castigo, y aquí equivocarse es parte de estudiar.
+
+   No bloquea: es CSS puro colgado de un atributo, así que si el alumno pasa
+   al siguiente reactivo a los 50ms, el latido se va con el nodo y nada espera.
+   `both` no está a propósito — al terminar, la marca se queda como estaba. */
+@keyframes sai-sel-latido {
+  0%   { transform: scale(1) }
+  45%  { transform: scale(1.14) }
+  100% { transform: scale(1) }
+}
+.sai-sel-fila[data-senal=correcta] .sai-sel-marca,
+.sai-sel-fila[data-senal=fallada]  .sai-sel-marca {
+  animation: sai-sel-latido 200ms var(--sai-curva);
+}
+
 /* EL DÍGITO QUE CAMBIA · solo él, 180ms. */
 @keyframes sai-digito {
   from { opacity: 0; transform: translateY(8px); }
@@ -172,4 +196,5 @@
   .sai-digito { animation: none; }
   .sai-zona-indicador { transition: none; }
   .sai-contenido[data-zona] { animation: none; }
+  .sai-sel-fila[data-senal] .sai-sel-marca { animation: none; }
 }
