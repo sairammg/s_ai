@@ -301,8 +301,17 @@
 @media (min-width: 901px) {
   .sai-columnas > .sai-lateral {
     position: sticky;
-    top: calc(var(--sai-alto-cabecera) + var(--sai-espacio-4));
-    max-height: calc(100vh - var(--sai-alto-cabecera) - var(--sai-espacio-5));
+
+    /* A RAS DE LA BARRA.
+       El contenedor da 32px de aire por arriba y el panel los heredaba, así
+       que arrancaba en 89 y se anclaba en 77 — veinte píxeles flotando bajo
+       la barra, como si fuera contenido de la página en vez de cromo.
+       El margen negativo se come el aire del contenedor y deja los 8 de la
+       escala: el panel queda pegado a la barra y el contenido conserva su
+       respiración. Medido: de 89 a 65, y la barra termina en 57. */
+    margin-top: calc(var(--sai-espacio-2) - var(--sai-espacio-5));
+    top: calc(var(--sai-alto-cabecera) + var(--sai-espacio-2));
+    max-height: calc(100vh - var(--sai-alto-cabecera) - var(--sai-espacio-3));
     overflow-y: auto;
     overscroll-behavior: contain;
     /* La barra de desplazamiento del panel es cromo, no contenido: fina y en
