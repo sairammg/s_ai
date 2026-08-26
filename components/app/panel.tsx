@@ -313,7 +313,18 @@ function Motivo({
           {" · "}
           {/* Terracota es atención, nunca alarma: v3.6 no tiene rojo.
               6.8:1 sobre el fuego 050 y 6.0:1 sobre el papel de la tarjeta. */}
-          <span style={{ color: "var(--sai-color-terracota-900)" }}>asesino ×1.6</span>
+          {/*
+            EL ÉNFASIS ES TIPOGRÁFICO, NO CROMÁTICO.
+
+            Terracota en SOAN es color de ESTADO y existe solo en el feedback
+            de respuesta. Un tema que pesa ×1.6 es una prioridad, no un error
+            del alumno; y el acento se reserva. El énfasis lo da el salto de
+            contraste dentro de la frase: 5.52 → 12.52 de día, 5.59 → 13.39 de
+            noche. Sin gastar un color.
+          */}
+          <span style={{ color: "var(--sai-color-tinta)", fontWeight: "var(--sai-tipo-peso-titulo)" as unknown as number }}>
+            asesino ×1.6
+          </span>
         </>
       )}
     </span>

@@ -1,0 +1,152 @@
+/**
+ * SOAN · el lenguaje visual de s.ai lab.
+ * Near-black frío, un acento, peso 300 en display. Reemplaza la paleta cálida
+ * de v3.6 SIN tocar components/sai/: todo lee var(--sai-*).
+ * Para volver a v3.6: borrar el @import. No hay nada más.
+ *
+ * ELEVACIÓN · tres niveles en el tono frío del acento (h224), croma bajo.
+ * El contraste WCAG no es la métrica para separar superficies (da 1.20/1.27).
+ * La métrica es dE: 7.95 y 7.90 en oscuro, 6.90 y 7.24 en claro.
+ */
+:root:root {
+  --sai-color-superficie: #D3D8D9;
+  --sai-color-superficie-alta: #E8EBEC;
+  --sai-color-papel: #FFFFFF;
+  --sai-color-relleno: #DDE1E2;
+  --sai-color-borde: #B4BABB;
+  --sai-color-filo: #DFE3E4;
+  --sai-color-filo-fila: #E8EBEC;
+  --sai-color-tinta: #24292A;
+  --sai-color-texto-medio: #595F61;
+  --sai-color-apagado: #595F61;
+  --sai-color-apagado-claro: #747A7C;
+  --sai-color-azul-050: #E6EEF0;  --sai-color-azul-100: #C9DCE1;
+  --sai-color-azul-300: #6E9BA8;  --sai-color-azul-600: #2A6574;
+  --sai-color-azul-900: #1D4653;
+  --sai-color-lavanda-050: #E6EEF0; --sai-color-lavanda-300: #6E9BA8;
+  --sai-color-lavanda-600: #2A6574; --sai-color-lavanda-900: #1D4653;
+  --sai-color-fuego-050: #E6EEF0; --sai-color-fuego-300: #6E9BA8;
+  --sai-color-fuego-600: #2A6574; --sai-color-fuego-900: #1D4653;
+  --sai-color-menta-050: #E4EDE6; --sai-color-menta-300: #7BA486;
+  --sai-color-menta-600: #3C6748; --sai-color-menta-900: #2A4A33;
+  --sai-color-terracota-050: #F3E3E1; --sai-color-terracota-fondo: #F9EFEE;
+  --sai-color-terracota-100: #E8CBC8; --sai-color-terracota-600: #95463F;
+  --sai-color-terracota-900: #6B322C; --sai-color-terracota-tinta: #4E2420;
+  --sai-color-sobre-fuego: #FFFFFF;
+  --sai-color-velo: rgba(16,23,24,.30);
+  --sai-sombra-1: 0 1px 2px rgba(16,23,24,.06);
+  --sai-sombra-2: 0 4px 16px -6px rgba(16,23,24,.12);
+  --sai-sombra-3: 0 12px 32px -12px rgba(16,23,24,.16);
+  --sai-sombra-foco: 0 0 0 3px rgba(42,101,116,.28);
+}
+[data-modo="nocturno"][data-modo] {
+  --sai-color-superficie: #101718;
+  --sai-color-papel: #202729;
+  --sai-color-superficie-alta: #31383A;
+  --sai-color-relleno: #282F31;
+  --sai-color-borde: #414849;
+  --sai-color-filo: rgba(240,244,246,.08);
+  --sai-color-filo-fila: #282F31;
+  --sai-color-tinta: #F0F4F6;
+  --sai-color-texto-medio: #9AA0A2;
+  --sai-color-apagado: #9AA0A2;
+  --sai-color-apagado-claro: #7B8183;
+  --sai-color-azul-050: #1B2A2E;  --sai-color-azul-100: #2A4249;
+  --sai-color-azul-300: #5E8C99;  --sai-color-azul-600: #96C2CF;
+  --sai-color-azul-900: #C2DCE4;
+  --sai-color-lavanda-050: #1B2A2E; --sai-color-lavanda-300: #5E8C99;
+  --sai-color-lavanda-600: #96C2CF; --sai-color-lavanda-900: #C2DCE4;
+  --sai-color-fuego-050: #1B2A2E; --sai-color-fuego-300: #5E8C99;
+  --sai-color-fuego-600: #96C2CF; --sai-color-fuego-900: #C2DCE4;
+  --sai-color-menta-050: #1A2A1F; --sai-color-menta-300: #5E8A68;
+  --sai-color-menta-600: #8DBB98; --sai-color-menta-900: #B5D4BC;
+  --sai-color-terracota-050: #2E1E1B; --sai-color-terracota-fondo: #241816;
+  --sai-color-terracota-100: #4A2E29; --sai-color-terracota-600: #E3988E;
+  --sai-color-terracota-900: #EFC0BA; --sai-color-terracota-tinta: #F4D6D2;
+  --sai-color-sobre-fuego: #101718;
+  --sai-color-velo: rgba(0,0,0,.52);
+  --sai-sombra-1: 0 1px 2px rgba(0,0,0,.40);
+  --sai-sombra-2: 0 4px 16px -6px rgba(0,0,0,.50);
+  --sai-sombra-3: 0 12px 32px -12px rgba(0,0,0,.60);
+  --sai-sombra-foco: 0 0 0 3px rgba(150,194,207,.30);
+}
+/* TIPOGRAFÍA · siete pasos. Display a peso 300. */
+:root:root {
+  --sai-tipo-display-xl: 44px;  --sai-tipo-display-xl-interlinea: 1.05;
+  --sai-tipo-display-l: 30px;   --sai-tipo-display-l-interlinea: 1.15;
+  --sai-tipo-display-m: 30px;   --sai-tipo-display-m-interlinea: 1.15;
+  --sai-tipo-titulo: 22px;      --sai-tipo-titulo-interlinea: 1.25;
+  --sai-tipo-cuerpo-l: 17px;    --sai-tipo-cuerpo-l-interlinea: 1.5;
+  --sai-tipo-cuerpo: 15px;      --sai-tipo-cuerpo-interlinea: 1.55;
+  --sai-tipo-cuerpo-s: 13px;    --sai-tipo-cuerpo-s-interlinea: 1.45;
+  --sai-tipo-eyebrow: 11px;     --sai-tipo-eyebrow-interlinea: 1.3;
+  --sai-tipo-dato: 30px;        --sai-tipo-dato-interlinea: 1;
+  --sai-tipo-peso-display: 300; --sai-tipo-peso-dato: 300;
+  --sai-tipo-peso-cuerpo: 400;  --sai-tipo-peso-titulo: 500;
+  --sai-tipo-interletra-display: -.02em;
+  --sai-tipo-interletra-display-l: -.015em;
+  --sai-tipo-interletra-display-m: -.015em;
+  --sai-tipo-interletra-titulo: -.01em;
+  --sai-tipo-interletra-cuerpo: -.005em;
+  --sai-tipo-interletra-dato: -.015em;
+  --sai-tipo-interletra-eyebrow: .08em;
+}
+/* ESPACIO · base 4. Se AÑADEN 16, 24 y 40; los existentes no se mueven. */
+:root:root {
+  --sai-espacio-3b: 16px; --sai-espacio-4b: 24px; --sai-espacio-5b: 40px;
+}
+/* MOVIMIENTO · una sola curva, y es la del brief. Nada pasa de 400ms. */
+:root:root {
+  --sai-curva: cubic-bezier(.16, 1, .3, 1);
+  --sai-tiempo-entrada: 300ms;
+  --sai-tiempo-hover: 180ms;
+  --sai-tiempo-presion: 160ms;
+  --sai-tiempo-profundidad: 240ms;
+  --sai-curva-muelle: cubic-bezier(.34, 1.35, .64, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root {
+    --sai-tiempo-entrada: 0ms; --sai-tiempo-hover: 0ms;
+    --sai-tiempo-presion: 0ms; --sai-tiempo-profundidad: 0ms;
+  }
+}
+/* El resplandor era un gradiente decorativo: fuera. */
+.sai-armazon.sai-armazon::before { display: none; }
+/* FOCO · uno solo, en el acento. 4.54 en claro, 9.43 en oscuro. */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--sai-color-azul-600);
+  outline-offset: 2px;
+  border-radius: var(--sai-radio-pildora);
+}
+/* ENTRADA DE LISTA · 40ms de escalonado, 8px, 300ms, la curva del brief. */
+@keyframes sai-entra-lista {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.sai-entra-lista {
+  animation: sai-entra-lista var(--sai-tiempo-entrada) var(--sai-curva) both;
+  animation-delay: calc(min(var(--i, 0), 11) * 40ms);
+}
+/* TARJETA · scale 1.01 y un escalón de elevación. */
+@media (hover: hover) and (pointer: fine) {
+  .sai-tarjeta-viva:hover { transform: scale(1.01); box-shadow: var(--sai-sombra-2); }
+}
+.sai-tarjeta-viva {
+  transition:
+    transform var(--sai-tiempo-hover) var(--sai-curva-muelle),
+    box-shadow var(--sai-tiempo-hover) var(--sai-curva),
+    background var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-tarjeta-viva:active { transform: scale(.995); }
+/* EL DÍGITO QUE CAMBIA · solo él, 180ms. */
+@keyframes sai-digito {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.sai-digito { animation: sai-digito var(--sai-tiempo-hover) var(--sai-curva) both; }
+@media (prefers-reduced-motion: reduce) {
+  .sai-entra-lista { animation: none; opacity: 1; transform: none; }
+  .sai-tarjeta-viva { transition: none; }
+  .sai-tarjeta-viva:hover, .sai-tarjeta-viva:active { transform: none; }
+  .sai-digito { animation: none; }
+}

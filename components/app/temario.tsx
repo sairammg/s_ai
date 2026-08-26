@@ -12,6 +12,7 @@ import {
 } from "@/components/sai";
 import { TEMARIO, PARCIALES, porParcial, type Materia, type Topico } from "@/lib/temario";
 import { AVISO_PROGRESO, dominio, leerProgreso, type Progreso } from "@/lib/progreso";
+import { usaValorAnimado } from "@/components/app/movimiento";
 
 /** Lo que la pantalla pide cuando el alumno toca un tema. */
 export type DestinoPractica = {
@@ -41,6 +42,18 @@ const NIVELES = [0, 25, 50, 65, 75, 100] as const;
 function nivelDesde(pct: number | null): (typeof NIVELES)[number] {
   if (pct == null) return 0;
   return NIVELES.reduce((a, b) => (Math.abs(b - pct) < Math.abs(a - pct) ? b : a));
+}
+
+/**
+ * El % de dominio, viajando hasta su valor.
+ *
+ * En su propio componente por las reglas de los hooks: dentro del `.map` se
+ * rompería, porque la búsqueda filtra la lista y el número de llamadas
+ * cambiaría entre renders. No dibuja nada nuevo: sigue siendo `NumericValue`.
+ */
+function Dominio({ pct, grande }: { pct: number; grande: boolean }) {
+  const v = usaValorAnimado(pct);
+  return <NumericValue value={Math.round(v)} unit="%" size={grande ? 26 : 18} decimals={0} />;
 }
 
 export function Temario({
@@ -217,17 +230,19 @@ export function Temario({
             gridTemplateColumns: "repeat(auto-fill, minmax(min(420px, 100%), 1fr))",
             gap: 8,
           }}>
-            {topicos.map((t) => {
+            {topicos.map((t, idx) => {
               const pct = dominio(progreso, t.temas);
               const n = cuantos(t);
               const manda = destacado?.titulo === t.titulo;
               return (
                 <button
                   key={t.titulo}
-                  className="sai-fila-tema"
+                  className="sai-fila-tema sai-entra-lista sai-tarjeta-viva"
                   data-manda={manda ? "si" : undefined}
                   onClick={() => practicar(t)}
                   style={{
+                    // El escalonado lee su turno de aquí.
+                    ["--i" as string]: idx,
                     border: 0,
                     textAlign: "left",
                     // El recomendado cruza la rejilla entera Y va primero.
@@ -243,7 +258,13 @@ export function Temario({
                     // El destacado sube a papel y gana sombra; el resto se
                     // queda en relleno. Un solo plano de diferencia basta —
                     // dos ya son dos listas.
-                    background: manda ? "var(--sai-color-papel)" : "var(--sai-color-relleno)",
+                    // Escalera de elevación SOAN: marco n0, tarjeta n1,
+                    // recomendada n2. `relleno` es fondo de CONTROL, no
+                    // superficie: sobre el marco daba dE 3.29 y no se
+                    // despegaban. n1 da 6.90; n2, 14.13.
+                    background: manda
+                      ? "var(--sai-color-papel)"
+                      : "var(--sai-color-superficie-alta)",
                     boxShadow: manda ? "var(--sai-sombra-2)" : "none",
                     borderRadius: "var(--sai-radio-fila)",
                     padding: manda ? 20 : "12px 20px",
@@ -307,7 +328,7 @@ export function Temario({
                         sin practicar
                       </span>
                     ) : (
-                      <NumericValue value={pct} unit="%" size={manda ? 26 : 18} decimals={0} />
+                      <Dominio pct={pct} grande={manda} />
                     )}
                   </span>
                 </button>

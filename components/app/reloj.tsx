@@ -59,7 +59,20 @@ function Tramo({ valor, unidad, grande }: { valor: number; unidad: string; grand
           color: "var(--sai-color-tinta)",
         }}
       >
-        {valor}
+        {/*
+          SOLO EL DÍGITO QUE CAMBIA SE ANIMA.
+
+          La `key` es el truco y es todo el truco: mientras el dígito valga lo
+          mismo React conserva el nodo y no hay animación; en cuanto cambia,
+          monta uno nuevo y ese —solo ese— entra. La posición va en la clave
+          junto al dígito: sin ella, ir de 19 a 18 reutilizaría el «1» de otra
+          columna y animaría la que no toca.
+        */}
+        {String(valor).split("").map((d, i) => (
+          <span key={`${i}-${d}`} className="sai-digito" style={{ display: "inline-block" }}>
+            {d}
+          </span>
+        ))}
       </span>
       <span
         style={{

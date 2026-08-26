@@ -549,6 +549,40 @@ export function Acomoda({
   );
 }
 
+/**
+ * Un número que viaja hasta su valor, como HOOK.
+ *
+ * `Numero` pinta la cifra él mismo. Esto devuelve solo el valor intermedio,
+ * para alimentar a `NumericValue` del paquete sin duplicarlo ni editarlo.
+ * No inventa: aterriza EXACTAMENTE en `valor`. Con menos movimiento devuelve
+ * el final desde el primer cuadro.
+ */
+export function usaValorAnimado(valor: number, duracion = 300): number {
+  const menos = usaMenosMovimiento();
+  const [visible, setVisible] = React.useState(valor);
+  const desde = React.useRef(valor);
+
+  React.useEffect(() => {
+    if (menos) { setVisible(valor); desde.current = valor; return; }
+    const inicio = desde.current;
+    const salto = valor - inicio;
+    if (salto === 0) return;
+    let cuadro = 0;
+    let arranque: number | null = null;
+    const paso = (ahora: number) => {
+      if (arranque === null) arranque = ahora;
+      const t = Math.min(1, (ahora - arranque) / duracion);
+      setVisible(inicio + salto * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) cuadro = requestAnimationFrame(paso);
+      else { setVisible(valor); desde.current = valor; }
+    };
+    cuadro = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(cuadro);
+  }, [valor, duracion, menos]);
+
+  return visible;
+}
+
 /* ── Numero ──────────────────────────────────────────────────────────────── */
 
 export type NumeroProps = {
