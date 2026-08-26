@@ -160,8 +160,12 @@ export function Pomodoro() {
             fontVariantNumeric: "tabular-nums",
             // Detener no es la acción que avanza, así que sale de la tinta
             // plena y se calla — la misma regla que el resto de la app.
-            background: corriendo ? "var(--sai-color-relleno)" : "var(--sai-color-tinta)",
-            color: corriendo ? "var(--sai-color-texto-medio)" : "var(--sai-color-papel)",
+            // En reposo lleva el degradado del acento, igual que el resto de
+            // acciones que avanzan. Corriendo se apaga a relleno: detener no
+            // es la acción que avanza, y un botón que grita mientras el
+            // cronómetro corre compite con lo que el alumno está estudiando.
+            background: corriendo ? "var(--sai-color-relleno)" : "var(--sai-degradado-accion)",
+            color: corriendo ? "var(--sai-color-texto-medio)" : "var(--sai-color-sobre-fuego)",
             transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
           }}
         >

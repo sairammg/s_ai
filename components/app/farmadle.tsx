@@ -347,7 +347,7 @@ export function Farmadle() {
           </p>
           <div style={{ marginTop: 20 }}>
             {/* El del día es uno por día: la única partida nueva es la libre. */}
-            <Button
+            <Button className="sai-accion"
               size="medio"
               onClick={() => (modo === "Del día" ? setModo("Libre") : nuevaPartida())}
             >

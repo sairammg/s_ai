@@ -439,7 +439,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
              el dominio. Es autoevaluación, y un dominio alimentado por «yo creo
              que sí me la sabía» contradice el pie de la propia app. */
           <>
-            <Button onClick={() => responder(true)}>Me la sabía</Button>
+            <Button className="sai-accion" onClick={() => responder(true)}>Me la sabía</Button>
             <Button variant="secundaria" onClick={() => responder(false)}>
               No me la sabía
             </Button>

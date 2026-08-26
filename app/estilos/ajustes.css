@@ -599,3 +599,16 @@
   .sai-barra .sai-eyebrow { display: none; }
 
 }
+
+/* ── El botón que avanza, del paquete ───────────────────────────────────────
+   `Button` del paquete escribe sus colores EN LÍNEA y `components/sai/` no se
+   edita, así que la única forma de alcanzarlo desde fuera es `!important`. Es
+   el mismo recurso que ya usa `lienzo.css` con los botones de la entrada.
+
+   Solo dos botones del paquete son primarios de verdad en toda la app; el
+   resto declara `variant`. El primario de verdad es `BotonVivo`, que lleva el
+   degradado en su propia hoja. */
+.sai-accion {
+  background: var(--sai-degradado-accion) !important;
+  color: var(--sai-color-sobre-fuego) !important;
+}

@@ -207,8 +207,12 @@ const HOJA = `
      del sistema y le toca a la acción principal — el mismo que usa el botón de
      la pantalla de entrada, para que dos botones con el mismo efecto no se
      llenen de colores distintos. La etiqueta que entra va en tinta, que sobre
-     fuego da 7.2:1. */
-  background: var(--sai-color-fuego-600);
+     fuego da 7.2:1.
+     Ahora va en DEGRADADO y no en plano: es lo que hace que el botón de la
+     referencia se lea como el objeto más vivo de la pantalla. Medido con la
+     etiqueta encima: 10.23:1 en el extremo oscuro y 6.54:1 en el claro; manda
+     el peor y pasa AA de sobra. */
+  background: var(--sai-degradado-accion);
   left: calc((1 - var(--vivo)) * var(--vivo-punto));
   top: calc((1 - var(--vivo)) * (50% - 4px));
   width: calc(8px + var(--vivo) * (100% - 8px));

@@ -266,17 +266,21 @@ export function Temario({
                     // recomendación va antes que la lista, no en medio de ella.
                     gridColumn: manda ? "1 / -1" : undefined,
                     order: manda ? -1 : 0,
-                    // El destacado sube a papel y gana sombra; el resto se
-                    // queda en relleno. Un solo plano de diferencia basta —
-                    // dos ya son dos listas.
-                    // Escalera de elevación SOAN: marco n0, tarjeta n1,
-                    // recomendada n2. `relleno` es fondo de CONTROL, no
-                    // superficie: sobre el marco daba dE 3.29 y no se
-                    // despegaban. n1 da 6.90; n2, 14.13.
-                    background: manda
-                      ? "var(--sai-color-papel)"
-                      : "var(--sai-color-superficie-alta)",
-                    boxShadow: manda ? "var(--sai-sombra-2)" : "none",
+                    // TODAS las tarjetas van en papel con un filo de un pelo,
+                    // que es el lenguaje de la referencia: la separación no la
+                    // da el relleno teñido, la da el contorno sobre un fondo
+                    // aireado. Antes las normales iban en `superficie-alta` y
+                    // solo la recomendada subía a papel — dos materiales para
+                    // el mismo objeto.
+                    // Contra el fondo nuevo (#E6EAEB) el papel da dE 7.72, más
+                    // que los 6.90 de antes: se aclaró la pantalla Y se separan
+                    // mejor. Lo que distingue a la recomendada ya no es el
+                    // material sino la sombra, que es una diferencia de altura
+                    // y no de sustancia.
+                    background: "var(--sai-color-papel)",
+                    boxShadow: manda
+                      ? "var(--sai-sombra-2)"
+                      : "0 0 0 1px var(--sai-color-filo)",
                     borderRadius: "var(--sai-radio-fila)",
                     padding: manda ? 20 : "12px 20px",
                     display: "grid",

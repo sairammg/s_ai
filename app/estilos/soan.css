@@ -9,17 +9,32 @@
  * La métrica es dE: 7.95 y 7.90 en oscuro, 6.90 y 7.24 en claro.
  */
 :root:root {
-  --sai-color-superficie: #D3D8D9;
-  --sai-color-superficie-alta: #E8EBEC;
+  /* El fondo SUBE de #D3D8D9 a #E6EAEB. La referencia es aireada y clara, y
+     un gris medio de fondo la mataba. Contra la intuición, la separación
+     MEJORA: la tarjeta blanca pasa de dE 6.90 a 7.72 contra el fondo. Más
+     aire y más separación a la vez. */
+  --sai-color-superficie: #E6EAEB;
+  --sai-color-superficie-alta: #F3F6F7;
   --sai-color-papel: #FFFFFF;
-  --sai-color-relleno: #DDE1E2;
-  --sai-color-borde: #B4BABB;
-  --sai-color-filo: #DFE3E4;
-  --sai-color-filo-fila: #E8EBEC;
+  --sai-color-relleno: #EDF0F1;
+  /* `borde` marca LÍMITES DE CONTROL, y la 1.4.11 les pide 3:1. Estaba en
+     #B4BABB, que sobre papel daba 1.97:1 — no llegaba, y eso ya pasaba antes
+     de tocar nada. Ahora 3.06:1. */
+  --sai-color-borde: #909495;
+  /* `filo` es el pelo DECORATIVO de las tarjetas: no informa nada por sí solo
+     —la separación la lleva el relleno, dE 7.72— así que no le aplica el 3:1
+     y puede ser tan suave como en la referencia. */
+  --sai-color-filo: #DDE3E4;
+  --sai-color-filo-fila: #EDF0F1;
   --sai-color-tinta: #24292A;
   --sai-color-texto-medio: #595F61;
   --sai-color-apagado: #595F61;
-  --sai-color-apagado-claro: #747A7C;
+  /* Este es el color de los RÓTULOS (`.sai-eyebrow`), o sea texto. Estaba en
+     #747A7C: 3.83:1 sobre el fondo viejo y 3.60:1 sobre el nuevo, en los dos
+     casos por debajo del 4.5 que pide texto. Era un fallo que ya existía y
+     que aclarar el fondo solo empeoraba. Ahora 4.66:1 sobre el fondo y
+     5.65:1 sobre la tarjeta. */
+  --sai-color-apagado-claro: #63686A;
   --sai-color-azul-050: #E6EEF0;  --sai-color-azul-100: #C9DCE1;
   --sai-color-azul-300: #6E9BA8;  --sai-color-azul-600: #2A6574;
   --sai-color-azul-900: #1D4653;
@@ -70,27 +85,62 @@
   --sai-sombra-3: 0 12px 32px -12px rgba(0,0,0,.60);
   --sai-sombra-foco: 0 0 0 3px rgba(150,194,207,.30);
 }
-/* TIPOGRAFÍA · siete pasos. Display a peso 300. */
+/* TIPOGRAFÍA · la voz de la referencia: display PESADO y muy apretado.
+   Antes era peso 300 con interlínea 1.15 — exactamente lo contrario. Un
+   titular ligero y aireado se lee como un documento; uno pesado con los
+   renglones encimados se lee como una portada, y eso es lo que hace que la
+   referencia parezca producto y no formulario.
+   Tres cosas se mueven juntas y por eso funciona: sube el peso, sube el
+   tamaño y BAJA el aire. Subir solo el peso engorda; bajar solo el aire
+   aprieta. Las tres a la vez es lo que da el bloque compacto.
+   El DATO se queda en 300 a propósito: si los números también engordaran,
+   competirían con los titulares y no quedaría jerarquía, solo ruido. */
 :root:root {
-  --sai-tipo-display-xl: 44px;  --sai-tipo-display-xl-interlinea: 1.05;
-  --sai-tipo-display-l: 30px;   --sai-tipo-display-l-interlinea: 1.15;
-  --sai-tipo-display-m: 30px;   --sai-tipo-display-m-interlinea: 1.15;
+  --sai-tipo-display-xl: 72px;  --sai-tipo-display-xl-interlinea: .95;
+  --sai-tipo-display-l: 52px;   --sai-tipo-display-l-interlinea: .98;
+  --sai-tipo-display-m: 38px;   --sai-tipo-display-m-interlinea: 1.02;
   --sai-tipo-titulo: 22px;      --sai-tipo-titulo-interlinea: 1.25;
   --sai-tipo-cuerpo-l: 17px;    --sai-tipo-cuerpo-l-interlinea: 1.5;
   --sai-tipo-cuerpo: 15px;      --sai-tipo-cuerpo-interlinea: 1.55;
   --sai-tipo-cuerpo-s: 13px;    --sai-tipo-cuerpo-s-interlinea: 1.45;
   --sai-tipo-eyebrow: 11px;     --sai-tipo-eyebrow-interlinea: 1.3;
   --sai-tipo-dato: 30px;        --sai-tipo-dato-interlinea: 1;
-  --sai-tipo-peso-display: 300; --sai-tipo-peso-dato: 300;
+  --sai-tipo-peso-display: 700; --sai-tipo-peso-dato: 300;
   --sai-tipo-peso-cuerpo: 400;  --sai-tipo-peso-titulo: 500;
-  --sai-tipo-interletra-display: -.02em;
-  --sai-tipo-interletra-display-l: -.015em;
-  --sai-tipo-interletra-display-m: -.015em;
-  --sai-tipo-interletra-titulo: -.01em;
+  /* El interletrado se aprieta con el tamaño: a 72 px el espacio entre
+     letras se ve el doble que a 15, así que un solo valor para todos
+     dejaría los titulares sueltos o el cuerpo ilegible. */
+  --sai-tipo-interletra-display: -.045em;
+  --sai-tipo-interletra-display-l: -.04em;
+  --sai-tipo-interletra-display-m: -.035em;
+  --sai-tipo-interletra-titulo: -.02em;
   --sai-tipo-interletra-cuerpo: -.005em;
   --sai-tipo-interletra-dato: -.015em;
   --sai-tipo-interletra-eyebrow: .08em;
 }
+/* FORMA · vuelve la píldora.
+   `ajustes.css` tiene documentada la decisión contraria —esquinas suaves de
+   12, la convención de Instagram— y ESO se está revirtiendo aquí a propósito,
+   porque en la referencia todo lo que se pulsa es una píldora entera. Las
+   tarjetas NO cambian: siguen en 28, que también es lo que hace la
+   referencia. Lo que se pulsa es redondo del todo; lo que contiene, no. */
+:root:root {
+  --sai-radio-pildora: 999px;
+}
+/* EL BOTÓN QUE AVANZA deja la tinta plena y toma el acento en degradado.
+   Medido con blanco encima: 10.23:1 en el extremo oscuro y 6.54:1 en el
+   claro. Manda el peor de los dos y pasa AA de sobra.
+   `azul-300` queda fuera del degradado a propósito: daría 3.04:1, que sirve
+   como trazo y NO como fondo de texto. */
+:root:root {
+  --sai-degradado-accion: linear-gradient(135deg, var(--sai-color-azul-900) 0%, var(--sai-color-azul-600) 100%);
+}
+/* La etiqueta de encima NO necesita un token nuevo: `--sai-color-sobre-fuego`
+   ya hace exactamente este trabajo y ya está invertido para el nocturno
+   (#101718), porque de noche el acento se vuelve claro y el blanco daría
+   1.92:1. Llegué a declarar un `--sai-color-sobre-accion` idéntico y lo borré:
+   dos tokens para el mismo trabajo se desincronizan el día que alguien
+   corrige uno solo. */
 /* ESPACIO · base 4. Se AÑADEN 16, 24 y 40; los existentes no se mueven. */
 :root:root {
   --sai-espacio-3b: 16px; --sai-espacio-4b: 24px; --sai-espacio-5b: 40px;
