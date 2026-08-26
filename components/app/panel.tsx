@@ -4,10 +4,10 @@ import * as React from "react";
 import { Card } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { TiraDias } from "@/components/app/tira-dias";
-import { Reloj } from "@/components/app/reloj";
 import { claveDia, leerMeta, racha, type Actividad } from "@/lib/agenda";
 import { AVISO_PROGRESO, leerDias, leerProgreso } from "@/lib/progreso";
 import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
+import { prioridadTopico } from "@/lib/dominio";
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -456,8 +456,10 @@ export function Panel({
         if (asesinos.has(t)) asesino = true;
       }
       const pct = intentos ? Math.round((aciertos / intentos) * 100) : null;
-      const dominio = pct == null ? 0 : pct / 100;
-      return { topico, prioridad: (1 - dominio) * (asesino ? 1.6 : 1), pct, asesino, intentos };
+      // La fórmula vive en `lib/dominio.ts`. Estaba escrita aquí y otra
+      // distinta en el temario, y las dos pantallas se contradecían en voz
+      // alta sobre por dónde empezar.
+      return { topico, prioridad: prioridadTopico(pct, asesino), pct, asesino, intentos };
     });
 
     filas.sort((a, b) => b.prioridad - a.prioridad);
@@ -502,17 +504,13 @@ export function Panel({
 
       <Card level={0} padding={0}>
         {/* ═══ 1 · MANDA ═══════════════════════════════════════════════════ */}
+        {/* La cuenta regresiva se fue a la barra de estudio. Aquí abajo se iba
+            con el scroll y desaparecía entera en el teléfono, que es donde más
+            falta hace saber cuánto queda. Sin ella este tramo arranca por lo
+            que de verdad manda: por dónde empezar. */}
         <section className="sai-panel-tramo sai-panel-manda">
-          <Reloj />
-
           {cabeza && (
-            <div
-              style={{
-                marginTop: 20,
-                paddingTop: 20,
-                borderTop: "1px solid var(--sai-color-filo)",
-              }}
-            >
+            <div>
               <p
                 style={{
                   margin: 0,

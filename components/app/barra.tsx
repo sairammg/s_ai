@@ -1,0 +1,151 @@
+"use client";
+
+import * as React from "react";
+import { restanteParaParcial, type Restante } from "@/lib/agenda";
+import { Pomodoro } from "@/components/app/pomodoro";
+
+/**
+ * La barra de estudio: qué estoy estudiando, cuánto falta y el pomodoro.
+ *
+ * ── Por qué existe ─────────────────────────────────────────────────────────
+ *
+ * Las cuatro cosas que hay aquí vivían en la columna lateral, y la columna
+ * lateral se va con el scroll y desaparece entera bajo 900 px. O sea que el
+ * dato que contesta «¿qué hago ahora y cuánto me queda?» solo existía si no
+ * habías bajado y no estabas en el teléfono.
+ *
+ * Arriba y fija, la respuesta está siempre. Y de paso la columna adelgaza:
+ * eran seis tramos apilados en 260 px.
+ *
+ * ── Por qué va DENTRO del `<header>` y no debajo ──────────────────────────
+ *
+ * Podría ser un segundo elemento pegajoso con `top: 56px`. Sería un número
+ * mágico: en cuanto la cabecera cambie de alto —otro tipo, otro zoom, otro
+ * idioma— la barra se despega o se solapa. Metida en el mismo contenedor
+ * pegajoso, las dos filas se pegan juntas y no hay ningún número que mantener.
+ */
+
+export function BarraEstudio({
+  materia,
+  materias,
+  onMateria,
+  temas,
+}: {
+  materia: string;
+  materias: { id: string; label: string; meta: string }[];
+  onMateria: (id: string) => void;
+  /** Cuántos temas tiene la materia abierta. */
+  temas: number;
+}) {
+  // Misma disciplina que `reloj.tsx`: nada de `Date` durante el render, o el
+  // servidor y el navegador pintan horas distintas y React repinta la raíz.
+  const [r, setR] = React.useState<Restante | null>(null);
+
+  React.useEffect(() => {
+    const leer = () => setR(restanteParaParcial(new Date()));
+    leer();
+    // Diez segundos, no uno: aquí solo se muestran horas y días.
+    const t = setInterval(leer, 10_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const activa = materias.find((m) => m.id === materia);
+
+  return (
+    <div className="sai-barra">
+      <div className="sai-barra-caja">
+        {/* ── Qué estoy estudiando ─────────────────────────────────────── */}
+        <div className="sai-barra-tramo">
+          <div className="sai-eyebrow">materia</div>
+          <div className="sai-barra-valor" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span
+              className="sai-barra-ancha"
+              style={{
+                fontSize: "var(--sai-tipo-cuerpo)",
+                color: "var(--sai-color-tinta)",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {activa?.label ?? materia}
+            </span>
+            {/* El conmutador va aquí y no en la columna porque cambiar de
+                materia era literalmente inalcanzable en el teléfono: la
+                columna entera se apilaba fuera de vista. */}
+            <div role="group" aria-label="Cambiar de materia" className="sai-barra-switch">
+              {materias.map((m) => {
+                const puesta = m.id === materia;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className="sai-tocable"
+                    aria-pressed={puesta}
+                    onClick={() => onMateria(m.id)}
+                    title={`${m.label} · ${m.meta}`}
+                    data-puesta={puesta ? "si" : undefined}
+                  >
+                    {/* La etiqueta corta: el nombre completo ya está al lado,
+                        y repetirlo dos veces en la misma fila no informa. */}
+                    {m.label.split("·")[0].trim()}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* ── Cuántos temas ────────────────────────────────────────────── */}
+        <div className="sai-barra-tramo sai-barra-opcional">
+          <div className="sai-eyebrow">temas</div>
+          <div
+            className="sai-barra-valor"
+            style={{
+              fontSize: "var(--sai-tipo-cuerpo)",
+              color: "var(--sai-color-tinta)",
+              fontVariantNumeric: "tabular-nums",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {temas} en el temario
+          </div>
+        </div>
+
+        {/* ── Cuánto falta ─────────────────────────────────────────────── */}
+        <div className="sai-barra-tramo">
+          <div className="sai-eyebrow">faltan</div>
+          <div
+            className="sai-barra-valor"
+            style={{
+              fontSize: "var(--sai-tipo-cuerpo)",
+              color: "var(--sai-color-tinta)",
+              fontVariantNumeric: "tabular-nums",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {/* El hueco es la misma cuenta en ceros y sin visibilidad: mide
+                exactamente lo que va a medir, así que al montar no salta. */}
+            <span style={{ visibility: r ? undefined : "hidden" }}>
+              {r?.pasado ? (
+                "el parcial ya pasó"
+              ) : (
+                <>
+                  {r?.dias ?? 0} días
+                  {/* Las horas solo en escritorio. En un teléfono la barra
+                      necesitaba 571 px para caber en 390 y se desbordaba de
+                      lado; a un vistazo en el móvil lo que decide es cuántos
+                      días quedan, no cuántas horas dentro del día. */}
+                  <span className="sai-barra-ancha"> {r?.horas ?? 0} h</span>
+                </>
+              )}
+            </span>
+          </div>
+        </div>
+
+        {/* ── El pomodoro ──────────────────────────────────────────────── */}
+        <div className="sai-barra-tramo" style={{ marginLeft: "auto" }}>
+          <Pomodoro />
+        </div>
+      </div>
+    </div>
+  );
+}

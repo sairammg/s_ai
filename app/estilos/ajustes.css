@@ -501,3 +501,101 @@
 .sai-contenido p { max-width: var(--sai-tipo-medida); }
 .sai-contenido p.sai-ancho { max-width: none; }
 
+
+/* ── La barra de estudio ────────────────────────────────────────────────────
+   Segunda fila del encabezado: materia, temas, cuenta regresiva y pomodoro.
+
+   Vive DENTRO del `<header>` pegajoso, así que no lleva `position` propia ni
+   un `top` calculado: se pega con la fila de arriba y no hay número mágico
+   que mantener cuando la cabecera cambie de alto.
+
+   El filo va arriba y no abajo: el `border-bottom` del encabezado ya cierra
+   el bloque entero, y dos filos seguidos leen como dos barras. */
+.sai-barra {
+  border-top: 1px solid var(--sai-color-filo);
+}
+.sai-barra-caja {
+  max-width: var(--sai-espacio-columna);
+  margin: 0 auto;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  box-sizing: border-box;
+}
+.sai-barra-tramo { min-width: 0; }
+
+/* Los tres tramos tienen que arrancar a la misma altura, y el conmutador de
+   materia es más alto que una línea de texto: sin esto su rótulo subía 8 px y
+   los tres rótulos quedaban en tres renglones distintos. Es exactamente el
+   «se ve chueco» — no hace falta medirlo para notarlo, pero sí para
+   arreglarlo. La fila de valor mide lo que mide el conmutador y centra dentro:
+   así se alinean los rótulos Y los valores, no uno de los dos. */
+.sai-barra-valor {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+/* El conmutador de materia. Píldora dentro de pista, igual que las pestañas
+   de zona: lo que se mueve es la píldora dentro de un marco que no cambia. */
+.sai-barra-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-relleno);
+}
+.sai-barra-switch button {
+  border: 0;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  /* 44, como todo lo que se toca en esta app. Llegué a poner 32 con un
+     comentario que decía que `.sai-tocable` extendía el área tocable por
+     fuera: NO lo hace — solo define transiciones y estados del cursor. Una
+     justificación falsa en un comentario es peor que no tener comentario,
+     porque el siguiente que lo lea se la va a creer. */
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--sai-radio-pildora);
+  background: transparent;
+  color: var(--sai-color-apagado);
+  transition: background var(--sai-tiempo-hover) var(--sai-curva),
+              color var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-barra-switch button[data-puesta="si"] {
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+  box-shadow: var(--sai-sombra-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-barra-switch button:not([data-puesta="si"]):hover {
+    color: var(--sai-color-tinta);
+  }
+}
+
+/* En el teléfono caben la materia y el pomodoro, que son el mando y el
+   cronómetro. «Temas» se va: el número está en el propio temario, a un dedo
+   de distancia, y repetirlo aquí gastaría el ancho que necesita lo que no
+   está en ninguna otra parte. */
+@media (max-width: 720px) {
+  .sai-barra-caja { gap: 8px; padding: 6px 20px; }
+  /* Con 12 de separación la barra pedía 370 y cabía en 390, pero NO en 360 —
+     que es un Android corriente. Apretar la separación y el relleno de los
+     dos controles la deja en 338: 22 px de holgura en el ancho real más
+     estrecho que vamos a ver. */
+  .sai-barra-switch button { padding: 0 12px; }
+  /* Medido: con los cuatro tramos completos la barra necesita 571 px, y un
+     teléfono tiene 390. Se desbordaba de lado — el mismo fallo que ya nos
+     costó una vez en el temario. Aquí no se apila en dos filas: en un móvil
+     el alto es lo escaso, y dos filas de cromo fijo se comen la pantalla.
+     Se queda lo que no está en ninguna otra parte: el mando para cambiar de
+     materia, cuántos días faltan y el cronómetro. */
+  .sai-barra-opcional { display: none; }
+  .sai-barra-ancha { display: none; }
+  /* Sin rótulos: en una sola línea el valor se explica solo, y son 21 px de
+     alto que en un teléfono valen más que la etiqueta. */
+  .sai-barra .sai-eyebrow { display: none; }
+
+}

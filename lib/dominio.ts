@@ -71,3 +71,52 @@ export function calcularDominio(progreso: Progreso, asesinos: Set<string>) {
 
   return { general, filas };
 }
+
+/**
+ * El orden de ataque: qué tema abrir primero.
+ *
+ * ── Por qué vive aquí y no en cada pantalla ────────────────────────────────
+ *
+ * Estaba escrito dos veces con dos criterios distintos, y se notaba: el panel
+ * decía «empieza por Sangre y hemostasia» mientras el temario marcaba «Sistema
+ * autónomo» con su EMPIEZA AQUÍ, los dos a la vez y en la misma pantalla.
+ *
+ * Pasaba porque el panel ponderaba los asesinos y el temario ordenaba por
+ * dominio crudo. Con dos temas en 0 % el desempate los separaba, y el del
+ * temario desempataba por orden de temario — que no significa nada.
+ *
+ * Una app que contesta dos cosas distintas a la misma pregunta no tiene un
+ * fallo de orden: tiene un fallo de credibilidad. Ahora la fórmula es una.
+ *
+ * `prioridad = (1 − dominio) × (asesino ? 1.6 : 1)`, la misma ponderación que
+ * el resto de la app ya usa. Un tema **sin practicar cuenta como dominio 0**
+ * —máxima necesidad— porque no saber si lo sabes es la misma urgencia que no
+ * saberlo; se marca aparte para no inventarle un porcentaje que nadie midió.
+ */
+export function prioridadTopico(
+  pct: number | null,
+  asesino: boolean
+): number {
+  const dominio = pct == null ? 0 : pct / 100;
+  return (1 - dominio) * (asesino ? 1.6 : 1);
+}
+
+/**
+ * El de mayor prioridad de una lista, o `null` si ninguno tiene con qué
+ * practicar. Los que no tienen reactivos quedan fuera: mandar al alumno a un
+ * tema vacío es peor que no recomendarle nada.
+ *
+ * El desempate es estable —por el orden en que vienen— para que dos temas
+ * empatados no se intercambien entre renders y el «empieza aquí» salte solo.
+ */
+export function primeroPorPrioridad<T>(
+  items: { item: T; pct: number | null; asesino: boolean; reactivos: number | null }[]
+): T | null {
+  const vivos = items.filter((x) => x.reactivos !== 0);
+  if (!vivos.length) return null;
+  let mejor = vivos[0];
+  for (const x of vivos.slice(1)) {
+    if (prioridadTopico(x.pct, x.asesino) > prioridadTopico(mejor.pct, mejor.asesino)) mejor = x;
+  }
+  return mejor.item;
+}

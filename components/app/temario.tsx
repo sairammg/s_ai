@@ -12,6 +12,7 @@ import {
 } from "@/components/sai";
 import { TEMARIO, PARCIALES, porParcial, type Materia, type Topico } from "@/lib/temario";
 import { AVISO_PROGRESO, dominio, leerProgreso, type Progreso } from "@/lib/progreso";
+import { primeroPorPrioridad } from "@/lib/dominio";
 import { usaValorAnimado } from "@/components/app/movimiento";
 
 /** Lo que la pantalla pide cuando el alumno toca un tema. */
@@ -81,6 +82,10 @@ export function Temario({
   // El banco no se embebe: se pregunta al servidor, que ya aplicó el muro.
   // Aquí solo se cuentan elementos por tema, nunca se guarda el contenido.
   const [disponibles, setDisponibles] = React.useState<Record<string, number> | null>(null);
+  // Los asesinos los dice el servidor sobre el banco COMPLETO. Contarlos aquí
+  // sobre lo que el muro dejó pasar le daría a un alumno gratis una prioridad
+  // distinta de la real — el mismo cuidado que ya tiene el panel.
+  const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
   const [estado, setEstado] = React.useState<Estado>("cargando");
 
   React.useEffect(() => {
@@ -94,6 +99,7 @@ export function Temario({
         const datos = await r.json();
         if (!vivo) return;
         setDisponibles(conteoPorTema(datos?.contenido?.[seccion.banco]));
+        setAsesinos(new Set<string>(datos?.asesinos ?? []));
         setEstado("listo");
       })
       .catch(() => { if (vivo) { setDisponibles(null); setEstado("error"); } });
@@ -136,20 +142,25 @@ export function Temario({
    * dónde empezar y acaba abriendo la primera, que casi nunca es la que
    * conviene. Un solo renglón elevado ordena la lista entera.
    *
-   * El de menor dominio; y si nadie tiene dominio todavía, el primero que
-   * tenga con qué practicar — no el primero del temario, que puede estar
-   * vacío.
+   * Cuál es, lo decide `primeroPorPrioridad` y no esta pantalla. Antes elegía
+   * el de menor dominio a secas, y con dos temas en 0 % desempataba por orden
+   * de temario: por eso el panel decía «empieza por Sangre y hemostasia»
+   * mientras aquí se marcaba «Sistema autónomo», los dos a la vez y en la
+   * misma pantalla. Ahora los dos leen la misma fórmula.
    */
-  const destacado = React.useMemo(() => {
-    const vivos = seccion.topicos
-      .map((t) => ({ t, pct: dominio(progreso, t.temas), n: cuantos(t) }))
-      .filter((x) => x.n !== 0);
-    const practicados = vivos.filter((x) => x.pct != null);
-    if (practicados.length) {
-      return practicados.sort((a, b) => (a.pct as number) - (b.pct as number))[0].t;
-    }
-    return vivos[0]?.t ?? null;
-  }, [seccion, progreso, disponibles]);
+  const destacado = React.useMemo(
+    () =>
+      primeroPorPrioridad(
+        seccion.topicos.map((t) => ({
+          item: t,
+          pct: dominio(progreso, t.temas),
+          asesino: t.temas.some((x) => asesinos.has(x)),
+          reactivos: cuantos(t),
+        }))
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [seccion, progreso, disponibles, asesinos]
+  );
 
   return (
     <>

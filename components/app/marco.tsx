@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Wordmark, Sidebar, Icon } from "@/components/sai";
+import { Wordmark, Icon } from "@/components/sai";
+import { BarraEstudio } from "@/components/app/barra";
 import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
 
@@ -211,6 +212,18 @@ export function Marco({
             Cuenta
           </button>
         </div>
+
+        {/* La segunda fila del encabezado. Va aquí dentro y no como un
+            elemento pegajoso aparte: así las dos filas se pegan juntas sin un
+            `top: 56px` que haya que corregir cada vez que la cabecera cambie
+            de alto. */}
+        <BarraEstudio
+          materia={materia}
+          materias={materias}
+          onMateria={(id) => onMateria(id as Materia)}
+          temas={TEMARIO[materia].topicos.length}
+        />
+
         {banner}
       </header>
 
@@ -225,13 +238,10 @@ export function Marco({
         }}
       >
         <div className="sai-columnas" data-zona={zona} data-recogida={recogida ? "si" : undefined}>
+          {/* El selector de materias se fue a la barra de estudio. Aquí abajo
+              era inalcanzable en el teléfono —la columna se apila fuera de
+              vista— y ese es el mando que abre el contenido de pago. */}
           <div className="sai-lateral" id="sai-lateral" aria-hidden={recogida || undefined}>
-            <Sidebar
-              label="Materias"
-              value={materia}
-              onChange={(id: string) => onMateria(id as Materia)}
-              items={materias}
-            />
             {panel}
           </div>
           {/* `key` y `data-zona`: la clave remonta el árbol al cambiar de
