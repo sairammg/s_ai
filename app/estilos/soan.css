@@ -138,6 +138,27 @@
     background var(--sai-tiempo-hover) var(--sai-curva);
 }
 .sai-tarjeta-viva:active { transform: scale(.995); }
+/* ── EL INDICADOR DE PESTAÑA ───────────────────────────────────────────────
+   Un solo bloque que viaja: es lo que `layoutId` produce visualmente, hecho
+   con lo que ya hay. La transición va en `transform` y `width`, no en `left`:
+   `transform` no recalcula disposición y corre en el compositor, así que el
+   viaje es fluido aunque la página esté ocupada. 240ms —profundidad— porque
+   cruza toda la barra; con los 180 del hover parecía un salto. */
+.sai-zona-indicador {
+  transition:
+    transform var(--sai-tiempo-profundidad) var(--sai-curva),
+    width var(--sai-tiempo-profundidad) var(--sai-curva),
+    opacity var(--sai-tiempo-hover) var(--sai-curva);
+}
+
+/* ── CROSSFADE ENTRE ZONAS ─────────────────────────────────────────────────
+   Solo opacidad: la zona nueva no se desplaza. Un desplazamiento aquí
+   competiría con la entrada escalonada de las tarjetas de dentro, y dos
+   movimientos a la vez en la misma dirección se leen como uno mal hecho.
+   200ms: lo mínimo que se percibe como cruce y no como parpadeo. */
+@keyframes sai-cruza { from { opacity: 0 } to { opacity: 1 } }
+.sai-contenido[data-zona] { animation: sai-cruza 200ms var(--sai-curva) both; }
+
 /* EL DÍGITO QUE CAMBIA · solo él, 180ms. */
 @keyframes sai-digito {
   from { opacity: 0; transform: translateY(8px); }
@@ -149,4 +170,6 @@
   .sai-tarjeta-viva { transition: none; }
   .sai-tarjeta-viva:hover, .sai-tarjeta-viva:active { transform: none; }
   .sai-digito { animation: none; }
+  .sai-zona-indicador { transition: none; }
+  .sai-contenido[data-zona] { animation: none; }
 }

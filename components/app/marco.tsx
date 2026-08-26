@@ -59,6 +59,47 @@ export function Marco({
    * el primer render hace que el servidor y el navegador pinten cosas
    * distintas, y React reemplaza el árbol entero — se ve como un parpadeo.
    */
+  /*
+   * La posición del indicador se MIDE, no se calcula.
+   *
+   * Los rótulos tienen anchos distintos («Tutor» contra «Flashcards») y el
+   * tipo cambia con el zoom del navegador y con el ajuste de tamaño de letra
+   * del sistema. Cualquier fórmula quedaría desalineada en cuanto algo de eso
+   * se moviera; el DOM siempre sabe la verdad.
+   *
+   * `useLayoutEffect` y no `useEffect`: se lee antes de pintar, así que el
+   * indicador nunca aparece en el sitio anterior durante un cuadro.
+   */
+  const navRef = React.useRef<HTMLElement | null>(null);
+  const botones = React.useRef<Record<string, HTMLButtonElement | null>>({});
+  const [ind, setInd] = React.useState({ x: 0, w: 0 });
+
+  const antesDePintar =
+    typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+  antesDePintar(() => {
+    const b = botones.current[zona];
+    const nav = navRef.current;
+    if (!b || !nav) { setInd({ x: 0, w: 0 }); return; }
+    const rb = b.getBoundingClientRect();
+    const rn = nav.getBoundingClientRect();
+    setInd({ x: Math.round(rb.left - rn.left), w: Math.round(rb.width) });
+  }, [zona]);
+
+  // Si cambia el ancho de la ventana, el botón se mueve y el indicador con él.
+  React.useEffect(() => {
+    const remedir = () => {
+      const b = botones.current[zona];
+      const nav = navRef.current;
+      if (!b || !nav) return;
+      const rb = b.getBoundingClientRect();
+      const rn = nav.getBoundingClientRect();
+      setInd({ x: Math.round(rb.left - rn.left), w: Math.round(rb.width) });
+    };
+    window.addEventListener("resize", remedir);
+    return () => window.removeEventListener("resize", remedir);
+  }, [zona]);
+
   const [recogida, setRecogida] = React.useState(false);
   React.useEffect(() => {
     try { setRecogida(localStorage.getItem("sai-columna-recogida") === "1"); } catch {}
@@ -83,9 +124,15 @@ export function Marco({
     letterSpacing: "-.014em",
     cursor: "pointer",
     // Relleno del sistema, no un azul escrito a mano: en nocturno se invierte solo.
-    background: zona === z ? "var(--sai-color-relleno)" : "transparent",
+    // La activa YA NO pinta su fondo: lo pone un único indicador que se
+    // desliza por debajo. Cinco fondos que se encienden y apagan se leen como
+    // cinco elementos; uno que se mueve se lee como el mismo elemento
+    // cambiando de sitio, que es lo que de verdad pasa.
+    background: "transparent",
     color: zona === z ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
-    transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
+    position: "relative",
+    zIndex: 1,
+    transition: "color var(--sai-tiempo-hover) var(--sai-curva)",
   });
 
   return (
@@ -105,9 +152,48 @@ export function Marco({
           <Wordmark size={16} />
 
           {/* En móvil las zonas viven abajo, en la barra fija. */}
-          <nav className="sai-zonas" style={{ gap: 4, marginLeft: 8 }}>
+          <nav
+            ref={navRef}
+            className="sai-zonas"
+            style={{ gap: 4, marginLeft: 8, position: "relative" }}
+          >
+            {/*
+              EL INDICADOR: uno solo, que viaja.
+
+              Es lo que `layoutId` de Framer Motion produce visualmente, hecho
+              con lo que ya hay. Se mide el botón activo y se le pasa su
+              posición y su ancho al indicador; la transición de `transform` y
+              `width` hace el resto.
+
+              Va detrás (`zIndex: 0`) y los botones delante, para que el texto
+              no quede tapado mientras el bloque cruza.
+            */}
+            <span
+              aria-hidden
+              className="sai-zona-indicador"
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                height: 34,
+                width: ind.w,
+                transform: `translateX(${ind.x}px)`,
+                borderRadius: "var(--sai-radio-xs)",
+                background: "var(--sai-color-relleno)",
+                opacity: ind.w ? 1 : 0,
+                zIndex: 0,
+                pointerEvents: "none",
+              }}
+            />
             {ZONAS.map((z) => (
-              <button key={z} className="sai-tocable" onClick={() => onZona(z)} style={enlace(z)}>
+              <button
+                key={z}
+                ref={(el) => { botones.current[z] = el; }}
+                className="sai-tocable"
+                aria-current={zona === z ? "page" : undefined}
+                onClick={() => onZona(z)}
+                style={enlace(z)}
+              >
                 <GlifoZona zona={z} />
                 {z}
               </button>
@@ -148,7 +234,10 @@ export function Marco({
             />
             {panel}
           </div>
-          <div className="sai-contenido" style={{ minWidth: 0 }}>
+          {/* `key` y `data-zona`: la clave remonta el árbol al cambiar de
+              zona —así el crossfade arranca de cero cada vez— y el atributo es
+              lo que engancha la animación. */}
+          <div key={zona} data-zona={zona} className="sai-contenido" style={{ minWidth: 0 }}>
             {/* La lengüeta va con el contenido y no con la columna: si viviera
                 dentro de lo que se recoge, al recogerla desaparecería su propio
                 mando. */}
