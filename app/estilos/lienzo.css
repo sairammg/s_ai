@@ -3,9 +3,15 @@
  * LIENZO — el lenguaje visual nuevo, probado primero en la pantalla de entrada
  * ══════════════════════════════════════════════════════════════════════════
  *
- * Nace de una referencia que pasó Sairam: fondo cálido de arena, un solo
- * acento caliente como esfera difuminada, tipografía display enorme a dos
- * tonos, todo en píldora y superficies traslúcidas superpuestas.
+ * Nace de una referencia que pasó Sairam: un solo foco de luz difuminado
+ * detrás, tipografía display grande, todo en píldora y superficies
+ * traslúcidas superpuestas.
+ *
+ * La FORMA es la de la referencia; el COLOR es el de SOAN. Empezó cálido
+ * —arena y una esfera naranja— y esa era la única pantalla que quedaba fuera
+ * del sistema: el alumno entraba a un mundo cálido y aterrizaba en uno frío
+ * dos segundos después. Ahora los `--lienzo-*` se derivan de la paleta
+ * neutra, así que la entrada y la app son el mismo producto.
  *
  * Vive aquí, aparte, y se aplica solo bajo `.sai-lienzo`. Dos razones:
  *
@@ -22,16 +28,24 @@
  */
 
 .sai-lienzo {
-  --lienzo-arena:      #F2EDE6;
-  --lienzo-arena-baja: #E8E0D5;
-  --lienzo-papel:      rgba(255, 253, 250, .72);
-  --lienzo-filo:       rgba(23, 20, 18, .07);
-  --lienzo-tinta:      #171412;
-  --lienzo-apagado:    #6B6157;
-  /* El acento caliente. Es lo único saturado de la pantalla: si algo más
-     compitiera, dejaría de ser el punto al que va el ojo. */
-  --lienzo-fuego:      #FF7A18;
-  --lienzo-fuego-alto: #FFB25E;
+  /* Los tres peldaños de SOAN, usados aquí como lavado vertical:
+     papel arriba, superficie-alta en medio, superficie abajo. */
+  --lienzo-arena:      #E8EBEC;
+  --lienzo-arena-baja: #D3D8D9;
+  --lienzo-papel:      rgba(255, 255, 255, .72);
+  --lienzo-filo:       rgba(36, 41, 42, .08);
+  --lienzo-tinta:      #24292A;
+  --lienzo-apagado:    #595F61;
+  /* El foco de atrás ya no es un objeto de color: es un pozo tonal. Un acento
+     saturado ahí lo gastaría en decoración, y en SOAN el acento se reserva
+     para lo que significa algo — aquí, el foco del campo.
+
+     Va más OSCURO que el fondo, no más claro. El degradado arranca en blanco
+     puro arriba, que es justo donde cae la esfera: una luz clara ahí daba
+     dE 0.00 contra el fondo, o sea nada. En claro un resplandor no se ve; lo
+     que se ve es una sombra suave. Medido al 50 % de opacidad: dE 5.05. */
+  --lienzo-luz:        #D3D8D9;
+  --lienzo-luz-alta:   #DFE3E4;
 
   position: relative;
   isolation: isolate;
@@ -48,11 +62,12 @@
   align-items: center;
   padding-block: clamp(18px, 4vh, 44px) 64px;
   background:
-    radial-gradient(120% 90% at 50% 0%, #FBF7F2 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
+    radial-gradient(120% 90% at 50% 0%, #FFFFFF 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
   color: var(--lienzo-tinta);
 }
 
-/* La esfera. Va detrás de todo y desenfocada: no es un objeto, es luz. */
+/* El foco. Va detrás de todo y desenfocado: no es un objeto, es luz — y
+   ahora el color lo dice también, no solo el comentario. */
 .sai-lienzo::before {
   content: "";
   position: absolute;
@@ -63,7 +78,7 @@
   aspect-ratio: 1;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, var(--lienzo-fuego-alto), var(--lienzo-fuego) 58%, rgba(255,122,24,0) 72%);
+  background: radial-gradient(circle at 38% 34%, var(--lienzo-luz-alta), var(--lienzo-luz) 58%, rgba(211, 216, 217, 0) 72%);
   filter: blur(38px);
   opacity: .5;
   pointer-events: none;
@@ -90,7 +105,7 @@
   border: 1px solid rgba(255, 255, 255, .55);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, .7) inset,
-    0 24px 60px -28px rgba(60, 40, 24, .35);
+    0 24px 60px -28px rgba(16, 23, 24, .30);
   border-radius: 30px;
   padding: 30px 26px 26px;
 }
@@ -131,13 +146,17 @@
   min-height: 54px !important;
   transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
+/* El único sitio de la pantalla donde entra el acento, porque es el único que
+   significa algo: dónde está el cursor. El filo va SÓLIDO y no al 55 % — la
+   1.4.11 pide 3:1 para el indicador de foco, y un borde translúcido sobre un
+   campo casi blanco no llegaba. */
 .sai-lienzo input:focus-visible {
-  border-color: rgba(255, 122, 24, .55) !important;
-  background: rgba(255, 255, 255, .9) !important;
-  box-shadow: 0 0 0 4px rgba(255, 122, 24, .14) !important;
+  border-color: #2A6574 !important;
+  background: rgba(255, 255, 255, .92) !important;
+  box-shadow: 0 0 0 4px rgba(42, 101, 116, .16) !important;
   outline: none !important;
 }
-.sai-lienzo input::placeholder { color: #A2988C; }
+.sai-lienzo input::placeholder { color: #747A7C; }
 
 /* La etiqueta arrancaba a 4 px y el texto del campo a 20: cada par
    etiqueta-campo tenía su propio escalón. Ahora comparten sangría. */
@@ -150,7 +169,7 @@
 
 /* ── Botones ──────────────────────────────────────────────────────────────
    El principal es tinta plena, como la tarjeta negra de la referencia: el
-   contrapunto que ancla una pantalla que por lo demás es toda cálida y clara.
+   contrapunto que ancla una pantalla que por lo demás es toda clara.
    El barrido de cuatro familias del sistema viejo se apaga aquí — dos
    momentos cromáticos en la misma pantalla es ninguno. */
 .sai-lienzo button {
@@ -158,9 +177,9 @@
 }
 .sai-lienzo button[class*="bg-[image"] {
   background: var(--lienzo-tinta) !important;
-  color: #FFFDFA !important;
+  color: #FFFFFF !important;
   min-height: 54px !important;
-  box-shadow: 0 12px 24px -12px rgba(23, 20, 18, .5);
+  box-shadow: 0 12px 24px -12px rgba(16, 23, 24, .45);
   transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -169,33 +188,45 @@
 .sai-lienzo button[class*="bg-[image"]:active { transform: translateY(0) scale(.995); }
 
 /* ── Nocturno ─────────────────────────────────────────────────────────────
-   Tierra quemada, no gris. Un nocturno frío debajo de un diurno cálido se
-   siente como dos productos distintos. */
+   Los mismos tres peldaños de SOAN, invertidos: superficie-alta arriba,
+   papel en medio, superficie abajo. El foco de luz baja de blanco a un gris
+   apenas más claro que el fondo — luz blanca sobre casi negro no sería un
+   foco, sería una lámpara en la cara. */
 @media (prefers-color-scheme: dark) {
   .sai-lienzo:not([data-tema="claro"]) {
-    --lienzo-arena:      #17130F;
-    --lienzo-arena-baja: #0E0B09;
-    --lienzo-papel:      rgba(38, 32, 27, .62);
-    --lienzo-filo:       rgba(255, 250, 245, .10);
-    --lienzo-tinta:      #F6F1EB;
-    --lienzo-apagado:    #A79A8C;
+    --lienzo-arena:      #202729;
+    --lienzo-arena-baja: #101718;
+    --lienzo-papel:      rgba(49, 56, 58, .62);
+    --lienzo-filo:       rgba(240, 244, 246, .10);
+    --lienzo-tinta:      #F0F4F6;
+    --lienzo-apagado:    #9AA0A2;
+    /* De noche sí es luz, porque hay dónde iluminar. Medido: dE 4.46. */
+    --lienzo-luz:        #3B4345;
+    --lienzo-luz-alta:   #454D4F;
     background:
-      radial-gradient(120% 90% at 50% 0%, #221B15 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
+      radial-gradient(120% 90% at 50% 0%, #31383A 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
+  }
+  .sai-lienzo:not([data-tema="claro"])::before {
+    background: radial-gradient(circle at 38% 34%, var(--lienzo-luz-alta), var(--lienzo-luz) 58%, rgba(59, 67, 69, 0) 72%);
   }
   .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-caja {
-    border-color: rgba(255, 250, 245, .09);
+    border-color: rgba(240, 244, 246, .09);
     box-shadow:
-      0 1px 0 rgba(255, 250, 245, .06) inset,
+      0 1px 0 rgba(240, 244, 246, .06) inset,
       0 24px 60px -28px rgba(0, 0, 0, .7);
   }
   .sai-lienzo:not([data-tema="claro"]) input:not([type="checkbox"]):not([type="radio"]) {
-    background: rgba(255, 250, 245, .06) !important;
+    background: rgba(240, 244, 246, .06) !important;
     color: var(--lienzo-tinta) !important;
   }
-  .sai-lienzo:not([data-tema="claro"]) input::placeholder { color: #8B7F72; }
+  .sai-lienzo:not([data-tema="claro"]) input::placeholder { color: #7B8183; }
+  .sai-lienzo:not([data-tema="claro"]) input:focus-visible {
+    border-color: #96C2CF !important;
+    box-shadow: 0 0 0 4px rgba(150, 194, 207, .18) !important;
+  }
   .sai-lienzo:not([data-tema="claro"]) button[class*="bg-[image"] {
-    background: #FFF7EF !important;
-    color: #171412 !important;
+    background: #F0F4F6 !important;
+    color: #202729 !important;
   }
 }
 
@@ -206,13 +237,13 @@
    arreglarlo en cada uno garantiza olvidar dos. */
 .sai-lienzo-caja > *:first-child { margin-top: 0 !important; }
 
-/* Los grises del sistema viejo son fríos y aquí quedan dentro de una tarjeta
-   cálida: se ven verdosos contra la arena. Se reasignan a los del lienzo. */
+/* Se reasignan a los del lienzo para que la tarjeta hable un solo idioma,
+   aunque ahora ambos salgan de la misma paleta neutra. */
 .sai-lienzo .text-apagado,
 .sai-lienzo .text-apagado-claro { color: var(--lienzo-apagado) !important; }
 .sai-lienzo .text-tinta { color: var(--lienzo-tinta) !important; }
 
-/* El botón sobrio: filo cálido, sin el hover lavanda del sistema anterior. */
+/* El botón sobrio: filo neutro, sin el hover lavanda del sistema anterior. */
 .sai-lienzo button.border-borde {
   border-color: var(--lienzo-filo) !important;
   color: var(--lienzo-tinta) !important;
@@ -251,7 +282,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(23, 20, 18, .045);
+  background: rgba(36, 41, 42, .05);
 }
 .sai-lienzo-conmutador button {
   min-height: 46px !important;
@@ -260,7 +291,7 @@
 /* La activa: papel sólido, que es lo que la despega de la pista. */
 .sai-lienzo-conmutador button.border-borde {
   background: rgba(255, 255, 255, .92) !important;
-  box-shadow: 0 1px 3px rgba(60, 40, 24, .1);
+  box-shadow: 0 1px 3px rgba(16, 23, 24, .10);
 }
 
 /* ── El pie ───────────────────────────────────────────────────────────────
@@ -274,10 +305,10 @@
 
 @media (prefers-color-scheme: dark) {
   .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-conmutador {
-    background: rgba(255, 250, 245, .06);
+    background: rgba(240, 244, 246, .06);
   }
   .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-conmutador button.border-borde {
-    background: rgba(255, 250, 245, .12) !important;
+    background: rgba(240, 244, 246, .12) !important;
   }
 }
 
