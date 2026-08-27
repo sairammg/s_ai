@@ -95,6 +95,66 @@ function Revelar({ children, retraso = 0 }: { children: React.ReactNode; retraso
   );
 }
 
+
+/**
+ * Texto que se revela PALABRA POR PALABRA.
+ *
+ * Es el efecto de la referencia, y el truco no es el desplazamiento: es que
+ * cada palabra entra con un retraso propio. Todas a la vez es un fundido; una
+ * tras otra a 40 ms se lee como si la frase se escribiera sola.
+ *
+ * ── Tres cuidados que no son opcionales ────────────────────────────────────
+ *
+ * 1. Cada palabra va en un `<span>` con `white-space: pre`, y el ESPACIO entre
+ *    palabras va fuera del span animado. Si el espacio entra en el span, al
+ *    desplazarse arrastra el hueco y la frase «respira» de más a media
+ *    animación.
+ * 2. El contenedor conserva el texto completo para un lector de pantalla: son
+ *    spans dentro de la misma frase, no elementos sueltos. Partir una frase en
+ *    veinte nodos con `aria-hidden` la borraría del lector.
+ * 3. Arranca VISIBLE si el alumno pidió menos movimiento. Una animación
+ *    apagada no puede dejar el titular en blanco.
+ */
+function Palabras({
+  texto, className, retrasoBase = 0, paso = 40,
+}: { texto: string; className?: string; retrasoBase?: number; paso?: number }) {
+  const ref = React.useRef<HTMLSpanElement | null>(null);
+  const [dentro, setDentro] = React.useState(false);
+  const [quieto, setQuieto] = React.useState(false);
+
+  React.useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setQuieto(true); setDentro(true); return;
+    }
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setDentro(true); return; }
+    const ob = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setDentro(true); ob.disconnect(); } },
+      { rootMargin: "0px 0px -12% 0px" }
+    );
+    ob.observe(el);
+    return () => ob.disconnect();
+  }, []);
+
+  const palabras = texto.split(" ");
+  return (
+    <span ref={ref} className={className}>
+      {palabras.map((w, i) => (
+        <React.Fragment key={`${w}-${i}`}>
+          <span
+            className="sai-lp-palabra"
+            data-dentro={dentro ? "si" : undefined}
+            style={quieto ? undefined : { transitionDelay: `${retrasoBase + i * paso}ms` }}
+          >
+            {w}
+          </span>
+          {i < palabras.length - 1 ? " " : null}
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
 const LOQUEHACE = [
   {
     titulo: "Te dice qué traes flojo",
@@ -150,8 +210,8 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
               frase, que es lo que es. Partirlo en dos encabezados le prometería
               una estructura que no existe. */}
           <h1 className="sai-lp-titular">
-            <span className="sai-lp-tono-bajo">Deja de estudiar</span>
-            <span className="sai-lp-tono-alto">lo que ya te sabes.</span>
+            <Palabras className="sai-lp-tono-bajo" texto="Deja de estudiar" />
+            <Palabras className="sai-lp-tono-alto" texto="lo que ya te sabes." retrasoBase={120} />
           </h1>
           <p className="sai-lp-entrada">
             <strong>s.ai lab diagnostica tu farmacología y te dice por dónde
@@ -190,8 +250,8 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
       <section className="sai-lp-seccion" id="que-hace">
         <Revelar>
           <h2 className="sai-lp-titulo">
-            <span className="sai-lp-tono-bajo">No es un resumen.</span>
-            <span className="sai-lp-tono-alto">Es un diagnóstico.</span>
+            <Palabras className="sai-lp-tono-bajo" texto="No es un resumen." />
+            <Palabras className="sai-lp-tono-alto" texto="Es un diagnóstico." retrasoBase={120} />
           </h2>
         </Revelar>
         <div className="sai-lp-rejilla">
@@ -346,17 +406,44 @@ const HOJA = `
   50%      { opacity: .45; }
 }
 
+/* ── La palabra que se revela ───────────────────────────────────────────── */
+.sai-lp-palabra {
+  display: inline-block;
+  /* «pre» para que la palabra no se parta, y el espacio queda FUERA del span
+     animado: dentro, al desplazarse arrastraría el hueco y la frase se abriría
+     de más a media animación. */
+  white-space: pre;
+  opacity: 0;
+  transform: translateY(.36em);
+  /* El desenfoque es lo que separa este efecto de un fundido cualquiera: la
+     palabra llega enfocándose, no solo apareciendo. Va en «filter», que corre
+     en el compositor igual que «transform». */
+  filter: blur(6px);
+  transition:
+    opacity var(--sai-tiempo-entrada) var(--sai-curva),
+    transform var(--sai-tiempo-entrada) var(--sai-curva),
+    filter var(--sai-tiempo-entrada) var(--sai-curva);
+}
+.sai-lp-palabra[data-dentro=si] { opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sai-lp-palabra { opacity: 1; transform: none; filter: none; transition: none; }
+}
+
 /* ── El titular a dos tonos ─────────────────────────────────────────────── */
 .sai-lp-titular, .sai-lp-titulo {
   margin: 20px 0 0;
   display: grid;
   font-family: var(--sai-tipo-familia);
-  font-weight: var(--sai-tipo-peso-display);
-  /* Interlínea NEGATIVA: el renglón mide menos que la letra. Es lo que hace
-     que los dos renglones se toquen y el titular se lea como un bloque. A
-     interlínea 1.2 la misma frase se lee como un párrafo cualquiera. */
-  line-height: .94;
-  letter-spacing: -.045em;
+  /* Las medidas EXACTAS de la referencia, tomadas de su hoja calculada:
+     peso 500, interlínea 0.95 y tracking −0.03em. La app va en peso 700, así
+     que la portada es deliberadamente MÁS LIGERA que el producto — en la
+     referencia el titular es enorme y ligero, y engordarlo a 700 a 76px lo
+     convierte en un letrero.
+     La interlínea es NEGATIVA: el renglón mide menos que la letra, y eso es
+     lo que hace que las dos líneas se toquen y se lean como un bloque. */
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.03em;
   text-wrap: balance;
 }
 .sai-lp-titular { font-size: clamp(38px, 7.4vw, 76px); }
