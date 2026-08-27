@@ -34,7 +34,7 @@ export const PLANES: Plan[] = [
     distintivo: "más barato",
     nombre: "Un parcial",
     que: "Para el que ya viene encarrilado y solo trae uno flojo.",
-    precio: 99,
+    precio: 199,
     incluye: [
       "Los temas de un parcial, completos",
       "Casos clínicos y preguntas de ese parcial",
@@ -47,7 +47,7 @@ export const PLANES: Plan[] = [
     distintivo: "el que casi todos eligen",
     nombre: "Semestre completo",
     que: "Los tres parciales y el banco entero, hasta el ordinario.",
-    precio: 199,
+    precio: 299,
     incluye: [
       `${masDe(PREGUNTAS)} preguntas de examen`,
       `${masDe(CASOS_CLINICOS)} casos clínicos con desglose`,
@@ -60,7 +60,7 @@ export const PLANES: Plan[] = [
     distintivo: "mejor valor",
     nombre: "Semestre + tutor",
     que: "Todo lo anterior, y el tutor para lo que no te cuadre.",
-    precio: 299,
+    precio: 799,
     incluye: [
       "Todo lo del semestre completo",
       "100 explicaciones con el tutor de IA",

@@ -5,13 +5,21 @@ import { useModalAccesible } from "@/components/app/modal-accesible";
 import { Badge, Button, FeedbackState, Modal, TextField } from "@/components/sai";
 import { CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, masDe } from "@/lib/banco";
 import { BotonVivo } from "@/components/app/boton-vivo";
+import { PLANES, precioLargo } from "@/lib/planes";
 
 /**
  * El muro: aparece cuando la ronda se recortó por ser plan gratis.
  *
  * La copia viene de `#s-paywall` de app.html; el precio ya no: aquel ofrecía
- * tres planes ($99 · $149 · $299) y hoy hay uno solo, el semestre completo por
- * $199 de apertura. La landing dice lo mismo.
+ * tres planes escritos a mano. El precio ya NO vive aquí: sale de
+ * `lib/planes.ts`, que es de donde lo lee también el panel de Cuenta.
+ *
+ * Esto no es limpieza. El precio estuvo duplicado —una constante aquí y el
+ * mismo número escrito en la landing— y en cuanto los planes pasaron a ser
+ * tres, este archivo se quedó ofreciendo «el semestre completo por $199»
+ * cuando $199 ya era el de UN parcial. El muro estuvo mintiendo el tiempo que
+ * tardé en darme cuenta. Un precio en dos sitios es un precio que algún día
+ * dice dos cosas, y este es una promesa a quien paga.
  *
  * El mensaje de WhatsApp también cambia: el original lo armaba con
  * `computeDx()`, que inventa un diagnóstico cuando el alumno no ha contestado
@@ -24,8 +32,8 @@ import { BotonVivo } from "@/components/app/boton-vivo";
 
 const WHATSAPP = "528110094890";
 
-/** Un solo plan desde la oferta de apertura: el semestre completo por $199. */
-const PRECIO = "$199 MXN";
+/** El plan que ofrece el muro: el del medio, el mismo que marca el panel. */
+const PLAN = PLANES.find((p) => p.manda) ?? PLANES[0];
 
 export function Muro({
   abierto,
@@ -52,7 +60,7 @@ export function Muro({
       `Así voy hasta ahora:\n` +
       `• Dominio general: ${dominio == null ? "sin practicar" : dominio + "%"}\n` +
       `• Foco principal: ${foco ?? "—"}\n\n` +
-      `Quiero el acceso al semestre completo ($199, precio de apertura).\n` +
+      `Quiero el plan «${PLAN.nombre}» (${precioLargo(PLAN)}).\n` +
       `Pago por transferencia — ¿me pasas tu cuenta/CLABE?\n\n— Enviado desde s_ai`;
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
   }
@@ -176,11 +184,14 @@ export function Muro({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            {PRECIO}
+            {precioLargo(PLAN)}
           </span>
-          <Badge tone="verificado" dot>oferta de apertura</Badge>
+          {/* `verificado` es menta, y menta significa «respuesta correcta». Gastarla
+              en una etiqueta de precio le quita significado justo donde sí lo
+              tiene. El acento marca lo notable, y aquí lo notable es la oferta. */}
+          <Badge tone="activo" dot>oferta de apertura</Badge>
           <span style={{ width: "100%", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
-            El semestre completo: los tres parciales y el ordinario. Un pago, sin
+            {PLAN.que} Un pago, sin
             suscripción.
           </span>
         </div>
