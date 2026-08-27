@@ -30,6 +30,7 @@ import {
 } from "@/lib/agenda";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
 import { BotonVivo } from "@/components/app/boton-vivo";
+import { Planes } from "@/components/app/planes";
 
 /**
  * Cuenta y ajustes: quién está adentro, cómo se ve la app, qué plan tiene y
@@ -382,12 +383,20 @@ export function Cuenta({
           <Badge tone={yo.deep ? "activo" : "revision"} dot>
             {yo.deep ? "s_ai profundo" : "plan gratis"}
           </Badge>
-          {!yo.deep && onMuro && (
-            <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onMuro}>
-              Ver planes y precios
-            </Button>
-          )}
         </div>
+
+        {/* Los planes van AQUÍ y no detrás de un enlace a otra pantalla.
+            «Ver planes y precios» abría el muro, o sea que para saber cuánto
+            cuesta había que pedir que te lo dijeran. Un precio escondido tras
+            un clic se lee como un precio del que uno se avergüenza. */}
+        {!yo.deep && (
+          <div style={{ marginTop: 20, marginBottom: 20 }}>
+            <Planes
+              titulo="Elige hasta dónde quieres llegar"
+              entrada="Un pago, sin renovación. El acceso entra por código y no vence antes del parcial."
+            />
+          </div>
+        )}
 
         {!yo.deep && (
           <>
