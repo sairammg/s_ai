@@ -8,6 +8,9 @@ import { Campo } from "@/components/ui/campo";
 import { Menisco } from "@/components/ui/menisco";
 import { Rotulo } from "@/components/ui/rotulo";
 import { sitio } from "@/lib/sitio";
+// Con alias: el componente por omisión de esta ruta ya se llama `Landing`
+// (es la pantalla de entrada). `Portada` además dice mejor qué es.
+import { Landing as Portada } from "@/components/inicio/landing";
 
 /** Traduce el código que manda Supabase en la URL a algo que el alumno entienda. */
 function motivo(codigo: string): string {
@@ -371,12 +374,31 @@ export default function Landing() {
 
   const trabajando = estado === "trabajando";
 
+  /** Baja al formulario. `scrollIntoView` y no un `href="#entrar"`: el ancla
+   *  salta de golpe y además deja el hash pegado en la barra de direcciones. */
+  function irAEntrar() {
+    document.getElementById("entrar")?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
   return (
-    /* `sai-lienzo` trae el lenguaje nuevo entero: fondo cálido, la esfera de
-       luz, el vidrio y las píldoras. Vive en `app/estilos/lienzo.css` y se
-       aplica solo aquí — borrar ese archivo devuelve la pantalla a como
-       estaba, sin deshacer nada de las otras dieciséis. */
-    <main className="sai-lienzo px-4">
+    <>
+      {/* LA PORTADA VA ENCIMA DEL LOGIN, no en otra ruta.
+          `/app` redirige a `/` cuando no hay sesión, así que quien llega sin
+          cuenta aterriza aquí y lee de qué va antes de ver un formulario. Y
+          quien ya la tiene no pierde nada: el botón lo baja al mismo sitio de
+          siempre, que sigue existiendo tal cual.
+          Mover el login a otra ruta habría roto ese redirect y le habría
+          cambiado el marcador a las cuentas que ya existen. */}
+      <Portada onEntrar={irAEntrar} />
+
+    /* `sai-lienzo` trae el lenguaje nuevo entero: la esfera de luz, el vidrio
+       y las píldoras. Vive en `app/estilos/lienzo.css` y se aplica solo aquí —
+       borrar ese archivo devuelve la pantalla a como estaba, sin deshacer nada
+       de las otras dieciséis. */
+    <main className="sai-lienzo px-4" id="entrar">
       <div className="w-full max-w-[440px]">
         {/* El titular a dos tonos, que es lo que hace que la referencia se lea
             como producto y no como formulario. El menisco baja de tamaño y se
@@ -607,5 +629,6 @@ export default function Landing() {
         </div>
       </div>
     </main>
+    </>
   );
 }
