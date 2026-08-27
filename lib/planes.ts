@@ -20,7 +20,15 @@ export type Plan = {
   /** Qué es, en una línea que el alumno entienda sin saber cómo funciona la app. */
   que: string;
   precio: number;
-  /** Lo que incluye. Tres viñetas: más son una tabla, menos no convence. */
+  /**
+   * Lo que incluye.
+   *
+   * Tres viñetas en los dos primeros: más son una tabla y menos no convence.
+   * El de arriba lleva cinco A PROPÓSITO — es el que tiene que justificar
+   * costar 2.7× el de en medio, y la lista más larga es parte del argumento.
+   * La rejilla lo aguanta: el botón se empuja al fondo con `margin-top: auto`,
+   * así que los tres quedan alineados aunque las listas midan distinto.
+   */
   incluye: string[];
   /** El que se dibuja elevado. Solo uno puede ser `true`. */
   manda: boolean;
@@ -59,12 +67,33 @@ export const PLANES: Plan[] = [
     id: "semestre-ia",
     distintivo: "mejor valor",
     nombre: "Semestre + tutor",
-    que: "Todo lo anterior, y el tutor para lo que no te cuadre.",
+    que: "Todo el banco, y alguien a quien preguntarle a las dos de la mañana.",
     precio: 799,
+    /*
+     * Las cinco líneas son cosas que la app YA hace; ninguna se inventó para
+     * llenar la tarjeta. Comprobado una por una en el código:
+     *
+     * - 400 y no 100: el tutor NO exige plan, solo saldo, así que este nivel no
+     *   vende acceso — vende que no se te acabe. Con 400, un alumno que resuelva
+     *   diez reactivos al día y falle un tercio no llega ni a la mitad antes del
+     *   parcial. Ese es el argumento, y el número lo respalda la base: el saldo
+     *   se descuenta en `gastar_explicacion`, no en el navegador.
+     * - Lo del banco delante es literal: `/api/explicar` recibe la viñeta, lo que
+     *   el alumno eligió y la explicación del banco EN EL CONTEXTO. Reformula lo
+     *   que se le da; no recuerda farmacología. Es la diferencia entre un aclarón
+     *   confiable y una alucinación con bata, y es lo único que de verdad
+     *   distingue a este tutor de abrir ChatGPT.
+     * - Releer no cobra: `/api/hilos` nunca llama a `gastar_explicacion`.
+     *   Comprobado, no supuesto.
+     * - El asistente configurable es `perfil_ia`: el alumno dice qué se le atora,
+     *   si prefiere una analogía o el paso a paso, y qué tan larga la quiere.
+     */
     incluye: [
       "Todo lo del semestre completo",
-      "100 explicaciones con el tutor de IA",
-      "El saldo no vence: lo gastas cuando lo necesites",
+      "400 explicaciones con el tutor: en la práctica, no se te acaban",
+      "El tutor tiene la explicación del banco delante, así que la reformula en vez de inventarla",
+      "Tus conversaciones quedan guardadas, y releerlas no gasta saldo",
+      "El asistente explica como tú le pediste: analogía o paso a paso, corto o amplio",
     ],
     manda: false,
   },
