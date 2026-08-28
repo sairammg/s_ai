@@ -233,13 +233,18 @@ export function Temario({
           */}
           <div style={{
             display: "grid",
-            // `min(420px, 100%)` y no `420px` a secas: un mínimo fijo en `minmax`
-            // NO se encoge, así que en una ventana de 390 la tarjeta seguía
-            // midiendo 420 y la página se desplazaba de lado. Medido: el
-            // documento daba 390 de ancho y 526 de scroll. El `min` deja que
-            // el mínimo ceda cuando el contenedor es más angosto que él.
-            gridTemplateColumns: "repeat(auto-fill, minmax(min(420px, 100%), 1fr))",
-            gap: 8,
+            // UNA TARJETA POR RENGLÓN, que es el ritmo de la plantilla.
+            //
+            // Antes eran dos columnas de 420 mínimo. Con una sola columna se va
+            // el problema del mínimo que no se encoge —el que hacía que la
+            // página se desplazara de lado a 390 px— porque ya no hay `minmax`
+            // que ceder: la tarjeta mide lo que mida el contenedor.
+            //
+            // Y se va también el `order` de la recomendada: en una columna no
+            // hay hueco que rellenar a su derecha, así que no necesita cruzar
+            // la rejilla ni adelantarse. Queda donde le toca por temario.
+            gridTemplateColumns: "1fr",
+            gap: 12,
           }}>
             {topicos.map((t, idx) => {
               const pct = dominio(progreso, t.temas);
@@ -256,33 +261,20 @@ export function Temario({
                     ["--i" as string]: idx,
                     border: 0,
                     textAlign: "left",
-                    // El recomendado cruza la rejilla entera Y va primero.
-                    //
-                    // Sin el `order`, la tarjeta ancha parte la rejilla por la
-                    // mitad y deja un hueco vacío a su derecha en la fila de
-                    // arriba — se ve en la pantalla como un agujero. Puesta
-                    // delante, encabeza el parcial y las demás caen en pares
-                    // limpios. Además es lo correcto de leer: la
-                    // recomendación va antes que la lista, no en medio de ella.
-                    gridColumn: manda ? "1 / -1" : undefined,
-                    order: manda ? -1 : 0,
-                    // TODAS las tarjetas van en papel con un filo de un pelo,
-                    // que es el lenguaje de la referencia: la separación no la
-                    // da el relleno teñido, la da el contorno sobre un fondo
-                    // aireado. Antes las normales iban en `superficie-alta` y
-                    // solo la recomendada subía a papel — dos materiales para
-                    // el mismo objeto.
-                    // Contra el fondo nuevo (#E6EAEB) el papel da dE 7.72, más
-                    // que los 6.90 de antes: se aclaró la pantalla Y se separan
-                    // mejor. Lo que distingue a la recomendada ya no es el
-                    // material sino la sombra, que es una diferencia de altura
-                    // y no de sustancia.
+                    // La recomendada ya no cruza la rejilla ni se adelanta:
+                    // en una columna no hay hueco a su derecha que rellenar.
+                    // Lo único que la distingue es la ALTURA —sombra en vez de
+                    // filo— que es una diferencia de plano y no de sustancia.
                     background: "var(--sai-color-papel)",
                     boxShadow: manda
                       ? "var(--sai-sombra-2)"
                       : "0 0 0 1px var(--sai-color-filo)",
-                    borderRadius: "var(--sai-radio-fila)",
-                    padding: manda ? 20 : "12px 20px",
+                    borderRadius: "var(--sai-radio-card)",
+                    // AIRE. Es lo que separa este ritmo del anterior: la
+                    // plantilla no apretaba filas, daba espacio. De 12/20 a 32,
+                    // y la recomendada un escalón más. Los dos valores están en
+                    // la escala — 28 y 24 no lo están, y el linter me los marcó.
+                    padding: manda ? 44 : 32,
                     display: "grid",
                     gridTemplateColumns: "auto 1fr auto",
                     alignItems: "center",
@@ -293,7 +285,7 @@ export function Temario({
                 >
                   <LevelSymbol
                     level={nivelDesde(pct)}
-                    size={manda ? 32 : 26}
+                    size={manda ? 38 : 32}
                     title={pct == null ? "sin practicar" : `dominio ${pct} de 100`}
                   />
 

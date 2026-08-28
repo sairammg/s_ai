@@ -1,389 +1,251 @@
 /**
  * ══════════════════════════════════════════════════════════════════════════
- * LIENZO — el lenguaje visual nuevo, probado primero en la pantalla de entrada
+ * LA ENTRADA — el lenguaje de Zuno aplicado al acceso
  * ══════════════════════════════════════════════════════════════════════════
  *
- * Nace de una referencia que pasó Sairam: un solo foco de luz difuminado
- * detrás, tipografía display grande, todo en píldora y superficies
- * traslúcidas superpuestas.
+ * ── Por qué esta hoja se reescribió entera y el login no se tocó ───────────
  *
- * La FORMA es la de la referencia; el COLOR es el de SOAN. Empezó cálido
- * —arena y una esfera naranja— y esa era la única pantalla que quedaba fuera
- * del sistema: el alumno entraba a un mundo cálido y aterrizaba en uno frío
- * dos segundos después. Ahora los `--lienzo-*` se derivan de la paleta
- * neutra, así que la entrada y la app son el mismo producto.
+ * `app/entrar/page.tsx` tiene ocho estados distintos —entrar, crear cuenta,
+ * código enviado, poner contraseña, recuperar, sesión ya abierta, error de
+ * enlace, error de credenciales— y cada uno con su rama. Tocar ese JSX para
+ * cambiarle el aspecto es la forma más segura de romper uno y no enterarse.
  *
- * Vive aquí, aparte, y se aplica solo bajo `.sai-lienzo`. Dos razones:
+ * Pero usa exactamente SIETE clases, y esta hoja define exactamente esas
+ * siete. Así que el aspecto se cambia aquí, entero, sin editar una sola línea
+ * de la lógica de acceso. Mismo esqueleto, ropa nueva.
  *
- * 1. La pantalla de entrada usa `components/ui/`, que según el CLAUDE.md solo
- *    vive en `/`. Es una isla: se puede rehacer entera sin tocar los 40
- *    componentes del paquete ni ninguna de las otras dieciséis pantallas.
- * 2. Si la dirección no convence, se borra este archivo y su @import y todo
- *    vuelve a estar como estaba. Sin deshacer diecisiete pantallas.
+ * ── Qué se fue del diseño anterior ────────────────────────────────────────
  *
- * Lo que NO se copió de la referencia: el render 3D de fondo. El vidrio
- * funciona ahí porque hay una escena detrás; aquí lo que hay detrás es la
- * esfera y el degradado del fondo, que es lo que le da algo que desenfocar.
- * Sobre un fondo plano el vidrio se ve turbio, no elegante.
+ * La esfera de luz difuminada, el vidrio con desenfoque y las píldoras venían
+ * de otra referencia. Zuno no tiene nada de eso: su lenguaje es fondo blanco,
+ * una caja gris con mucho aire, tipografía grande y un botón lima. Mezclar los
+ * dos dejaba la entrada hablando un idioma y el resto de la app otro.
+ *
+ * ── Las superficies van al revés de lo habitual ───────────────────────────
+ *
+ * En Zuno el FONDO es blanco y la TARJETA es gris — al contrario de casi todo.
+ * Aquí se respeta: la página usa `superficie` (blanco) y la caja usa `papel`
+ * (#F8F8F8). Los campos vuelven a blanco dentro de la caja gris, que es lo que
+ * los hace leerse como huecos donde se escribe y no como bloques más.
  */
 
 .sai-lienzo {
-  /* Los tres peldaños de SOAN, usados aquí como lavado vertical:
-     papel arriba, superficie-alta en medio, superficie abajo. */
-  --lienzo-arena:      #E8EBEC;
-  --lienzo-arena-baja: #D3D8D9;
-  --lienzo-papel:      rgba(255, 255, 255, .72);
-  --lienzo-filo:       rgba(36, 41, 42, .08);
-  --lienzo-tinta:      #24292A;
-  --lienzo-apagado:    #595F61;
-  /* El foco de atrás ya no es un objeto de color: es un pozo tonal. Un acento
-     saturado ahí lo gastaría en decoración, y en SOAN el acento se reserva
-     para lo que significa algo — aquí, el foco del campo.
-
-     Va más OSCURO que el fondo, no más claro. El degradado arranca en blanco
-     puro arriba, que es justo donde cae la esfera: una luz clara ahí daba
-     dE 0.00 contra el fondo, o sea nada. En claro un resplandor no se ve; lo
-     que se ve es una sombra suave. Medido al 50 % de opacidad: dE 5.05. */
-  --lienzo-luz:        #D3D8D9;
-  --lienzo-luz-alta:   #DFE3E4;
-
-  position: relative;
-  isolation: isolate;
   min-height: 100svh;
-  /* Arriba, no centrado. Centrar una tarjeta que crece con el formulario la
-     empuja hacia abajo justo cuando más contenido tiene, y los campos acaban
-     fuera de la ventana. Anclada arriba, lo que crece crece hacia abajo.
-
-     Flex y no grid: el contenedor de dentro lleva `w-full max-w-[440px]`, y
-     con una columna de rejilla de tamaño automático ese `w-full` no tiene
-     contra qué medir. */
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-block: clamp(18px, 4vh, 44px) 64px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, #FFFFFF 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
-  color: var(--lienzo-tinta);
+  /* Anclada arriba y no centrada: la caja crece con el formulario —el estado
+     de «poner contraseña» mide bastante más que el de entrar— y centrada
+     verticalmente empujaría los campos fuera de la ventana justo cuando más
+     contenido tiene. */
+  justify-content: flex-start;
+  padding-block: clamp(44px, 9vh, 96px) 64px;
+  background: var(--sai-color-superficie);
+  color: var(--sai-color-tinta);
+  font-family: var(--sai-tipo-familia);
 }
 
-/* El foco. Va detrás de todo y desenfocado: no es un objeto, es luz — y
-   ahora el color lo dice también, no solo el comentario. */
-.sai-lienzo::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 8%;
-  width: min(560px, 92vw);
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, var(--lienzo-luz-alta), var(--lienzo-luz) 58%, rgba(211, 216, 217, 0) 72%);
-  filter: blur(38px);
-  opacity: .5;
-  pointer-events: none;
+/* ── La cabecera ────────────────────────────────────────────────────────── */
+.sai-lienzo-cabecera {
+  text-align: center;
+  margin-bottom: 32px;
+  max-width: 44ch;
+  margin-inline: auto;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .sai-lienzo::before { animation: lienzo-respira 11s ease-in-out infinite; }
+.sai-lienzo-isotipo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin-inline: auto;
+  margin-bottom: 20px;
+  color: var(--sai-color-tinta);
 }
+.sai-lienzo-isotipo svg { width: 100%; height: 100%; display: block; }
 
-/* Respira, no late: 11 segundos y 4% de recorrido. Una animación que se nota
-   en una pantalla de entrada se vuelve un tic al tercer inicio de sesión. */
-@keyframes lienzo-respira {
-  0%, 100% { transform: translateX(-50%) scale(1);    opacity: .50; }
-  50%      { transform: translateX(-50%) scale(1.04); opacity: .58; }
-}
-
-/* ── La tarjeta ───────────────────────────────────────────────────────────
-   Traslúcida sobre la esfera. El `saturate` es lo que evita que el vidrio se
-   vea gris: sin él, el desenfoque lava el color que tiene detrás. */
-.sai-lienzo-caja {
-  background: var(--lienzo-papel);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, .55);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, .7) inset,
-    0 24px 60px -28px rgba(16, 23, 24, .30);
-  border-radius: 30px;
-  padding: 30px 26px 26px;
-}
-
-/* ── El titular, a dos tonos ──────────────────────────────────────────────
-   Es lo que hace que la referencia se lea como producto y no como formulario:
-   una cifra enorme partida en dos pesos. Aquí la marca hace ese papel. */
-/* Un solo tono y a la mitad de tamaño.
-   El corte a dos pesos venía del «Thu 24th» de la referencia, pero ahí la
-   cifra ES el contenido: partirla en dos separa el día del número. Una marca
-   de cuatro caracteres partida en dos tonos no separa nada — solo parece que
-   una parte se apagó. Y a 72 px una marca no es un titular, es un letrero. */
+/* La marca, con las medidas de la portada: peso 500 e interlínea NEGATIVA —el
+   renglón mide menos que la letra— que es lo que la hace leer como un bloque
+   y no como un renglón suelto. */
 .sai-lienzo-marca {
-  font-size: clamp(30px, 7vw, 38px);
-  line-height: 1.1;
-  letter-spacing: -.03em;
-  font-weight: 400;
   margin: 0;
+  font-size: clamp(34px, 6vw, 48px);
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--sai-color-tinta);
 }
-
 .sai-lienzo-entrada {
-  margin: 12px 0 0;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--lienzo-apagado);
+  margin: 16px auto 0;
+  font-size: var(--sai-tipo-cuerpo);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  color: var(--sai-color-texto-medio);
 }
 
-/* ── Campos en píldora ────────────────────────────────────────────────────
-   El paquete viejo los dibuja con recuadro; aquí se sobrescriben sin tocar
-   `components/ui/`, que sigue sirviendo tal cual a quien lo importe. */
+/* ── La caja ────────────────────────────────────────────────────────────── */
+.sai-lienzo-caja {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--sai-color-papel);
+  /* El filo hace el trabajo que el relleno no puede: sobre el fondo blanco la
+     caja gris solo aporta dE 2.42 por sí sola. */
+  box-shadow: 0 0 0 1px var(--sai-color-filo);
+  border-radius: var(--sai-radio-card);
+  padding: 32px 28px;
+}
+/* El contenido traía márgenes de cuando el titular vivía dentro de la caja.
+   Se neutraliza aquí y no en cada rama del formulario: son ocho estados, y
+   arreglarlo en cada uno garantiza olvidar dos. */
+.sai-lienzo-caja > *:first-child { margin-top: 0 !important; }
+
+/* El pie de la caja, separado por un filo que llega hasta el borde. */
+.sai-lienzo-caja > *:last-child {
+  border-top: 1px solid var(--sai-color-filo);
+  padding-top: 20px;
+  margin-inline: -28px;
+  padding-inline: 28px;
+}
+
+/* ── Campos ─────────────────────────────────────────────────────────────── */
+/* Vuelven a BLANCO dentro de la caja gris: es lo que los hace leerse como
+   huecos donde se escribe, y no como un bloque más apilado. */
 .sai-lienzo input:not([type="checkbox"]):not([type="radio"]) {
-  border-radius: 999px !important;
-  border: 1px solid var(--lienzo-filo) !important;
-  background: rgba(255, 255, 255, .66) !important;
-  color: var(--lienzo-tinta) !important;
+  border-radius: var(--sai-radio-fila) !important;
+  border: 1px solid var(--sai-color-filo) !important;
+  background: var(--sai-color-superficie) !important;
+  color: var(--sai-color-tinta) !important;
   padding-left: 20px !important;
   padding-right: 20px !important;
-  min-height: 54px !important;
-  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  min-height: 52px !important;
+  transition:
+    border-color var(--sai-tiempo-hover) var(--sai-curva),
+    box-shadow var(--sai-tiempo-hover) var(--sai-curva);
 }
-/* El único sitio de la pantalla donde entra el acento, porque es el único que
-   significa algo: dónde está el cursor. El filo va SÓLIDO y no al 55 % — la
-   1.4.11 pide 3:1 para el indicador de foco, y un borde translúcido sobre un
-   campo casi blanco no llegaba. */
+/* El foco lleva el acento SÓLIDO y no un translúcido: la 1.4.11 pide 3:1 para
+   el indicador, y un borde al 55 % sobre un campo blanco no llega. */
 .sai-lienzo input:focus-visible {
-  border-color: #2A6574 !important;
-  background: rgba(255, 255, 255, .92) !important;
-  box-shadow: 0 0 0 4px rgba(42, 101, 116, .16) !important;
+  border-color: var(--sai-color-azul-600) !important;
+  box-shadow: var(--sai-sombra-foco) !important;
   outline: none !important;
 }
-.sai-lienzo input::placeholder { color: #747A7C; }
+.sai-lienzo input::placeholder { color: var(--sai-color-apagado-claro); }
 
-/* La etiqueta arrancaba a 4 px y el texto del campo a 20: cada par
-   etiqueta-campo tenía su propio escalón. Ahora comparten sangría. */
 .sai-lienzo label {
-  color: var(--lienzo-apagado);
-  font-size: 12px;
-  letter-spacing: .02em;
-  padding-left: 20px;
+  color: var(--sai-color-texto-medio);
+  font-size: var(--sai-tipo-cuerpo-s);
+  padding-left: 4px;
 }
 
-/* ── Botones ──────────────────────────────────────────────────────────────
-   El principal es tinta plena, como la tarjeta negra de la referencia: el
-   contrapunto que ancla una pantalla que por lo demás es toda clara.
-   El barrido de cuatro familias del sistema viejo se apaga aquí — dos
-   momentos cromáticos en la misma pantalla es ninguno. */
-.sai-lienzo button {
-  border-radius: 999px !important;
-}
+/* ── Botones ────────────────────────────────────────────────────────────── */
+.sai-lienzo button { border-radius: 999px !important; }
+
+/* El principal es LIMA con texto oscuro. No es una preferencia: la lima da
+   1.25:1 contra blanco, así que solo puede ser relleno, y encima solo aguanta
+   texto oscuro. Medido con la tinta de la plantilla: 10.96:1. */
 .sai-lienzo button[class*="bg-[image"] {
-  background: var(--lienzo-tinta) !important;
-  color: #FFFFFF !important;
-  min-height: 54px !important;
-  box-shadow: 0 12px 24px -12px rgba(16, 23, 24, .45);
-  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
+  background: var(--sai-degradado-accion) !important;
+  color: var(--sai-color-sobre-fuego) !important;
+  min-height: 52px !important;
+  box-shadow: none;
+  transition: transform var(--sai-tiempo-presion) var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine) {
   .sai-lienzo button[class*="bg-[image"]:hover { transform: translateY(-1px); }
 }
 .sai-lienzo button[class*="bg-[image"]:active { transform: translateY(0) scale(.995); }
 
-/* ── Nocturno ─────────────────────────────────────────────────────────────
-   Los mismos tres peldaños de SOAN, invertidos: superficie-alta arriba,
-   papel en medio, superficie abajo. El foco de luz baja de blanco a un gris
-   apenas más claro que el fondo — luz blanca sobre casi negro no sería un
-   foco, sería una lámpara en la cara. */
-@media (prefers-color-scheme: dark) {
-  .sai-lienzo:not([data-tema="claro"]) {
-    --lienzo-arena:      #202729;
-    --lienzo-arena-baja: #101718;
-    --lienzo-papel:      rgba(49, 56, 58, .62);
-    --lienzo-filo:       rgba(240, 244, 246, .10);
-    --lienzo-tinta:      #F0F4F6;
-    --lienzo-apagado:    #9AA0A2;
-    /* De noche sí es luz, porque hay dónde iluminar. Medido: dE 4.46. */
-    --lienzo-luz:        #3B4345;
-    --lienzo-luz-alta:   #454D4F;
-    background:
-      radial-gradient(120% 90% at 50% 0%, #31383A 0%, var(--lienzo-arena) 48%, var(--lienzo-arena-baja) 100%);
-  }
-  .sai-lienzo:not([data-tema="claro"])::before {
-    background: radial-gradient(circle at 38% 34%, var(--lienzo-luz-alta), var(--lienzo-luz) 58%, rgba(59, 67, 69, 0) 72%);
-  }
-  .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-caja {
-    border-color: rgba(240, 244, 246, .09);
-    box-shadow:
-      0 1px 0 rgba(240, 244, 246, .06) inset,
-      0 24px 60px -28px rgba(0, 0, 0, .7);
-  }
-  .sai-lienzo:not([data-tema="claro"]) input:not([type="checkbox"]):not([type="radio"]) {
-    background: rgba(240, 244, 246, .06) !important;
-    color: var(--lienzo-tinta) !important;
-  }
-  .sai-lienzo:not([data-tema="claro"]) input::placeholder { color: #7B8183; }
-  .sai-lienzo:not([data-tema="claro"]) input:focus-visible {
-    border-color: #96C2CF !important;
-    box-shadow: 0 0 0 4px rgba(150, 194, 207, .18) !important;
-  }
-  .sai-lienzo:not([data-tema="claro"]) button[class*="bg-[image"] {
-    background: #F0F4F6 !important;
-    color: #202729 !important;
-  }
-}
-
-/* El contenido de la tarjeta traía márgenes de cuando el titular vivía encima
-   de él. Dentro de la caja se suman al relleno y abren un hueco de casi 60 px
-   arriba. Se neutraliza aquí y no editando cada rama del formulario: son ocho
-   estados distintos —código enviado, poner clave, recuperar, ya con sesión— y
-   arreglarlo en cada uno garantiza olvidar dos. */
-.sai-lienzo-caja > *:first-child { margin-top: 0 !important; }
-
-/* Se reasignan a los del lienzo para que la tarjeta hable un solo idioma,
-   aunque ahora ambos salgan de la misma paleta neutra. */
-.sai-lienzo .text-apagado,
-.sai-lienzo .text-apagado-claro { color: var(--lienzo-apagado) !important; }
-.sai-lienzo .text-tinta { color: var(--lienzo-tinta) !important; }
-
-/* El botón sobrio: filo neutro, sin el hover lavanda del sistema anterior. */
+/* El sobrio: blanco con filo, sobre la caja gris. */
 .sai-lienzo button.border-borde {
-  border-color: var(--lienzo-filo) !important;
-  color: var(--lienzo-tinta) !important;
-  background: rgba(255, 255, 255, .45) !important;
+  border-color: var(--sai-color-filo) !important;
+  color: var(--sai-color-tinta) !important;
+  background: var(--sai-color-superficie) !important;
   min-height: 50px !important;
 }
 
-/* El pie de la tarjeta, separado del formulario por un filo y no por aire:
-   así se lee como firma y no como un renglón suelto que sobró. */
-.sai-lienzo-caja > *:last-child {
-  border-top: 1px solid var(--lienzo-filo);
-  padding-top: 16px;
-}
+/* Los grises del sistema anterior se reasignan, para que la caja hable un solo
+   idioma. */
+.sai-lienzo .text-apagado,
+.sai-lienzo .text-apagado-claro { color: var(--sai-color-apagado) !important; }
+.sai-lienzo .text-tinta { color: var(--sai-color-tinta) !important; }
 
-/* La cabecera, apretada: cada píxel de aquí es un píxel que la tarjeta baja. */
-/* Centrada, al mismo eje que la tarjeta. Antes el titular colgaba a la
-   izquierda y la tarjeta iba al centro: dos ejes en una sola columna, que es
-   lo primero que el ojo lee como «chueco». */
-.sai-lienzo-cabecera {
-  margin-bottom: 20px;
-  text-align: center;
-}
-.sai-lienzo-isotipo { margin-inline: auto; }
-.sai-lienzo-entrada { margin-inline: auto; max-width: 40ch; }
-
-.sai-lienzo-isotipo { color: var(--lienzo-tinta); }
-
-/* ── El conmutador Entrar / Crear cuenta ──────────────────────────────────
-   Las dos mitades ya medían lo mismo, pero solo la activa tenía caja: sin una
-   pista que las contenga, la fila se lee cargada hacia el lado que está
-   encendido. Con la pista, lo que se mueve es la píldora dentro de un marco
-   que no cambia. */
+/* ── El conmutador Entrar / Crear cuenta ────────────────────────────────── */
+/* Píldora dentro de pista: lo que se mueve es la píldora, dentro de un marco
+   que no cambia. Sin la pista, la fila se lee cargada hacia el lado encendido. */
 .sai-lienzo-conmutador {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(36, 41, 42, .05);
+  background: var(--sai-color-relleno);
 }
 .sai-lienzo-conmutador button {
-  min-height: 46px !important;
+  min-height: 44px !important;
   border: 0 !important;
+  background: transparent !important;
+  color: var(--sai-color-texto-medio) !important;
 }
-/* La activa: papel sólido, que es lo que la despega de la pista. */
 .sai-lienzo-conmutador button.border-borde {
-  background: rgba(255, 255, 255, .92) !important;
-  box-shadow: 0 1px 3px rgba(16, 23, 24, .10);
+  background: var(--sai-color-superficie) !important;
+  color: var(--sai-color-tinta) !important;
+  box-shadow: var(--sai-sombra-1);
 }
 
-/* ── El pie ───────────────────────────────────────────────────────────────
-   El filo iba a la sangría del texto y el botón al ancho completo de la
-   tarjeta: dos anchos dentro de la misma caja. Ahora el filo llega hasta el
-   borde, restando el relleno con márgenes negativos. */
-.sai-lienzo-caja > *:last-child {
-  margin-inline: -26px;
-  padding-inline: 26px;
+/* ── Ancho ──────────────────────────────────────────────────────────────── */
+/* La columna la fija el propio JSX con `max-w-[440px]`. Aquí solo se le da
+   aire a los lados en pantallas estrechas. */
+@media (max-width: 480px) {
+  .sai-lienzo { padding-block: 32px 44px; }
+  .sai-lienzo-caja { padding: 24px 20px; }
+  .sai-lienzo-caja > *:last-child { margin-inline: -20px; padding-inline: 20px; }
 }
 
-@media (prefers-color-scheme: dark) {
-  .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-conmutador {
-    background: rgba(240, 244, 246, .06);
-  }
-  .sai-lienzo:not([data-tema="claro"]) .sai-lienzo-conmutador button.border-borde {
-    background: rgba(240, 244, 246, .12) !important;
-  }
-}
+/* ── El efecto de reaparición del botón principal ──────────────────────────
+   `components/ui/boton.tsx` pinta DOS etiquetas cuando la variante es
+   principal: la que está en reposo y una copia con flecha que entra al pasar
+   el cursor. Las dos comparten la misma celda de rejilla.
 
-/* ── El efecto de reaparición ─────────────────────────────────────────────
-   Al pasar el cursor la etiqueta se desliza y se desvanece; una copia entra
-   desde la derecha con una flecha; y un punto crece hasta llenar el botón.
+   Sin estas reglas las dos caen en flujo normal y el botón dice «Entrar
+   Entrar →» — que es exactamente lo que pasó al reescribir esta hoja y borrar
+   la sección sin mirar qué la usaba.
 
-   Un solo interruptor `--vivo` de 0 a 1: todo lo demás sale de él con `calc()`.
-   Con cuatro copias de las mismas declaraciones —reposo, hover, foco, toque—
-   se desincronizan a la primera corrección.
-
-   `:focus-visible` y `:active` lo encienden por su cuenta, y `:hover` va
-   encerrado en su consulta: en un celular no hay cursor, y los navegadores
-   táctiles sintetizan un hover que se queda pegado después del toque. Sin eso,
-   el alumno del teléfono nunca vería el efecto — o lo vería una vez y para
-   siempre. */
-.sai-lienzo .sai-vivo-ui {
-  --vivo: 0;
-  --vivo-desliz: 26px;
+   La rejilla es lo que hace que el botón mida lo que mide la etiqueta MÁS
+   ancha —la que trae flecha— y no cambie de tamaño al encenderse. */
+.sai-vivo-ui {
   position: relative;
-  isolation: isolate;
+  display: grid !important;
+  grid-template-columns: auto;
+  place-items: center;
   overflow: hidden;
 }
-
-.sai-lienzo .sai-vivo-ui:focus-visible:not(:disabled),
-.sai-lienzo .sai-vivo-ui:active:not(:disabled) { --vivo: 1; }
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-lienzo .sai-vivo-ui:hover:not(:disabled) { --vivo: 1; }
-}
-
-/* Las dos etiquetas comparten celda: el botón mide siempre lo que la versión
-   con flecha, así que el texto no salta ni se recorta a media transición. */
-.sai-lienzo .sai-vivo-ui-quieta,
-.sai-lienzo .sai-vivo-ui-entra {
+.sai-vivo-ui-quieta,
+.sai-vivo-ui-entra {
   grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  transition: transform .3s var(--sai-curva), opacity .3s var(--sai-curva);
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    transform var(--sai-tiempo-entrada) var(--sai-curva),
+    opacity var(--sai-tiempo-entrada) var(--sai-curva);
 }
-.sai-lienzo .sai-vivo-ui {
-  display: grid !important;
-  place-items: center;
-}
-.sai-lienzo .sai-vivo-ui-quieta {
-  transform: translateX(calc(var(--vivo) * var(--vivo-desliz)));
-  opacity: calc(1 - var(--vivo));
-}
-.sai-lienzo .sai-vivo-ui-entra {
-  transform: translateX(calc((1 - var(--vivo)) * var(--vivo-desliz)));
-  opacity: var(--vivo);
-}
+/* En reposo: la copia con flecha espera fuera, a la derecha. */
+.sai-vivo-ui-entra { transform: translateX(20px); opacity: 0; }
 
-/* El punto que se vuelve el fondo. Crece un poco de más para que sus esquinas
-   redondas salgan del recuadro; lo que sobra lo recorta el `overflow`. */
-.sai-lienzo .sai-vivo-ui::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc((1 - var(--vivo)) * 22px);
-  top: calc((1 - var(--vivo)) * (50% - 5px));
-  width: calc(10px + var(--vivo) * (100% - 10px));
-  height: calc(10px + var(--vivo) * (100% - 10px));
-  border-radius: 999px;
-  background: var(--sai-color-fuego-600);
-  transition: all .3s var(--sai-curva);
+@media (hover: hover) and (pointer: fine) {
+  .sai-vivo-ui:hover .sai-vivo-ui-quieta { transform: translateX(-20px); opacity: 0; }
+  .sai-vivo-ui:hover .sai-vivo-ui-entra  { transform: none; opacity: 1; }
 }
+/* En táctil no hay cursor, así que el relevo se dispara al pulsar: sin esto
+   el efecto simplemente no existe en un teléfono. */
+.sai-vivo-ui:active .sai-vivo-ui-quieta { transform: translateX(-20px); opacity: 0; }
+.sai-vivo-ui:active .sai-vivo-ui-entra  { transform: none; opacity: 1; }
+/* Y con el teclado: si solo respondiera al cursor, quien navega con tabulador
+   vería un botón muerto. */
+.sai-vivo-ui:focus-visible .sai-vivo-ui-quieta { transform: translateX(-20px); opacity: 0; }
+.sai-vivo-ui:focus-visible .sai-vivo-ui-entra  { transform: none; opacity: 1; }
 
-/* Sin movimiento: el estado cambia igual, pero sin recorrido. A 0 ms la
-   etiqueta seguiría apareciendo 26 px fuera de centro. */
 @media (prefers-reduced-motion: reduce) {
-  .sai-lienzo .sai-vivo-ui { --vivo-desliz: 0px; }
-  .sai-lienzo .sai-vivo-ui-quieta,
-  .sai-lienzo .sai-vivo-ui-entra,
-  .sai-lienzo .sai-vivo-ui::before { transition: none; }
+  .sai-vivo-ui-quieta, .sai-vivo-ui-entra { transition: none; }
+  /* Sin movimiento, la copia sobra: se queda solo la etiqueta en reposo. */
+  .sai-vivo-ui-entra { display: none; }
 }

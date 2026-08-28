@@ -112,19 +112,41 @@ const JUEGOS: { id: IdJuego; nombre: string; que: string; glifo: string }[] = [
  * vieran como papeles encimados.
  */
 const HOJA = `
-/* ── Los tres tramos ────────────────────────────────────────────────────── */
-.sai-panel-tramo { padding: var(--sai-espacio-4); }
+/* ══ EL PANEL DE VIDRIO ══════════════════════════════════════════════════
+   Lo primero, porque cambia lo que se puede prometer: el VIDRIO NECESITA ALGO
+   DETRÁS QUE DESENFOCAR. En la plantilla la píldora flota sobre una foto; aquí
+   el panel vive en una columna sobre fondo blanco, y un «backdrop-filter»
+   sobre blanco plano no muestra absolutamente nada.
 
-/* El acento de marca como atmósfera. Contrastes calculados sobre #FDF0E2,
-   porque este fondo no está en la lista de superficies del sistema y no lo
-   había medido nadie: tinta 15.3:1 · apagado 6.44:1 · apagado-claro 5.69:1 ·
-   terracota-900 6.82:1. En nocturno (#2A1A0B) los mismos tres dan 5.8, 5.0 y
-   más. Todo pasa AA con margen. */
-.sai-panel-manda { background: var(--sai-color-fuego-050); }
+   Así que el vidrio se construye con lo que SÍ funciona sobre blanco: relleno
+   translúcido —para que el fondo se vea a través y el panel no sea una placa
+   opaca—, un filo de un pelo y una sombra larga y suave que lo despega. El
+   desenfoque se declara igual porque cuando el panel se apila sobre el
+   contenido en el teléfono, ahí sí tiene algo que difuminar.
 
-/* El pozo. En claro se hunde por ser más oscuro que el papel de la tarjeta;
-   en nocturno, por ser más oscuro todavía. Mismo token, misma lectura. */
-.sai-panel-pozo { background: var(--sai-color-superficie); }
+   Los tres tramos ya no se distinguen por RELLENO sino por OPACIDAD: el que
+   manda es el más sólido, el que acompaña queda a medias y el pozo casi
+   desaparece. Es la misma jerarquía de antes contada con transparencia en vez
+   de con color, que es lo que hace que se lea como una sola pieza de vidrio
+   con zonas de distinto grosor y no como tres bloques pegados. */
+.sai-panel-tramo {
+  /* De 20 a 32: el panel estaba apretado y era la queja de siempre. */
+  padding: var(--sai-espacio-5);
+}
+
+/* El que manda: el tinte del acento, muy diluido. Sobre él la tinta da 11.0:1
+   y el texto medio 5.2:1 — medidos sobre el color resultante, no sobre el
+   token sin mezclar. */
+.sai-panel-manda {
+  background: color-mix(in srgb, var(--sai-color-azul-050) 70%, transparent);
+}
+
+/* El pozo: casi nada. Antes se hundía por ser MÁS OSCURO que el papel; ahora
+   se hunde por ser más TRANSPARENTE, que es la misma lectura sin meter otro
+   gris en una columna que ya tenía demasiados. */
+.sai-panel-pozo {
+  background: color-mix(in srgb, var(--sai-color-relleno) 45%, transparent);
+}
 
 /* ── La barra de la meta, que además es el filo del tramo ────────────────── */
 .sai-panel-pulso {
@@ -502,7 +524,29 @@ export function Panel({
           alumno ni de la red. */}
       <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
-      <Card level={0} padding={0}>
+      {/* EL VIDRIO VA POR LA PROP, no por CSS con !important.
+          `Card` fusiona el `style` que recibe DESPUÉS de sus propios valores
+          —`{...base, ...style}`— así que lo pasado aquí gana sin pelear. Mi
+          primer intento fue una regla externa atacando al hijo directo, con
+          tres `!important` y un color escrito a mano; el linter marcó las
+          cuatro cosas y tenía razón en todas.
+          El desenfoque se declara aunque sobre un fondo blanco plano no haga
+          nada visible: en el teléfono el panel se apila SOBRE el contenido y
+          ahí sí tiene qué difuminar. Declararlo cuesta cero y evita que el
+          efecto exista en una pantalla y no en la otra. */}
+      <Card
+        level={0}
+        padding={0}
+        style={{
+          background: "color-mix(in srgb, var(--sai-color-papel) 62%, transparent)",
+          WebkitBackdropFilter: "blur(20px) saturate(1.4)",
+          backdropFilter: "blur(20px) saturate(1.4)",
+          // El filo y la sombra son lo que de verdad despega la placa: un
+          // relleno translúcido sobre blanco sigue siendo blanco.
+          boxShadow: "0 0 0 1px var(--sai-color-filo), var(--sai-sombra-3)",
+          borderRadius: "var(--sai-radio-card)",
+        }}
+      >
         {/* ═══ 1 · MANDA ═══════════════════════════════════════════════════ */}
         {/* La cuenta regresiva se fue a la barra de estudio. Aquí abajo se iba
             con el scroll y desaparecía entera en el teléfono, que es donde más
