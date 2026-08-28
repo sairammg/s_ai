@@ -394,11 +394,18 @@ export default function Landing() {
           cambiado el marcador a las cuentas que ya existen. */}
       <Portada onEntrar={irAEntrar} />
 
-    /* `sai-lienzo` trae el lenguaje nuevo entero: la esfera de luz, el vidrio
-       y las píldoras. Vive en `app/estilos/lienzo.css` y se aplica solo aquí —
-       borrar ese archivo devuelve la pantalla a como estaba, sin deshacer nada
-       de las otras dieciséis. */
-    <main className="sai-lienzo px-4" id="entrar">
+      {/* Las LLAVES son obligatorias.
+          Un comentario de bloque suelto dentro del JSX no es un comentario:
+          es TEXTO, y React lo pinta en la página. Se me coló uno al meter la
+          portada y el párrafo entero salió a la vista, entre la banda verde y
+          el formulario. Sairam lo vio antes que yo.
+          (Y al arreglarlo metí la pos, dentro de este mismo comentario, la
+          secuencia que lo cierra: un comentario de bloque termina en la
+          PRIMERA que aparece, no en la última. Por eso aquí ya no se escribe.)
+          `sai-lienzo` trae el lenguaje de la entrada: la esfera de luz, el
+          vidrio y las píldoras. Vive en `app/estilos/lienzo.css` y se aplica
+          solo aquí. */}
+      <main className="sai-lienzo px-4" id="entrar">
       <div className="w-full max-w-[440px]">
         {/* El titular a dos tonos, que es lo que hace que la referencia se lea
             como producto y no como formulario. El menisco baja de tamaño y se
