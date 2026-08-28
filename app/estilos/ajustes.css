@@ -1,4 +1,5 @@
 @import "./soan.css";   /* SOAN · re-skin. Borrar esta línea vuelve a v3.6. */
+@import "./zuno.css";   /* ZUNO · la paleta de la plantilla. Borrarla vuelve a SOAN. */
 /**
  * Desviaciones deliberadas de v3.6.
  *

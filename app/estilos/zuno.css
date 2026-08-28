@@ -1,0 +1,141 @@
+/**
+ * ══════════════════════════════════════════════════════════════════════════
+ * ZUNO — la paleta, tomada de la plantilla que compró Sairam
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Los valores NO están estimados: salen de muestrear el render de Figma del
+ * marco de escritorio, píxel a píxel.
+ *
+ *   #FFFFFF  fondo de página        #303A46  texto
+ *   #F8F8F8  tarjetas               #1F3634  verde oscuro (banda del pie)
+ *   #F1F1F1  fichas                 #D2F0A3  lima (los botones de acción)
+ *
+ * ── Lo que Zuno hace y hay que entender antes de copiarlo ──────────────────
+ *
+ * Zuno tiene DOS colores de marca haciendo trabajos distintos: la lima solo
+ * rellena, y el verde oscuro hace todo lo demás. No es una decisión estética,
+ * es una obligación: la lima da 1.25:1 contra blanco, así que NO PUEDE ser
+ * trazo, ni texto, ni señal. Solo fondo, y con texto oscuro encima.
+ *
+ * Por eso aquí la lima es exclusivamente el relleno de la acción que avanza, y
+ * la familia de acento —trazos, anillos de foco, texto sobre tinte— se
+ * construye con la escala verde derivada de su #1F3634.
+ *
+ * Comprobado que no choca con lo que ya significa algo: la lima está a
+ * dE 36.67 del menta-050 que marca «respuesta correcta». No se confunden.
+ *
+ * ── La única desviación, y por qué ─────────────────────────────────────────
+ *
+ * Zuno pinta la página de BLANCO PURO y las tarjetas en #F8F8F8: dE 2.42, casi
+ * el mismo color. En su portada cuela porque hay aire de sobra y pocas
+ * tarjetas. En el temario, con dieciocho seguidas, desaparecerían — y eso es
+ * exactamente la queja que ya me hizo Sairam una vez.
+ *
+ * Así que se conserva su orden —la superficie más oscura que el papel— y solo
+ * se baja el fondo lo justo: #EBEBEA da dE 7.00 contra la tarjeta blanca, muy
+ * cerca del 7.72 que ya funcionaba, y sigue leyéndose como el blanco de Zuno.
+ *
+ * ── Nocturno ───────────────────────────────────────────────────────────────
+ *
+ * Anclado en su propia banda verde del pie (#1F3634), que pasa a ser el papel.
+ * No es un gris inventado: es el color que la plantilla ya usa en oscuro.
+ *
+ * Todos los pares están medidos abajo, en el comentario de cada bloque.
+ */
+
+/* ── CLARO ───────────────────────────────────────────────────────────────── */
+:root:root:root {
+  /* Superficies. Su orden, con el fondo un escalón más abajo (ver arriba). */
+  --sai-color-superficie: #EBEBEA;
+  --sai-color-superficie-alta: #F8F8F8;
+  --sai-color-papel: #FFFFFF;
+  --sai-color-relleno: #F1F1F1;
+
+  /* `borde` marca límites de CONTROL y la 1.4.11 le pide 3:1. Da 3.12 sobre
+     papel. `filo` es el pelo decorativo de las tarjetas: no informa por sí
+     solo, así que puede ser tan suave como en la plantilla. */
+  --sai-color-borde: #8E9391;
+  --sai-color-filo: #DFDFDE;
+  --sai-color-filo-fila: #F1F1F1;
+
+  /* Texto. El de Zuno no es negro: es un pizarra azulado. Medidos:
+     tinta 11.54 sobre papel y 9.68 sobre el fondo; medio 6.27 y 5.26. */
+  --sai-color-tinta: #303A46;
+  --sai-color-texto-medio: #5A6169;
+  --sai-color-apagado: #5A6169;
+  /* Este es el color de los RÓTULOS, o sea TEXTO. A #666C6A daba 4.49 sobre el
+     fondo: fallaba por una centésima. #626866 da 4.77. */
+  --sai-color-apagado-claro: #626866;
+
+  /* La escala de acento, derivada del verde de su pie. Las tres familias del
+     sistema colapsan a ella, igual que hacía SOAN: un solo acento.
+     600 es trazo (7.58 sobre papel) · 900 es texto (12.84). */
+  --sai-color-azul-050: #E8EFEC;  --sai-color-azul-100: #C7D8D3;
+  --sai-color-azul-300: #6E8E87;  --sai-color-azul-600: #3A5A54;
+  --sai-color-azul-900: #1F3634;
+  --sai-color-lavanda-050: #E8EFEC; --sai-color-lavanda-300: #6E8E87;
+  --sai-color-lavanda-600: #3A5A54; --sai-color-lavanda-900: #1F3634;
+  --sai-color-fuego-050: #E8EFEC; --sai-color-fuego-300: #6E8E87;
+  --sai-color-fuego-600: #3A5A54; --sai-color-fuego-900: #1F3634;
+
+  /* LA LIMA. Plana y no en degradado: en la plantilla es un color liso, y
+     degradarla la volvería otra cosa. Es el único relleno cromático de la
+     interfaz, y le toca a la acción que avanza.
+     La etiqueta de encima va OSCURA por obligación, no por gusto: blanco
+     sobre lima da 1.25:1. Medido con la tinta que usa Zuno: 10.96:1. */
+  --sai-degradado-accion: #D2F0A3;
+  --sai-color-sobre-fuego: #243027;
+
+  /* El velo de las hojas modales, en el tono del texto de Zuno. */
+  --sai-color-velo: rgba(48, 58, 70, .30);
+
+  --sai-sombra-1: 0 1px 2px rgba(48, 58, 70, .05);
+  --sai-sombra-2: 0 4px 16px -6px rgba(48, 58, 70, .12);
+  --sai-sombra-3: 0 12px 32px -12px rgba(48, 58, 70, .16);
+  --sai-sombra-foco: 0 0 0 3px rgba(58, 90, 84, .30);
+}
+
+/* ── NOCTURNO ────────────────────────────────────────────────────────────── */
+[data-modo="nocturno"][data-modo][data-modo] {
+  /* El papel ES la banda verde del pie de Zuno. */
+  --sai-color-superficie: #14201E;
+  --sai-color-papel: #1F3634;
+  --sai-color-superficie-alta: #2B4640;
+  --sai-color-relleno: #27403B;
+
+  /* A #5C7A73 el borde daba 2.74 sobre el papel y no llegaba al 3 que pide un
+     límite de control. #65867E da 3.22. */
+  --sai-color-borde: #65867E;
+  --sai-color-filo: rgba(242, 245, 243, .10);
+  --sai-color-filo-fila: #27403B;
+
+  --sai-color-tinta: #F2F5F3;
+  --sai-color-texto-medio: #A8B6B2;
+  --sai-color-apagado: #A8B6B2;
+  --sai-color-apagado-claro: #98A6A2;
+
+  /* El acento se invierte: lo que de día era el corte oscuro, de noche es el
+     claro. 600 sigue siendo trazo (7.08) y 900 texto (9.38). */
+  --sai-color-azul-050: #1B2E2A;  --sai-color-azul-100: #2A4740;
+  --sai-color-azul-300: #6E9B90;  --sai-color-azul-600: #9FC9BE;
+  --sai-color-azul-900: #C8E2DA;
+  --sai-color-lavanda-050: #1B2E2A; --sai-color-lavanda-300: #6E9B90;
+  --sai-color-lavanda-600: #9FC9BE; --sai-color-lavanda-900: #C8E2DA;
+  --sai-color-fuego-050: #1B2E2A; --sai-color-fuego-300: #6E9B90;
+  --sai-color-fuego-600: #9FC9BE; --sai-color-fuego-900: #C8E2DA;
+
+  /* La lima NO se invierte. Es el color de marca y una marca que cambia de
+     color con el tema deja de ser una marca. Sobre ella el texto baja todavía
+     más que de día: 12.78:1. */
+  --sai-degradado-accion: #D2F0A3;
+  --sai-color-sobre-fuego: #1A2418;
+
+  /* Un velo oscurece SIEMPRE. De noche sube porque .30 sobre casi negro no
+     separa nada. */
+  --sai-color-velo: rgba(6, 12, 11, .46);
+
+  --sai-sombra-1: 0 1px 2px rgba(0, 0, 0, .30);
+  --sai-sombra-2: 0 4px 16px -6px rgba(0, 0, 0, .45);
+  --sai-sombra-3: 0 12px 32px -12px rgba(0, 0, 0, .60);
+  --sai-sombra-foco: 0 0 0 3px rgba(159, 201, 190, .32);
+}
