@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const { searchParams, origin } = new URL(req.url);
   const base = origenPublico(req, origin);
   const alLogin = (motivo: string) =>
-    NextResponse.redirect(`${base}/?error=${encodeURIComponent(motivo)}`);
+    NextResponse.redirect(`${base}/entrar?error=${encodeURIComponent(motivo)}`);
 
   // Supabase avisa de los enlaces vencidos por query o por fragmento. El
   // fragmento no llega al servidor: ese lo lee el login en el navegador.

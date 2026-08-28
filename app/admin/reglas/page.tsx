@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function Pagina() {
   const supabase = createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/");
+  if (!user) redirect("/entrar");
 
   // El error se separa del «no eres admin» a propósito: los dos rebotan a
   // /app y desde afuera se ven idénticos, así que sin esto no hay forma de

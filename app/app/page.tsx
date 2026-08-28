@@ -18,6 +18,8 @@ export const dynamic = "force-dynamic";
 export default async function Pagina() {
   const supabase = createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/");
+  // A «/entrar» y no a «/»: quien llega aquí sin sesión ya sabe a dónde
+  // iba, así que se le da la puerta y no la presentación.
+  if (!user) redirect("/entrar");
   return <Aplicacion />;
 }

@@ -4,6 +4,7 @@ import * as React from "react";
 import { restanteParaParcial, type Restante } from "@/lib/agenda";
 import { ASESINOS, CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, TEMAS, masDe } from "@/lib/banco";
 import { Planes } from "@/components/app/planes";
+import { PLANES, precioLargo } from "@/lib/planes";
 import { Menisco } from "@/components/ui/menisco";
 
 /**
@@ -143,6 +144,62 @@ function Palabras({
   );
 }
 
+
+/**
+ * La tira de oferta, arriba del todo.
+ *
+ * ── Cómo se hace un bucle sin costura ──────────────────────────────────────
+ *
+ * El grupo de mensajes se pinta DOS VECES y la pista se desplaza exactamente
+ * un −50 %. Cuando la primera copia termina de salir, la segunda está justo
+ * donde arrancó la primera, así que el salto de vuelta al origen cae en un
+ * fotograma idéntico y no se ve. Con una sola copia habría un hueco; con un
+ * porcentaje que no sea 50 hay un tirón.
+ *
+ * ── Lo que hay que cuidar y casi nunca se cuida ────────────────────────────
+ *
+ * La segunda copia es un DUPLICADO VISUAL, así que va con `aria-hidden`. Sin
+ * eso, un lector de pantalla lee la oferta dos veces seguidas.
+ *
+ * Y se detiene al pasar el cursor: un texto que se mueve no se puede leer, y
+ * si además es el que trae el precio, mover el ratón para leerlo y que siga
+ * huyendo es una forma rara de vender.
+ *
+ * ── Los precios no se escriben aquí ────────────────────────────────────────
+ *
+ * Salen de `lib/planes.ts`, como en todas partes. Una tira que anuncia un
+ * precio distinto del que cobra el panel es peor que no tener tira.
+ */
+function Tira() {
+  const manda = PLANES.find((p) => p.manda) ?? PLANES[0];
+  const mensajes = [
+    { fuerte: "Oferta de apertura", suave: `${precioLargo(manda)} por el ${manda.nombre.toLowerCase()}` },
+    { fuerte: "Un pago", suave: "sin renovación y sin suscripción" },
+    { fuerte: "Tu parcial", suave: "es el 11 de septiembre" },
+    { fuerte: "El banco entero", suave: "los tres parciales y el ordinario" },
+  ];
+  const grupo = (
+    <span className="sai-lp-tira-grupo">
+      {mensajes.map((m, i) => (
+        <span className="sai-lp-tira-item" key={i}>
+          <span className="sai-lp-tira-punto" aria-hidden />
+          <strong>{m.fuerte}</strong>
+          <span className="sai-lp-tira-suave">{m.suave}</span>
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <div className="sai-lp-tira">
+      <div className="sai-lp-tira-pista">
+        {grupo}
+        {/* El duplicado que cierra el bucle. No se lee. */}
+        <span aria-hidden>{grupo}</span>
+      </div>
+    </div>
+  );
+}
+
 /** Los bloques de característica. Los cuatro están comprobados en el código. */
 const LOQUEHACE = [
   {
@@ -177,8 +234,13 @@ const LOQUEHACE = [
 
 export function Landing({ onEntrar }: { onEntrar?: () => void }) {
   return (
-    <div className="sai-lp">
+    <>
       <style dangerouslySetInnerHTML={{ __html: HOJA }} />
+      {/* A sangre y FUERA de «.sai-lp»: ese contenedor tiene ancho máximo y
+          rieles, así que la tira metida dentro quedaría recortada a la columna
+          en vez de cruzar la pantalla. */}
+      <Tira />
+      <div className="sai-lp">
 
       {/* La píldora flotante, centrada como en la plantilla. `sticky` y no
           `fixed`: `fixed` la saca del flujo y se le monta al titular al
@@ -332,11 +394,60 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
           </p>
         </div>
       </footer>
-    </div>
+      </div>
+    </>
   );
 }
 
 const HOJA = `
+/* ── La tira de oferta ──────────────────────────────────────────────────────
+   Negra a sangre, arriba del todo. Es lo único de la página que se mueve solo,
+   así que lleva las tres salvaguardas: se detiene al pasar el cursor, se apaga
+   entera con «prefers-reduced-motion», y el duplicado que cierra el bucle no
+   se lee. */
+.sai-lp-tira {
+  background: #14201E;
+  overflow: hidden;
+  /* «flex» y no «block»: la pista mide lo que miden sus dos copias juntas, y
+     con «block» el ancho se caparía al del contenedor. */
+  display: flex;
+  border-bottom: 1px solid rgba(242, 245, 243, .10);
+}
+.sai-lp-tira-pista {
+  display: flex;
+  flex: none;
+  /* Dos copias, desplazamiento de exactamente −50 %: cuando la primera acaba
+     de salir, la segunda está donde arrancó la primera. El salto de vuelta al
+     origen cae en un fotograma idéntico y no se ve. */
+  animation: sai-lp-tira 42s linear infinite;
+}
+@keyframes sai-lp-tira {
+  from { transform: translateX(0) }
+  to   { transform: translateX(-50%) }
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Un texto que se mueve no se puede leer, y este trae el precio. */
+  .sai-lp-tira:hover .sai-lp-tira-pista { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sai-lp-tira-pista { animation: none; }
+  /* Sin movimiento la segunda copia sobra y solo alarga la fila. */
+  .sai-lp-tira-pista > [aria-hidden] { display: none; }
+}
+.sai-lp-tira-grupo { display: flex; align-items: center; flex: none; }
+.sai-lp-tira-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 24px;
+  white-space: nowrap;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: rgba(242, 245, 243, .62);
+}
+.sai-lp-tira-item strong { font-weight: var(--sai-tipo-peso-titulo); color: #F2F5F3; }
+.sai-lp-tira-suave { color: rgba(242, 245, 243, .62); }
+/* El punto de la lima, que es lo único de color en la tira. */
+.sai-lp-tira-punto { width: 5px; height: 5px; border-radius: 999px; background: var(--sai-degradado-accion); flex: none; }
+
 .sai-lp {
   --lp-riel: 1px solid var(--sai-color-filo);
   max-width: var(--sai-espacio-columna);
