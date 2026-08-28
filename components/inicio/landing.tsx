@@ -449,19 +449,15 @@ const HOJA = `
 .sai-lp-tira-punto { width: 5px; height: 5px; border-radius: 999px; background: var(--sai-degradado-accion); flex: none; }
 
 .sai-lp {
-  --lp-riel: 1px solid var(--sai-color-filo);
   max-width: var(--sai-espacio-columna);
   margin: 0 auto;
-  border-left: var(--lp-riel);
-  border-right: var(--lp-riel);
   box-sizing: border-box;
   overflow-x: clip;
 }
-/* La plantilla separa por AIRE, no por rayas: solo queda el filo entre
-   secciones y el relleno sube a 96. Con separadores en cada corte la página se
-   lee como una tabla; con aire, como una portada. */
-.sai-lp-seccion { padding: 96px 32px; border-top: var(--lp-riel); }
-.sai-lp-seccion:first-child { border-top: 0; }
+/* La plantilla separa por AIRE y nada más: ni rieles verticales ni rayas entre
+   secciones. Los rieles venían de la OTRA referencia y aquí sobraban — con el
+   fondo en blanco, dos líneas verticales no enmarcan, solo estrechan. */
+.sai-lp-seccion { padding: 96px 32px; }
 .sai-lp-centro { text-align: center; max-width: 760px; margin-inline: auto; }
 
 /* ── La píldora flotante ────────────────────────────────────────────────── */
@@ -633,7 +629,6 @@ const HOJA = `
 }
 
 @media (max-width: 720px) {
-  .sai-lp { border-left: 0; border-right: 0; }
   .sai-lp-seccion { padding: 56px 20px; }
   .sai-lp-bloque { grid-template-columns: auto 1fr; gap: 16px; padding: 24px; }
   /* El dato pasa debajo del texto: en un teléfono, tres columnas dejan la del

@@ -24,16 +24,22 @@
  * Comprobado que no choca con lo que ya significa algo: la lima está a
  * dE 36.67 del menta-050 que marca «respuesta correcta». No se confunden.
  *
- * ── La única desviación, y por qué ─────────────────────────────────────────
+ * ── El fondo es BLANCO, y cómo se sostiene ─────────────────────────────────
  *
- * Zuno pinta la página de BLANCO PURO y las tarjetas en #F8F8F8: dE 2.42, casi
- * el mismo color. En su portada cuela porque hay aire de sobra y pocas
- * tarjetas. En el temario, con dieciocho seguidas, desaparecerían — y eso es
- * exactamente la queja que ya me hizo Sairam una vez.
+ * Zuno pinta la página de blanco puro y las tarjetas en #F8F8F8: dE 2.42, casi
+ * el mismo color. Mi primer intento fue bajar el fondo a #EBEBEA para que las
+ * tarjetas se despegaran, porque con dieciocho seguidas en el temario dE 2.42
+ * se lee plano — y ya me habían dicho una vez que las tarjetas no destacaban.
  *
- * Así que se conserva su orden —la superficie más oscura que el papel— y solo
- * se baja el fondo lo justo: #EBEBEA da dE 7.00 contra la tarjeta blanca, muy
- * cerca del 7.72 que ya funcionaba, y sigue leyéndose como el blanco de Zuno.
+ * Sairam lo vio y pidió el blanco de la plantilla. Tiene razón, y mi salida
+ * estaba mal planteada: en Zuno el fondo blanco funciona porque sus tarjetas
+ * son FOTOS y bloques de color, que se separan solos. Lo que había que mover
+ * no era el fondo — era el FILO.
+ *
+ * Así que el fondo es blanco puro, las tarjetas grises, y el filo sube de
+ * #DFDFDE a #D8D8D7: el relleno aporta dE 2.42 y el filo pone otros 11.28.
+ * Antes el filo podía ser suave porque el fondo gris hacía el trabajo; ahora
+ * no hay fondo gris.
  *
  * ── Nocturno ───────────────────────────────────────────────────────────────
  *
@@ -45,18 +51,28 @@
 
 /* ── CLARO ───────────────────────────────────────────────────────────────── */
 :root:root:root {
-  /* Superficies. Su orden, con el fondo un escalón más abajo (ver arriba). */
-  --sai-color-superficie: #EBEBEA;
-  --sai-color-superficie-alta: #F8F8F8;
-  --sai-color-papel: #FFFFFF;
-  --sai-color-relleno: #F1F1F1;
+  /* Superficies, en el ORDEN DE ZUNO: el fondo es blanco puro y las tarjetas
+     son grises. Es lo contrario de lo que tenía la app, y lo contrario de lo
+     que suele hacerse.
+     Al principio no lo copié porque fondo blanco + tarjeta #F8F8F8 da dE 2.42
+     —casi el mismo color— y con dieciocho tarjetas de texto seguidas eso se
+     lee plano. En Zuno funciona porque sus tarjetas son FOTOS y bloques de
+     color, que se separan solos.
+     La salida no es mover los grises: es que el FILO haga el trabajo que el
+     relleno no puede. Por eso sube abajo. */
+  --sai-color-superficie: #FFFFFF;
+  --sai-color-papel: #F8F8F8;
+  --sai-color-superficie-alta: #F1F1F1;
+  --sai-color-relleno: #EDEDED;
 
-  /* `borde` marca límites de CONTROL y la 1.4.11 le pide 3:1. Da 3.12 sobre
-     papel. `filo` es el pelo decorativo de las tarjetas: no informa por sí
-     solo, así que puede ser tan suave como en la plantilla. */
+  /* `borde` marca límites de CONTROL y la 1.4.11 le pide 3:1. Da 3.12. */
   --sai-color-borde: #8E9391;
-  --sai-color-filo: #DFDFDE;
-  --sai-color-filo-fila: #F1F1F1;
+  /* El filo SUBE de #DFDFDE a #D8D8D7. Con el fondo en blanco, es lo único
+     que separa la tarjeta del papel: el relleno solo aporta dE 2.42 y el filo
+     pone los otros 11.28. Antes podía ser suave porque el fondo gris hacía el
+     trabajo; ahora no hay fondo gris. */
+  --sai-color-filo: #D8D8D7;
+  --sai-color-filo-fila: #EDEDED;
 
   /* Texto. El de Zuno no es negro: es un pizarra azulado. Medidos:
      tinta 11.54 sobre papel y 9.68 sobre el fondo; medio 6.27 y 5.26. */
