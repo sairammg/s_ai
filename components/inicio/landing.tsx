@@ -203,28 +203,28 @@ function Tira() {
 /** Los bloques de característica. Los cuatro están comprobados en el código. */
 const LOQUEHACE = [
   {
-    numero: "01",
+    icono: "ic-01",
     titulo: "Te dice qué traes flojo",
     cuerpo:
       "El dominio se calcula con lo que resuelves, tema por tema. Los que más pesan en el parcial cuentan ×1.6, así que fallar ahí baja más — igual que en el examen.",
     dato: `${TEMAS} temas medidos`,
   },
   {
-    numero: "02",
+    icono: "ic-02",
     titulo: "Casos clínicos, no definiciones",
     cuerpo:
       "Una viñeta con el paciente delante y tú decides el fármaco. Es la forma en que lo van a preguntar, y la única que entrena lo que de verdad se evalúa.",
     dato: `${masDe(CASOS_CLINICOS)} casos`,
   },
   {
-    numero: "03",
+    icono: "ic-03",
     titulo: "Un tutor que no inventa",
     cuerpo:
       "Cuando fallas, la IA recibe la viñeta, lo que elegiste y la explicación del banco. Reformula lo que se le da: no recuerda farmacología de memoria.",
     dato: "sin alucinar",
   },
   {
-    numero: "04",
+    icono: "ic-04",
     titulo: "Las trampas de redacción",
     cuerpo:
       "Varias flashcards traen marcado dónde el propio banco de la facultad se contradice. Eso no lo tiene ningún resumen ni ningún compañero.",
@@ -314,7 +314,17 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
           {LOQUEHACE.map((f, i) => (
             <Revelar key={f.titulo} retraso={i * 60}>
               <article className="sai-lp-bloque">
-                <span className="sai-lp-bloque-num">{f.numero}</span>
+                {/* MÁSCARA y no <img>: una imagen no hereda el color, y estos
+                    iconos vienen del exportador de Figma con el trazo fijo.
+                    Enmascarando, el color lo pone `background` y sale de la
+                    tinta del sistema — así funcionan igual de día y de noche.
+                    El SVG ya se normalizó a `currentColor` y sin
+                    `preserveAspectRatio="none"`, que lo deformaba. */}
+                <span
+                  className="sai-lp-bloque-icono"
+                  aria-hidden
+                  style={{ ["--icono" as string]: `url(/assets/iconos/${f.icono}.svg)` }}
+                />
                 <div className="sai-lp-bloque-cuerpo">
                   <h3 className="sai-lp-bloque-titulo">{f.titulo}</h3>
                   <p className="sai-lp-bloque-texto">{f.cuerpo}</p>
@@ -573,15 +583,21 @@ const HOJA = `
   /* El número se adelanta un pelo. Es lo que hace que el bloque se lea como
      una pieza que reacciona y no como un rectángulo que sube: dos cosas
      moviéndose a distinta velocidad dan profundidad. */
-  .sai-lp-bloque:hover .sai-lp-bloque-num { transform: translateX(-4px); color: var(--sai-color-tinta); }
+  .sai-lp-bloque:hover .sai-lp-bloque-icono { transform: translateX(-4px); background: var(--sai-color-tinta); }
   .sai-lp-bloque:hover .sai-lp-bloque-dato { transform: translateX(4px); }
 }
 .sai-lp-bloque:active { transform: translateY(0) scale(.997); }
 
-.sai-lp-bloque-num {
-  font-size: var(--sai-tipo-cuerpo-s); font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado-claro); padding-top: 4px;
-  transition: transform var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+.sai-lp-bloque-icono {
+  width: 22px; height: 22px;
+  flex: none;
+  margin-top: 2px;
+  /* El color lo pinta el fondo y la forma la recorta la máscara. Es lo que
+     permite que un SVG con el trazo fijo tome el color del sistema. */
+  background: var(--sai-color-apagado-claro);
+  -webkit-mask: var(--icono) center / contain no-repeat;
+  mask: var(--icono) center / contain no-repeat;
+  transition: transform var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva);
 }
 .sai-lp-bloque-titulo { margin: 0; font-size: var(--sai-tipo-titulo); font-weight: var(--sai-tipo-peso-titulo); letter-spacing: var(--sai-tipo-interletra-titulo); color: var(--sai-color-tinta); }
 .sai-lp-bloque-texto { margin: 12px 0 0; max-width: 62ch; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-s-interlinea); color: var(--sai-color-texto-medio); }
@@ -624,7 +640,7 @@ const HOJA = `
    ocho reglas separadas, la novena se olvida. */
 @media (prefers-reduced-motion: reduce) {
   .sai-lp-revela, .sai-lp-palabra { opacity: 1; transform: none; filter: none; transition: none; }
-  .sai-lp-bloque, .sai-lp-bloque-num, .sai-lp-bloque-dato, .sai-lp-boton { transition: none; }
+  .sai-lp-bloque, .sai-lp-bloque-icono, .sai-lp-bloque-dato, .sai-lp-boton { transition: none; }
   .sai-lp-bloque:hover, .sai-lp-bloque:active { transform: none; }
 }
 
