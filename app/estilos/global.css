@@ -60,7 +60,15 @@
    armazón vive aquí y en ningún otro lado. Medidas: los tokens del sistema. */
 .sai-columnas {
   display: grid;
-  grid-template-columns: var(--sai-espacio-lateral) 1fr;
+  /* CONTENIDO PRIMERO, panel después. Antes era al revés y el panel iba a la
+     izquierda; al moverlo a la derecha cambié el `order` de los elementos y
+     NO las pistas — y `order` no reordena pistas, solo decide qué elemento cae
+     en cada una. Resultado: el contenido se metió en la pista de 260 px y el
+     panel se quedó con todo el ancho. Las tarjetas se aplastaban y el detalle
+     quedaba en 120 px, con una palabra por renglón.
+     `minmax(0, 1fr)` y no `1fr` a secas: el mínimo por omisión de una pista es
+     `auto`, así que un hijo ancho la estira y saca la página de la ventana. */
+  grid-template-columns: minmax(0, 1fr) var(--sai-espacio-lateral);
   gap: var(--sai-espacio-6);
   align-items: start;
 }

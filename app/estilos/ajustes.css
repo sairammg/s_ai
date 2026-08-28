@@ -712,6 +712,10 @@
    `order` y no reordenando el JSX a propósito — en el orden del documento el
    panel sigue después del contenido, que es como debe leerlo un lector de
    pantalla: primero lo que viniste a hacer, después lo que lo acompaña. */
+/* El `order` SIGUE HACIENDO FALTA: en el JSX el panel se pinta antes que el
+   contenido —para que un lector de pantalla oiga primero lo que vino a hacer—
+   así que sin esto caería en la pista ancha. Lo que faltaba era invertir
+   también las PISTAS, en `global.css`. Las dos cosas juntas, o ninguna. */
 @media (min-width: 901px) {
   .sai-columnas > .sai-lateral { order: 2; }
   .sai-columnas > .sai-contenido { order: 1; }
@@ -736,8 +740,26 @@
 }
 
 /* En la columna estrecha las tarjetas vuelven a ser compactas: el relleno de
-   44 que se puso para una tarjeta a ancho completo deja el texto en 150 px. */
-.sai-tres-lista .sai-fila-tema { padding: var(--sai-espacio-3) !important; gap: var(--sai-espacio-3) !important; }
+   44 que se puso para una tarjeta a ancho completo deja el texto en 150 px.
+
+   Y sobre todo: LA FILA PASA DE TRES COLUMNAS A DOS. A ancho completo caben el
+   glifo, el texto y el dato en una línea; en 260 px las tres pistas se pelean
+   —la del medio es `1fr` con mínimo `auto`— y el subtítulo se encimaba encima
+   de «13 REACTIVOS». El dato baja a su propio renglón, cruzando las dos
+   pistas, que es lo único que cabe honestamente ahí. */
+.sai-tres-lista .sai-fila-tema {
+  padding: var(--sai-espacio-3) !important;
+  gap: var(--sai-espacio-3) !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  align-items: start !important;
+}
+.sai-tres-lista .sai-fila-tema > *:last-child {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
 .sai-tres-lista .sai-fila-tema[data-manda="si"] { padding: var(--sai-espacio-4) !important; }
 /* La abierta se marca con el filo del acento: dos señales —abierta y
    recomendada— que pueden coincidir sin pisarse porque una es filo y la otra
