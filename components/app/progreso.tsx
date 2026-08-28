@@ -5,7 +5,6 @@ import {
   Badge,
   Banner,
   Button,
-  Card,
   DomainMap,
   EmptyState,
   ProgressBar,
@@ -34,110 +33,79 @@ import { BotonVivo } from "@/components/app/boton-vivo";
  * Sin comillas invertidas en el contenido: esto es una plantilla literal.
  */
 const HOJA_BENTO = `
-.sai-bento {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 20px;
-  margin-bottom: 32px;
-  align-items: stretch;
-}
-.sai-bento-arco    { grid-column: span 2; }
-.sai-bento-grafica { grid-column: span 4; }
-.sai-bento > .sai-tile:not(.sai-bento-arco):not(.sai-bento-grafica) { grid-column: span 2; }
+/* ══ PROGRESO, EN EL LENGUAJE DE LA PLANTILLA ═══════════════════════════════
+   Antes esto era un mosaico de seis columnas donde cada pieza declaraba cuánto
+   ocupaba. Funcionaba, pero es un tablero, y la plantilla no tiene tableros:
+   tiene tarjetas anchas, una por renglón, con mucho aire dentro.
 
-/* La pieza base. Papel con filo de un pelo, igual que las tarjetas del
-   temario: un solo lenguaje de contenedor en toda la app. */
+   El cambio no es solo de forma. En el mosaico la jerarquía la daba el TAMAÑO
+   —lo ancho manda—, y aquí todas miden igual, así que la jerarquía la da el
+   ORDEN: primero cuánto llevas, luego dónde flojeas, después qué hacer. Se lee
+   de arriba abajo, que es como se lee una página. */
+.sai-bento { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+
 .sai-tile {
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  /* Aire de la plantilla: 44 dentro, no 20. Es la diferencia entre una ficha y
+     una tarjeta. */
+  padding: var(--sai-espacio-6);
   border-radius: var(--sai-radio-card);
   background: var(--sai-color-papel);
+  /* Sobre el fondo blanco el relleno gris solo aporta dE 2.42: el filo pone
+     los otros 11.28. Sin él la tarjeta no existe. */
   box-shadow: 0 0 0 1px var(--sai-color-filo);
   box-sizing: border-box;
   min-width: 0;
 }
 
-/* El héroe: el único tinte pleno de la pantalla. El degradado va de 050 a 100
-   —los dos cortes lavados—, nunca a 600: un 600 de fondo se lee como estado y
-   aquí no hay ningún estado que comunicar, solo importancia. */
-.sai-tile[data-heroe=si] {
-  background: linear-gradient(145deg, var(--sai-color-azul-050) 0%, var(--sai-color-azul-100) 100%);
-  box-shadow: none;
+/* ── Las tres cifras, dentro de la tarjeta de dominio ────────────────────── */
+.sai-cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--sai-espacio-4);
+  margin-top: var(--sai-espacio-5);
+  padding-top: var(--sai-espacio-5);
+  border-top: 1px solid var(--sai-color-filo);
 }
-.sai-tile[data-heroe=si] .sai-eyebrow { color: var(--sai-color-azul-900); }
-
-/* ── La cifra ───────────────────────────────────────────────────────────── */
-.sai-tile-cifra {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
+.sai-tile-cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .sai-tile-numero {
   font-family: var(--sai-tipo-familia);
   font-size: var(--sai-tipo-dato);
-  /* Peso 300 y no el 700 del display: los datos de esta app van ligeros. Un
-     número en 700 al lado de un titular en 700 deja de ser dato y se vuelve
-     otro titular. */
+  /* Peso 300: los datos de esta app van ligeros. Un número en el peso del
+     display deja de leerse como dato y compite con los titulares. */
   font-weight: var(--sai-tipo-peso-dato);
   letter-spacing: var(--sai-tipo-interletra-dato);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--sai-color-tinta);
 }
-.sai-tile-unidad {
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
-  font-variant-numeric: tabular-nums;
-}
-.sai-tile-pie {
-  margin-top: 8px;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
-}
+.sai-tile-unidad { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); font-variant-numeric: tabular-nums; }
+.sai-tile-pie { margin-top: 8px; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-s-interlinea); color: var(--sai-color-apagado); }
 
-/* El juicio al lado del número, como en la referencia. Los tres tonos salen
-   del vocabulario que ya existe: menta es «verificado», terracota es
-   «atención» y el neutro no dice nada — son los mismos que usa el resto de la
-   app, no una paleta nueva para esta pantalla. */
+/* El juicio al lado del número. Los tres tonos salen del vocabulario que ya
+   existe: menta es «verificado», terracota es «atención», el neutro no dice
+   nada. No es una paleta nueva para esta pantalla. */
 .sai-chip {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
+  display: inline-flex; align-items: center;
+  height: 24px; padding: 0 8px; border-radius: 999px;
   font-size: var(--sai-tipo-eyebrow);
   font-weight: var(--sai-tipo-peso-titulo);
   letter-spacing: var(--sai-tipo-interletra-eyebrow);
-  text-transform: uppercase;
-  white-space: nowrap;
+  text-transform: uppercase; white-space: nowrap;
 }
-.sai-chip[data-tono=neutro]   { background: var(--sai-color-relleno);        color: var(--sai-color-texto-medio); }
-.sai-chip[data-tono=bien]     { background: var(--sai-color-menta-050);      color: var(--sai-color-menta-900); }
-.sai-chip[data-tono=atencion] { background: var(--sai-color-terracota-050);  color: var(--sai-color-terracota-900); }
+.sai-chip[data-tono=neutro]   { background: var(--sai-color-relleno);       color: var(--sai-color-texto-medio); }
+.sai-chip[data-tono=bien]     { background: var(--sai-color-menta-050);     color: var(--sai-color-menta-900); }
+.sai-chip[data-tono=atencion] { background: var(--sai-color-terracota-050); color: var(--sai-color-terracota-900); }
 
-.sai-bento-vacio {
-  margin: 12px 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-azul-900);
-}
+.sai-bento-vacio { margin: 12px 0 0; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-s-interlinea); color: var(--sai-color-apagado); }
 
-/* Bajo 1000 px el mosaico se rompe en dos columnas y el héroe pasa a ancho
-   completo: una gráfica de seis ejes en media pantalla estrecha no se lee.
-   Bajo 640 todo se apila — apretar seis columnas en un teléfono no es un
-   mosaico, es una lista con menos aire. */
-@media (max-width: 1000px) {
-  .sai-bento { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .sai-bento-arco,
-  .sai-bento-grafica,
-  .sai-bento > .sai-tile:not(.sai-bento-arco):not(.sai-bento-grafica) { grid-column: span 2; }
-}
+/* ── La lista de temas ──────────────────────────────────────────────────── */
+.sai-tema-fila { padding-block: var(--sai-espacio-3); }
+.sai-tema-fila + .sai-tema-fila { border-top: 1px solid var(--sai-color-filo); }
+
 @media (max-width: 640px) {
-  .sai-bento { grid-template-columns: 1fr; }
+  .sai-tile { padding: var(--sai-espacio-4); }
 }
 
 /* ── El camino de hoy ───────────────────────────────────────────────────── */
@@ -412,51 +380,64 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
       <style dangerouslySetInnerHTML={{ __html: HOJA_BENTO }} />
 
       {/*
-        EL MOSAICO.
-        Antes esto eran cinco tarjetas iguales apiladas, y una pila no es un
-        tablero: todo pesaba lo mismo, así que el ojo empezaba por arriba y
-        bajaba leyendo, en vez de saltar a lo que importa.
-        Seis columnas y cada pieza declara cuánto ocupa. El tamaño ES la
-        jerarquía: el medidor y la gráfica mandan porque son anchos, las tres
-        cifras acompañan porque son estrechas, y el camino de hoy cierra a lo
-        ancho porque es lo único accionable de la pantalla.
+        UNA TARJETA POR RENGLÓN, y el orden hace de jerarquía.
+        En el mosaico anterior mandaba el TAMAÑO —lo ancho pesaba más—, pero
+        aquí todas las tarjetas miden igual, así que quien ordena es la
+        SECUENCIA: cuánto llevas, dónde flojeas, qué hacer. Se lee de arriba
+        abajo, que es como se lee una página.
       */}
       <div className="sai-bento">
-        <div className="sai-tile sai-bento-arco">
+
+        {/* 1 · Cuánto llevas. El arco manda y las tres cifras lo acompañan
+               DENTRO de la misma tarjeta: son la misma pregunta contada de dos
+               maneras, y separarlas en cuatro tarjetas las volvía cuatro temas. */}
+        <div className="sai-tile">
           <div className="sai-eyebrow">tu dominio</div>
-          {/* `flex: 1` y centrado: el tile se estira para igualar al héroe de
-              al lado, y sin esto el arco se quedaba pegado arriba con un
-              palmo de blanco debajo. */}
-          <div style={{ flex: 1, display: "grid", placeItems: "center", marginTop: 12 }}>
+          <div style={{ display: "grid", placeItems: "center", marginTop: 20 }}>
             <Arco valor={general} etiqueta="de lo que has resuelto" />
+          </div>
+
+          <div className="sai-cifras">
+            <Cifra
+              rotulo="resueltos"
+              valor={String(resueltos)}
+              pie={`${correctos} correctos`}
+              chip={resueltos ? `${Math.round((correctos / resueltos) * 100)} % de acierto` : undefined}
+              tono={resueltos && correctos / resueltos >= 0.7 ? "bien" : "neutro"}
+            />
+            <Cifra
+              rotulo="temas con dato"
+              valor={String(filas.length)}
+              unidad={`/ ${UNIVERSO_TEMAS}`}
+              pie="temas del banco, entre las dos materias"
+            />
+            <Cifra
+              rotulo="foco rojo"
+              valor={String(rojos)}
+              pie="por debajo del 50 %"
+              chip={rojos ? "hay que verlos" : "ninguno"}
+              tono={rojos ? "atencion" : "bien"}
+            />
           </div>
         </div>
 
-        {/* El panel héroe: el único tinte pleno de la pantalla, y le toca a la
-            gráfica porque es la pieza que se mira más tiempo. El texto de
-            encima va en `azul-900`, que es el par que el sistema define para
-            texto sobre tinte — medido: 8.69:1 y 7.21:1 de día, 10.34 y 7.42 de
-            noche. `texto-medio` NO sirve aquí: de noche daba 4.01:1. */}
-        <div className="sai-tile sai-bento-grafica" data-heroe="si">
+        {/* 2 · Dónde flojeas. */}
+        <div className="sai-tile">
           <div className="sai-eyebrow">por tema</div>
           {ejes.length >= 3 ? (
             <DomainMap
-              // El radar se CAPA y se centra. El paquete le pone `minWidth: 470`
-              // al svg y sin tope se estira a las cuatro columnas: a 940 px de
-              // ancho los rótulos de los ejes se salían del tile y se leía
-              // «OGÍA GENERAL». El `viewBox` escala solo, así que capar el
-              // ancho no recorta nada: solo deja de agrandarlo.
-              // `overflow: visible` es la clave y no el ancho. Un <svg> recorta
-              // por su `viewBox` según la hoja del navegador, así que los
-              // rótulos de los ejes laterales —los que menos sitio tienen—
-              // desaparecían por el borde: se leía «RDIOVASCULAR». Dejándolo
-              // desbordar, el texto se pinta entero dentro del tile, que tiene
-              // relleno de sobra. El recorte por palabra sigue existiendo para
-              // los nombres de verdad largos.
+              // El radar se capa y se centra. El paquete le pone `minWidth: 470`
+              // al svg y sin tope se estira a todo el ancho: los rótulos de los
+              // ejes se salían y se leía «OGÍA GENERAL».
+              // Y `overflow: visible` es la clave, no el ancho: un <svg> recorta
+              // por su `viewBox` según la hoja del navegador, así que los ejes
+              // laterales —los que menos sitio tienen— desaparecían por el
+              // borde. Dejándolo desbordar, el texto se pinta entero dentro de
+              // la tarjeta, que tiene relleno de sobra.
               style={{
                 minWidth: 0,
-                marginTop: 12,
-                maxWidth: 440,
+                marginTop: 20,
+                maxWidth: 460,
                 marginInline: "auto",
                 display: "block",
                 overflow: "visible",
@@ -482,58 +463,38 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
           )}
         </div>
 
-        <Cifra
-          rotulo="resueltos"
-          valor={String(resueltos)}
-          pie={`${correctos} correctos`}
-          chip={resueltos ? `${Math.round((correctos / resueltos) * 100)} % de acierto` : undefined}
-          tono={resueltos && correctos / resueltos >= 0.7 ? "bien" : "neutro"}
-        />
-        <Cifra
-          rotulo="temas con dato"
-          valor={String(filas.length)}
-          unidad={`/ ${UNIVERSO_TEMAS}`}
-          pie="temas del banco, entre las dos materias"
-        />
-        <Cifra
-          rotulo="foco rojo"
-          valor={String(rojos)}
-          pie="por debajo del 50 %"
-          chip={rojos ? "hay que verlos" : "ninguno"}
-          tono={rojos ? "atencion" : "bien"}
-        />
-      </div>
-
-      <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
-        {filas.map((f) => (
-          <div key={f.tema}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-              <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>{f.tema}</span>
-              {f.asesino && (
-                <span className="sai-eyebrow">
-                  asesino · ×1.6
+        {/* 3 · El detalle, tema por tema. Iba suelto sobre el fondo, sin
+               tarjeta: la única parte de la pantalla que no estaba contenida. */}
+        <div className="sai-tile">
+          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tema por tema</div>
+          {filas.map((f) => (
+            <div className="sai-tema-fila" key={f.tema}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>{f.tema}</span>
+                {f.asesino && <span className="sai-eyebrow">asesino · ×1.6</span>}
+                <span style={{ marginLeft: "auto" }}>
+                  <Badge tone={TONO[f.estado]} dot plain>{PALABRA[f.estado]}</Badge>
                 </span>
-              )}
-              <span style={{ marginLeft: "auto" }}>
-                <Badge tone={TONO[f.estado]} dot plain>{PALABRA[f.estado]}</Badge>
-              </span>
+              </div>
+              <ProgressBar value={f.pct} valueLabel={`${f.pct} %`} height={6} />
             </div>
-            <ProgressBar value={f.pct} valueLabel={`${f.pct} %`} height={6} />
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       {/* El mes entero. En la columna se cambió por una tira de siete días —35
           celdas de 26 px en 260 px de ancho son relleno—, pero aquí el alumno
           viene justo a mirar su historia y hay ancho de sobra. */}
-      <Card level={0} padding={20} style={{ marginBottom: 20 }}>
-        <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tus días</div>
+      <div className="sai-tile" style={{ marginBottom: 12 }}>
+        <div className="sai-eyebrow" style={{ marginBottom: 20 }}>tus días</div>
         <Calendario actividad={dias} />
-      </Card>
+      </div>
 
       {/* Mapa de estudio con IA: el plan de ataque sobre el dominio real. */}
-      <Card level={0} padding={28} style={{ marginBottom: 20 }}>
-        <h2 style={{ margin: 0, fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
+      <div className="sai-tile" style={{ marginBottom: 12 }}>
+        {/* El titular sube al peso de título. En 400 competía con el cuerpo y
+            la tarjeta no tenía cabeza. */}
+        <h2 style={{ margin: 0, fontSize: "var(--sai-tipo-titulo)", fontWeight: "var(--sai-tipo-peso-titulo)" as unknown as number, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
           Mapa de estudio
         </h2>
         <p style={{ margin: "8px 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
@@ -602,7 +563,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
             <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>{mapa.cierre}</p>
           </>
         )}
-      </Card>
+      </div>
 
       {/* La rejilla de cuatro columnas pide ~390 px y a 360 quedan 312. Sin
           este envoltorio empuja el `body` y saca desplazamiento horizontal en
