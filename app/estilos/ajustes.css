@@ -613,3 +613,92 @@
   background: var(--sai-degradado-accion) !important;
   color: var(--sai-color-sobre-fuego) !important;
 }
+
+/* ══ EL RIEL DE ZONAS ══════════════════════════════════════════════════════
+   El armazón pasa a fila: riel a la izquierda y cuerpo a la derecha. Las
+   medidas de altura y dirección estaban EN LÍNEA en `marco.tsx`; se traen aquí
+   porque ahora dependen del ancho de la ventana, y una consulta de medio no
+   cabe en el atributo `style`. */
+.sai-armazon {
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+}
+.sai-cuerpo {
+  flex: 1;
+  /* `min-width: 0` es lo que impide que un hijo ancho —una tabla, un svg— estire
+     la columna y saque la página de la ventana. En flex el mínimo por omisión
+     es `auto`, no cero. */
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sai-riel {
+  flex: none;
+  width: 56px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  box-sizing: border-box;
+  border-right: 1px solid var(--sai-color-filo);
+  background: var(--sai-color-superficie);
+  /* Pegajoso a la ventana entera: el riel es navegación y tiene que estar
+     siempre, no solo arriba de la página. */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 25;
+}
+.sai-riel-zonas { display: flex; flex-direction: column; gap: 8px; }
+
+.sai-riel-destino {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sai-color-apagado);
+  cursor: pointer;
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva);
+}
+/* La zona puesta: círculo lleno de tinta, como en la referencia. Es un solo
+   estado y no un indicador que viaja — en un riel todos los destinos miden lo
+   mismo, así que no hay nada que medir. */
+.sai-riel-destino[data-puesta="si"] {
+  background: var(--sai-color-tinta);
+  color: var(--sai-color-papel);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-riel-destino:not([data-puesta="si"]):hover {
+    background: var(--sai-color-relleno);
+    color: var(--sai-color-tinta);
+  }
+}
+/* Cuenta al fondo: no es un destino de estudio, es donde se sale. */
+.sai-riel-cuenta { margin-top: auto; }
+
+/* La fila de marca del encabezado, ahora que las zonas se fueron al riel. */
+.sai-encabezado-fila {
+  max-width: var(--sai-espacio-columna);
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+}
+
+/* En el teléfono el riel se esconde entero: ahí manda la barra inferior, que
+   ya existía. Un riel de 56 px en una pantalla de 360 se come el 16 % del
+   ancho para repetir lo que la barra de abajo ya hace. */
+@media (max-width: 900px) {
+  .sai-armazon { flex-direction: column; }
+  .sai-riel { display: none; }
+}

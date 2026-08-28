@@ -60,47 +60,6 @@ export function Marco({
    * el primer render hace que el servidor y el navegador pinten cosas
    * distintas, y React reemplaza el árbol entero — se ve como un parpadeo.
    */
-  /*
-   * La posición del indicador se MIDE, no se calcula.
-   *
-   * Los rótulos tienen anchos distintos («Tutor» contra «Flashcards») y el
-   * tipo cambia con el zoom del navegador y con el ajuste de tamaño de letra
-   * del sistema. Cualquier fórmula quedaría desalineada en cuanto algo de eso
-   * se moviera; el DOM siempre sabe la verdad.
-   *
-   * `useLayoutEffect` y no `useEffect`: se lee antes de pintar, así que el
-   * indicador nunca aparece en el sitio anterior durante un cuadro.
-   */
-  const navRef = React.useRef<HTMLElement | null>(null);
-  const botones = React.useRef<Record<string, HTMLButtonElement | null>>({});
-  const [ind, setInd] = React.useState({ x: 0, w: 0 });
-
-  const antesDePintar =
-    typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
-
-  antesDePintar(() => {
-    const b = botones.current[zona];
-    const nav = navRef.current;
-    if (!b || !nav) { setInd({ x: 0, w: 0 }); return; }
-    const rb = b.getBoundingClientRect();
-    const rn = nav.getBoundingClientRect();
-    setInd({ x: Math.round(rb.left - rn.left), w: Math.round(rb.width) });
-  }, [zona]);
-
-  // Si cambia el ancho de la ventana, el botón se mueve y el indicador con él.
-  React.useEffect(() => {
-    const remedir = () => {
-      const b = botones.current[zona];
-      const nav = navRef.current;
-      if (!b || !nav) return;
-      const rb = b.getBoundingClientRect();
-      const rn = nav.getBoundingClientRect();
-      setInd({ x: Math.round(rb.left - rn.left), w: Math.round(rb.width) });
-    };
-    window.addEventListener("resize", remedir);
-    return () => window.removeEventListener("resize", remedir);
-  }, [zona]);
-
   const [recogida, setRecogida] = React.useState(false);
   React.useEffect(() => {
     try { setRecogida(localStorage.getItem("sai-columna-recogida") === "1"); } catch {}
@@ -137,95 +96,74 @@ export function Marco({
   });
 
   return (
-    <div className="sai-armazon" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <header className="sai-encabezado" style={{ position: "sticky", top: 0, zIndex: 20 }}>
-        <div
-          style={{
-            maxWidth: "var(--sai-espacio-columna)",
-            margin: "0 auto",
-            padding: "0 20px",
-            height: 56,
-            display: "flex",
-            alignItems: "center",
-            gap: 20,
-          }}
+    <div className="sai-armazon">
+
+      {/*
+        EL RIEL DE ZONAS.
+        Las cinco zonas dejan la barra horizontal y pasan a una columna de
+        iconos, como en la referencia. Tres consecuencias que no son estéticas:
+
+        1. El indicador que se DESLIZABA desaparece, y con él la maquinaria que
+           lo medía. En horizontal hacía falta porque los rótulos tienen anchos
+           distintos —«Tutor» contra «Flashcards»— y ninguna fórmula acertaba.
+           En un riel todos los destinos miden lo mismo, así que basta con
+           encender el que toca. Menos código y menos que se desalinee.
+        2. Los botones quedan SIN RÓTULO, así que cada uno lleva su
+           `aria-label` y su `title`: sin eso, un lector de pantalla anuncia
+           cinco botones sin nombre y quien usa ratón no sabe qué es cada
+           icono hasta pulsarlo.
+        3. En el teléfono el riel se esconde entero: ahí siguen mandando la
+           barra inferior, que ya existía.
+      */}
+      <aside className="sai-riel">
+        <nav className="sai-riel-zonas" aria-label="Secciones">
+          {ZONAS.map((z) => (
+            <button
+              key={z}
+              type="button"
+              className="sai-tocable sai-riel-destino"
+              data-puesta={zona === z ? "si" : undefined}
+              aria-current={zona === z ? "page" : undefined}
+              aria-label={z}
+              title={z}
+              onClick={() => onZona(z)}
+            >
+              <GlifoZona zona={z} size={20} />
+            </button>
+          ))}
+        </nav>
+
+        {/* Cuenta se separa del grupo y se va al fondo: no es un destino de
+            estudio, es donde se sale. Mezclarla con las cinco la convertía en
+            una sexta zona. */}
+        <button
+          type="button"
+          className="sai-tocable sai-riel-destino sai-riel-cuenta"
+          data-puesta={zona === "Cuenta" ? "si" : undefined}
+          aria-current={zona === "Cuenta" ? "page" : undefined}
+          aria-label="Cuenta y ajustes"
+          title="Cuenta y ajustes"
+          onClick={() => onZona("Cuenta")}
         >
-          <Wordmark size={16} />
+          <GlifoCuenta size={20} />
+        </button>
+      </aside>
 
-          {/* En móvil las zonas viven abajo, en la barra fija. */}
-          <nav
-            ref={navRef}
-            className="sai-zonas"
-            style={{ gap: 4, marginLeft: 8, position: "relative" }}
-          >
-            {/*
-              EL INDICADOR: uno solo, que viaja.
+      <div className="sai-cuerpo">
+        <header className="sai-encabezado" style={{ position: "sticky", top: 0, zIndex: 20 }}>
+          <div className="sai-encabezado-fila">
+            <Wordmark size={16} />
+          </div>
 
-              Es lo que `layoutId` de Framer Motion produce visualmente, hecho
-              con lo que ya hay. Se mide el botón activo y se le pasa su
-              posición y su ancho al indicador; la transición de `transform` y
-              `width` hace el resto.
+          <BarraEstudio
+            materia={materia}
+            materias={materias}
+            onMateria={(id) => onMateria(id as Materia)}
+            temas={TEMARIO[materia].topicos.length}
+          />
 
-              Va detrás (`zIndex: 0`) y los botones delante, para que el texto
-              no quede tapado mientras el bloque cruza.
-            */}
-            <span
-              aria-hidden
-              className="sai-zona-indicador"
-              style={{
-                position: "absolute",
-                left: 0,
-                top: 0,
-                height: 34,
-                width: ind.w,
-                transform: `translateX(${ind.x}px)`,
-                borderRadius: "var(--sai-radio-xs)",
-                background: "var(--sai-color-relleno)",
-                opacity: ind.w ? 1 : 0,
-                zIndex: 0,
-                pointerEvents: "none",
-              }}
-            />
-            {ZONAS.map((z) => (
-              <button
-                key={z}
-                ref={(el) => { botones.current[z] = el; }}
-                className="sai-tocable"
-                aria-current={zona === z ? "page" : undefined}
-                onClick={() => onZona(z)}
-                style={enlace(z)}
-              >
-                <GlifoZona zona={z} />
-                {z}
-              </button>
-            ))}
-          </nav>
-
-          {/* Cuenta se lee siempre, en escritorio y en móvil: es donde se sale. */}
-          <button
-            className="sai-tocable"
-            onClick={() => onZona("Cuenta")}
-            aria-label="Cuenta y ajustes"
-            style={{ ...enlace("Cuenta", true), marginLeft: "auto" }}
-          >
-            <GlifoCuenta size={18} />
-            Cuenta
-          </button>
-        </div>
-
-        {/* La segunda fila del encabezado. Va aquí dentro y no como un
-            elemento pegajoso aparte: así las dos filas se pegan juntas sin un
-            `top: 56px` que haya que corregir cada vez que la cabecera cambie
-            de alto. */}
-        <BarraEstudio
-          materia={materia}
-          materias={materias}
-          onMateria={(id) => onMateria(id as Materia)}
-          temas={TEMARIO[materia].topicos.length}
-        />
-
-        {banner}
-      </header>
+          {banner}
+        </header>
 
       <main
         style={{
@@ -275,6 +213,7 @@ export function Marco({
           </div>
         </div>
       </main>
+      </div>
 
       <footer
         style={{
