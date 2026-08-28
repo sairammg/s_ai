@@ -5,15 +5,29 @@
  * mismo número por su cuenta. Un precio duplicado es un precio que algún día
  * dice dos cosas distintas, y este en concreto es una promesa a quien paga.
  *
- * El orden del arreglo ES el orden en pantalla. El del medio va marcado y no
- * es casualidad que sea el de en medio: una tarjeta elevada entre dos planas
- * es lo que hace que se lea como la recomendada sin escribir «recomendada».
+ * El orden del arreglo ES el orden en pantalla, y el marcado se dibuja elevado.
+ *
+ * ── Por qué son DOS y no tres ──────────────────────────────────────────────
+ *
+ * Había un tercero, «Un parcial» por $199, y se quitó porque NO SE PODÍA
+ * ENTREGAR. El modelo de accesos solo conoce dos tipos —`free` y `deep`— y
+ * `/api/contenido` recorta con esa única bandera: no existe forma de abrir un
+ * parcial y dejar los otros dos cerrados.
+ *
+ * Venderlo habría obligado a otorgar `deep` al canjear el código, o sea a
+ * regalar el semestre completo por 199 y hundir el plan de 299. Un plan que la
+ * app no sabe cumplir no es un plan barato: es una promesa rota con el primero
+ * que lo compre.
+ *
+ * Si algún día se quiere de vuelta, lo que falta NO es esta lista: es un tipo
+ * de acceso nuevo en `accesos`, su columna de parcial, y el filtro
+ * correspondiente en `/api/contenido`.
  */
 
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
 
 export type Plan = {
-  id: "parcial" | "semestre" | "semestre-ia";
+  id: "semestre" | "semestre-ia";
   /** El distintivo de la pestaña. `null` en los que no llevan. */
   distintivo: string | null;
   nombre: string;
@@ -37,19 +51,6 @@ export type Plan = {
 export const MONEDA = "MXN";
 
 export const PLANES: Plan[] = [
-  {
-    id: "parcial",
-    distintivo: "más barato",
-    nombre: "Un parcial",
-    que: "Para el que ya viene encarrilado y solo trae uno flojo.",
-    precio: 199,
-    incluye: [
-      "Los temas de un parcial, completos",
-      "Casos clínicos y preguntas de ese parcial",
-      "Flashcards con las trampas de redacción",
-    ],
-    manda: false,
-  },
   {
     id: "semestre",
     distintivo: "el que casi todos eligen",
