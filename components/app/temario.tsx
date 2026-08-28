@@ -14,6 +14,7 @@ import { TEMARIO, PARCIALES, porParcial, type Materia, type Topico } from "@/lib
 import { AVISO_PROGRESO, dominio, leerProgreso, type Progreso } from "@/lib/progreso";
 import { primeroPorPrioridad } from "@/lib/dominio";
 import { usaValorAnimado } from "@/components/app/movimiento";
+import { BotonVivo } from "@/components/app/boton-vivo";
 
 /** Lo que la pantalla pide cuando el alumno toca un tema. */
 export type DestinoPractica = {
@@ -23,6 +24,15 @@ export type DestinoPractica = {
   temas: string[];
   /** Elementos disponibles para esos temas, o `null` si no se pudo consultar. */
   disponibles: number | null;
+  /**
+   * Con qué modo arrancar.
+   *
+   * Antes el temario solo decía QUÉ tema, y el modo se elegía en otra pantalla
+   * o se heredaba de un estado anterior — el alumno caía en «Escribir» sin
+   * enterarse de que había otro. Ahora el detalle pregunta las dos cosas en el
+   * mismo sitio, que es donde se decide.
+   */
+  modo?: "escribir" | "opcion";
 };
 
 type Estado = "cargando" | "listo" | "sin-sesion" | "error";
@@ -57,6 +67,95 @@ function Dominio({ pct, grande }: { pct: number; grande: boolean }) {
   return <NumericValue value={Math.round(v)} unit="%" size={grande ? 26 : 18} decimals={0} />;
 }
 
+
+/**
+ * El tema abierto, en la columna del centro.
+ *
+ * Es la pantalla que faltaba. Antes tocar una fila arrancaba la práctica de
+ * golpe y con un modo heredado: el alumno caía en «Escribir el fármaco» sin
+ * enterarse de que existía «Opción múltiple». Aquí se ven las dos cosas —qué
+ * tema y cómo practicarlo— en el mismo sitio y en el mismo momento.
+ *
+ * En LAB no hay elección y solo se ofrece un botón. No es una simplificación:
+ * `aplicacion.tsx` manda lab a casos con incisos siempre, porque es cálculo.
+ * Ofrecer «Escribir el fármaco» ahí sería un botón que no hace lo que dice.
+ */
+function Detalle({
+  topico, materia, seccion, pct, reactivos, asesino, onPracticar, disponibles,
+}: {
+  topico: Topico | null;
+  materia: Materia;
+  seccion: { nombre: string; desc: string };
+  pct: number | null;
+  reactivos: number | null;
+  asesino: boolean;
+  onPracticar?: (d: DestinoPractica) => void;
+  disponibles: Record<string, number> | null;
+}) {
+  if (!topico) {
+    return (
+      <div className="sai-detalle sai-detalle-vacio">
+        <div className="sai-eyebrow">{seccion.nombre}</div>
+        <p className="sai-detalle-invita">Elige un tema de la izquierda.</p>
+        <p className="sai-detalle-desc">{seccion.desc}</p>
+      </div>
+    );
+  }
+
+  const p = PARCIALES[topico.parcial];
+  // El mismo criterio que usaba la lista: se mandan solo los temas que tienen
+  // reactivos, y si no se pudo consultar el banco, se mandan todos y decide
+  // quien reciba el destino.
+  const listos = disponibles ? topico.temas.filter((x) => (disponibles[x] ?? 0) > 0) : null;
+  const ir = (modo: "escribir" | "opcion") =>
+    onPracticar?.({
+      materia,
+      titulo: topico.titulo,
+      temas: listos && listos.length ? listos : topico.temas,
+      disponibles: reactivos,
+      modo,
+    });
+
+  return (
+    <div className="sai-detalle" key={topico.titulo}>
+      <div className="sai-detalle-cinta">
+        <span className="sai-eyebrow">
+          {p.numero}<sup>{p.ordinal}</sup> parcial
+        </span>
+        {asesino && <span className="sai-chip" data-tono="atencion">asesino ×1.6</span>}
+      </div>
+
+      <h1 className="sai-detalle-titulo">{topico.titulo}</h1>
+      <p className="sai-detalle-sub">{topico.sub}</p>
+
+      <div className="sai-detalle-cifras">
+        <div>
+          <div className="sai-detalle-num">
+            {pct == null ? "—" : `${pct}`}
+            {pct != null && <span className="sai-detalle-uni">%</span>}
+          </div>
+          <div className="sai-detalle-pie">{pct == null ? "sin practicar" : "de dominio"}</div>
+        </div>
+        <div>
+          <div className="sai-detalle-num">{reactivos ?? "—"}</div>
+          <div className="sai-detalle-pie">reactivos disponibles</div>
+        </div>
+      </div>
+
+      <div className="sai-detalle-acciones">
+        {materia === "lab" ? (
+          <BotonVivo texto="Resolver los casos" onClick={() => ir("opcion")} />
+        ) : (
+          <>
+            <BotonVivo texto="Escribir el fármaco" onClick={() => ir("escribir")} />
+            <BotonVivo texto="Opción múltiple" tono="tinta" onClick={() => ir("opcion")} />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Temario({
   materia = "teoria",
   onPracticar,
@@ -66,6 +165,15 @@ export function Temario({
 }) {
   const seccion = TEMARIO[materia];
   const [busqueda, setBusqueda] = React.useState("");
+  /**
+   * El tema abierto en el centro.
+   *
+   * Antes tocar una fila arrancaba la práctica de golpe, con un modo heredado
+   * de la vez anterior. Ahora la abre: el alumno ve de qué va, cuánto lleva y
+   * elige CÓMO practicarla. Un clic más, pero deja de caer en un modo que no
+   * pidió.
+   */
+  const [abierto, setAbierto] = React.useState<Topico | null>(null);
 
   // El progreso vive en el navegador: se lee después de montar para que el
   // servidor y el cliente rendericen lo mismo (todo "sin practicar").
@@ -164,26 +272,6 @@ export function Temario({
 
   return (
     <>
-      <header style={{ marginBottom: 20 }}>
-        <div className="sai-eyebrow">{seccion.sub}</div>
-        <h1
-          style={{
-            margin: "8px 0 0",
-            fontFamily: "var(--sai-tipo-familia)",
-            fontSize: "var(--sai-tipo-display-m)",
-            fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-            letterSpacing: "var(--sai-tipo-interletra-display-m)",
-            lineHeight: "var(--sai-tipo-display-m-interlinea)",
-            color: "var(--sai-color-tinta)",
-          }}
-        >
-          {seccion.nombre}
-        </h1>
-        <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
-          {seccion.desc}
-        </p>
-      </header>
-
       {estado === "sin-sesion" && (
         <Banner tone="aviso" style={{ marginBottom: 20 }}>
           El temario se ve sin sesión, pero las preguntas viven en el servidor:
@@ -197,6 +285,15 @@ export function Temario({
         </Banner>
       )}
 
+      {/*
+        DOS COLUMNAS: la lista y el tema abierto.
+        La cabecera con el nombre de la materia se va — ya está en la barra de
+        estudio, arriba, y repetirla en letra grande gastaba el espacio que
+        ahora ocupa la lista. El título de la pantalla pasa a ser el tema que
+        estés mirando, que es lo que de verdad estás mirando.
+      */}
+      <div className="sai-tres">
+        <div className="sai-tres-lista">
       <div style={{ marginBottom: 20 }}>
         <SearchField
           placeholder="Buscar un tema"
@@ -255,7 +352,9 @@ export function Temario({
                   key={t.titulo}
                   className="sai-fila-tema sai-entra-lista sai-tarjeta-viva"
                   data-manda={manda ? "si" : undefined}
-                  onClick={() => practicar(t)}
+                  data-abierto={abierto?.titulo === t.titulo ? "si" : undefined}
+                  onClick={() => setAbierto(t)}
+                  aria-pressed={abierto?.titulo === t.titulo}
                   style={{
                     // El escalonado lee su turno de aquí.
                     ["--i" as string]: idx,
@@ -377,6 +476,21 @@ export function Temario({
           </p>
         </Card>
       )}
+        </div>
+
+        <div className="sai-tres-detalle">
+          <Detalle
+            topico={abierto}
+            materia={materia}
+            seccion={seccion}
+            pct={abierto ? dominio(progreso, abierto.temas) : null}
+            reactivos={abierto ? cuantos(abierto) : null}
+            asesino={!!abierto && abierto.temas.some((x) => asesinos.has(x))}
+            onPracticar={onPracticar}
+            disponibles={disponibles}
+          />
+        </div>
+      </div>
     </>
   );
 }

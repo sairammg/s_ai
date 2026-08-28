@@ -154,7 +154,14 @@ export function Aplicacion() {
     cuerpo = (
       <Temario
         materia={materia}
-        onPracticar={(d) => { setDestino(d); setZona("Práctica"); }}
+        onPracticar={(d) => {
+          // El modo llega CON el destino. Sin esto, el alumno elegía «Opción
+          // múltiple» en el detalle y caía en «Escribir», porque el modo
+          // conservaba lo que hubiera quedado de la vez anterior.
+          if (d.modo) setModo(d.modo === "escribir" ? "Escribir" : "Opción múltiple");
+          setDestino(d);
+          setZona("Práctica");
+        }}
       />
     );
   } else if (zona === "Práctica") {

@@ -702,3 +702,110 @@
   .sai-armazon { flex-direction: column; }
   .sai-riel { display: none; }
 }
+
+/* ══ TEMARIO A TRES COLUMNAS ═══════════════════════════════════════════════
+   Riel · lista · detalle · panel. El riel y el panel ya existían; lo nuevo es
+   partir el contenido en lista y detalle.
+
+   El PANEL PASA A LA DERECHA. Estaba a la izquierda, y ahí ya vive el riel:
+   dos columnas de navegación pegadas y el contenido arrinconado. Se mueve con
+   `order` y no reordenando el JSX a propósito — en el orden del documento el
+   panel sigue después del contenido, que es como debe leerlo un lector de
+   pantalla: primero lo que viniste a hacer, después lo que lo acompaña. */
+@media (min-width: 901px) {
+  .sai-columnas > .sai-lateral { order: 2; }
+  .sai-columnas > .sai-contenido { order: 1; }
+}
+
+.sai-tres {
+  display: grid;
+  /* La lista tiene ancho FIJO y el detalle se queda con lo que sobre. Al revés
+     —lista flexible— los títulos de tema cambiarían de ancho al abrir uno más
+     largo, y la columna entera respiraría con cada clic. */
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--sai-espacio-4);
+  align-items: start;
+}
+.sai-tres-lista { min-width: 0; }
+/* El detalle se queda quieto mientras la lista corre, que es lo que hace que
+   esto se lea como un tres columnas y no como dos bloques apilados. */
+.sai-tres-detalle {
+  position: sticky;
+  top: calc(var(--sai-alto-cabecera) + var(--sai-espacio-2));
+  min-width: 0;
+}
+
+/* En la columna estrecha las tarjetas vuelven a ser compactas: el relleno de
+   44 que se puso para una tarjeta a ancho completo deja el texto en 150 px. */
+.sai-tres-lista .sai-fila-tema { padding: var(--sai-espacio-3) !important; gap: var(--sai-espacio-3) !important; }
+.sai-tres-lista .sai-fila-tema[data-manda="si"] { padding: var(--sai-espacio-4) !important; }
+/* La abierta se marca con el filo del acento: dos señales —abierta y
+   recomendada— que pueden coincidir sin pisarse porque una es filo y la otra
+   es sombra. */
+.sai-tres-lista .sai-fila-tema[data-abierto="si"] {
+  box-shadow: 0 0 0 2px var(--sai-color-azul-600) !important;
+}
+
+/* ── El detalle ────────────────────────────────────────────────────────── */
+.sai-detalle {
+  padding: var(--sai-espacio-6);
+  border-radius: var(--sai-radio-card);
+  background: var(--sai-color-papel);
+  box-shadow: 0 0 0 1px var(--sai-color-filo);
+}
+.sai-detalle-cinta { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.sai-detalle-titulo {
+  margin: 0;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-display-m);
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--sai-color-tinta);
+  text-wrap: balance;
+}
+.sai-detalle-sub {
+  margin: 12px 0 0;
+  max-width: var(--sai-tipo-medida);
+  font-size: var(--sai-tipo-cuerpo);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  color: var(--sai-color-texto-medio);
+}
+.sai-detalle-cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sai-espacio-6);
+  margin: var(--sai-espacio-5) 0;
+  padding: var(--sai-espacio-5) 0;
+  border-block: 1px solid var(--sai-color-filo);
+}
+.sai-detalle-num {
+  font-size: var(--sai-tipo-dato);
+  /* Peso 300, como todos los datos de la app: en el peso del titular dejaría
+     de leerse como dato y competiría con el nombre del tema. */
+  font-weight: var(--sai-tipo-peso-dato);
+  letter-spacing: var(--sai-tipo-interletra-dato);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-tinta);
+}
+.sai-detalle-uni { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); margin-left: 4px; }
+.sai-detalle-pie { margin-top: 8px; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+.sai-detalle-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.sai-detalle-vacio { display: grid; place-content: center; text-align: center; min-height: 320px; }
+.sai-detalle-invita {
+  margin: 12px 0 0;
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-detalle-desc { margin: 8px auto 0; max-width: 40ch; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+
+/* Bajo 1100 el detalle no cabe al lado de una lista de 260: se apila, y el
+   detalle sube ARRIBA porque es lo que acabas de abrir. */
+@media (max-width: 1100px) {
+  .sai-tres { grid-template-columns: 1fr; }
+  .sai-tres-detalle { position: static; order: -1; }
+  .sai-tres-lista .sai-fila-tema { padding: var(--sai-espacio-4) !important; }
+}
