@@ -133,6 +133,13 @@ const HOJA = `
   /* De 20 a 32: el panel estaba apretado y era la queja de siempre. */
   padding: var(--sai-espacio-5);
 }
+/* LA FRONTERA ENTRE TRAMOS, de vuelta.
+   Al pasar el panel a vidrio cambié la separación de RELLENO a OPACIDAD, y
+   sobre una placa ya translúcida la diferencia de opacidad entre tramos es
+   demasiado sutil: los tres bloques se funden y la columna se lee como una
+   lista corrida sin principio ni final. Un filo de un pelo cuesta nada y
+   devuelve la estructura sin meter otro gris. */
+.sai-panel-tramo + .sai-panel-tramo { border-top: 1px solid var(--sai-color-filo); }
 
 /* El que manda: el tinte del acento, muy diluido. Sobre él la tinta da 11.0:1
    y el texto medio 5.2:1 — medidos sobre el color resultante, no sobre el

@@ -261,8 +261,19 @@ export function Temario({
                     ["--i" as string]: idx,
                     border: 0,
                     textAlign: "left",
-                    // La recomendada ya no cruza la rejilla ni se adelanta:
-                    // en una columna no hay hueco a su derecha que rellenar.
+                    // La recomendada SIGUE ADELANTÁNDOSE, aunque ya no cruce
+                    // la rejilla.
+                    //
+                    // Al pasar a una columna quité este `order` razonando solo
+                    // la mitad: dije que en una columna no hay hueco que
+                    // rellenar a su derecha, y es cierto. Pero el `order` tenía
+                    // DOS motivos y el comentario original decía el segundo con
+                    // todas sus letras: «la recomendación va antes que la
+                    // lista, no en medio de ella». Sin él, el panel decía
+                    // «empieza por X» y X aparecía enterrada a media lista.
+                    // Lo que sí se va es el `gridColumn`: eso sí era solo por
+                    // la rejilla de dos columnas.
+                    order: manda ? -1 : 0,
                     // Lo único que la distingue es la ALTURA —sombra en vez de
                     // filo— que es una diferencia de plano y no de sustancia.
                     background: "var(--sai-color-papel)",
