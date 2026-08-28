@@ -831,3 +831,50 @@
   .sai-tres-detalle { position: static; order: -1; }
   .sai-tres-lista .sai-fila-tema { padding: var(--sai-espacio-4) !important; }
 }
+
+/* ── La lengüeta del panel, ahora que el panel está a la derecha ───────────
+   Vive en flujo normal dentro del contenido, así que quedaba arriba a la
+   IZQUIERDA señalando un panel que está a 1207 px. `display: flex` la vuelve
+   de bloque y `margin-left: auto` la empuja al borde: con `inline-flex` el
+   margen automático no alinea nada.
+
+   Y LA FLECHA SE INVIERTE. Apuntaba a la izquierda para «ocultar» cuando el
+   panel estaba ahí; con el panel a la derecha, esa misma flecha señalaba al
+   lado contrario del que iba a moverse. Una flecha que apunta mal es peor que
+   no tener flecha: promete una dirección. */
+/* Con el SELECTOR PADRE delante, y no por gusto: «ajustes.css» se importa
+   ANTES que las reglas propias de «global.css», así que a igualdad de
+   especificidad gana la de allá. Con `.sai-columnas` delante son 0-2-0 contra
+   0-1-0 y deja de depender del orden.
+   Se me olvidó y la lengüeta se quedó a medio camino: en x=224 en vez del
+   borde, con el panel en 1207. */
+@media (min-width: 901px) {
+  .sai-columnas .sai-lengueta {
+    display: flex;
+    width: fit-content;
+    margin-left: auto;
+  }
+  .sai-columnas .sai-lengueta-glifo { transform: rotate(180deg); }
+  .sai-columnas[data-recogida="si"] .sai-lengueta-glifo { transform: rotate(0deg); }
+}
+
+/* ── El panel que «se corta» ───────────────────────────────────────────────
+   No se corta: se DESPLAZA por dentro. Es pegajoso y tiene un alto máximo para
+   caber en la ventana, así que su contenido corre dentro de la placa. Eso está
+   bien; lo que estaba mal es que no se notaba, y un bloque que termina en seco
+   se lee como contenido perdido.
+   Un velo de desvanecido al pie lo dice sin texto ni flecha. Va como
+   pseudo-elemento pegajoso DENTRO del área que se desplaza: fijo al contenedor
+   se quedaría flotando sobre el contenido ya desplazado. */
+@media (min-width: 901px) {
+  .sai-columnas > .sai-lateral::after {
+    content: "";
+    display: block;
+    position: sticky;
+    bottom: 0;
+    height: 44px;
+    margin-top: -44px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--sai-color-superficie));
+  }
+}
