@@ -100,18 +100,9 @@ export function sugerenciasDe(texto: string): string[] {
 function Respuesta({ texto, vivo }: { texto: string; vivo: boolean }) {
   const limpio = soloRespuesta(texto);
   return (
-    <div style={{ margin: "20px 0 0" }}>
+    <div className="sai-hilo-respuesta">
       {limpio.split(/\n{2,}/).map((p, i) => (
-        <p
-          key={i}
-          style={{
-            margin: i ? "12px 0 0" : 0,
-            fontSize: 15,
-            lineHeight: 1.65,
-            whiteSpace: "pre-wrap",
-            color: "var(--sai-color-tinta)",
-          }}
-        >
+        <p key={i}>
           <TextoVivo texto={p} vivo={vivo && i === limpio.split(/\n{2,}/).length - 1} />
         </p>
       ))}
@@ -258,6 +249,51 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         @keyframes sai-burbuja { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
         @keyframes sai-latido { 0%,100% { opacity:.25 } 50% { opacity:.7 } }
 
+        /* ── EL HILO ES UN CUADERNO, NO UNA CONVERSACIÓN ────────────────────
+           Antes tu pregunta era una burbuja gris pegada a la derecha y la
+           respuesta texto suelto a la izquierda: dos alineaciones, dos anchos
+           y dos formas para leer una sola cosa. Y un hilo de doce preguntas no
+           se podía recorrer con la vista buscando la que te interesaba.
+
+           Ahora tu pregunta ES el título del apartado y la respuesta corre
+           debajo. Va en <h2> de verdad y no en un párrafo grande: quien navega
+           con lector de pantalla salta de pregunta en pregunta con la lista de
+           encabezados, que es exactamente lo que se quiere de un cuaderno. */
+        .sai-hilo {
+          max-width: var(--sai-tipo-medida);
+          margin-inline: auto;
+          padding-bottom: 20px;
+        }
+        /* Misma razón que en Práctica y Flashcards: «ajustes.css» capa cada
+           párrafo a 58ch medidos sobre SU letra, y eso deja anchos distintos
+           apilados. La columna la fija el contenedor, una sola vez. */
+        .sai-hilo .sai-hilo-respuesta p { max-width: none }
+
+        .sai-hilo-pregunta {
+          margin: 0;
+          padding-top: 32px;
+          border-top: 1px solid var(--sai-color-filo);
+          font-size: var(--sai-tipo-titulo);
+          font-weight: var(--sai-tipo-peso-titulo);
+          letter-spacing: var(--sai-tipo-interletra-titulo);
+          line-height: var(--sai-tipo-titulo-interlinea);
+          color: var(--sai-color-tinta);
+          animation: sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both;
+        }
+        /* La primera no lleva filo: arriba del todo un filo separa el hilo de
+           la cabecera, no una pregunta de la anterior. */
+        .sai-hilo-pregunta:first-child { padding-top: 8px; border-top: 0 }
+
+        .sai-hilo-respuesta { margin: 20px 0 0 }
+        .sai-hilo-respuesta p {
+          margin: 0;
+          font-size: var(--sai-tipo-cuerpo);
+          line-height: var(--sai-tipo-cuerpo-interlinea);
+          white-space: pre-wrap;
+          color: var(--sai-color-tinta);
+        }
+        .sai-hilo-respuesta p + p { margin-top: 12px }
+
         /* Una respuesta de doscientas palabras son doscientas animaciones de
            entrada, más tres puntos latiendo sin parar. Para alguien con
            trastorno vestibular o migraña con aura esta era la peor pantalla de
@@ -267,7 +303,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
            que siga leyéndose «está pensando» y no parezca que se congeló. */
         @media (prefers-reduced-motion: reduce) {
           .sai-chat-palabra,
-          .sai-chat-burbuja { animation: none !important; transition: none !important }
+          .sai-hilo-pregunta { animation: none !important; transition: none !important }
           .sai-chat-punto { animation: none !important; opacity: .45 }
         }
       ` }} />
@@ -296,27 +332,12 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           `aria-live` que se monta junto con su contenido no anuncia nada. Es el
           patrón que ya usa flashcards. `polite` y no `assertive` porque la
           respuesta llega palabra por palabra y no debe interrumpir. */}
-      <div style={{ paddingBottom: 20 }} aria-live="polite" aria-atomic="false">
+      <div className="sai-hilo" aria-live="polite" aria-atomic="false">
         {turnos.map((t, i) =>
           t.rol === "alumno" ? (
-            <div key={i} style={{ display: "flex", justifyContent: "flex-end", marginTop: i ? 32 : 8 }}>
-              <p
-                className="sai-chat-burbuja"
-                style={{
-                  margin: 0, maxWidth: "78%", padding: "12px 20px", borderRadius: "var(--sai-radio-campo-lista)",
-                  // `relleno` es fondo de CONTROL, no superficie: sobre el
-                  // hilo daba dE 3.29 de día, el mismo número que tenían las
-                  // tarjetas de Temario antes de arreglarlas. Una burbuja
-                  // contiene texto, así que va en la escalera de elevación —
-                  // nivel 1, dE 6.90 de día y 15.84 de noche.
-                  background: "var(--sai-color-superficie-alta)",
-                  fontSize: 15, lineHeight: 1.55, color: "var(--sai-color-tinta)",
-                  animation: "sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both",
-                }}
-              >
-                {t.texto}
-              </p>
-            </div>
+            <h2 key={i} className="sai-hilo-pregunta">
+              {t.texto}
+            </h2>
           ) : t.texto ? (
             <Respuesta key={i} texto={t.texto} vivo={escribiendo && i === turnos.length - 1} />
           ) : (
@@ -367,6 +388,11 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           bottom: "var(--sai-hueco-inferior, 0px)",
           zIndex: 10,
           paddingBottom: 12,
+          // La misma columna que el hilo. Con el hilo a 58ch y el campo a lo
+          // ancho del armazón, la pantalla se leía como dos piezas distintas
+          // apiladas en vez de como un cuaderno con su renglón para escribir.
+          maxWidth: "var(--sai-tipo-medida)",
+          marginInline: "auto",
         }}
       >
         <div
