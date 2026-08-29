@@ -57,9 +57,23 @@ const HOJA_CASO = `
 /* La columna. Centrada en la pantalla pero con el TEXTO a la izquierda: una
    viñeta clínica centrada obliga a buscar dónde empieza cada renglón. */
 .sai-caso-cuerpo {
-  max-width: 62ch;
+  max-width: var(--sai-tipo-medida);
   margin-inline: auto;
 }
+
+/* ── EL ANCHO LO FIJA LA COLUMNA, NO CADA PÁRRAFO ─────────────────────────
+   «ajustes.css» capa todo <p> del contenido a «--sai-tipo-medida» (58ch). Es
+   la regla correcta para nueve pantallas que no tienen columna propia — pero
+   aquí sí la hay, y como «ch» se mide sobre la letra de CADA párrafo, el
+   resultado eran tres anchos distintos apilados: la viñeta a un ancho, la
+   pregunta a otro y el conteo a un tercero. Un borde derecho roto en una
+   columna de lectura se lee como descuido.
+
+   La columna la fija el contenedor, una sola vez, con la medida de la casa.
+   La especificidad sube a dos clases a propósito: empatada con «.sai-contenido
+   p» ganaría solo por orden de documento, y eso es un empate que se pierde el
+   día que alguien mueva un import. */
+.sai-caso .sai-caso-cuerpo p { max-width: none; }
 
 .sai-caso-tema {
   margin: 0 0 20px;
