@@ -43,8 +43,36 @@ import { motion, MotionConfig } from "motion/react";
  * texto.
  */
 
-/** Alto de cada ficha. Es el paso del anillo, en píxeles. */
+/**
+ * Cuántos píxeles de dedo mueven la rueda un puesto. No es el alto de la
+ * ficha: es la sensibilidad del arrastre.
+ */
 const PASO = 60;
+
+/**
+ * ── LA RUEDA ES UN CÍRCULO, Y EL EJE ESTÁ FUERA DE LA PANTALLA ────────────
+ *
+ * Sairam pidió una ruleta de verdad, redonda. El problema que le señalé es
+ * real: son dieciocho temas y el más largo mide treinta caracteres
+ * —«Antifúngicos y antiparasitarios»—. Puestos alrededor de un círculo hay que
+ * inclinarlos, y leer de lado tres días antes del parcial es peor que una
+ * lista.
+ *
+ * La salida es no inclinar nada. Las fichas van montadas en el CANTO de una
+ * rueda cuyo eje queda fuera del panel, a la izquierda: lo que se ve es el
+ * arco pasando por la pantalla. Cada ficha viaja sobre esa curva —se aleja
+ * hacia el eje conforme sube o baja— pero su etiqueta nunca gira. Es una
+ * rueda de verdad, y los nombres se leen de corrido.
+ *
+ * El radio es grande a propósito. Con 320 px, dos fichas contiguas quedan a
+ * 61 px de arco —el mismo ritmo que tenía la lista recta— y la cuarta ya se
+ * ha ido 90 px hacia el eje: se ve la curva sin que las de los extremos se
+ * escapen del panel.
+ */
+const RADIO = 320;
+
+/** Grados entre una ficha y la siguiente. 11° · 320 px ≈ 61 px de arco. */
+const ANGULO = 11;
 
 /** Cuántas fichas se ven a cada lado antes de que la opacidad llegue a cero. */
 const ALCANCE = 4;
@@ -326,7 +354,13 @@ export function Ruleta({
       data-arrastrando={arrastrando ? "si" : undefined}
       role="group"
       aria-label="Temas"
-      style={{ ["--sai-car-paso" as string]: `${PASO}px` }}
+      style={{
+        ["--sai-car-paso" as string]: `${PASO}px`,
+        // El radio lo usa el aro de la hoja; el ángulo, el componente. Escrito
+        // en los dos sitios, el día que uno cambie el aro dejaría de coincidir
+        // con la curva que describen las fichas.
+        ["--sai-car-radio" as string]: `${RADIO}px`,
+      }}
       onPointerDown={alBajar}
       onPointerMove={alMover}
       onPointerUp={alSoltar}
@@ -343,6 +377,12 @@ export function Ruleta({
         {/* Los dos velos: la rueda no termina en seco, se desvanece. Sin ellos
             las fichas se cortan a media letra contra el borde y se lee como un
             error de dibujado, no como un ciclo. */}
+        {/* EL CANTO DE LA RUEDA. Sin él, las fichas describen una curva y el
+            ojo la lee como una lista mal alineada; con el aro dibujado se
+            entiende de golpe que están montadas en algo redondo que gira.
+            Va detrás de todo y no intercepta el dedo. */}
+        <span className="sai-car-aro" aria-hidden />
+
         <span className="sai-car-velo sai-car-velo-arriba" aria-hidden />
         <span className="sai-car-velo sai-car-velo-abajo" aria-hidden />
 
@@ -367,10 +407,20 @@ export function Ruleta({
                 // que se viene a hacer aquí es elegir un tema, y durante medio
                 // segundo no se puede porque todo se está moviendo.
                 initial={false}
-                animate={{
-                  y: d * PASO + desliz,
-                  opacity: fuera ? 0 : 1 - Math.abs(d) * 0.22,
-                }}
+                animate={(() => {
+                  // La posición continua en puestos: el entero es la ficha y el
+                  // decimal, lo que lleva movido el dedo. De ahí sale el ángulo.
+                  const p = d + desliz / PASO;
+                  const rad = (p * ANGULO * Math.PI) / 180;
+                  return {
+                    // «cos - 1» y no «cos»: así la ficha activa queda en x=0 y
+                    // las demás se retiran hacia el eje. Sin el -1, la rueda
+                    // entera aparecería desplazada 320 px a la derecha.
+                    x: RADIO * (Math.cos(rad) - 1),
+                    y: RADIO * Math.sin(rad),
+                    opacity: fuera ? 0 : 1 - Math.abs(d) * 0.22,
+                  };
+                })()}
                 transition={arrastrando ? SIN_MUELLE : MUELLE_RUEDA}
                 onClick={() => {
                   // Si el dedo giró la rueda, el clic donde soltó no cuenta.
@@ -578,6 +628,24 @@ const HOJA = `
 .sai-car-velo-arriba { top: 0; background: linear-gradient(to bottom, var(--sai-color-banda), transparent); }
 .sai-car-velo-abajo  { bottom: 0; background: linear-gradient(to top, var(--sai-color-banda), transparent); }
 
+/* EL ARO. Un círculo del diámetro de la rueda, con el eje fuera del panel por
+   la izquierda: solo entra su canto derecho, que es justo por donde pasan las
+   fichas. El filo es el mismo 40 % de blanco que ellas. */
+.sai-car-aro {
+  position: absolute;
+  top: 50%;
+  left: var(--sai-espacio-5);
+  width: calc(var(--sai-car-radio) * 2);
+  height: calc(var(--sai-car-radio) * 2);
+  margin-top: calc(var(--sai-car-radio) * -1);
+  margin-left: calc(var(--sai-car-radio) * -1);
+  border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, var(--sai-color-sobre-banda) 22%, transparent);
+  pointer-events: none;
+}
+
+/* La pista ancla a la IZQUIERDA y al centro vertical: ahí está el punto de la
+   rueda que toca el panel, y desde ahí las fichas se van hacia el eje. */
 .sai-car-pista {
   position: absolute;
   inset: 0;
@@ -592,8 +660,12 @@ const HOJA = `
   display: flex;
   align-items: center;
   gap: var(--sai-espacio-2);
-  max-width: 100%;
+  /* Sin tope de ancho: una ficha que se retira hacia el eje sale del
+     panel por la izquierda, y recortarla ahí la partiría a media palabra.
+     El panel ya recorta con su «overflow: hidden». */
+  max-width: none;
   height: var(--sai-espacio-tactil);
+  white-space: nowrap;
   padding: 0 var(--sai-espacio-4);
   border-radius: 999px;
   /* 40 % y no 24: sobre la banda, el filo al 24 daba 2.12:1 y el mínimo de un
