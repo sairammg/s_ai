@@ -98,12 +98,49 @@
    El relleno de `main` no se toca: ese es el aire entre el borde de la ventana
    y las tarjetas, que es justo lo que las hace parecer piezas apoyadas y no
    franjas pegadas al canto. */
+/* El lienzo de la página. Vive aquí y no en un `style` en línea porque en el
+   teléfono su relleno lateral tiene que encoger, y un estilo en línea no
+   entiende de consultas de medio. */
+.sai-lienzo-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--sai-espacio-columna);
+  margin: 0 auto;
+  padding: var(--sai-espacio-5) var(--sai-espacio-4) var(--sai-espacio-9);
+  box-sizing: border-box;
+}
+
 .sai-contenido,
 .sai-lateral {
   background: var(--sai-color-papel);
   border-radius: var(--sai-radio-card);
   padding: var(--sai-espacio-5);
   box-sizing: border-box;
+}
+
+/* ── EN EL TELÉFONO EL RELLENO ADELGAZA ───────────────────────────────────
+   Con los 32 px de la tarjeta MÁS los 20 de «main», un iPhone de 375 se
+   quedaba en 271 px útiles: 64 px de relleno, el 17 % del ancho de la
+   pantalla, gastados en aire alrededor de un texto que ya iba justo. Antes de
+   que la tarjeta existiera había 335.
+
+   La tarjeta se queda —es la atmósfera que se pidió— pero paga menos peaje:
+   el margen de página baja a 12 y el relleno de la tarjeta a 20, y el ancho
+   útil vuelve a 311. */
+@media (max-width: 640px) {
+  .sai-lienzo-main { padding-inline: var(--sai-espacio-3); }
+  .sai-contenido,
+  .sai-lateral { padding: var(--sai-espacio-4); }
+}
+
+@media (max-width: 480px) {
+  .sai-contenido,
+  .sai-lateral {
+    padding: var(--sai-espacio-3);
+    /* Casi a sangre: a este ancho, una esquina de 28 px se come el sitio del
+       texto de la primera y la última línea. */
+    border-radius: var(--sai-radio-tile);
+  }
 }
 .sai-zonas { display: flex; }
 .sai-movil { display: none; }

@@ -182,16 +182,11 @@ export function Marco({
           {banner}
         </header>
 
-      <main
-        style={{
-          flex: 1,
-          maxWidth: "var(--sai-espacio-columna)",
-          width: "100%",
-          margin: "0 auto",
-          padding: "32px 20px 96px",
-          boxSizing: "border-box",
-        }}
-      >
+      {/* El relleno sale del `style` en línea y pasa a la hoja. No es limpieza:
+          un estilo en línea NO se puede ajustar con una consulta de medio, y
+          en el teléfono estos 20 px de cada lado hay que recortarlos. Con la
+          clase, la media query manda. */}
+      <main className="sai-lienzo-main">
         <div className="sai-columnas" data-zona={zona}>
         {/*
           DOS COLUMNAS: el contenido y la lateral.
