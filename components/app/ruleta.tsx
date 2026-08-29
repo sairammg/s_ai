@@ -140,6 +140,29 @@ export type OpcionRuleta = {
  * enseñar y qué botones poner. Así elegir tema es el mismo gesto en las dos
  * pantallas —y lo seguirá siendo, porque es el mismo código.
  */
+/**
+ * ¿Estamos en pantalla estrecha?
+ *
+ * Hace falta EN JAVASCRIPT, y no basta una media query. La baraja la coloca
+ * motion con `animate`, que escribe `transform` y `opacity` EN LÍNEA — y un
+ * estilo en línea le gana a cualquier regla de la hoja. Cualquier intento de
+ * esconder las tarjetas vecinas desde el CSS no haría nada.
+ *
+ * Quien decide qué se anima es motion, así que la condición tiene que llegarle
+ * a motion.
+ */
+function usaEstrecho(): boolean {
+  const [si, setSi] = React.useState(false);
+  React.useEffect(() => {
+    const m = window.matchMedia("(max-width: 860px)");
+    const leer = () => setSi(m.matches);
+    leer();
+    m.addEventListener("change", leer);
+    return () => m.removeEventListener("change", leer);
+  }, []);
+  return si;
+}
+
 export function Ruleta({
   opciones: topicos,
   cifras,
@@ -161,6 +184,7 @@ export function Ruleta({
   /** Desplazamiento continuo, en píxeles, mientras el dedo o la rueda mandan. */
   const [desliz, setDesliz] = React.useState(0);
   const [arrastrando, setArrastrando] = React.useState(false);
+  const estrecho = usaEstrecho();
 
   const largo = topicos.length;
 
@@ -456,10 +480,16 @@ export function Ruleta({
                 initial={false}
                 animate={{
                   // Los mismos números del original: 100 px, 85 %, tres grados.
-                  x: activa ? 0 : antes ? -100 : despues ? 100 : 0,
-                  scale: activa ? 1 : antes || despues ? 0.85 : 0.7,
-                  opacity: activa ? 1 : antes || despues ? 0.4 : 0,
-                  rotate: antes ? -3 : despues ? 3 : 0,
+                  //
+                  // EN ESTRECHO LAS VECINAS DESAPARECEN. A 460 px de ancho, una
+                  // tarjeta de 420 desplazada 100 se sale del panel y solo
+                  // asoma un trozo de título cortado a cada lado. Ver de reojo
+                  // la siguiente carta está bien cuando cabe; cuando no, es
+                  // basura pegada al borde.
+                  x: activa ? 0 : estrecho ? 0 : antes ? -100 : despues ? 100 : 0,
+                  scale: activa ? 1 : estrecho ? 0.94 : antes || despues ? 0.85 : 0.7,
+                  opacity: activa ? 1 : estrecho ? 0 : antes || despues ? 0.4 : 0,
+                  rotate: estrecho ? 0 : antes ? -3 : despues ? 3 : 0,
                   zIndex: activa ? 20 : antes || despues ? 10 : 0,
                   pointerEvents: activa ? "auto" : "none",
                 }}
