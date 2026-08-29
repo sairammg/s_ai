@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Card } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { TiraDias } from "@/components/app/tira-dias";
 import { claveDia, leerMeta, racha, type Actividad } from "@/lib/agenda";
@@ -86,16 +85,17 @@ const VISIBLES = 4;
  * Los tres modos que cruzan el temario entero.
  *
  * Viven a la vista y no tras una pestaña: eran lo único de la app que había
- * que saber que existía para encontrarlo. El glifo es una letra y no un icono
- * a propósito — tres iconos abstractos en una columna de 260 px se vuelven
- * tres manchas iguales.
+ * que saber que existía para encontrarlo. Llevaban una insignia con la inicial
+ * —R, 90, F— dentro de un círculo con filo; se fue con el resto del cromo. Una
+ * fila que ya dice «Repaso» y debajo «20 reactivos mezclados» no necesita que
+ * además se le ponga una R al lado.
  */
 export type IdJuego = "repaso" | "contrarreloj" | "farmadle";
 
-const JUEGOS: { id: IdJuego; nombre: string; que: string; glifo: string }[] = [
-  { id: "repaso",       nombre: "Repaso",       que: "20 reactivos mezclados",      glifo: "R" },
-  { id: "contrarreloj", nombre: "Contrarreloj", que: "90 segundos, los que puedas", glifo: "90" },
-  { id: "farmadle",     nombre: "Farmadle",     que: "adivina el fármaco del día",  glifo: "F" },
+const JUEGOS: { id: IdJuego; nombre: string; que: string }[] = [
+  { id: "repaso",       nombre: "Repaso",       que: "20 reactivos mezclados" },
+  { id: "contrarreloj", nombre: "Contrarreloj", que: "90 segundos, los que puedas" },
+  { id: "farmadle",     nombre: "Farmadle",     que: "adivina el fármaco del día" },
 ];
 
 /**
@@ -112,63 +112,92 @@ const JUEGOS: { id: IdJuego; nombre: string; que: string; glifo: string }[] = [
  * vieran como papeles encimados.
  */
 const HOJA = `
-/* ══ EL PANEL DE VIDRIO ══════════════════════════════════════════════════
-   Lo primero, porque cambia lo que se puede prometer: el VIDRIO NECESITA ALGO
-   DETRÁS QUE DESENFOCAR. En la plantilla la píldora flota sobre una foto; aquí
-   el panel vive en una columna sobre fondo blanco, y un «backdrop-filter»
-   sobre blanco plano no muestra absolutamente nada.
+/* ══ EL PANEL SIN PLACA ═══════════════════════════════════════════════════
+   Antes esto era una tarjeta de vidrio con tres tramos teñidos: el que manda
+   sobre azul diluido, el de respaldo a medias y un pozo casi transparente,
+   todo dentro de un filo con sombra y esquina redonda.
 
-   Así que el vidrio se construye con lo que SÍ funciona sobre blanco: relleno
-   translúcido —para que el fondo se vea a través y el panel no sea una placa
-   opaca—, un filo de un pelo y una sombra larga y suave que lo despega. El
-   desenfoque se declara igual porque cuando el panel se apila sobre el
-   contenido en el teléfono, ahí sí tiene algo que difuminar.
+   El encargo ahora es el contrario —lo más minimalista posible— así que se va
+   la placa entera. La columna deja de ser un objeto encima de la página y
+   pasa a ser parte de ella, que es como se comporta una barra lateral de
+   Apple: nada de contenedor, nada de relleno de color, nada de sombra.
 
-   Los tres tramos ya no se distinguen por RELLENO sino por OPACIDAD: el que
-   manda es el más sólido, el que acompaña queda a medias y el pozo casi
-   desaparece. Es la misma jerarquía de antes contada con transparencia en vez
-   de con color, que es lo que hace que se lea como una sola pieza de vidrio
-   con zonas de distinto grosor y no como tres bloques pegados. */
-.sai-panel-tramo {
-  /* De 20 a 32: el panel estaba apretado y era la queja de siempre. */
-  padding: var(--sai-espacio-5);
+   Lo que separaba con material ahora separa con AIRE y con tipografía. Un
+   rótulo gris pequeño abre cada grupo, y entre grupos hay 44 px. Queda UN
+   filo en toda la columna, el que separa lo que se decide de lo que solo se
+   consulta — que es el único corte que cambia de qué se está hablando.
+
+   ── Qué se borró, y por qué no hacía falta ────────────────────────────────
+
+   - LA PLACA DE VIDRIO. Sobre un fondo blanco plano el desenfoque no
+     desenfoca nada; lo único que aportaba era el filo y la sombra, o sea un
+     borde alrededor de una columna que ya está delimitada por su sitio.
+   - LOS TRES FONDOS. Tres grises distintos en 260 px para decir «esto pesa
+     más que esto». El tamaño de la letra ya lo dice, y gratis.
+   - LA BARRA DE META de 3 px. El renglón que tiene encima dice «Llevas 8 de
+     10 reactivos hoy»: la cifra exacta y la barra aproximada, la misma
+     información dos veces y en dos idiomas.
+   - LOS GLIFOS de los juegos —la R, el 90, la F en su círculo con filo—.
+     Tres insignias para tres filas que ya traen su nombre escrito.
+   - LA FLECHA QUE AVANZA al pasar el cursor. En una fila de lista el galón
+     apunta y ya; moverlo es decoración.
+*/
+.sai-panel { font-family: var(--sai-tipo-familia); }
+
+/* ── Los grupos ──────────────────────────────────────────────────────────── */
+.sai-panel-respaldo { margin-top: var(--sai-espacio-6); }
+
+/* EL ÚNICO FILO DE LA COLUMNA. Arriba se decide qué abrir; abajo se consulta
+   lo que no es la tarea de hoy. Ese corte sí cambia de tema, y el aire solo
+   no lo dice: dos grupos separados por espacio se leen como continuación. */
+.sai-panel-utiles {
+  margin-top: var(--sai-espacio-6);
+  padding-top: var(--sai-espacio-5);
+  border-top: 1px solid var(--sai-color-filo);
 }
-/* LA FRONTERA ENTRE TRAMOS, de vuelta.
-   Al pasar el panel a vidrio cambié la separación de RELLENO a OPACIDAD, y
-   sobre una placa ya translúcida la diferencia de opacidad entre tramos es
-   demasiado sutil: los tres bloques se funden y la columna se lee como una
-   lista corrida sin principio ni final. Un filo de un pelo cuesta nada y
-   devuelve la estructura sin meter otro gris. */
-.sai-panel-tramo + .sai-panel-tramo { border-top: 1px solid var(--sai-color-filo); }
 
-/* El que manda: el tinte del acento, muy diluido. Sobre él la tinta da 11.0:1
-   y el texto medio 5.2:1 — medidos sobre el color resultante, no sobre el
-   token sin mezclar. */
-.sai-panel-manda {
-  background: color-mix(in srgb, var(--sai-color-azul-050) 70%, transparent);
+/* ── Tipografía ──────────────────────────────────────────────────────────── */
+/* El rótulo NO va en versalitas espaciadas como el resto de la app. En una
+   columna de 260 px había tres seguidas y el ojo las leía antes que el
+   contenido, que es exactamente al revés de lo que tiene que pasar. Aquí es
+   un renglón gris chico, y el contenido manda. */
+.sai-panel-rotulo {
+  margin: 0 0 var(--sai-espacio-1);
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado-claro);
 }
 
-/* El pozo: casi nada. Antes se hundía por ser MÁS OSCURO que el papel; ahora
-   se hunde por ser más TRANSPARENTE, que es la misma lectura sin meter otro
-   gris en una columna que ya tenía demasiados. */
-.sai-panel-pozo {
-  background: color-mix(in srgb, var(--sai-color-relleno) 45%, transparent);
+.sai-panel-titular {
+  margin: 0;
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  line-height: var(--sai-tipo-titulo-interlinea);
+  color: var(--sai-color-tinta);
+  text-wrap: balance;
 }
 
-/* ── La barra de la meta, que además es el filo del tramo ────────────────── */
-.sai-panel-pulso {
-  height: 3px;
-  background: var(--sai-color-relleno);
-  overflow: hidden;
+.sai-panel-accion { margin-top: var(--sai-espacio-4); }
+
+.sai-panel-hoy {
+  margin: var(--sai-espacio-4) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado);
 }
-.sai-panel-pulso > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--sai-color-azul-300), var(--sai-color-azul-600));
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+
+.sai-panel-pie {
+  margin: var(--sai-espacio-3) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado-claro);
 }
 
 /* ── La fila tocable, base de las dos listas ─────────────────────────────── */
+/* Los sangrados negativos son exactamente «espacio-2»: el estado del cursor se
+   estira 8 px a cada lado del texto, así que la fila encendida se lee como una
+   fila y no como una palabra con fondo. */
 .sai-panel-fila {
   box-sizing: border-box;
   width: calc(100% + var(--sai-espacio-2) + var(--sai-espacio-2));
@@ -187,47 +216,28 @@ const HOJA = `
     transform var(--sai-tiempo-presion) var(--sai-curva);
 }
 
-/* El tema: puesto en su columna, título y motivo alineados bajo la misma
+/* El tema de respaldo: el puesto en su columna, título y motivo bajo la misma
    vertical. Sin barra: el orden ya es la información. */
 .sai-panel-tema {
   display: grid;
   grid-template-columns: var(--sai-espacio-4) 1fr;
-  row-gap: 4px;
+  row-gap: var(--sai-espacio-1);
   align-items: baseline;
 }
 
-/* El modo: glifo, nombre y flecha. La flecha vive apagada y avanza al pasar
-   el cursor — es lo que dice «esto te lleva a otro lado» sin escribirlo. */
+/* La fila de utilidad: nombre y galón. Dos columnas donde había tres. */
 .sai-panel-modo {
   display: grid;
-  grid-template-columns: var(--sai-espacio-5) 1fr var(--sai-espacio-4);
+  grid-template-columns: 1fr var(--sai-espacio-3);
   align-items: center;
   column-gap: var(--sai-espacio-3);
 }
 
-.sai-panel-glifo {
-  display: grid;
-  place-items: center;
-  width: var(--sai-espacio-5);
-  height: var(--sai-espacio-5);
-  border-radius: var(--sai-radio-pildora);
-  border: 1px solid var(--sai-color-borde);
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-color-texto-medio);
-  transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    border-color var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva);
-}
-
-.sai-panel-flecha {
+.sai-panel-galon {
   display: grid;
   place-items: center;
   color: var(--sai-color-apagado-claro);
-  transition:
-    transform var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva);
+  transition: color var(--sai-tiempo-hover) var(--sai-curva);
 }
 
 /* ── El mando del pozo, solo en pantalla angosta ─────────────────────────── */
@@ -259,19 +269,11 @@ const HOJA = `
 /* ── Cursor fino: el hover. En táctil el navegador finge uno que no se retira
       hasta el siguiente toque, y la fila se queda encendida a media pantalla. */
 @media (hover: hover) and (pointer: fine) {
-  .sai-panel-fila:hover { background: var(--sai-color-relleno); }
-  /* Dentro del pozo el relleno casi no se distingue del fondo hundido, así
-     que ahí la fila sube a papel: se levanta en vez de teñirse. */
-  .sai-panel-pozo .sai-panel-fila:hover { background: var(--sai-color-papel); }
-  .sai-panel-fila:hover .sai-panel-glifo {
-    background: var(--sai-color-tinta);
-    border-color: var(--sai-color-tinta);
-    color: var(--sai-color-papel);
-  }
-  .sai-panel-fila:hover .sai-panel-flecha {
-    transform: translateX(3px);
-    color: var(--sai-color-tinta);
-  }
+  /* «papel» y no «relleno»: sin la placa debajo, la columna se apoya en el
+     blanco de la página, y ahí el relleno de control pesa como un bloque.
+     El papel es el escalón mínimo que se nota. */
+  .sai-panel-fila:hover { background: var(--sai-color-papel); }
+  .sai-panel-fila:hover .sai-panel-galon { color: var(--sai-color-tinta); }
   .sai-panel-mando:hover { color: var(--sai-color-tinta); }
 }
 
@@ -282,24 +284,26 @@ const HOJA = `
 
 @media (prefers-reduced-motion: reduce) {
   .sai-panel-fila,
-  .sai-panel-glifo,
-  .sai-panel-flecha,
-  .sai-panel-mando-glifo,
-  .sai-panel-pulso > span { transition: none; }
+  .sai-panel-galon,
+  .sai-panel-mando-glifo { transition: none; }
   .sai-panel-fila:active { transform: none; }
-  .sai-panel-fila:hover .sai-panel-flecha { transform: none; }
   .sai-panel-mando:active .sai-panel-mando-glifo { transform: none; }
   .sai-panel-mando[aria-expanded="true"]:active .sai-panel-mando-glifo { transform: rotate(180deg); }
 }
 `;
 
-/** La flecha de «esto te lleva a otro lado». Dibujada a mano, como en el resto de la app. */
-function Flecha() {
+/**
+ * El galón de fila. Antes era una flecha «→» que además avanzaba al pasar el
+ * cursor: una flecha promete un salto y se movía para prometerlo más. En una
+ * lista de utilidades lo que hace falta es apuntar, y eso lo hace un galón
+ * quieto. Trazo de 1.6 y no de 2: a 13 px una flecha de 2 se ve como un tachón.
+ */
+function GalonFila() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" strokeWidth="2"
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" strokeWidth="1.6"
          strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12h14M13 6l6 6-6 6" />
+      <path d="M9 6l6 6-6 6" />
     </svg>
   );
 }
@@ -498,7 +502,6 @@ export function Panel({
   const hoy = actividad[claveDia()] ?? { intentos: 0, aciertos: 0 };
   const diasSeguidos = racha(actividad);
   const cumplida = hoy.intentos >= meta;
-  const avance = Math.min(100, Math.round((hoy.intentos / meta) * 100));
 
   // El que manda sale de la lista; los demás la forman.
   const cabeza = prioridades[0] ?? null;
@@ -518,235 +521,163 @@ export function Panel({
   const pozoVisible = !estrecho || pozoAbierto;
 
   return (
-    // `padding={0}`: el aire lo pone cada tramo, para que su fondo llegue de
-    // borde a borde. Con relleno en la tarjeta, cada tramo teñido dejaría
-    // 20 px de papel a los lados y no se leería como un tramo.
-    <div style={{ marginBottom: 12 }}>
+    <div className="sai-panel">
       {/* `dangerouslySetInnerHTML` y no la constante como hijo de texto: React
           escapa los hijos de texto en el SERVIDOR y no en el cliente, así que
           un `>` o una comilla en un selector producen dos hojas distintas —
           React tira el HTML del servidor y repinta la raíz entera. Esta hoja
-          tiene dos combinadores de hijo y seis comillas.
+          tiene dos combinadores de hijo y varias comillas.
           No hay riesgo: es una constante de este archivo, no entra nada de un
           alumno ni de la red. */}
       <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
-      {/* EL VIDRIO VA POR LA PROP, no por CSS con !important.
-          `Card` fusiona el `style` que recibe DESPUÉS de sus propios valores
-          —`{...base, ...style}`— así que lo pasado aquí gana sin pelear. Mi
-          primer intento fue una regla externa atacando al hijo directo, con
-          tres `!important` y un color escrito a mano; el linter marcó las
-          cuatro cosas y tenía razón en todas.
-          El desenfoque se declara aunque sobre un fondo blanco plano no haga
-          nada visible: en el teléfono el panel se apila SOBRE el contenido y
-          ahí sí tiene qué difuminar. Declararlo cuesta cero y evita que el
-          efecto exista en una pantalla y no en la otra. */}
-      <Card
-        level={0}
-        padding={0}
-        style={{
-          background: "color-mix(in srgb, var(--sai-color-papel) 62%, transparent)",
-          WebkitBackdropFilter: "blur(20px) saturate(1.4)",
-          backdropFilter: "blur(20px) saturate(1.4)",
-          // El filo y la sombra son lo que de verdad despega la placa: un
-          // relleno translúcido sobre blanco sigue siendo blanco.
-          boxShadow: "0 0 0 1px var(--sai-color-filo), var(--sai-sombra-3)",
-          borderRadius: "var(--sai-radio-card)",
-        }}
-      >
-        {/* ═══ 1 · MANDA ═══════════════════════════════════════════════════ */}
-        {/* La cuenta regresiva se fue a la barra de estudio. Aquí abajo se iba
-            con el scroll y desaparecía entera en el teléfono, que es donde más
-            falta hace saber cuánto queda. Sin ella este tramo arranca por lo
-            que de verdad manda: por dónde empezar. */}
-        <section className="sai-panel-tramo sai-panel-manda">
-          {cabeza && (
-            <div>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: "var(--sai-tipo-cuerpo-s)",
-                  color: "var(--sai-color-apagado)",
-                }}
-              >
-                empieza por
-              </p>
-              <p
-                style={{
-                  margin: "4px 0 0",
-                  fontSize: "var(--sai-tipo-titulo)",
-                  lineHeight: "var(--sai-tipo-titulo-interlinea)" as unknown as number,
-                  letterSpacing: "var(--sai-tipo-interletra-titulo)",
-                  color: "var(--sai-color-tinta)",
-                }}
-              >
-                {cabeza.topico.titulo}
-              </p>
-              <Motivo
-                pct={cabeza.pct}
-                intentos={cabeza.intentos}
-                asesino={cabeza.asesino}
-                style={{ marginTop: 4 }}
-              />
+      {/* ═══ 1 · QUÉ ABRIR AHORA ═════════════════════════════════════════════
+          La columna tiene UNA pregunta que contestar, y esto es la respuesta:
+          el rótulo, el tema, por qué ese, el botón que lo abre y cuánto llevas
+          hoy. Cinco renglones seguidos, sin caja alrededor. */}
+      {cabeza && (
+        <section className="sai-panel-cabeza">
+          <p className="sai-panel-rotulo">empieza por</p>
+          <h2 className="sai-panel-titular">{cabeza.topico.titulo}</h2>
+          <Motivo
+            pct={cabeza.pct}
+            intentos={cabeza.intentos}
+            asesino={cabeza.asesino}
+            style={{ marginTop: "var(--sai-espacio-1)" }}
+          />
 
-              {/* La única acción de la columna, y la que se quiere que toquen.
-                  El efecto vivo vive aquí y en ningún otro botón: el sistema
-                  pide una acción principal por pantalla.
+          {/* La única acción de la columna, y la que se quiere que toquen. El
+              efecto vivo vive aquí y en ningún otro botón: el sistema pide una
+              acción principal por pantalla.
 
-                  El botón dice «este tema» y no el nombre del tema porque el
-                  nombre está dos líneas arriba a 20 px, y porque «Practicar
-                  antimicrobianos y antisépticos» no cabe en 260 px sin
-                  recortarse — `BotonVivo` no parte líneas, por diseño. */}
-              <div style={{ marginTop: 20 }}>
-                <BotonVivo
-                  tamano="medio"
-                  style={{ width: "100%", display: "grid" }}
-                  onClick={() => onPracticar(cabeza.topico)}
-                >
-                  Practicar este tema
-                </BotonVivo>
-              </div>
-
-              <p
-                style={{
-                  margin: "20px 0 0",
-                  fontSize: "var(--sai-tipo-cuerpo-s)",
-                  lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
-                  color: "var(--sai-color-apagado)",
-                }}
-              >
-                {textoHoy}
-                {textoRacha}
-              </p>
-            </div>
-          )}
-        </section>
-
-        {/* La meta, dibujada en el filo del tramo: 3 px que a la vez miden el
-            día y separan lo que manda de lo que acompaña. Va oculta al lector
-            de pantalla porque la línea de arriba ya dice la cifra exacta, y un
-            `progressbar` sin nombre solo anuncia un porcentaje sin sujeto. */}
-        <div className="sai-panel-pulso" aria-hidden>
-          <span style={{ width: `${avance}%` }} />
-        </div>
-
-        {/* ═══ 2 · ACOMPAÑA ════════════════════════════════════════════════ */}
-        {respaldo.length > 0 && (
-          <section className="sai-panel-tramo">
-            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>después de ese</div>
-            {respaldo.map((f, i) => (
-              <FilaTema
-                key={f.topico.titulo}
-                puesto={i + 2}
-                topico={f.topico}
-                pct={f.pct}
-                asesino={f.asesino}
-                intentos={f.intentos}
-                onIr={() => onPracticar(f.topico)}
-              />
-            ))}
-            <p
-              style={{
-                margin: "12px 0 0",
-                fontSize: "var(--sai-tipo-cuerpo-s)",
-                lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
-                color: "var(--sai-color-apagado-claro)",
-              }}
+              Dice «este tema» y no el nombre porque el nombre está dos
+              renglones arriba, y porque «Practicar antimicrobianos y
+              antisépticos» no cabe en 260 px sin recortarse — `BotonVivo` no
+              parte líneas, por diseño. */}
+          <div className="sai-panel-accion">
+            <BotonVivo
+              tamano="medio"
+              style={{ width: "100%", display: "grid" }}
+              onClick={() => onPracticar(cabeza.topico)}
             >
-              Ordenado por lo que te falta; los temas asesinos pesan ×1.6.
-            </p>
-          </section>
+              Practicar este tema
+            </BotonVivo>
+          </div>
+
+          {/* La meta, en una frase. Aquí abajo había además una barra de 3 px
+              que decía lo mismo de forma aproximada: la cifra exacta gana. */}
+          <p className="sai-panel-hoy">
+            {textoHoy}
+            {textoRacha}
+          </p>
+        </section>
+      )}
+
+      {/* ═══ 2 · SI EL PRIMERO NO CONVENCE ═══════════════════════════════════ */}
+      {respaldo.length > 0 && (
+        <section className="sai-panel-respaldo">
+          <p className="sai-panel-rotulo">después de ese</p>
+          {respaldo.map((f, i) => (
+            <FilaTema
+              key={f.topico.titulo}
+              puesto={i + 2}
+              topico={f.topico}
+              pct={f.pct}
+              asesino={f.asesino}
+              intentos={f.intentos}
+              onIr={() => onPracticar(f.topico)}
+            />
+          ))}
+          <p className="sai-panel-pie">
+            Ordenado por lo que te falta; los temas asesinos pesan ×1.6.
+          </p>
+        </section>
+      )}
+
+      {/* ═══ 3 · LO QUE SOLO SE CONSULTA ═════════════════════════════════════
+          Único filo de la columna. Arriba se decide qué abrir; de aquí para
+          abajo son utilidades, y ese corte sí cambia de qué se habla. */}
+      <section className="sai-panel-utiles">
+        {estrecho && (
+          <button
+            type="button"
+            className="sai-panel-mando"
+            aria-expanded={pozoAbierto}
+            aria-controls="sai-panel-pozo"
+            onClick={() => setPozoAbierto((v) => !v)}
+          >
+            Juegos, calendario y ayuda
+            <span className="sai-panel-mando-glifo" aria-hidden><Galon /></span>
+          </button>
         )}
 
-        {/* ═══ 3 · SE CONSULTA ═════════════════════════════════════════════ */}
-        <section className="sai-panel-tramo sai-panel-pozo">
-          {estrecho && (
-            <button
-              type="button"
-              className="sai-panel-mando"
-              aria-expanded={pozoAbierto}
-              aria-controls="sai-panel-pozo"
-              onClick={() => setPozoAbierto((v) => !v)}
-            >
-              Juegos, calendario y ayuda
-              <span className="sai-panel-mando-glifo" aria-hidden><Galon /></span>
-            </button>
+        <div id="sai-panel-pozo" hidden={!pozoVisible}>
+          {onJuego && (
+            <>
+              <p
+                className="sai-panel-rotulo"
+                style={{ marginTop: estrecho ? "var(--sai-espacio-3)" : 0 }}
+              >
+                juegos
+              </p>
+              {JUEGOS.map((j) => (
+                <button
+                  key={j.id}
+                  type="button"
+                  className="sai-panel-fila sai-panel-modo"
+                  onClick={() => onJuego(j.id)}
+                >
+                  <span style={{ minWidth: 0 }}>
+                    <span
+                      style={{
+                        display: "block",
+                        fontSize: "var(--sai-tipo-cuerpo)",
+                        color: "var(--sai-color-tinta)",
+                      }}
+                    >
+                      {j.nombre}
+                    </span>
+                    <span
+                      style={{
+                        display: "block",
+                        fontSize: "var(--sai-tipo-cuerpo-s)",
+                        lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
+                        color: "var(--sai-color-apagado)",
+                      }}
+                    >
+                      {j.que}
+                    </span>
+                  </span>
+                  <span className="sai-panel-galon" aria-hidden><GalonFila /></span>
+                </button>
+              ))}
+            </>
           )}
 
-          <div id="sai-panel-pozo" hidden={!pozoVisible}>
-            {onJuego && (
-              <>
-                <div
-                  className="sai-eyebrow"
-                  style={{ marginBottom: 8, marginTop: estrecho ? 12 : 0 }}
-                >
-                  juegos
-                </div>
-                {JUEGOS.map((j) => (
-                  <button
-                    key={j.id}
-                    type="button"
-                    className="sai-panel-fila sai-panel-modo"
-                    onClick={() => onJuego(j.id)}
-                  >
-                    <span className="sai-panel-glifo" aria-hidden>{j.glifo}</span>
-                    <span style={{ minWidth: 0 }}>
-                      <span
-                        style={{
-                          display: "block",
-                          fontSize: "var(--sai-tipo-cuerpo)",
-                          color: "var(--sai-color-tinta)",
-                        }}
-                      >
-                        {j.nombre}
-                      </span>
-                      <span
-                        style={{
-                          display: "block",
-                          fontSize: "var(--sai-tipo-cuerpo-s)",
-                          lineHeight: 1.35,
-                          color: "var(--sai-color-apagado)",
-                        }}
-                      >
-                        {j.que}
-                      </span>
-                    </span>
-                    <span className="sai-panel-flecha" aria-hidden><Flecha /></span>
-                  </button>
-                ))}
-              </>
-            )}
-
-            <div style={{ marginTop: 20 }}>
-              <TiraDias actividad={actividad} />
-            </div>
-
-            {/* La ayuda cierra la columna como una fila más del pozo, y no
-                como el `<Button variant="texto">` que estaba antes.
-
-                Dos razones, y la primera es dura: ese botón pinta su etiqueta
-                en `azul-600`, que sobre el pozo (#EDE3D7) da **3.62:1** —
-                reprueba el mínimo de 4.5. Sobre el papel de la tarjeta pasaba
-                con 6.1; al hundir el tramo dejó de pasar. Un componente del
-                sistema puede quedarse corto cuando cambia el fondo bajo sus
-                pies, y la salida es componer encima, no editar el paquete.
-                La segunda: el pozo es una lista de cosas que se consultan, y
-                la ayuda es una de ellas. Se ve como las demás. */}
-            <button
-              type="button"
-              className="sai-panel-fila sai-panel-modo"
-              onClick={onGuia}
-              style={{ marginTop: 20 }}
-            >
-              <span className="sai-panel-glifo" aria-hidden>?</span>
-              <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>
-                ¿Cómo funciona s.ai?
-              </span>
-              <span className="sai-panel-flecha" aria-hidden><Flecha /></span>
-            </button>
+          <div style={{ marginTop: "var(--sai-espacio-4)" }}>
+            <TiraDias actividad={actividad} />
           </div>
-        </section>
-      </Card>
+
+          {/* La ayuda cierra la columna como una fila más, y no como el
+              `<Button variant="texto">` que estaba antes: ese botón pinta su
+              etiqueta en `azul-600`, y cuando el tramo se hundió dejó de
+              cumplir el 4.5:1. La salida fue componer encima, no editar el
+              paquete. Ahora además el fondo es blanco y el azul volvería a
+              pasar — pero la fila se queda igual: el bloque es una lista de
+              cosas que se consultan, y la ayuda es una de ellas. */}
+          <button
+            type="button"
+            className="sai-panel-fila sai-panel-modo"
+            onClick={onGuia}
+            style={{ marginTop: "var(--sai-espacio-4)" }}
+          >
+            <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>
+              ¿Cómo funciona s.ai?
+            </span>
+            <span className="sai-panel-galon" aria-hidden><GalonFila /></span>
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

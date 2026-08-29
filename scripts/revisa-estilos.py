@@ -12,12 +12,13 @@ Vigila DOS cosas:
      ve bien, así que se queda años. La explicación larga está en
      `components/app/boton-vivo.tsx`.
 
-panel.tsx está excluido a propósito: Sairam pidió no tocarlo. Aparece listado
-aparte para que no se olvide.
+panel.tsx ESTUVO excluido mientras Sairam pidió no tocarlo. Ya no: lo pidió
+reescrito entero —«hazlo lo más minimalista posible»— así que entra al guardián
+como todos. Una exención que sobrevive al motivo que la creó es una zona ciega.
 """
 import io, re, glob, sys
 
-FUERA = {'components/app/panel.tsx'}
+FUERA: set[str] = set()
 PLANTILLAS = [re.compile(r'<style[^>]*__html: `(.*?)` \}\} />', re.S),
               re.compile(r'^const [A-Z_]+ = `(.*?)`;$', re.S | re.M)]
 GRAVE = re.compile(r'(?<!\\)`')
