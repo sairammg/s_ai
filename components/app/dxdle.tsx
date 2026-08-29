@@ -217,7 +217,6 @@ const HOJA_DX = `
   background: var(--sai-color-filo);
 }
 
-.sai-dx-acciones { display: flex; flex-wrap: wrap; gap: var(--sai-espacio-3); margin-top: var(--sai-espacio-4); }
 
 .sai-dx-trampa {
   margin: var(--sai-espacio-5) 0 0;
@@ -230,11 +229,6 @@ const HOJA_DX = `
 }
 .sai-dx-trampa b { font-weight: var(--sai-tipo-peso-titulo); }
 
-.sai-dx-aviso {
-  margin: var(--sai-espacio-3) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
-}
 .sai-dx-manana {
   margin: var(--sai-espacio-4) 0 0;
   font-size: var(--sai-tipo-cuerpo-s);

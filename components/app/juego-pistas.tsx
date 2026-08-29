@@ -316,6 +316,28 @@ const HOJA = `
   text-decoration: line-through;
 }
 
+/* ── Los botones y el aviso ──────────────────────────────────────────────
+   ESTO ESTABA EN LA HOJA EQUIVOCADA, y es el fallo de haber partido el CSS por
+   donde no era. Los pinta este componente, pero sus reglas se quedaron en
+   «dxdle.tsx» — que además solo monta su hoja DESPUÉS de resolver. Resultado:
+   durante toda la partida, en los dos juegos, «.sai-dx-acciones» no tenía ni
+   display, ni gap, ni margen. Los botones salían pegados al campo, con cero
+   píxeles entre uno y otro. Medido: hueco 0, margin-top 0.
+
+   La regla que se saca de aquí: el CSS vive donde vive el JSX que lo usa. */
+.sai-dx-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sai-espacio-3);
+  margin-top: var(--sai-espacio-4);
+}
+
+.sai-dx-aviso {
+  margin: var(--sai-espacio-3) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+
 @media (max-width: 640px) {
   .sai-dx-avance { margin-bottom: 44px; }
 }
