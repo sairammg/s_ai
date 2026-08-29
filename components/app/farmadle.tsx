@@ -1,67 +1,42 @@
 "use client";
 
 import * as React from "react";
-import { Badge, Button, Card, Chip, EmptyState, Tabs } from "@/components/sai";
-import { Ficha, Pestanas } from "@/components/app/controles";
-import { Sugerencias } from "@/components/app/sugerencias";
-import {
-  ATRIBUTOS,
-  INTENTOS_MAXIMOS,
-  buscarFarmaco,
-  compararCelda,
-  construirPozo,
-  elegirObjetivo,
-  type Celda,
-} from "@/lib/farmadle";
-import type { Farmaco } from "@/lib/farmacos";
+import { Button } from "@/components/sai";
+import { BotonVivo } from "@/components/app/boton-vivo";
+import { JuegoPistas, type Resultado } from "@/components/app/juego-pistas";
+import { FARMACOS, type Farmaco } from "@/lib/farmacos";
+import { farmacoDelDia, pistasDe } from "@/lib/farmadle";
 import { registrarIntento } from "@/lib/progreso";
 
 /**
- * s-farmadle. Seis intentos para adivinar el fármaco; cada intento devuelve una
- * fila de atributos comparados. Verde es igual, amarillo es de la misma familia
- * o de un sistema emparentado, gris no comparte nada.
+ * ══════════════════════════════════════════════════════════════════════════
+ * FARMADLE — adivina el fármaco, pista a pista
+ * ══════════════════════════════════════════════════════════════════════════
  *
- * En v3.6 el color no puede cargar el sentido solo, así que cada celda lleva
- * además su marca: ● igual · ◐ cerca · ○ lejos.
+ * ── Qué sustituye ─────────────────────────────────────────────────────────
+ *
+ * Una rejilla tipo Wordle: tirabas con un fármaco cualquiera y te decía,
+ * columna por columna, qué tenía en común con el secreto. Sairam lo probó y
+ * dijo «no se entiende, es ambiguo a pesar de tener instrucciones».
+ *
+ * El problema no era la explicación. Para jugar aquello había que saberse YA
+ * el mecanismo, la vía y el efecto adverso de un fármaco que eliges tú, para
+ * deducir los de otro que no conoces. Es un juego de eliminación para quien ya
+ * domina el temario — lo contrario de lo que necesita quien está estudiando. Y
+ * encima traía tres filtros (del día / libre, parcial, asesinos) que había que
+ * entender antes de empezar.
+ *
+ * Ahora: las pistas se dan, de vaga a evidente, y solo hay que nombrarlo.
+ * Cero filtros. Ningún concepto que aprender antes de jugar.
+ *
+ * ── Lo que se conserva del anterior ───────────────────────────────────────
+ *
+ * El fármaco del día, para que sea el mismo para todos, y `TEMA_DE_SISTEMA`,
+ * que traduce el sistema del fármaco al tema del banco para que el intento
+ * cuente en el dominio. Ese mapa costó escribirlo y sigue siendo correcto.
  */
 
-const MARCA: Record<Celda["estado"], string> = { verde: "●", amarillo: "◐", gris: "○" };
-/** El color nunca va solo: cada estado lleva su glifo y su palabra (§3 del sistema). */
-const PALABRA: Record<Celda["estado"], string> = {
-  verde: "igual",
-  amarillo: "cerca",
-  gris: "distinto",
-};
-const BORDE: Record<Celda["estado"], string> = {
-  verde: "var(--sai-color-menta-600)",
-  amarillo: "var(--sai-color-lavanda-600)",
-  gris: "transparent",
-};
-const COLOR: Record<Celda["estado"], string> = {
-  verde: "var(--sai-color-menta-600)",
-  amarillo: "var(--sai-color-lavanda-600)",
-  gris: "var(--sai-color-apagado-claro)",
-};
-const FONDO: Record<Celda["estado"], string> = {
-  verde: "var(--sai-color-menta-050)",
-  amarillo: "var(--sai-color-lavanda-050)",
-  gris: "var(--sai-color-relleno)",
-};
-
-const MODOS = ["Del día", "Libre"] as const;
-
-/**
- * De qué tema del temario cuenta cada sistema del juego.
- *
- * El banco del farmadle tiene su propio vocabulario («Autónomo», «SNC») y el
- * temario el suyo («Sistema autónomo», «Sistema nervioso central»). Sin esta
- * tabla, una partida no le sumaba a nada: ni a la meta del día, ni a la racha,
- * ni al dominio del tema, aunque es una de las tres formas de practicar.
- *
- * La equivalencia es explícita a propósito. Adivinarla por parecido metería
- * intentos en temas que no existen y ensuciaría el dominio, que es el número
- * que el alumno usa para decidir qué estudiar.
- */
+/** El sistema del fármaco no se llama igual que el tema del temario. */
 const TEMA_DE_SISTEMA: Record<string, string> = {
   "Autónomo": "Sistema autónomo",
   "SNC": "Sistema nervioso central",
@@ -74,288 +49,133 @@ const TEMA_DE_SISTEMA: Record<string, string> = {
   "Toxicología": "Toxicología general",
 };
 
-export function Farmadle() {
-  const [modo, setModo] = React.useState<(typeof MODOS)[number]>("Del día");
-  const [parcial, setParcial] = React.useState(0);
-  const [soloAsesinos, setSoloAsesinos] = React.useState(false);
-  const [intentos, setIntentos] = React.useState<Farmaco[]>([]);
-  const [valor, setValor] = React.useState("");
-  const [objetivo, setObjetivo] = React.useState<Farmaco | null>(null);
+export function Farmadle({ onSalir }: { onSalir: () => void }) {
+  const [objetivo, setObjetivo] = React.useState<Farmaco | null>(() => farmacoDelDia(FARMACOS));
+  const [hecho, setHecho] = React.useState<Resultado | null>(null);
+  /** Si ya jugó el del día y pidió otro, deja de ser «el de hoy». */
+  const [delDia, setDelDia] = React.useState(true);
 
-  const nuevaPartida = React.useCallback(() => {
-    let pozo = construirPozo(parcial, soloAsesinos);
-    // Si los filtros dejan el pozo vacío, se sueltan — igual que en producción.
-    if (!pozo.length) { setParcial(0); setSoloAsesinos(false); pozo = construirPozo(0, false); }
-    setObjetivo(elegirObjetivo(pozo, modo === "Del día" ? "diario" : "libre"));
-    setIntentos([]);
-    setValor("");
-    registrada.current = null;
-  }, [modo, parcial, soloAsesinos]);
+  if (!objetivo) return null;
 
-  React.useEffect(() => { nuevaPartida(); }, [nuevaPartida]);
+  const pistas = pistasDe(objetivo);
 
-  const sugerencias = React.useMemo(() => buscarFarmaco(valor, intentos), [valor, intentos]);
-  /** Cuántos fármacos caben en los filtros de ahora: el alumno no puede
-   *  adivinar si no sabe si el universo son 9 o 27. */
-  const pozo = React.useMemo(
-    () => construirPozo(parcial, soloAsesinos),
-    [parcial, soloAsesinos]
-  );
-  const gano = !!objetivo && intentos.some((f) => f.nombre === objetivo.nombre);
-  const acabado = gano || intentos.length >= INTENTOS_MAXIMOS;
-
-  /**
-   * Una partida cuenta como un reactivo del tema del fármaco: acierto si lo
-   * sacó, fallo si se le acabaron los seis intentos. Se registra una sola vez,
-   * al cerrar la partida, no en cada intento — seis tiros a la misma respuesta
-   * no son seis reactivos.
-   */
-  const registrada = React.useRef<string | null>(null);
-  React.useEffect(() => {
-    if (!acabado || !objetivo) return;
-    const firma = `${objetivo.nombre}·${intentos.length}`;
-    if (registrada.current === firma) return;
-    registrada.current = firma;
-    const tema = TEMA_DE_SISTEMA[objetivo.sistema];
-    if (tema) registrarIntento(tema, gano);
-  }, [acabado, objetivo, gano, intentos.length]);
-
-  function intentar(f: Farmaco) {
-    if (acabado) return;
-    setIntentos([...intentos, f]);
-    setValor("");
+  function resolver(r: Resultado) {
+    setHecho(r);
+    // Cuenta para el dominio como cualquier otro reactivo. Se registra una vez
+    // por partida: el juego no vuelve a llamar a esto al pulsar «otro» porque
+    // eso monta una partida nueva con su propio objetivo.
+    const tema = TEMA_DE_SISTEMA[objetivo!.sistema];
+    if (tema) registrarIntento(tema, r.acerto);
   }
 
-  if (!objetivo) return <EmptyState level={0} title="Preparando la partida" />;
+  function otro() {
+    // Uno distinto del que acaba de salir, para que «otro» sea otro de verdad.
+    const resto = FARMACOS.filter((f) => f.nombre !== objetivo!.nombre);
+    setObjetivo(resto[Math.floor(Math.random() * resto.length)]);
+    setHecho(null);
+    setDelDia(false);
+  }
 
   return (
-    <>
-      <header style={{ marginBottom: 20 }}>
-        <div className="sai-eyebrow">farmadle</div>
-        <h1
-          style={{
-            margin: "8px 0 0",
-            fontFamily: "var(--sai-tipo-familia)",
-            fontSize: "var(--sai-tipo-display-m)",
-            fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-            letterSpacing: "var(--sai-tipo-interletra-display-m)",
-            color: "var(--sai-color-tinta)",
-          }}
-        >
-          Adivina el fármaco
-        </h1>
-        <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
-          Hay un fármaco secreto. Tira con el que quieras y te digo, atributo por
-          atributo, qué tiene en común con él. Con esas pistas vas cerrando el
-          cerco: tienes seis tiros.
-        </p>
-      </header>
+    <JuegoPistas
+      // `key` fuerza el remontaje al cambiar de fármaco: sin él, las pistas
+      // abiertas y los fallos del anterior se quedarían en la partida nueva.
+      key={objetivo.nombre}
+      rotulo={delDia ? "el fármaco de hoy" : "otro fármaco"}
+      pistas={pistas}
+      formas={[objetivo.nombre, ...(objetivo.alias ?? [])]}
+      pregunta="¿Qué fármaco es?"
+      marcador="Escribe el fármaco"
+      resuelto={!!hecho}
+      onResolver={resolver}
+      onSalir={onSalir}
+    >
+      <style dangerouslySetInnerHTML={{ __html: HOJA_FD }} />
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 20 }}>
-        <Pestanas
-          items={MODOS}
-          value={modo}
-          onChange={(m) => setModo(m as (typeof MODOS)[number])}
-          etiqueta="Modo de juego"
-        />
-        {/* Antes el clic vivía en un `span` envolviendo a otro `span`: dos
-            capas que ni reciben foco ni responden a Enter, así que estos
-            filtros no existían sin ratón. */}
-        <span style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
-          {[0, 1, 2, 3].map((p) => (
-            <Ficha key={p} activa={parcial === p} onClick={() => setParcial(p)}>
-              {p === 0 ? "Todos" : `${p}P`}
-            </Ficha>
-          ))}
-          <Ficha activa={soloAsesinos} onClick={() => setSoloAsesinos(!soloAsesinos)}>
-            Asesinos
-          </Ficha>
-        </span>
-        <span style={{ width: "100%", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
-          {pozo.length} {pozo.length === 1 ? "fármaco posible" : "fármacos posibles"} con
-          estos filtros. Puedes tirar con cualquier otro para descartar.
-        </span>
-      </div>
-
-      {!acabado && (
-        <div className="sai-eyebrow" style={{ marginBottom: 8 }}>
-          intento {intentos.length + 1} de {INTENTOS_MAXIMOS}
-        </div>
-      )}
-
-      {!acabado && (
-        <div style={{ position: "relative", marginBottom: 20 }}>
-          <input
-            value={valor}
-            onChange={(e) => setValor(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && sugerencias[0]) { e.preventDefault(); intentar(sugerencias[0]); }
-            }}
-            placeholder="Escribe un fármaco y elige de la lista"
-            autoComplete="off"
-            className="sai-campo"
-          />
-          {sugerencias.length > 0 && (
-            /* Farmadle trabaja con el objeto del fármaco, no con su nombre;
-               se busca de vuelta en la misma lista que se acaba de mostrar,
-               que es la única que puede contenerlo. */
-            <Sugerencias
-              opciones={sugerencias.map((f) => f.nombre)}
-              onElegir={(n) => {
-                const f = sugerencias.find((x) => x.nombre === n);
-                if (f) intentar(f);
-              }}
-            />
-          )}
-        </div>
-      )}
-
-      {/* La leyenda vive junto al tablero y no en el encabezado: es donde se
-          necesita, mientras se lee una fila. */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: 12,
-          marginBottom: 12,
-          fontSize: "var(--sai-tipo-cuerpo-s)",
-          color: "var(--sai-color-apagado)",
-        }}
-      >
-        {(["verde", "amarillo", "gris"] as const).map((e) => (
-          <span key={e} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-            <span
-              style={{
-                display: "inline-block",
-                width: 20,
-                height: 20,
-                borderRadius: "var(--sai-radio-xs)",
-                background: FONDO[e],
-                border: `1px solid ${
-                  BORDE[e] === "transparent" ? "var(--sai-color-filo)" : BORDE[e]
-                }`,
-              }}
-            />
-            <span style={{ color: COLOR[e] }}>{MARCA[e]}</span>
-            {PALABRA[e]}
-            {e === "amarillo" && " (misma familia o sistema vecino)"}
+      <p className="sai-dx-veredicto" data-acierto={hecho?.acerto ? "si" : undefined}>
+        {hecho?.acerto ? "Le atinaste: " : "Era: "}
+        <b>{objetivo.nombre}</b>
+        {hecho?.acerto && (
+          <span className="sai-dx-conteo">
+            {" · "}con {hecho.pistasUsadas} {hecho.pistasUsadas === 1 ? "pista" : "pistas"}
           </span>
+        )}
+      </p>
+
+      {/* La ficha entera al terminar. Es lo que el juego estuvo destapando de
+          una en una: verla junta es lo que la fija. Y las pistas que NO llegó a
+          gastar aparecen aquí, que si no se quedaría sin saber lo que se
+          ahorró. */}
+      <dl className="sai-fd-ficha">
+        {[
+          ["Familia", objetivo.clase],
+          ["Sistema", objetivo.sistema],
+          ["Mecanismo", objetivo.mecanismo],
+          ["Indicación", objetivo.indicacion],
+          ["Vía", objetivo.via],
+          ["Efectos adversos", objetivo.efectoAdverso],
+        ].map(([k, v]) => (
+          <div key={k} className="sai-fd-fila">
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
         ))}
-        <span>↑↓ el secreto es de un parcial posterior o anterior</span>
+      </dl>
+
+      <div className="sai-dx-acciones">
+        <BotonVivo tono="tinta" onClick={otro} texto="Jugar otro" />
+        <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
       </div>
 
-      {/* El tablero se pinta desde el primer render, con los intentos que faltan
-          en blanco. Antes solo aparecía después de tirar, así que quien abría
-          Farmadle veía una página vacía y no sabía qué se esperaba de él. */}
-      <div style={{ overflowX: "auto", marginBottom: 20 }}>
-        <div style={{ minWidth: 720, display: "grid", gap: 8 }}>
-            <div style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 8 }}>
-              <span className="sai-eyebrow">Fármaco</span>
-              {ATRIBUTOS.map(([, etiqueta]) => (
-                <span key={etiqueta} className="sai-eyebrow">{etiqueta}</span>
-              ))}
-            </div>
-
-            {intentos.map((f) => (
-              <div
-                key={f.nombre}
-                style={{ display: "grid", gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`, gap: 8 }}
-              >
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    padding: 12,
-                    borderRadius: "var(--sai-radio-fila)",
-                    background: "var(--sai-color-relleno)",
-                    fontSize: "var(--sai-tipo-cuerpo-s)",
-                    fontWeight: 500,
-                    color: "var(--sai-color-tinta)",
-                  }}
-                >
-                  {f.nombre}
-                </span>
-                {ATRIBUTOS.map(([clave]) => {
-                  const c = compararCelda(clave, f, objetivo);
-                  return (
-                    <span
-                      key={clave}
-                      title={`${PALABRA[c.estado]}: ${c.texto}`}
-                      style={{
-                        padding: "8px 12px",
-                        borderRadius: "var(--sai-radio-fila)",
-                        background: FONDO[c.estado],
-                        border: `1px solid ${BORDE[c.estado]}`,
-                        fontSize: "var(--sai-tipo-cuerpo-s)",
-                        lineHeight: 1.4,
-                        color:
-                          c.estado === "gris"
-                            ? "var(--sai-color-apagado)"
-                            : "var(--sai-color-tinta)",
-                      }}
-                    >
-                      <span style={{ color: COLOR[c.estado], marginRight: 4 }}>{MARCA[c.estado]}</span>
-                      {c.texto}
-                      {c.flecha && <span style={{ marginLeft: 4 }}>{c.flecha}</span>}
-                    </span>
-                  );
-                })}
-              </div>
-            ))}
-
-            {!acabado && Array.from(
-              { length: INTENTOS_MAXIMOS - intentos.length },
-              (_, i) => (
-                <div
-                  key={`vacio-${i}`}
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: `150px repeat(${ATRIBUTOS.length}, 1fr)`,
-                    gap: 8,
-                  }}
-                >
-                  {Array.from({ length: ATRIBUTOS.length + 1 }, (_, j) => (
-                    <span
-                      key={j}
-                      style={{
-                        height: 38,
-                        borderRadius: "var(--sai-radio-fila)",
-                        border: "1px dashed var(--sai-color-filo)",
-                      }}
-                    />
-                  ))}
-                </div>
-              )
-            )}
-        </div>
-      </div>
-
-      {acabado && (
-        <Card level={0} padding={28}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-            <Badge tone={gano ? "verificado" : "revision"} dot>
-              {gano ? `Le atinaste en ${intentos.length}` : "Se acabaron los intentos"}
-            </Badge>
-          </div>
-          <p style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-cuerpo-l)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
-            {objetivo.nombre}
-          </p>
-          <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.62, color: "var(--sai-color-apagado)" }}>
-            {objetivo.clase} · {objetivo.mecanismo}. {objetivo.indicacion}. Vía {objetivo.via}.
-            Reacción adversa: {objetivo.efectoAdverso.toLowerCase()}.
-          </p>
-          <div style={{ marginTop: 20 }}>
-            {/* El del día es uno por día: la única partida nueva es la libre. */}
-            <Button className="sai-accion"
-              size="medio"
-              onClick={() => (modo === "Del día" ? setModo("Libre") : nuevaPartida())}
-            >
-              {modo === "Del día" ? "Jugar en modo libre" : "Otra partida"}
-            </Button>
-          </div>
-        </Card>
-      )}
-    </>
+      {delDia && <p className="sai-dx-manana">Mañana sale otro fármaco del día.</p>}
+    </JuegoPistas>
   );
 }
+
+/**
+ * Lo que solo tiene este juego: la ficha del final. El cuerpo —línea de
+ * avance, pistas apiladas, campo y fallos— vive en `juego-pistas.tsx`.
+ *
+ * Sin comillas invertidas: esto es una plantilla literal y una comilla
+ * invertida la cerraría a media hoja. La convención son las angulares.
+ */
+const HOJA_FD = `
+.sai-dx-veredicto {
+  margin: var(--sai-espacio-6) 0 var(--sai-espacio-5);
+  padding-top: var(--sai-espacio-5);
+  border-top: 1px solid var(--sai-color-filo);
+  font-size: var(--sai-tipo-cuerpo-l);
+  color: var(--sai-color-apagado);
+}
+.sai-dx-veredicto b { font-weight: var(--sai-tipo-peso-titulo); color: var(--sai-color-tinta); }
+
+/* La ficha: rótulo y dato en dos columnas, separados por un filo de un pelo.
+   La misma gramática que el resto de la app — ni tarjeta ni relleno. */
+.sai-fd-ficha { margin: 0; }
+.sai-fd-fila {
+  display: grid;
+  grid-template-columns: 14ch minmax(0, 1fr);
+  gap: var(--sai-espacio-3);
+  padding: var(--sai-espacio-3) 0;
+  border-top: 1px solid var(--sai-color-filo);
+}
+.sai-fd-fila dt {
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+.sai-fd-fila dd {
+  margin: 0;
+  font-size: var(--sai-tipo-cuerpo);
+  color: var(--sai-color-tinta);
+}
+
+.sai-dx-manana {
+  margin: var(--sai-espacio-4) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado-claro);
+}
+
+@media (max-width: 480px) {
+  .sai-fd-fila { grid-template-columns: 1fr; gap: 2px; }
+}
+`;

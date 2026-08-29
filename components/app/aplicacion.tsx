@@ -242,7 +242,7 @@ export function Aplicacion() {
           />
         );
       } else if (libre === "farmadle") {
-        cuerpo = <Farmadle />;
+        cuerpo = <Farmadle onSalir={() => setLibre(null)} />;
       } else if (libre === "dxdle") {
         cuerpo = <Dxdle onSalir={() => setLibre(null)} />;
       } else {
