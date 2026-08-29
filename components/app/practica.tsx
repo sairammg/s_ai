@@ -2,12 +2,9 @@
 
 import * as React from "react";
 import {
-  Badge,
   Button,
-  Card,
   EmptyState,
   FeedbackState,
-  ProgressBar,
   Skeleton,
 } from "@/components/sai";
 import {
@@ -31,7 +28,78 @@ import { BotonVivo } from "@/components/app/boton-vivo";
  * temario: hasta ahora no había quién escribiera ese dato.
  */
 
-type Fase = "cargando" | "sin-casos" | "jugando" | "resuelto" | "fin";
+
+/**
+ * La hoja del caso.
+ *
+ * Sin comillas invertidas en el contenido: esto es una plantilla literal y una
+ * comilla invertida la cerraría a media hoja. Es el error que más veces he
+ * cometido en este repo; la convención son las angulares.
+ */
+const HOJA_CASO = `
+.sai-caso { position: relative; }
+
+/* La línea de avance: 2 px, sin números, pegada al ancho completo. */
+.sai-caso-avance {
+  height: 2px;
+  border-radius: 999px;
+  background: var(--sai-color-filo);
+  overflow: hidden;
+  margin-bottom: 72px;
+}
+.sai-caso-avance > span {
+  display: block;
+  height: 100%;
+  background: var(--sai-color-tinta);
+  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+}
+
+/* La columna. Centrada en la pantalla pero con el TEXTO a la izquierda: una
+   viñeta clínica centrada obliga a buscar dónde empieza cada renglón. */
+.sai-caso-cuerpo {
+  max-width: 62ch;
+  margin-inline: auto;
+}
+
+.sai-caso-tema {
+  margin: 0 0 20px;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+.sai-caso-asesino { color: var(--sai-color-terracota-900); font-weight: var(--sai-tipo-peso-titulo); }
+
+/* La viñeta manda: es el único texto que contiene la respuesta. Sube de
+   cuerpo a cuerpo-l porque ahora no compite con nada — se fueron la tarjeta,
+   el distintivo y el contador. */
+.sai-caso-vineta {
+  margin: 0;
+  font-size: var(--sai-tipo-cuerpo-l);
+  line-height: var(--sai-tipo-cuerpo-l-interlinea);
+  color: var(--sai-color-tinta);
+}
+
+.sai-caso-pregunta {
+  margin: 32px 0 32px;
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  line-height: var(--sai-tipo-titulo-interlinea);
+  color: var(--sai-color-tinta);
+}
+
+.sai-caso-conteo {
+  margin: 32px 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-apagado-claro);
+}
+
+@media (max-width: 640px) {
+  .sai-caso-avance { margin-bottom: 44px; }
+}
+`;
+
+type Fase = "cargando" | "sin-casos" | "sin-banco" | "jugando" | "resuelto" | "fin";
 
 export function Practica({
   temas,
@@ -54,12 +122,19 @@ export function Practica({
   const [acerto, setAcerto] = React.useState(false);
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [abierto, setAbierto] = React.useState(false);
+  const [motivo, setMotivo] = React.useState<"red" | "sesion">("red");
   const campo = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      // Un 401 y un 500 NO son lo mismo que un tema vacío, y hasta ahora los
+      // tres acababan en el mismo mensaje. Se separan aquí, en el único sitio
+      // donde todavía se sabe por qué falló.
+      .then((r) => {
+        if (!r.ok) throw new Error(r.status === 401 ? "sesion" : "red");
+        return r.json();
+      })
       .then((datos) => {
         if (!vivo) return;
         const banco: Caso[] = datos?.contenido?.DR_CASOS ?? [];
@@ -71,7 +146,11 @@ export function Practica({
         setIdx(0);
         setFase("jugando");
       })
-      .catch(() => { if (vivo) setFase("sin-casos"); });
+      .catch((e: unknown) => {
+        if (!vivo) return;
+        setMotivo((e as Error)?.message === "sesion" ? "sesion" : "red");
+        setFase("sin-banco");
+      });
     return () => { vivo = false; };
   }, [temas]);
 
@@ -130,6 +209,36 @@ export function Practica({
     );
   }
 
+  // NO SE PUDO PREGUNTAR. Distinto de «este tema está vacío»: aquí el banco no
+  // contestó. Decirle al alumno que su tema no tiene reactivos cuando lo que se
+  // venció fue su sesión lo manda a buscar otro tema en vez de a volver a
+  // entrar — y el tema que abandonó sí tenía contenido.
+  if (fase === "sin-banco") {
+    const sesion = motivo === "sesion";
+    return (
+      <EmptyState
+        level={0}
+        title={sesion ? "Tu sesión se venció" : "No se pudo cargar el banco"}
+        description={
+          sesion
+            ? "Vuelve a entrar y sigues en el mismo tema."
+            : "El banco no respondió. Revisa tu conexión y vuelve a intentarlo."
+        }
+        action={
+          <Button
+            variant="secundaria"
+            size="medio"
+            onClick={() =>
+              sesion ? (window.location.href = "/entrar") : window.location.reload()
+            }
+          >
+            {sesion ? "Entrar de nuevo" : "Reintentar"}
+          </Button>
+        }
+      />
+    );
+  }
+
   if (fase === "sin-casos") {
     return (
       <EmptyState
@@ -159,50 +268,53 @@ export function Practica({
   const resuelto = fase === "resuelto";
 
   return (
-    <>
-      <header style={{ marginBottom: 20 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          {/* Invertido a propósito. Un tema asesino pesa ×1.6 y la lista lo
-              pone primero: es el importante. Tenía el tono apagado mientras
-              el tema ordinario se llevaba el acento — o sea, el énfasis
-              justo al revés, y el acento gastado en el caso más común.
-              Ahora el acento marca lo raro, que es para lo que sirve. */}
-          <Badge tone={caso.asesino ? "activo" : "revision"} dot>
-            {caso.parcial} · {caso.tema}
-          </Badge>
-          <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
-            Caso {idx + 1} / {ronda.length}
-          </span>
-        </div>
-        <ProgressBar value={((idx + (resuelto ? 1 : 0)) / ronda.length) * 100} height={6} />
-      </header>
+    <div className="sai-caso">
+      <style dangerouslySetInnerHTML={{ __html: HOJA_CASO }} />
 
-      {/* `key` fuerza el remontaje y con él la entrada. Solo la tarjeta:
-          el campo de escribir lleva foco propio y remontarlo tiraría el
-          cursor del alumno a media palabra. */}
-      <div className="sai-reactivo" key={idx}>
-        {/* Es lectura, no datos: se capa a una medida cómoda aunque el
-            armazón dé más ancho. Una viñeta clínica a 100 caracteres por
-            línea obliga a rastrear con el dedo para no perder el renglón. */}
-        <Card level={0} padding={28} style={{ maxWidth: 780, marginBottom: 20 }}>
-          {/* La viñeta va en tinta, no en texto medio. Es el ÚNICO texto de la
-              pantalla que contiene la respuesta: el alumno la lee buscando el
-              dato que resuelve, y pintarla de secundaria le dice al ojo
-              «esto se hojea». La pregunta de abajo casi siempre es la misma
-              —«¿Qué fármaco corresponde?»— así que la jerarquía estaba al
-              revés: lo predecible en primario, lo que hay que leer en
-              secundario. Medido: 6.49 → 14.73 de día, 5.73 → 13.71 de noche. */}
-          <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-tinta)" }}>
-            {caso.vineta}
-          </p>
-          {/* La pregunta sigue en título: no compite con la viñeta porque no
-              es más texto que leer, es el cambio de tarea —de leer a
-              responder. Se distinguen por función, no por atenuar una. */}
-          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
-            {caso.q || "¿Qué fármaco corresponde?"}
-          </p>
-        </Card>
+      {/*
+        EL AVANCE ES UNA LÍNEA, NO UN CONTADOR.
+        Antes decía «Caso 2 / 5» junto a una barra de 6 px y un distintivo de
+        parcial: tres cosas hablando del contexto antes de que el alumno
+        leyera una palabra del caso. Saber que vas en el 2 de 5 no cambia
+        cómo resuelves este; solo te recuerda cuánto falta, y eso pesa.
+        Queda una línea de 2 px sin números. El conteo vuelve al terminar,
+        que es cuando sí sirve.
+      */}
+      <div
+        className="sai-caso-avance"
+        role="progressbar"
+        aria-valuenow={idx + (resuelto ? 1 : 0)}
+        aria-valuemin={0}
+        aria-valuemax={ronda.length}
+        aria-label={`Caso ${idx + 1} de ${ronda.length}`}
+      >
+        <span style={{ width: `${((idx + (resuelto ? 1 : 0)) / ronda.length) * 100}%` }} />
       </div>
+
+      {/* `key` fuerza el remontaje y con él la entrada. Envuelve solo al caso:
+          el campo lleva foco propio y remontarlo tiraría el cursor del alumno
+          a media palabra. */}
+      <div className="sai-caso-cuerpo">
+        <div className="sai-reactivo" key={idx}>
+          {/* El tema, en una línea y sin distintivo. Un «badge» aquí era una
+              caja de color compitiendo con la viñeta por ser lo primero que
+              se mira, y la viñeta es lo que hay que leer. */}
+          <p className="sai-caso-tema">
+            {caso.tema}
+            {caso.asesino && <span className="sai-caso-asesino"> · asesino ×1.6</span>}
+          </p>
+
+          {/* La viñeta va en tinta y a medida de lectura. Es el ÚNICO texto de
+              la pantalla que contiene la respuesta: el alumno la lee buscando
+              el dato que resuelve. Y se capa el ancho aunque el armazón dé
+              más: una viñeta a 100 caracteres por línea obliga a rastrear con
+              el dedo para no perder el renglón. */}
+          <p className="sai-caso-vineta">{caso.vineta}</p>
+
+          {/* La pregunta no compite con la viñeta: no es más texto que leer,
+              es el cambio de tarea —de leer a responder. */}
+          <p className="sai-caso-pregunta">{caso.q || "¿Qué fármaco corresponde?"}</p>
+        </div>
 
       {!resuelto && (
         <div style={{ position: "relative", marginBottom: 20 }}>
@@ -260,6 +372,15 @@ export function Practica({
         )}
         <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
       </div>
-    </>
+
+      {/* EL CONTEO VUELVE AL TERMINAR. Mientras resuelves estorba; una vez
+          resuelto sitúa —«voy en el 2 de 5»— y es lo que decide si sigues. */}
+      {resuelto && (
+        <p className="sai-caso-conteo">
+          Caso {idx + 1} de {ronda.length}
+        </p>
+      )}
+      </div>
+    </div>
   );
 }
