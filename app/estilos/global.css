@@ -58,26 +58,14 @@
 /* Marco de la app. Los componentes del sistema traen sus estilos en línea; lo
    único que no cabe ahí son las consultas de medio, así que el responsivo del
    armazón vive aquí y en ningún otro lado. Medidas: los tokens del sistema. */
-.sai-columnas {
-  display: grid;
-  /* CONTENIDO PRIMERO, panel después. Antes era al revés y el panel iba a la
-     izquierda; al moverlo a la derecha cambié el `order` de los elementos y
-     NO las pistas — y `order` no reordena pistas, solo decide qué elemento cae
-     en cada una. Resultado: el contenido se metió en la pista de 260 px y el
-     panel se quedó con todo el ancho. Las tarjetas se aplastaban y el detalle
-     quedaba en 120 px, con una palabra por renglón.
-     `minmax(0, 1fr)` y no `1fr` a secas: el mínimo por omisión de una pista es
-     `auto`, así que un hijo ancho la estira y saca la página de la ventana. */
-  grid-template-columns: minmax(0, 1fr) var(--sai-espacio-lateral);
-  gap: var(--sai-espacio-6);
-  align-items: start;
-}
+/* El armazón ya no reparte ancho: el contenido lo ocupa entero y cada zona
+   decide su forma por dentro. Aquí estaba la rejilla de dos pistas —contenido
+   y columna lateral de 260— con el aviso de que `order` no reordena pistas,
+   que costó una tarde. Se fue con el panel. */
 .sai-zonas { display: flex; }
 .sai-movil { display: none; }
 
 @media (max-width: 900px) {
-  .sai-columnas { grid-template-columns: 1fr; }
-  .sai-lateral,
   .sai-zonas { display: none; }
   /* La barra inferior es `fixed`: lo que se pegue abajo tiene que reservarle
      su alto o queda debajo. `env(safe-area-inset-bottom)` cubre además el
@@ -135,17 +123,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sai-lateral > *,
+  /* El escalonado de los módulos de la columna lateral se fue con ella. */
   .sai-contenido {
     animation: sai-entra-pagina .44s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: .04s;
   }
-  .sai-contenido            { animation-delay: .04s; }
-  .sai-lateral > *:nth-child(1) { animation-delay: 0s; }
-  .sai-lateral > *:nth-child(2) { animation-delay: .05s; }
-  .sai-lateral > *:nth-child(3) { animation-delay: .10s; }
-  .sai-lateral > *:nth-child(4) { animation-delay: .15s; }
-  .sai-lateral > *:nth-child(5) { animation-delay: .20s; }
-  .sai-lateral > *:nth-child(n + 6) { animation-delay: .24s; }
 }
 
 /* El hover de la fila de tema VIVÍA AQUÍ y ya no.
@@ -160,19 +142,10 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 900px) {
-  /* 1. Se podía entrar a la app desde el teléfono y NUNCA llegar a Lab ·
-     Farmacología: el único control que cambia de materia vive en la columna
-     lateral, y la lateral estaba en `display: none`. Contenido que se vende,
-     inalcanzable. Con él se recuperan también los días para el parcial, la
-     meta de hoy, la racha, el orden de ataque y el calendario — todo lo que
-     hace que alguien vuelva al día siguiente.
-
-     Solo en Temario: en una pantalla de práctica, el panel encima sería ruido
-     entre el alumno y el reactivo. */
-  .sai-columnas[data-zona="Temario"] .sai-lateral {
-    display: block;
-    margin-bottom: var(--sai-espacio-5);
-  }
+  /* Aquí se repescaba el panel en el teléfono, solo en Temario, porque era el
+     único sitio desde donde se podía cambiar de materia. Eso ya vive en la
+     barra de estudio, así que el repesque sobraba antes incluso de quitar el
+     panel. */
 
   /* 2. iOS hace zoom automático al enfocar un campo de menos de 16px, y todos
      medían 15. El alumno escribía un fármaco, la pantalla saltaba, y la lista
@@ -202,72 +175,11 @@
   }
 }
 
-/* ── La columna deslizante ──────────────────────────────────────────────────
-   Se recoge para darle el ancho entero a lo que se está haciendo — practicar
-   un reactivo o hablar con el tutor no necesitan el panel al lado.
-
-   Se anima `grid-template-columns` y no un `display: none`: el ancho recorre y
-   el contenido acompaña. Apagarla de golpe deja el contenido dando un salto de
-   304 px, que es exactamente lo que hace que algo parezca hecho a la carrera. */
-.sai-columnas {
-  transition: grid-template-columns var(--sai-tiempo-profundidad) var(--sai-curva);
-}
-.sai-columnas[data-recogida="si"] { grid-template-columns: 0 1fr; }
-.sai-columnas[data-recogida="si"] > .sai-lateral {
-  /* Sin ancho, lo de dentro se apretaría hasta romperse mientras dura la
-     transición. Se recorta desde el borde y se apaga a la vez. */
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity calc(var(--sai-tiempo-profundidad) / 2) var(--sai-curva);
-}
-
-.sai-lengueta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  margin-bottom: 16px;
-  padding: 0 14px 0 8px;
-  border: 1px solid var(--sai-color-filo);
-  border-radius: 999px;
-  background: var(--sai-color-papel);
-  cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-texto-medio);
-  transition:
-    border-color var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva);
-}
-.sai-lengueta-glifo {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--sai-color-relleno);
-  transition: transform var(--sai-tiempo-profundidad) var(--sai-curva);
-}
-/* La flecha apunta a donde va a ir la columna: es el único indicio de qué
-   hace el botón antes de tocarlo. */
-.sai-columnas[data-recogida="si"] .sai-lengueta-glifo { transform: rotate(180deg); }
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-lengueta:hover { border-color: var(--sai-color-borde); color: var(--sai-color-tinta); }
-}
-
-/* En el teléfono la columna ya se apila arriba y solo en Temario: una lengüeta
-   ahí sería un mando para algo que no está pasando. */
-@media (max-width: 900px) {
-  .sai-lengueta { display: none; }
-  .sai-columnas[data-recogida="si"] { grid-template-columns: 1fr; }
-  .sai-columnas[data-recogida="si"] > .sai-lateral { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-columnas, .sai-lengueta-glifo, .sai-lengueta { transition: none; }
-}
+/* Aquí vivían la columna deslizante y su lengüeta: la transición de
+   `grid-template-columns` que hacía recorrer el ancho en vez de apagarlo de
+   golpe, la píldora de «Ocultar el panel» y la flecha que giraba para decir
+   hacia dónde iba a moverse. Se fueron con el panel — un mando para algo que
+   ya no está es peor que no tener mando. */
 
 /* ── Las opciones de un reactivo ────────────────────────────────────────────
    El hover y el toque no se pueden escribir en un estilo en línea, y sin ellos

@@ -10,7 +10,6 @@ import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
 import { Muro } from "@/components/app/muro";
-import { Panel, type IdJuego } from "@/components/app/panel";
 import { Repaso } from "@/components/app/repaso";
 import { Contrarreloj } from "@/components/app/contrarreloj";
 import { Modos, type Modo as ModoLibre } from "@/components/app/modos";
@@ -300,11 +299,6 @@ export function Aplicacion() {
     );
   }
 
-  /** El «qué sigue» del panel abre la práctica igual que una fila del temario. */
-  function practicarTopico(t: { titulo: string; temas: string[] }) {
-    setDestino({ materia, titulo: t.titulo, temas: t.temas, disponibles: null });
-    setZona("Práctica");
-  }
 
   return (
     <Marco
@@ -312,21 +306,6 @@ export function Aplicacion() {
       onZona={irA}
       materia={materia}
       onMateria={setMateria}
-      panel={
-        <Panel
-          // Los tres abren Práctica sin tema, que es donde viven los modos que
-          // cruzan el temario. Farmadle ya no necesita un destino prestado: el
-          // apaño de darle el primer tópico se fue con él a su sitio.
-          onJuego={(j: IdJuego) => {
-            setDestino(null);
-            setLibre(j);
-            setZona("Práctica");
-          }}
-          materia={materia}
-          onPracticar={practicarTopico}
-          onGuia={() => setGuia(true)}
-        />
-      }
     >
       {cuerpo}
       <Guia abierta={guia} onCerrar={() => setGuia(false)} />

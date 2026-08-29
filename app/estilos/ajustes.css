@@ -36,13 +36,9 @@
  * Para la V3.7: el arreglo de raíz es que esa línea use
  * `var(--sai-color-relleno)`, que ya se invierte solo.
  */
-[data-modo="nocturno"] .sai-lateral [style*="F2F5FB"],
-[data-modo="nocturno"] .sai-lateral [style*="rgb(242, 245, 251)"] {
-  /* `relleno` en nocturno es el mismo valor que la card, así que el activo
-     desaparecía. Un velo de tinta al 12% marca la selección en los dos modos. */
-  background: color-mix(in srgb, var(--sai-color-tinta) 12%, transparent) !important;
-  color: var(--sai-color-tinta) !important;
-}
+/* El parche colgaba de `.sai-lateral`, que ya no existe. `Sidebar.jsx` sigue
+   con su `#F2F5FB` escrito a mano; si algún día vuelve a montarse, el arreglo
+   está en el historial y la solución de raíz sigue siendo la V3.7. */
 
 /**
  * El mismo error, en otro archivo del paquete: `feedback/FeedbackState.jsx`
@@ -299,33 +295,8 @@
  */
 :root { --sai-alto-cabecera: calc(var(--sai-espacio-barra-inferior) + 1px); }
 
-@media (min-width: 901px) {
-  .sai-columnas > .sai-lateral {
-    position: sticky;
-
-    /* EL MARGEN NEGATIVO SE FUE CON LA PLACA.
-       Existía para pegar la TARJETA del panel a ras de la barra: una placa
-       con filo y sombra flotando veinte píxeles por debajo se leía como
-       contenido de la página en vez de cromo, así que se le comía el aire del
-       contenedor.
-
-       Ahora el panel no es una placa, es texto sobre el mismo fondo. Y texto
-       subido 24 px respecto a la columna de al lado no se lee como «pegado a
-       la barra», se lee como descuadrado: el rótulo «empieza por» arrancaba
-       cuarenta píxeles más arriba que la primera fila del contenido.
-
-       Sin margen, las dos columnas comparten el aire del contenedor y
-       arrancan a la misma altura. */
-    top: calc(var(--sai-alto-cabecera) + var(--sai-espacio-2));
-    max-height: calc(100vh - var(--sai-alto-cabecera) - var(--sai-espacio-3));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /* La barra de desplazamiento del panel es cromo, no contenido: fina y en
-       el gris del sistema, para que no compita con la del documento. */
-    scrollbar-width: thin;
-    scrollbar-color: var(--sai-color-borde) transparent;
-  }
-}
+/* Aquí estaba la columna lateral pegajosa, con su alto máximo y su barra de
+   desplazamiento fina. Se fue con el panel. */
 
 /* ── Atmósfera ────────────────────────────────────────────────────────────
    El resplandor que en la referencia va detrás del contenido. Es lo único
@@ -717,45 +688,31 @@
    `order` y no reordenando el JSX a propósito — en el orden del documento el
    panel sigue después del contenido, que es como debe leerlo un lector de
    pantalla: primero lo que viniste a hacer, después lo que lo acompaña. */
-/* El `order` SIGUE HACIENDO FALTA: en el JSX el panel se pinta antes que el
-   contenido —para que un lector de pantalla oiga primero lo que vino a hacer—
-   así que sin esto caería en la pista ancha. Lo que faltaba era invertir
-   también las PISTAS, en `global.css`. Las dos cosas juntas, o ninguna. */
-@media (min-width: 901px) {
-  .sai-columnas > .sai-lateral { order: 2; }
-  .sai-columnas > .sai-contenido { order: 1; }
-}
+/* Y aquí el `order` que mandaba el panel a la derecha sin reordenar el JSX.
+   Con una sola columna no hay nada que reordenar. */
 
+/* ── EL TEMARIO, EN UNA COLUMNA ────────────────────────────────────────────
+   Aquí vivía la rejilla de dos pistas —lista de 260 fija y detalle pegajoso—
+   que junto con la columna lateral del panel formaban las tres columnas.
+   Sairam las quitó las tres para reordenar el temario desde cero.
+
+   Queda una sola columna, a la medida de lectura. El detalle se apila encima
+   de la lista cuando hay un tema abierto: es lo que acabas de tocar, así que
+   va primero.
+
+   Con los cinco `!important` que peleaban con los `style` en línea de
+   temario.tsx se fueron también: ya no hay pistas que reordenar ni relleno que
+   recortar, porque la fila es una fila. */
 .sai-tres {
   display: grid;
-  /* La lista tiene ancho FIJO y el detalle se queda con lo que sobre. Al revés
-     —lista flexible— los títulos de tema cambiarían de ancho al abrir uno más
-     largo, y la columna entera respiraría con cada clic. */
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: var(--sai-espacio-4);
-  align-items: start;
+  gap: var(--sai-espacio-5);
+  max-width: var(--sai-tipo-medida);
+  margin-inline: auto;
 }
 .sai-tres-lista { min-width: 0; }
-/* El detalle se queda quieto mientras la lista corre, que es lo que hace que
-   esto se lea como un tres columnas y no como dos bloques apilados. */
-.sai-tres-detalle {
-  position: sticky;
-  top: calc(var(--sai-alto-cabecera) + var(--sai-espacio-2));
-  min-width: 0;
-}
-
-/* En la columna estrecha las tarjetas vuelven a ser compactas: el relleno de
-   44 que se puso para una tarjeta a ancho completo deja el texto en 150 px.
-
-   Y sobre todo: LA FILA PASA DE TRES COLUMNAS A DOS. A ancho completo caben el
-   glifo, el texto y el dato en una línea; en 260 px las tres pistas se pelean
-   —la del medio es `1fr` con mínimo `auto`— y el subtítulo se encimaba encima
-   de «13 REACTIVOS». El dato baja a su propio renglón, cruzando las dos
-   pistas, que es lo único que cabe honestamente ahí. */
-/* Los cinco `!important` que peleaban con los `style` en línea de temario.tsx
-   se fueron con las tarjetas: ya no hay tres pistas de rejilla que reordenar
-   ni un relleno que recortar, porque la fila es una fila. Todo lo que queda de
-   la lista vive en `HOJA_LISTA`, dentro del componente que la pinta. */
+/* El detalle ARRIBA: es lo que acabas de abrir, y dejarlo debajo de dieciocho
+   filas obligaría a desplazarse para ver el resultado de un toque. */
+.sai-tres-detalle { min-width: 0; order: -1; }
 
 /* ── El detalle ────────────────────────────────────────────────────────── */
 /* EL DETALLE TAMPOCO ES UNA PLACA.
@@ -808,71 +765,13 @@
 .sai-detalle-pie { margin-top: 8px; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
 .sai-detalle-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* EL ESTADO VACÍO DEJA DE ESTAR CENTRADO.
-   Centrado y con 320 px de alto mínimo tenía sentido DENTRO de un recuadro:
-   llenaba la caja. Sin caja, una frase flotando en mitad de un área en blanco
-   no se lee como una invitación, se lee como algo que se quedó a medias.
-   Alineada arriba y a la izquierda es la entrada de la página, que es lo que
-   es: te dice de qué va esta columna mientras eliges. */
-.sai-detalle-vacio { display: grid; align-content: start; justify-items: start; }
-.sai-detalle-invita {
-  margin: 12px 0 0;
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
-}
-.sai-detalle-desc { margin: 8px 0 0; max-width: 40ch; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+/* El estado vacío del detalle se fue entero: con una sola columna, un bloque
+   que dice «elige un tema» justo encima de la lista de temas no informa de
+   nada. El detalle ahora solo se monta cuando hay uno abierto. */
 
-/* Bajo 1100 el detalle no cabe al lado de una lista de 260: se apila, y el
-   detalle sube ARRIBA porque es lo que acabas de abrir. */
-@media (max-width: 1100px) {
-  .sai-tres { grid-template-columns: 1fr; }
-  .sai-tres-detalle { position: static; order: -1; }
-}
 
-/* ── La lengüeta del panel, ahora que el panel está a la derecha ───────────
-   Vive en flujo normal dentro del contenido, así que quedaba arriba a la
-   IZQUIERDA señalando un panel que está a 1207 px. `display: flex` la vuelve
-   de bloque y `margin-left: auto` la empuja al borde: con `inline-flex` el
-   margen automático no alinea nada.
+/* Y la lengüeta que recogía el panel, con su flecha invertida y su pelea de
+   especificidad. Sin panel no hay nada que recoger. */
 
-   Y LA FLECHA SE INVIERTE. Apuntaba a la izquierda para «ocultar» cuando el
-   panel estaba ahí; con el panel a la derecha, esa misma flecha señalaba al
-   lado contrario del que iba a moverse. Una flecha que apunta mal es peor que
-   no tener flecha: promete una dirección. */
-/* Con el SELECTOR PADRE delante, y no por gusto: «ajustes.css» se importa
-   ANTES que las reglas propias de «global.css», así que a igualdad de
-   especificidad gana la de allá. Con `.sai-columnas` delante son 0-2-0 contra
-   0-1-0 y deja de depender del orden.
-   Se me olvidó y la lengüeta se quedó a medio camino: en x=224 en vez del
-   borde, con el panel en 1207. */
-@media (min-width: 901px) {
-  .sai-columnas .sai-lengueta {
-    display: flex;
-    width: fit-content;
-    margin-left: auto;
-  }
-  .sai-columnas .sai-lengueta-glifo { transform: rotate(180deg); }
-  .sai-columnas[data-recogida="si"] .sai-lengueta-glifo { transform: rotate(0deg); }
-}
-
-/* ── El panel que «se corta» ───────────────────────────────────────────────
-   No se corta: se DESPLAZA por dentro. Es pegajoso y tiene un alto máximo para
-   caber en la ventana, así que su contenido corre dentro de la placa. Eso está
-   bien; lo que estaba mal es que no se notaba, y un bloque que termina en seco
-   se lee como contenido perdido.
-   Un velo de desvanecido al pie lo dice sin texto ni flecha. Va como
-   pseudo-elemento pegajoso DENTRO del área que se desplaza: fijo al contenedor
-   se quedaría flotando sobre el contenido ya desplazado. */
-@media (min-width: 901px) {
-  .sai-columnas > .sai-lateral::after {
-    content: "";
-    display: block;
-    position: sticky;
-    bottom: 0;
-    height: 44px;
-    margin-top: -44px;
-    pointer-events: none;
-    background: linear-gradient(to bottom, transparent, var(--sai-color-superficie));
-  }
-}
+/* Y el velo de desvanecido al pie de la columna, que decía «esto sigue hacia
+   abajo» sin texto ni flecha. */

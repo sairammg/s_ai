@@ -244,15 +244,11 @@ function Detalle({
   onPracticar?: (d: DestinoPractica) => void;
   disponibles: Record<string, number> | null;
 }) {
-  if (!topico) {
-    return (
-      <div className="sai-detalle sai-detalle-vacio">
-        <div className="sai-eyebrow">{seccion.nombre}</div>
-        <p className="sai-detalle-invita">Elige un tema de la izquierda.</p>
-        <p className="sai-detalle-desc">{seccion.desc}</p>
-      </div>
-    );
-  }
+  // Aquí había un estado vacío —«Elige un tema de la izquierda»— para llenar la
+  // columna del medio cuando no había nada abierto. Ya no hay columna del medio
+  // ni izquierda, y quien llama solo monta esto con un tema. Se queda la
+  // guarda por contrato, sin pintar nada.
+  if (!topico) return null;
 
   const p = PARCIALES[topico.parcial];
   // El mismo criterio que usaba la lista: se mandan solo los temas que tienen
@@ -555,6 +551,12 @@ export function Temario({
       )}
         </div>
 
+        {/* EL DETALLE SOLO EXISTE CUANDO HAY TEMA ABIERTO.
+            En tres columnas el hueco vacío tenía sentido: la columna del medio
+            estaba ahí y había que decir qué iba a aparecer en ella. En una
+            sola columna es un bloque de texto encima de la lista diciendo
+            «elige un tema» justo antes de la lista de temas. */}
+        {abierto && (
         <div className="sai-tres-detalle">
           <Detalle
             topico={abierto}
@@ -567,6 +569,7 @@ export function Temario({
             disponibles={disponibles}
           />
         </div>
+        )}
       </div>
     </>
   );

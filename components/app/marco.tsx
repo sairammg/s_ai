@@ -32,8 +32,6 @@ function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   return <GlifoCuenta size={size} />;
 }
 
-/** Dónde se recuerda si la columna quedó recogida. */
-const CLAVE_COLUMNA = "sai-columna-recogida";
 
 export function Marco({
   zona,
@@ -41,7 +39,6 @@ export function Marco({
   materia,
   onMateria,
   banner,
-  panel,
   children,
 }: {
   zona: Zona;
@@ -49,22 +46,9 @@ export function Marco({
   materia: Materia;
   onMateria: (m: Materia) => void;
   banner?: React.ReactNode;
-  /** Módulos de la columna lateral: parcial, meta, qué sigue, calendario. */
-  panel?: React.ReactNode;
+  /** El contenido de la zona activa. Ocupa el ancho entero. */
   children: React.ReactNode;
 }) {
-  /**
-   * La columna se recoge para dar el ancho entero a lo que se está haciendo.
-   *
-   * Arranca desplegada siempre y se corrige al montar: leer `localStorage` en
-   * el primer render hace que el servidor y el navegador pinten cosas
-   * distintas, y React reemplaza el árbol entero — se ve como un parpadeo.
-   */
-  const [recogida, setRecogida] = React.useState(false);
-  React.useEffect(() => {
-    try { setRecogida(localStorage.getItem("sai-columna-recogida") === "1"); } catch {}
-  }, []);
-
   const materias = (Object.keys(TEMARIO) as Materia[]).map((id) => ({
     id,
     label: TEMARIO[id].nombre,
@@ -175,42 +159,17 @@ export function Marco({
           boxSizing: "border-box",
         }}
       >
-        <div className="sai-columnas" data-zona={zona} data-recogida={recogida ? "si" : undefined}>
-          {/* El selector de materias se fue a la barra de estudio. Aquí abajo
-              era inalcanzable en el teléfono —la columna se apila fuera de
-              vista— y ese es el mando que abre el contenido de pago. */}
-          <div className="sai-lateral" id="sai-lateral" aria-hidden={recogida || undefined}>
-            {panel}
-          </div>
-          {/* `key` y `data-zona`: la clave remonta el árbol al cambiar de
-              zona —así el crossfade arranca de cero cada vez— y el atributo es
-              lo que engancha la animación. */}
-          <div key={zona} data-zona={zona} className="sai-contenido" style={{ minWidth: 0 }}>
-            {/* La lengüeta va con el contenido y no con la columna: si viviera
-                dentro de lo que se recoge, al recogerla desaparecería su propio
-                mando. */}
-            <button
-              type="button"
-              className="sai-lengueta"
-              aria-expanded={!recogida}
-              aria-controls="sai-lateral"
-              onClick={() => {
-                const v = !recogida;
-                setRecogida(v);
-                try { localStorage.setItem(CLAVE_COLUMNA, v ? "1" : "0"); } catch {}
-              }}
-            >
-              <span className="sai-lengueta-glifo" aria-hidden>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" strokeWidth="1.8"
-                     strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M15 6l-6 6 6 6" />
-                </svg>
-              </span>
-              {recogida ? "Mostrar el panel" : "Ocultar el panel"}
-            </button>
-            {children}
-          </div>
+        {/* UNA SOLA COLUMNA.
+            Aquí vivían la columna lateral con el panel y la lengüeta que la
+            recogía. Sairam las quitó las tres para reordenar el temario desde
+            cero, así que el armazón deja de repartir ancho: el contenido lo
+            ocupa entero y cada zona decide su propia forma por dentro.
+
+            `key` y `data-zona`: la clave remonta el árbol al cambiar de zona
+            —así el crossfade arranca de cero cada vez— y el atributo es lo que
+            engancha la animación. */}
+        <div key={zona} data-zona={zona} className="sai-contenido" style={{ minWidth: 0 }}>
+          {children}
         </div>
       </main>
 
