@@ -15,19 +15,45 @@ import { TEMARIO, type Materia } from "@/lib/temario";
  */
 
 /**
- * Cuatro destinos, ni tres ni cinco: es la regla de la barra inferior del
- * sistema. Cuenta va aparte, con su nombre visible en el encabezado — antes era
- * un icono sin etiqueta y no se entendía que ahí se cerraba la sesión.
+ * La regla del sistema para la barra inferior son cuatro destinos. Aquí van
+ * SEIS, y hay que decir por qué y qué costó.
+ *
+ * Cada uno es una tarea distinta de la semana antes del parcial —el temario,
+ * practicar, preguntarle al tutor, las flashcards, mirar el calendario, ver el
+ * avance— y esconder cualquiera detrás de un menú lo vuelve invisible: ya pasó
+ * con los juegos, que eran lo único de la app que había que saber que existía
+ * para encontrarlo.
+ *
+ * Lo que costó es el rótulo. Con cinco cabía el nombre escrito debajo de cada
+ * icono en la barra del teléfono; con seis, «Flashcards» y «Calendario» no
+ * entran en 62 px. Así que en el teléfono la barra pasa a iconos, y el nombre
+ * sale solo bajo el que está activo — que es el que hace falta nombrar.
+ *
+ * Cuenta va aparte, al fondo del riel: no es un destino de estudio, es donde
+ * se sale. Mezclarla con las demás la convertía en una zona más.
  */
-export const ZONAS = ["Temario", "Práctica", "Tutor", "Flashcards", "Progreso"] as const;
+export const ZONAS = ["Temario", "Práctica", "Tutor", "Flashcards", "Calendario", "Progreso"] as const;
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
 
 /** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
+/** La hoja del mes. Dibujado a mano, como el resto de los glifos propios. */
+function GlifoCalendario({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" strokeWidth="1.35"
+         strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="3" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   if (zona === "Temario") return <GlifoTemario size={size} />;
   if (zona === "Práctica") return <Icon name="diagnostico" size={size} />;
   if (zona === "Tutor") return <GlifoTutor size={size} />;
   if (zona === "Flashcards") return <GlifoFlashcards size={size} />;
+  if (zona === "Calendario") return <GlifoCalendario size={size} />;
   if (zona === "Progreso") return <Icon name="progreso" size={size} />;
   return <GlifoCuenta size={size} />;
 }
@@ -222,8 +248,11 @@ export function Marco({
                 className="sai-movil-destino"
                 onClick={() => onZona(z)}
                 aria-current={activa ? "page" : undefined}
+                aria-label={z}
+                title={z}
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   minHeight: 44,
                   border: 0,
                   background: "none",
@@ -232,25 +261,42 @@ export function Marco({
                   flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: 8,
+                  gap: 4,
                   padding: 0,
                   fontFamily: "inherit",
                   fontSize: "var(--sai-tipo-eyebrow)",
                   color: activa ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
                 }}
               >
-                {z}
-                {/* La raya del activo ocupa su sitio siempre: si apareciera
-                    solo al activarse, la etiqueta saltaría al cambiar de zona. */}
+                {/*
+                  ICONO SIEMPRE, NOMBRE SOLO EN EL ACTIVO.
+
+                  Con cinco destinos cabía el nombre escrito bajo cada uno. Con
+                  seis, cada botón mide 62 px en un teléfono de 375 y ni
+                  «Flashcards» ni «Calendario» entran: se cortaban o se
+                  encimaban. Y quitar los seis nombres deja una fila de iconos
+                  sin etiqueta, que es justo lo que ya nos costó una vez con
+                  Cuenta.
+
+                  El nombre del activo es el único que hace falta: dice dónde
+                  estás. De los otros cinco, el icono más el `aria-label`
+                  bastan — y el que quiera comprobarlo lo toca, que es lo que
+                  iba a hacer de todas formas.
+                */}
+                <GlifoZona zona={z} size={20} />
                 <span
-                  aria-hidden
                   style={{
-                    width: 16,
-                    height: 2,
-                    borderRadius: 999,
-                    background: activa ? "var(--sai-color-tinta)" : "transparent",
+                    maxWidth: "100%",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    // El hueco se reserva siempre aunque el texto no esté: sin
+                    // esto, la fila entera cambia de alto al moverse de zona.
+                    visibility: activa ? "visible" : "hidden",
                   }}
-                />
+                >
+                  {z}
+                </span>
               </button>
             );
           })}

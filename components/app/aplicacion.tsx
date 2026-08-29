@@ -6,6 +6,7 @@ import { Temario, type DestinoPractica } from "@/components/app/temario";
 import { Practica } from "@/components/app/practica";
 import { Casos } from "@/components/app/casos";
 import { Progreso } from "@/components/app/progreso";
+import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
@@ -299,6 +300,8 @@ export function Aplicacion() {
     cuerpo = <Chat onMuro={abrirMuro} />;
   } else if (zona === "Flashcards") {
     cuerpo = <Flashcards onMuro={abrirMuro} />;
+  } else if (zona === "Calendario") {
+    cuerpo = <Agenda />;
   } else if (zona === "Progreso") {
     cuerpo = <Progreso onPracticar={() => irA("Temario")} />;
   } else {
