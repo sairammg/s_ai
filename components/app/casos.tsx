@@ -1,21 +1,13 @@
 "use client";
 
 import * as React from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  FeedbackState,
-  Icon,
-  ProgressBar,
-  Skeleton,
-} from "@/components/sai";
+import { Button, EmptyState, FeedbackState, Skeleton } from "@/components/sai";
 import { barajar, limitarGratis } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
 import { Explicame } from "@/components/app/explicame";
 import { Opciones } from "@/components/app/opcion";
 import { BotonVivo } from "@/components/app/boton-vivo";
+import { Reactivo, TemaDelCaso } from "@/components/app/reactivo";
 
 /**
  * s-casos: caso clínico con incisos de opción múltiple. Sirve a los dos bancos
@@ -146,36 +138,31 @@ export function Casos({
   const ultimoCaso = ci >= ronda.length - 1;
 
   return (
-    <>
-      <header style={{ marginBottom: 20 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <Badge tone="activo" dot>{caso.parcial} · {caso.tema}</Badge>
-          <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
-            Caso {ci + 1} / {ronda.length} · inciso {String.fromCharCode(97 + ii)})
-          </span>
-        </div>
-        <ProgressBar value={((hechos + (elegida != null ? 1 : 0)) / totalIncisos) * 100} height={6} />
-      </header>
+    <Reactivo
+      hechos={hechos + (elegida != null ? 1 : 0)}
+      total={totalIncisos}
+      etiqueta={`Caso ${ci + 1} de ${ronda.length}, inciso ${String.fromCharCode(97 + ii)}`}
+    >
+      <TemaDelCaso tema={caso.tema} asesino={caso.asesino} />
 
-      {/* `key` fuerza el remontaje y con él la animación de entrada: sin esto,
-          la viñeta nueva, las opciones nuevas y el acuse que se va ocurren
-          todos en el mismo fotograma. Es el truco que contrarreloj ya usaba. */}
+      {/*
+        LA VIÑETA SE QUEDA QUIETA ENTRE INCISOS, Y ESO ES NUEVO.
+
+        Antes el remontaje colgaba de `${ci}-${ii}`, así que al pasar del
+        inciso a) al b) la viñeta ENTERA volvía a entrar animada. Pero el caso
+        no cambió: es el mismo paciente y el alumno probablemente está
+        releyéndolo para contestar la siguiente pregunta. Ver el texto que
+        estás leyendo desaparecer y volver a aparecer es de las cosas que más
+        se sienten mal y menos se saben explicar.
+
+        Ahora la viñeta se remonta con `ci` —cambia con el caso— y solo la
+        pregunta y las opciones lo hacen con el inciso.
+      */}
+      <p className="sai-caso-vineta" key={`v${ci}`}>{caso.vineta}</p>
+
       <div className="sai-reactivo" key={`${ci}-${ii}`}>
-      {/* Es lectura, no datos: se capa a una medida cómoda aunque el
-            armazón dé más ancho. Una viñeta clínica a 100 caracteres por
-            línea obliga a rastrear con el dedo para no perder el renglón. */}
-        <Card level={0} padding={28} style={{ maxWidth: 780, marginBottom: 20 }}>
-        <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
-          {caso.vineta}
-        </p>
-        <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-titulo)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-titulo)", lineHeight: "var(--sai-tipo-titulo-interlinea)", color: "var(--sai-color-tinta)" }}>
-          {inciso.q}
-        </p>
-      </Card>
-
-      <div style={{ maxWidth: 780, marginBottom: 20 }}>
+        <p className="sai-caso-pregunta">{inciso.q}</p>
         <Opciones opciones={orden} elegida={elegida} onElegir={responder} />
-      </div>
       </div>
 
       {elegida != null && (
@@ -189,7 +176,7 @@ export function Casos({
                     .filter(Boolean)
                     .join(" ")
             }
-            style={{ marginBottom: 20 }}
+            style={{ margin: "32px 0 20px" }}
           >
             {acerto ? "Correcto" : "Esa no"}
           </FeedbackState>
@@ -210,7 +197,7 @@ export function Casos({
         />
       )}
 
-      <div style={{ display: "flex", gap: 12 }}>
+      <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
         {elegida != null && (
           <BotonVivo
             tono="tinta"
@@ -220,6 +207,23 @@ export function Casos({
         )}
         <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
       </div>
-    </>
+
+      {/* EL CONTEO VUELVE AL RESPONDER. Mientras eliges estorba; una vez
+          contestado sitúa —«voy en el 2 de 5»— y es lo que decide si sigues.
+
+          EL INCISO SOLO SALE SI HAY MÁS DE UNO. Lo puse siempre, y al mirar el
+          banco resultó que los 553 casos de TEORÍA tienen exactamente un
+          inciso: el conteo decía «· inciso a)» en todos, sin excepción, un
+          dato que nunca cambia y por tanto no informa de nada. Los de varios
+          incisos son los de LAB —de dos a cuatro—, y ahí sí hace falta: un
+          caso de cuatro avanza la línea cuatro veces, y sin el dato el conteo
+          de casos parecería atascado. */}
+      {elegida != null && (
+        <p className="sai-caso-conteo">
+          Caso {ci + 1} de {ronda.length}
+          {caso.incisos.length > 1 && ` · inciso ${String.fromCharCode(97 + ii)})`}
+        </p>
+      )}
+    </Reactivo>
   );
 }
