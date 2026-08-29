@@ -138,6 +138,18 @@ const HOJA_LISTA = `
   color: var(--sai-color-tinta);
 }
 
+/* ── El renglón del nombre ──────────────────────────────────────────────── */
+/* «baseline» y no «center»: el nombre puede partirse en dos renglones y el
+   dato es siempre uno. Centrados, el porcentaje se quedaba flotando en mitad
+   de un título de dos líneas; por línea base se apoya en la PRIMERA, que es
+   donde el ojo lo busca. */
+.sai-fila-tema-linea {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sai-espacio-3);
+}
+
 .sai-fila-tema-titulo {
   font-size: var(--sai-tipo-cuerpo);
   font-weight: var(--sai-tipo-peso-titulo);
@@ -146,26 +158,44 @@ const HOJA_LISTA = `
   color: var(--sai-color-tinta);
 }
 
+/* Cifras tabulares para que los porcentajes se alineen entre filas: sin eso
+   un 8 % y un 22 % bailan de renglón en renglón y la columna deja de leerse
+   como columna. «flex: none» para que el dato nunca se parta. */
+.sai-fila-tema-valor {
+  flex: none;
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-tinta);
+}
+/* «sin practicar» y «sin contenido» no son cifras: son la ausencia de una.
+   Van apagadas para que no compitan con los porcentajes reales de al lado. */
+.sai-fila-tema-valor[data-tenue="si"] { color: var(--sai-color-apagado-claro); }
+
+/* La descripción, en UN renglón. Cortada, no envuelta: envuelta ocupaba tres
+   líneas y el bloque de texto gris pesaba más que el nombre en negro que
+   tenía encima. Cortada es lo que es —una pista— y deja el nombre solo. */
 .sai-fila-tema-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
+  color: var(--sai-color-apagado-claro);
 }
 
-/* El dato al pie: cuántos reactivos a la izquierda, el dominio a la derecha.
-   Cifras tabulares para que las columnas de porcentajes se alineen entre
-   filas — sin eso, un 8 % y un 22 % bailan. */
-.sai-fila-tema-dato {
+/* ── El grupo de parcial ─────────────────────────────────────────────────── */
+.sai-grupo-parcial { margin-bottom: var(--sai-espacio-5); }
+.sai-grupo-titulo {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sai-espacio-2);
-  margin-top: var(--sai-espacio-1);
-  font-size: var(--sai-tipo-cuerpo-s);
+  margin-bottom: var(--sai-espacio-2);
+}
+.sai-grupo-cuenta {
   font-variant-numeric: tabular-nums;
   color: var(--sai-color-apagado-claro);
 }
-.sai-fila-tema-pct { color: var(--sai-color-tinta); }
 
 /* La abierta se queda rellena: en tres columnas la fila manda lo que se ve a
    la derecha, y sin marca no se sabe de dónde salió el detalle. */
@@ -427,30 +457,21 @@ export function Temario({
       </div>
 
       {grupos.map(({ parcial, topicos }) => (
-        <section key={parcial} style={{ marginBottom: 32 }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>
-            {PARCIALES[parcial].numero}
-            <sup>{PARCIALES[parcial].ordinal}</sup> parcial
+        <section key={parcial} className="sai-grupo-parcial">
+          {/* La cabecera dice además CUÁNTOS temas trae el parcial. Es la
+              pregunta que se hace quien abre esto tres días antes: no «qué hay»
+              sino «cuánto es». Y con la búsqueda escrita, la cuenta es la de lo
+              que quedó filtrado, que es lo que se está viendo. */}
+          <div className="sai-eyebrow sai-grupo-titulo">
+            <span>
+              {PARCIALES[parcial].numero}
+              <sup>{PARCIALES[parcial].ordinal}</sup> parcial
+            </span>
+            <span className="sai-grupo-cuenta">
+              {topicos.length} {topicos.length === 1 ? "tema" : "temas"}
+            </span>
           </div>
 
-          {/*
-            DOS COLUMNAS, no una.
-
-            Medido en la app: la columna de contenido mide 1136px y cada fila
-            la ocupaba entera — con el nombre pegado a la izquierda, los
-            números pegados a la derecha y unos 480px de nada en medio. Los 18
-            temas en fila india daban 1917px de alto: dos pantallas y media
-            para ver un temario que cabe en una.
-
-            `auto-fill` con un mínimo de 420 da dos columnas en escritorio y
-            una sola en cuanto no caben —el móvil no necesita una consulta de
-            medio aparte—. El alto baja a la mitad y el ancho deja de
-            desperdiciarse.
-
-            El tema recomendado se sale de la rejilla y ocupa el renglón
-            completo: es UNA recomendación, no una opción más entre 18, y
-            partirla a media anchura la volvería una tarjeta como las otras.
-          */}
           {/* UNA FILA POR RENGLÓN. El `gap` se fue con las tarjetas: entre
               filas de una lista lo que separa es el filo, y dos separadores
               —aire y línea— dicen lo mismo dos veces. */}
@@ -478,17 +499,32 @@ export function Temario({
                 >
                   {manda && <span className="sai-fila-tema-guia">empieza aquí</span>}
 
-                  <span className="sai-fila-tema-titulo">{t.titulo}</span>
-                  <span className="sai-fila-tema-sub">{t.sub}</span>
-
-                  <span className="sai-fila-tema-dato">
-                    <span>
-                      {n == null ? "" : n === 0 ? "sin contenido" : `${n} reactivos`}
-                    </span>
-                    <span className="sai-fila-tema-pct">
-                      {pct == null ? "sin practicar" : `${pct} %`}
+                  {/* EL NOMBRE Y SU DATO, EN EL MISMO RENGLÓN.
+                      El dato vivía abajo, en una tercera línea junto a «13
+                      reactivos». Con tres renglones por fila y dieciocho filas,
+                      buscar «Cardiovascular» obligaba a leer cincuenta y cuatro
+                      líneas. Arriba y a la derecha, el nombre queda solo en su
+                      renglón y la vista lo encuentra sin leer nada más. */}
+                  <span className="sai-fila-tema-linea">
+                    <span className="sai-fila-tema-titulo">{t.titulo}</span>
+                    <span
+                      className="sai-fila-tema-valor"
+                      data-tenue={n === 0 || pct == null ? "si" : undefined}
+                    >
+                      {n === 0
+                        ? "sin contenido"
+                        : pct == null
+                          ? "sin practicar"
+                          : `${pct} %`}
                     </span>
                   </span>
+
+                  {/* La descripción baja a un renglón y se corta. Es una pista
+                      para reconocer el tema —«ah, autónomo es el de
+                      simpático»— no un texto que haya que leer: en tres
+                      renglones competía con el nombre por ser lo primero que
+                      se mira. Completa está en el detalle, a un toque. */}
+                  <span className="sai-fila-tema-sub">{t.sub}</span>
                 </button>
               );
             })}
