@@ -184,6 +184,27 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
     .flat()
     .filter((c): c is string => !!c && (dias[c]?.intentos ?? 0) > 0).length;
 
+  /**
+   * Agendar tocando un día.
+   *
+   * No abre un cuadro aparte encima del mes: reusa el formulario que ya vive
+   * en la columna de al lado, con el día puesto. Un diálogo flotante sería una
+   * segunda forma de hacer lo mismo, y en una pantalla de 320 px de columna
+   * taparía justo la lista de lo que ya hay ese día.
+   *
+   * El foco salta al campo del nombre porque el día ya está contestado: quien
+   * tocó el 5 de septiembre no quiere volver a escribir «5 de septiembre».
+   */
+  const campoNombre = React.useRef<HTMLInputElement>(null);
+
+  function agendarEn(clave: string) {
+    setDia(clave);
+    setNombre("");
+    setPoniendo(true);
+    // Tras el render: si el formulario estaba cerrado, el campo aún no existe.
+    setTimeout(() => campoNombre.current?.focus(), 60);
+  }
+
   function mover(n: number) {
     setAncla((f) => new Date(f.getFullYear(), f.getMonth() + n, 1));
   }
@@ -234,14 +255,24 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
       </div>
 
       {/*
-        LA REJILLA NO SE LE LEE AL LECTOR DE PANTALLA.
-        Son treinta y cinco números sueltos —«1, 2, 3, 4…»— cuya información
-        real es si hubo práctica ese día, y eso no cabe en el número. La
-        cuadrícula va oculta y debajo se escribe en palabras lo que dice.
+        LA REJILLA YA NO ESTÁ OCULTA, PORQUE AHORA SE TOCA.
+
+        Iba `aria-hidden` con un motivo bueno: eran treinta y cinco números
+        sueltos —«1, 2, 3, 4…»— cuya información real no cabe en el número, y
+        leérselos a alguien uno por uno no es informar, es ruido.
+
+        Al volverlos tocables ese razonamiento se cae solo: un botón no puede
+        estar oculto, y además ya no hay nada que ocultar — cada día tiene un
+        nombre de verdad («Agendar el 5 de septiembre. Practicaste.») porque
+        ahora hace algo. Lo que resolvió el problema no fue esconderlo, fue
+        darle una razón de existir.
+
+        Las iniciales D-L-M sí siguen ocultas: esas sí son siete letras sueltas
+        y la posición de cada columna ya la dice el propio nombre del día.
       */}
-      <div className="sai-agenda-rejilla" aria-hidden>
+      <div className="sai-agenda-rejilla">
         {DIAS.map((d, i) => (
-          <span key={i} className="sai-agenda-inicial">{d}</span>
+          <span key={i} className="sai-agenda-inicial" aria-hidden>{d}</span>
         ))}
 
         {semanas.flat().map((clave, i) => {
@@ -251,20 +282,32 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
           const esParcial = clave === FECHA_PARCIAL;
           const esMeta = eventos.some((e) => e.tipo === "meta" && e.clave === clave);
           const esMio = mios.some((e) => e.dia === clave);
+          const suyos = mios.filter((e) => e.dia === clave);
           return (
-            <span
+            <button
               key={clave}
+              type="button"
               className="sai-agenda-dia"
               data-hoy={esHoy ? "si" : undefined}
               data-parcial={esParcial ? "si" : undefined}
               data-meta={esMeta ? "si" : undefined}
               data-mio={esMio ? "si" : undefined}
+              // El nombre lo dice todo, porque el número solo no dice nada:
+              // qué día es, qué hay puesto y qué pasa si lo tocas.
+              aria-label={[
+                `Agendar el ${fechaLarga(clave)}`,
+                practico ? "practicaste" : null,
+                esParcial ? "es el parcial" : null,
+                esMeta ? "toca acabar el temario" : null,
+                ...suyos.map((e) => e.nombre),
+              ].filter(Boolean).join(". ")}
+              onClick={() => agendarEn(clave)}
             >
               <span className="sai-agenda-num">{Number(clave.slice(-2))}</span>
               {/* El punto va DEBAJO del número y no detrás: en el círculo de
                   hoy, un relleno detrás del número lo taparía. */}
               <span className="sai-agenda-punto" data-visible={practico ? "si" : undefined} />
-            </span>
+            </button>
           );
         })}
       </div>
@@ -359,6 +402,7 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
             <label className="sai-agenda-campo">
               <span className="sai-agenda-etiqueta">Qué es</span>
               <input
+                ref={campoNombre}
                 type="text"
                 value={nombre}
                 onChange={(ev) => setNombre(ev.target.value)}
@@ -566,14 +610,34 @@ const HOJA = `
 
 /* El día: número grande y centrado, con sitio debajo para el punto. Nada de
    relleno de fondo — la celda solo se pinta cuando es hoy. */
+/* Ahora es un botón: hay que quitarle lo que el navegador le pone y devolverle
+   el aspecto de celda. El área tocable es la celda ENTERA —52 px de alto por
+   una séptima parte del ancho— y no solo el círculo del número: apuntar a un
+   disco de 38 px con el pulgar en un teléfono es pedir puntería. */
 .sai-agenda-dia {
   position: relative;
   display: grid;
   place-items: center;
   height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  -webkit-tap-highlight-color: transparent;
 }
+
+/* El círculo se insinúa al pasar por encima: es lo que dice «esto se toca»
+   antes de tocarlo. En el día de hoy no cambia nada, que ya está relleno. */
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-dia:hover .sai-agenda-num { background: var(--sai-color-papel); }
+  .sai-agenda-dia[data-hoy="si"]:hover .sai-agenda-num { background: var(--sai-color-tinta); }
+}
+.sai-agenda-dia:active .sai-agenda-num { background: var(--sai-color-relleno); }
+.sai-agenda-dia[data-hoy="si"]:active .sai-agenda-num { background: var(--sai-color-tinta); }
 .sai-agenda-num {
   display: grid;
+  transition: background var(--sai-tiempo-hover) var(--sai-curva);
   place-items: center;
   width: 38px;
   height: 38px;
@@ -877,6 +941,6 @@ const HOJA = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sai-agenda-mando { transition: none; }
+  .sai-agenda-mando, .sai-agenda-num { transition: none; }
 }
 `;
