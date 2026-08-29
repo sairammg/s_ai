@@ -62,6 +62,128 @@ function nivelDesde(pct: number | null): (typeof NIVELES)[number] {
  * rompería, porque la búsqueda filtra la lista y el número de llamadas
  * cambiaría entre renders. No dibuja nada nuevo: sigue siendo `NumericValue`.
  */
+/**
+ * ══════════════════════════════════════════════════════════════════════════
+ * LA LISTA DE TEMAS, EN FILAS
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Cada tema era una tarjeta: papel, filo o sombra, esquina de 28, relleno de
+ * 32 y un menisco de 32 px a la izquierda. Dieciocho de esas apiladas en una
+ * columna de 260 px son dieciocho cajas iguales, y la caja no dice nada que el
+ * texto no diga ya. Al quitarle la placa al panel, la asimetría se volvió
+ * imposible de ignorar: media pantalla plana y media llena de recuadros.
+ *
+ * Ahora es una lista: título, subtítulo, y el dato al pie con el porcentaje
+ * alineado a la derecha en cifras tabulares. Las filas se separan con un filo
+ * de un pelo SANGRADO a los lados —no de borde a borde— para que no se cruce
+ * con el rectángulo redondeado del cursor. Es el separador de una lista de
+ * Ajustes, y es lo único que queda de cromo.
+ *
+ * ── Qué se fue ────────────────────────────────────────────────────────────
+ *
+ * - El menisco. Es dato y no adorno (regla 4 del CLAUDE.md), pero el dato que
+ *   codifica —el nivel de dominio— ya está escrito dos centímetros a la
+ *   derecha, en número. Dos representaciones del mismo valor en una fila de
+ *   260 px es una de más.
+ * - La sombra de la recomendada. La distinguía por ALTURA, y sin placas no hay
+ *   plano del que levantarse. Se distingue por lo que dice: lleva su renglón
+ *   «empieza aquí» y sigue yendo primera.
+ * - `.sai-tarjeta-viva`, que al pasar el cursor escalaba la tarjeta un 1 % y le
+ *   ponía sombra. Una fila de lista no crece cuando la señalas.
+ *
+ * ── Dónde vivían los estilos, y por qué ahora viven aquí ──────────────────
+ *
+ * Repartidos en cuatro sitios: `style` en línea aquí, el hover en `global.css`,
+ * los tres paneles en `ajustes.css` con cinco `!important` peleándose con lo
+ * de aquí, y el movimiento en `soan.css`. Para cambiar el relleno de una fila
+ * había que tocar dos archivos y ganar una guerra de especificidad.
+ */
+const HOJA_LISTA = `
+.sai-lista-temas { display: grid; grid-template-columns: 1fr; }
+
+.sai-fila-tema {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--sai-espacio-1);
+  width: 100%;
+  padding: var(--sai-espacio-3) var(--sai-espacio-2);
+  border: 0;
+  border-radius: var(--sai-radio-fila);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+}
+
+/* EL SEPARADOR VA SANGRADO. De borde a borde se cruzaría por debajo de la
+   esquina redondeada del rectángulo del cursor y se vería la línea asomando
+   por fuera del relleno. Sangrado justo el relleno horizontal, empieza y
+   acaba donde empieza y acaba el texto. */
+.sai-fila-tema + .sai-fila-tema::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--sai-espacio-2);
+  right: var(--sai-espacio-2);
+  height: 1px;
+  background: var(--sai-color-filo);
+}
+
+.sai-fila-tema-guia {
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+
+.sai-fila-tema-titulo {
+  font-size: var(--sai-tipo-cuerpo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  color: var(--sai-color-tinta);
+}
+
+.sai-fila-tema-sub {
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado);
+}
+
+/* El dato al pie: cuántos reactivos a la izquierda, el dominio a la derecha.
+   Cifras tabulares para que las columnas de porcentajes se alineen entre
+   filas — sin eso, un 8 % y un 22 % bailan. */
+.sai-fila-tema-dato {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sai-espacio-2);
+  margin-top: var(--sai-espacio-1);
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-apagado-claro);
+}
+.sai-fila-tema-pct { color: var(--sai-color-tinta); }
+
+/* La abierta se queda rellena: en tres columnas la fila manda lo que se ve a
+   la derecha, y sin marca no se sabe de dónde salió el detalle. */
+.sai-fila-tema[data-abierto="si"] { background: var(--sai-color-relleno); }
+.sai-fila-tema[data-abierto="si"] + .sai-fila-tema::before,
+.sai-fila-tema[data-abierto="si"]::before { background: transparent; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-fila-tema:hover { background: var(--sai-color-papel); }
+  .sai-fila-tema[data-abierto="si"]:hover { background: var(--sai-color-relleno); }
+}
+.sai-fila-tema:active { background: var(--sai-color-relleno); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-fila-tema { transition: none; }
+}
+`;
+
 function Dominio({ pct, grande }: { pct: number; grande: boolean }) {
   const v = usaValorAnimado(pct);
   return <NumericValue value={Math.round(v)} unit="%" size={grande ? 26 : 18} decimals={0} />;
@@ -294,6 +416,7 @@ export function Temario({
       */}
       <div className="sai-tres">
         <div className="sai-tres-lista">
+          <style dangerouslySetInnerHTML={{ __html: HOJA_LISTA }} />
       <div style={{ marginBottom: 20 }}>
         <SearchField
           placeholder="Buscar un tema"
@@ -328,21 +451,10 @@ export function Temario({
             completo: es UNA recomendación, no una opción más entre 18, y
             partirla a media anchura la volvería una tarjeta como las otras.
           */}
-          <div style={{
-            display: "grid",
-            // UNA TARJETA POR RENGLÓN, que es el ritmo de la plantilla.
-            //
-            // Antes eran dos columnas de 420 mínimo. Con una sola columna se va
-            // el problema del mínimo que no se encoge —el que hacía que la
-            // página se desplazara de lado a 390 px— porque ya no hay `minmax`
-            // que ceder: la tarjeta mide lo que mida el contenedor.
-            //
-            // Y se va también el `order` de la recomendada: en una columna no
-            // hay hueco que rellenar a su derecha, así que no necesita cruzar
-            // la rejilla ni adelantarse. Queda donde le toca por temario.
-            gridTemplateColumns: "1fr",
-            gap: 12,
-          }}>
+          {/* UNA FILA POR RENGLÓN. El `gap` se fue con las tarjetas: entre
+              filas de una lista lo que separa es el filo, y dos separadores
+              —aire y línea— dicen lo mismo dos veces. */}
+          <div className="sai-lista-temas">
             {topicos.map((t, idx) => {
               const pct = dominio(progreso, t.temas);
               const n = cuantos(t);
@@ -350,7 +462,7 @@ export function Temario({
               return (
                 <button
                   key={t.titulo}
-                  className="sai-fila-tema sai-entra-lista sai-tarjeta-viva"
+                  className="sai-fila-tema sai-entra-lista"
                   data-manda={manda ? "si" : undefined}
                   data-abierto={abierto?.titulo === t.titulo ? "si" : undefined}
                   onClick={() => setAbierto(t)}
@@ -358,95 +470,24 @@ export function Temario({
                   style={{
                     // El escalonado lee su turno de aquí.
                     ["--i" as string]: idx,
-                    border: 0,
-                    textAlign: "left",
-                    // La recomendada SIGUE ADELANTÁNDOSE, aunque ya no cruce
-                    // la rejilla.
-                    //
-                    // Al pasar a una columna quité este `order` razonando solo
-                    // la mitad: dije que en una columna no hay hueco que
-                    // rellenar a su derecha, y es cierto. Pero el `order` tenía
-                    // DOS motivos y el comentario original decía el segundo con
-                    // todas sus letras: «la recomendación va antes que la
-                    // lista, no en medio de ella». Sin él, el panel decía
-                    // «empieza por X» y X aparecía enterrada a media lista.
-                    // Lo que sí se va es el `gridColumn`: eso sí era solo por
-                    // la rejilla de dos columnas.
+                    // LA RECOMENDADA SIGUE YENDO PRIMERA. El panel dice
+                    // «empieza por X»; sin esto, X aparecía enterrada a media
+                    // lista y había que buscarla.
                     order: manda ? -1 : 0,
-                    // Lo único que la distingue es la ALTURA —sombra en vez de
-                    // filo— que es una diferencia de plano y no de sustancia.
-                    background: "var(--sai-color-papel)",
-                    boxShadow: manda
-                      ? "var(--sai-sombra-2)"
-                      : "0 0 0 1px var(--sai-color-filo)",
-                    borderRadius: "var(--sai-radio-card)",
-                    // AIRE. Es lo que separa este ritmo del anterior: la
-                    // plantilla no apretaba filas, daba espacio. De 12/20 a 32,
-                    // y la recomendada un escalón más. Los dos valores están en
-                    // la escala — 28 y 24 no lo están, y el linter me los marcó.
-                    padding: manda ? 44 : 32,
-                    display: "grid",
-                    gridTemplateColumns: "auto 1fr auto",
-                    alignItems: "center",
-                    gap: 20,
-                    cursor: "pointer",
-                    fontFamily: "var(--sai-tipo-familia)",
                   }}
                 >
-                  <LevelSymbol
-                    level={nivelDesde(pct)}
-                    size={manda ? 38 : 32}
-                    title={pct == null ? "sin practicar" : `dominio ${pct} de 100`}
-                  />
+                  {manda && <span className="sai-fila-tema-guia">empieza aquí</span>}
 
-                  <span style={{ minWidth: 0 }}>
-                    {manda && (
-                      <span
-                        className="sai-eyebrow"
-                        style={{ display: "block", marginBottom: 4, color: "var(--sai-color-fuego-900)" }}
-                      >
-                        empieza aquí
-                      </span>
-                    )}
-                    <span
-                      style={{
-                        display: "block",
-                        // 20 contra 15: el salto se lee. Los 2 px que había
-                        // entre el título y su subtítulo no los ve nadie.
-                        fontSize: manda ? "var(--sai-tipo-titulo)" : "var(--sai-tipo-cuerpo)",
-                        fontWeight: manda ? 400 : 500,
-                        letterSpacing: "var(--sai-tipo-interletra-titulo)",
-                        color: "var(--sai-color-tinta)",
-                      }}
-                    >
-                      {t.titulo}
-                    </span>
-                    <span
-                      style={{
-                        display: "block",
-                        marginTop: 4,
-                        fontSize: "var(--sai-tipo-cuerpo-s)",
-                        color: "var(--sai-color-apagado)",
-                      }}
-                    >
-                      {t.sub}
-                    </span>
-                  </span>
+                  <span className="sai-fila-tema-titulo">{t.titulo}</span>
+                  <span className="sai-fila-tema-sub">{t.sub}</span>
 
-                  {/* El valor vive a la derecha, en cifras tabulares. */}
-                  <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    {n != null && (
-                      <span className="sai-eyebrow" style={{ whiteSpace: "nowrap" }}>
-                        {n === 0 ? "sin contenido" : `${n} reactivos`}
-                      </span>
-                    )}
-                    {pct == null ? (
-                      <span className="sai-eyebrow" style={{ whiteSpace: "nowrap" }}>
-                        sin practicar
-                      </span>
-                    ) : (
-                      <Dominio pct={pct} grande={manda} />
-                    )}
+                  <span className="sai-fila-tema-dato">
+                    <span>
+                      {n == null ? "" : n === 0 ? "sin contenido" : `${n} reactivos`}
+                    </span>
+                    <span className="sai-fila-tema-pct">
+                      {pct == null ? "sin practicar" : `${pct} %`}
+                    </span>
                   </span>
                 </button>
               );

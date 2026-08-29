@@ -148,43 +148,12 @@
   .sai-lateral > *:nth-child(n + 6) { animation-delay: .24s; }
 }
 
-/* ── Las filas del temario ──────────────────────────────────────────────────
-   La fila declaraba `transition: background` en su estilo en línea, pero un
-   estilo en línea no puede escribir `:hover`: la transición no animaba nada y
-   la fila no respondía al cursor. Parecía intención y era código muerto.
-
-   El estado va en filo y no en relleno pleno, que es la regla 3 del
-   CLAUDE.md: la fila sube de superficie y gana una orilla, en vez de pintarse
-   de color. El `inset` en vez de `border` para que el ancho no cambie y las
-   filas no se muevan un píxel al pasar el cursor. */
-.sai-fila-tema {
-  transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    box-shadow var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-fila-tema:hover {
-    background: var(--sai-color-superficie-alta);
-    box-shadow: inset 0 0 0 1px var(--sai-color-borde);
-  }
-  /* El destacado ya viene elevado: si el hover le cambiara la sombra por el
-     filo, al pasar el cursor se APLANARÍA — justo al revés de lo que un
-     estado de hover debe comunicar. Se le suma el filo, no se le quita nada. */
-  .sai-fila-tema[data-manda="si"]:hover {
-    background: var(--sai-color-papel);
-    box-shadow: var(--sai-sombra-3), inset 0 0 0 1px var(--sai-color-borde);
-  }
-}
-
-/* El toque responde en táctil, donde no hay cursor que dé señal. */
-.sai-fila-tema:active { transform: scale(.997); }
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-fila-tema { transition: none; }
-  .sai-fila-tema:active { transform: none; }
-}
+/* El hover de la fila de tema VIVÍA AQUÍ y ya no.
+   Pintaba `superficie-alta` con un filo interior de `borde`, y encima el
+   destacado tenía su propia rama para no aplanarse al pasar el cursor —todo
+   eso describía una TARJETA. La lista pasó a filas planas y sus estados viven
+   ahora en `HOJA_LISTA`, dentro de `components/app/temario.tsx`: un solo sitio
+   en vez de cuatro. */
 
 /* ══════════════════════════════════════════════════════════════════════════
    CELULAR — tres cosas que dejaban al alumno del teléfono fuera

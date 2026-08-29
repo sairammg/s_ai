@@ -752,34 +752,22 @@
    —la del medio es `1fr` con mínimo `auto`— y el subtítulo se encimaba encima
    de «13 REACTIVOS». El dato baja a su propio renglón, cruzando las dos
    pistas, que es lo único que cabe honestamente ahí. */
-.sai-tres-lista .sai-fila-tema {
-  padding: var(--sai-espacio-3) !important;
-  gap: var(--sai-espacio-3) !important;
-  grid-template-columns: auto minmax(0, 1fr) !important;
-  align-items: start !important;
-}
-.sai-tres-lista .sai-fila-tema > *:last-child {
-  grid-column: 1 / -1;
-  justify-self: start;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.sai-tres-lista .sai-fila-tema[data-manda="si"] { padding: var(--sai-espacio-4) !important; }
-/* La abierta se marca con el filo del acento: dos señales —abierta y
-   recomendada— que pueden coincidir sin pisarse porque una es filo y la otra
-   es sombra. */
-.sai-tres-lista .sai-fila-tema[data-abierto="si"] {
-  box-shadow: 0 0 0 2px var(--sai-color-azul-600) !important;
-}
+/* Los cinco `!important` que peleaban con los `style` en línea de temario.tsx
+   se fueron con las tarjetas: ya no hay tres pistas de rejilla que reordenar
+   ni un relleno que recortar, porque la fila es una fila. Todo lo que queda de
+   la lista vive en `HOJA_LISTA`, dentro del componente que la pinta. */
 
 /* ── El detalle ────────────────────────────────────────────────────────── */
-.sai-detalle {
-  padding: var(--sai-espacio-6);
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-papel);
-  box-shadow: 0 0 0 1px var(--sai-color-filo);
-}
+/* EL DETALLE TAMPOCO ES UNA PLACA.
+   Tenía papel, filo de un pelo y esquina de 28. Con el panel plano y la lista
+   en filas, era el único recuadro que quedaba en la pantalla — y en el estado
+   vacío se veía peor todavía: un rectángulo grande y hueco con la frase «elige
+   un tema» flotando en medio.
+
+   Queda solo el relleno, que es lo que de verdad hacía falta: el aire que
+   separa este contenido de la lista de al lado. Las cifras del tema ya traen
+   su propio filo arriba y abajo, así que la estructura no se pierde. */
+.sai-detalle { padding: var(--sai-espacio-6); }
 .sai-detalle-cinta { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .sai-detalle-titulo {
   margin: 0;
@@ -820,21 +808,26 @@
 .sai-detalle-pie { margin-top: 8px; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
 .sai-detalle-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.sai-detalle-vacio { display: grid; place-content: center; text-align: center; min-height: 320px; }
+/* EL ESTADO VACÍO DEJA DE ESTAR CENTRADO.
+   Centrado y con 320 px de alto mínimo tenía sentido DENTRO de un recuadro:
+   llenaba la caja. Sin caja, una frase flotando en mitad de un área en blanco
+   no se lee como una invitación, se lee como algo que se quedó a medias.
+   Alineada arriba y a la izquierda es la entrada de la página, que es lo que
+   es: te dice de qué va esta columna mientras eliges. */
+.sai-detalle-vacio { display: grid; align-content: start; justify-items: start; }
 .sai-detalle-invita {
   margin: 12px 0 0;
   font-size: var(--sai-tipo-titulo);
   font-weight: var(--sai-tipo-peso-titulo);
   color: var(--sai-color-tinta);
 }
-.sai-detalle-desc { margin: 8px auto 0; max-width: 40ch; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+.sai-detalle-desc { margin: 8px 0 0; max-width: 40ch; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
 
 /* Bajo 1100 el detalle no cabe al lado de una lista de 260: se apila, y el
    detalle sube ARRIBA porque es lo que acabas de abrir. */
 @media (max-width: 1100px) {
   .sai-tres { grid-template-columns: 1fr; }
   .sai-tres-detalle { position: static; order: -1; }
-  .sai-tres-lista .sai-fila-tema { padding: var(--sai-espacio-4) !important; }
 }
 
 /* ── La lengüeta del panel, ahora que el panel está a la derecha ───────────
