@@ -131,8 +131,20 @@ export function Aplicacion() {
   }, [muro]);
 
   function irA(z: Zona) {
+    /*
+     * TOCAR «PRÁCTICA» ESTANDO YA EN PRÁCTICA VUELVE A LA RULETA.
+     *
+     * La condición era `z !== "Práctica"`, así que entrar a Repaso dejaba el
+     * riel muerto: el icono seguía encendido, se podía tocar, y no pasaba
+     * nada. La única salida era el botón «Salir» del pie de la pantalla, y
+     * quien no lo veía se quedaba dando vueltas dentro de un modo.
+     *
+     * La regla ahora es la que el riel promete: tocar un destino te lleva a su
+     * portada. En Práctica, la portada es la ruleta de modos.
+     */
+    const volviendo = z === zona;
     setZona(z);
-    if (z !== "Práctica") { setDestino(null); setLibre(null); }
+    if (z !== "Práctica" || volviendo) { setDestino(null); setLibre(null); }
   }
 
   // Antes que nada: el alumno nuevo configura su asistente. Va antes del marco

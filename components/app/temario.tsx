@@ -5,7 +5,7 @@ import { Banner, Card, SearchField } from "@/components/sai";
 import { TEMARIO, PARCIALES, porParcial, type Materia, type Topico } from "@/lib/temario";
 import { AVISO_PROGRESO, dominio, leerProgreso, type Progreso } from "@/lib/progreso";
 import { primeroPorPrioridad } from "@/lib/dominio";
-import { CarruselTemas } from "@/components/app/carrusel-temas";
+import { Ruleta } from "@/components/app/ruleta";
 
 /** Lo que la pantalla pide cuando el alumno toca un tema. */
 export type DestinoPractica = {
@@ -41,7 +41,7 @@ function conteoPorTema(banco: unknown): Record<string, number> {
 
 /* La lista de filas planas y su hoja vivieron aquí tres commits: título,
    subtítulo y el porcentaje al canto, separadas por un filo sangrado. Las
-   sustituye el carrusel de tarjetas — `components/app/carrusel-temas.tsx`—,
+   sustituye el carrusel de tarjetas — `components/app/ruleta.tsx`—,
    que es como Sairam quiere que el alumno elija tema. Están en el historial. */
 
 
@@ -149,6 +149,37 @@ export function Temario({
     [grupos]
   );
 
+  /**
+   * Lo que la ruleta necesita saber, y el camino de vuelta.
+   *
+   * La ruleta ya no habla de tópicos —también la usan Flashcards y los modos—
+   * así que aquí se traduce: cada tópico se convierte en una opción con su
+   * rótulo de parcial y su marca de asesino, y se guarda un índice por id para
+   * recuperar el tópico entero cuando toca actuar. La llave es el título,
+   * que es único en el temario.
+   */
+  const opciones = React.useMemo(
+    () =>
+      filtrados.map((t) => ({
+        id: t.titulo,
+        titulo: t.titulo,
+        sub: t.sub,
+        rotulo: (
+          <>
+            {PARCIALES[t.parcial].numero}
+            <sup>{PARCIALES[t.parcial].ordinal}</sup> parcial
+          </>
+        ),
+        marca: t.temas.some((x) => asesinos.has(x)) ? "asesino ×1.6" : undefined,
+      })),
+    [filtrados, asesinos]
+  );
+
+  const porId = React.useMemo(
+    () => new Map(filtrados.map((t) => [t.titulo, t])),
+    [filtrados]
+  );
+
   const destacado = React.useMemo(
     () =>
       primeroPorPrioridad(
@@ -196,11 +227,11 @@ export function Temario({
         </div>
 
         {filtrados.length > 0 ? (
-          <CarruselTemas
-            topicos={filtrados}
-            recomendado={destacado}
-            esAsesino={(t: Topico) => t.temas.some((x) => asesinos.has(x))}
-            cifras={(t: Topico) => {
+          <Ruleta
+            opciones={opciones}
+            destacada={opciones.find((o) => o.id === destacado?.titulo) ?? null}
+            cifras={(o) => {
+              const t = porId.get(o.id)!;
               const pct = dominio(progreso, t.temas);
               return [
                 { num: pct == null ? "—" : pct, uni: pct == null ? undefined : "%",
@@ -209,7 +240,8 @@ export function Temario({
               ];
             }}
             aviso={() => "Este tema todavía no tiene reactivos."}
-            acciones={(t: Topico) => {
+            acciones={(o) => {
+              const t = porId.get(o.id)!;
               if (cuantos(t) === 0) return [];
               const ir = (modo: "escribir" | "opcion") => () => {
                 const listos = disponibles

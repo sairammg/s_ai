@@ -8,8 +8,8 @@ import {
 } from "@/components/sai";
 import { LIMITE_GRATIS } from "@/lib/practica";
 import { AVISO_PROGRESO, dominio, leerProgreso, registrarRepaso, type Progreso } from "@/lib/progreso";
-import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
-import { CarruselTemas } from "@/components/app/carrusel-temas";
+import { TEMARIO, PARCIALES, type Materia, type Topico } from "@/lib/temario";
+import { Ruleta } from "@/components/app/ruleta";
 import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
@@ -326,6 +326,9 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
     const tarjetasDe = (t: Topico) =>
       t.temas.reduce((a, x) => a + (cuenta[x] ?? 0), 0);
 
+    // El camino de vuelta: la ruleta devuelve una opción, no un tópico.
+    const porId = new Map(topicos.map((t) => [t.titulo, t]));
+
     return (
       <>
         <style dangerouslySetInnerHTML={{ __html: CSS_MOVIMIENTO }} />
@@ -350,10 +353,21 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
           </p>
         </header>
 
-        <CarruselTemas
-          topicos={topicos}
-          esAsesino={(t: Topico) => t.temas.some((x) => asesinos.has(x))}
-          cifras={(t: Topico) => {
+        <Ruleta
+          opciones={topicos.map((t) => ({
+            id: t.titulo,
+            titulo: t.titulo,
+            sub: t.sub,
+            rotulo: (
+              <>
+                {PARCIALES[t.parcial].numero}
+                <sup>{PARCIALES[t.parcial].ordinal}</sup> parcial
+              </>
+            ),
+            marca: t.temas.some((x) => asesinos.has(x)) ? "asesino ×1.6" : undefined,
+          }))}
+          cifras={(o) => {
+            const t = porId.get(o.id)!;
             const n = tarjetasDe(t);
             const pct = dominio(progreso, t.temas);
             return [
@@ -365,8 +379,8 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
               },
             ];
           }}
-          acciones={(t: Topico) => [
-            { texto: "Repasar el mazo", onClick: () => abrir(t) },
+          acciones={(o) => [
+            { texto: "Repasar el mazo", onClick: () => abrir(porId.get(o.id)!) },
           ]}
         />
       </>
