@@ -703,6 +703,16 @@
    Con los cinco `!important` que peleaban con los `style` en línea de
    temario.tsx se fueron también: ya no hay pistas que reordenar ni relleno que
    recortar, porque la fila es una fila. */
+/* El temario con el carrusel. No va a la medida de LECTURA —58ch— porque no
+   se lee: se elige. Pero tampoco a lo ancho del armazón, que a 1391 px deja el
+   buscador como una barra de un extremo a otro de la pantalla. 1120 es donde
+   la rueda y la tarjeta caben con holgura sin que el ojo tenga que cruzar
+   media pantalla entre una y otra. */
+.sai-temario {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
 .sai-tres {
   display: grid;
   gap: var(--sai-espacio-5);

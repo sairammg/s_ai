@@ -102,6 +102,15 @@
   --sai-degradado-accion: #D2F0A3;
   --sai-color-sobre-fuego: #243027;
 
+  /* LA BANDA VERDE, Y SU TEXTO. Fijas en los dos modos, igual que la lima.
+     No pueden salir de `azul-900`: ese token SE INVIERTE —en nocturno pasa a
+     #C8E2DA, que es claro— y la banda dejaría de ser la banda. Es el mismo
+     caso que el acento: un color de marca no cambia porque cambie la hora.
+     Medido sobre #1F3634:  blanco 12.84:1  ·  blanco al 70 % 7.17:1
+                            blanco al 40 % 3.47:1, que es el mínimo de un filo. */
+  --sai-color-banda: #1F3634;
+  --sai-color-sobre-banda: #FFFFFF;
+
   /* El velo de las hojas modales, en el tono del texto de Zuno. */
   --sai-color-velo: rgba(48, 58, 70, .30);
 
