@@ -12,11 +12,13 @@ import {
 } from "@/lib/agenda";
 import { AVISO_PROGRESO, leerDias, leerProgreso } from "@/lib/progreso";
 import { TEMARIO, type Materia } from "@/lib/temario";
+import { Mes, HOJA_MES } from "@/components/app/mes";
 import {
   AVISO_EVENTOS,
   LIMITE_NOMBRE,
   leerEventos,
   ponerEvento,
+  editarEvento,
   quitarEvento,
   sincronizarEventos,
   type Evento,
@@ -52,9 +54,6 @@ import {
  * practiqué. La cantidad ya está en Progreso, en cifras, que es donde un
  * número se lee.
  */
-
-/** Las iniciales, empezando en domingo como el calendario del sistema. */
-const DIAS = ["D", "L", "M", "M", "J", "V", "S"];
 
 /**
  * Cuántos días se apartan para repasar, y por qué esta regla y no otra.
@@ -110,6 +109,8 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
   const [ancla, setAncla] = React.useState(() => new Date());
   const [mios, setMios] = React.useState<Evento[]>([]);
   const [poniendo, setPoniendo] = React.useState(false);
+  /** El id que se está editando, o null si es uno nuevo. */
+  const [editando, setEditando] = React.useState<string | null>(null);
   const [dia, setDia] = React.useState("");
   const [nombre, setNombre] = React.useState("");
 
@@ -199,10 +200,28 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
 
   function agendarEn(clave: string) {
     setDia(clave);
-    setNombre("");
+    // Si estabas editando, tocar otro día CAMBIA LA FECHA de ese evento; no
+    // empieza uno nuevo. Borrar lo escrito aquí sería tirar el nombre de algo
+    // que ya existe solo por haber querido moverlo de día.
+    if (!editando) setNombre("");
     setPoniendo(true);
     // Tras el render: si el formulario estaba cerrado, el campo aún no existe.
     setTimeout(() => campoNombre.current?.focus(), 60);
+  }
+
+  /** Abre un evento existente en el formulario. */
+  function editarEn(id: string, clave: string, texto: string) {
+    setEditando(id);
+    setDia(clave);
+    setNombre(texto);
+    setPoniendo(true);
+    setTimeout(() => campoNombre.current?.focus(), 60);
+  }
+
+  function cerrarForma() {
+    setPoniendo(false);
+    setEditando(null);
+    setNombre("");
   }
 
   function mover(n: number) {
@@ -211,7 +230,7 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
 
   return (
     <div className="sai-agenda">
-      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
+      <style dangerouslySetInnerHTML={{ __html: HOJA_MES + HOJA }} />
 
       <header className="sai-agenda-cabecera">
         <div className="sai-eyebrow">tu registro</div>
@@ -270,51 +289,33 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
         Las iniciales D-L-M sí siguen ocultas: esas sí son siete letras sueltas
         y la posición de cada columna ya la dice el propio nombre del día.
       */}
-      <div className="sai-agenda-rejilla">
-        {DIAS.map((d, i) => (
-          <span key={i} className="sai-agenda-inicial" aria-hidden>{d}</span>
-        ))}
-
-        {semanas.flat().map((clave, i) => {
-          if (!clave) return <span key={`v${i}`} className="sai-agenda-hueco" />;
+      <Mes
+        ancla={ancla}
+        onDia={agendarEn}
+        marcas={(clave) => {
           const practico = (dias[clave]?.intentos ?? 0) > 0;
-          const esHoy = clave === hoy;
           const esParcial = clave === FECHA_PARCIAL;
           const esMeta = eventos.some((e) => e.tipo === "meta" && e.clave === clave);
-          const esMio = mios.some((e) => e.dia === clave);
           const suyos = mios.filter((e) => e.dia === clave);
-          return (
-            <button
-              key={clave}
-              type="button"
-              className="sai-agenda-dia"
-              data-hoy={esHoy ? "si" : undefined}
-              data-parcial={esParcial ? "si" : undefined}
-              data-meta={esMeta ? "si" : undefined}
-              data-mio={esMio ? "si" : undefined}
-              // Mientras se escribe un evento, el día elegido se señala en el
-              // mes: sin eso, el formulario dice «jueves 3» y en la rejilla no
-              // se ve dónde cae — y el mes está justo al lado.
-              data-eligiendo={poniendo && dia === clave ? "si" : undefined}
-              // El nombre lo dice todo, porque el número solo no dice nada:
-              // qué día es, qué hay puesto y qué pasa si lo tocas.
-              aria-label={[
-                `Agendar el ${fechaLarga(clave)}`,
-                practico ? "practicaste" : null,
-                esParcial ? "es el parcial" : null,
-                esMeta ? "toca acabar el temario" : null,
-                ...suyos.map((e) => e.nombre),
-              ].filter(Boolean).join(". ")}
-              onClick={() => agendarEn(clave)}
-            >
-              <span className="sai-agenda-num">{Number(clave.slice(-2))}</span>
-              {/* El punto va DEBAJO del número y no detrás: en el círculo de
-                  hoy, un relleno detrás del número lo taparía. */}
-              <span className="sai-agenda-punto" data-visible={practico ? "si" : undefined} />
-            </button>
-          );
-        })}
-      </div>
+          return {
+            hoy: clave === hoy,
+            parcial: esParcial,
+            meta: esMeta,
+            mio: suyos.length > 0,
+            eligiendo: poniendo && dia === clave,
+            practico,
+            // El nombre lo dice todo, porque el número solo no dice nada: qué
+            // día es, qué hay puesto y qué pasa si lo tocas.
+            etiqueta: [
+              `Agendar el ${fechaLarga(clave)}`,
+              practico ? "practicaste" : null,
+              esParcial ? "es el parcial" : null,
+              esMeta ? "toca acabar el temario" : null,
+              ...suyos.map((e) => e.nombre),
+            ].filter(Boolean).join(". "),
+          };
+        }}
+      />
 
       <p className="sai-agenda-cuenta">
         {practicados === 0
@@ -346,7 +347,21 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
           {eventos.map((e) => (
             <li key={e.id ?? e.tipo} className="sai-agenda-evento" data-tipo={e.tipo}>
               <span className="sai-agenda-evento-fecha">{fechaCorta(e.clave)}</span>
-              <span className="sai-agenda-evento-nombre">{e.nombre}</span>
+              {/* Los tuyos se tocan para editarlos; los dos calculados no,
+                  porque no hay nada que cambiarles: sus fechas salen de la del
+                  examen y de lo que llevas practicado. */}
+              {e.id ? (
+                <button
+                  type="button"
+                  className="sai-agenda-evento-nombre sai-agenda-editar"
+                  onClick={() => editarEn(e.id!, e.clave, e.nombre)}
+                  aria-label={`Editar «${e.nombre}»`}
+                >
+                  {e.nombre}
+                </button>
+              ) : (
+                <span className="sai-agenda-evento-nombre">{e.nombre}</span>
+              )}
               {e.pie && <span className="sai-agenda-evento-pie">{e.pie}</span>}
               {/* Solo se borra lo que puso el alumno. El parcial y la fecha de
                   acabar el temario se CALCULAN: quitarlas no las quitaría,
@@ -374,6 +389,7 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
         */}
         {!poniendo ? (
           <button type="button" className="sai-agenda-anadir" onClick={() => {
+            setEditando(null);
             setPoniendo(true);
             // Arranca en hoy: la mayoría de lo que se apunta es de esta
             // semana, y un campo de fecha en blanco obliga a teclear el año.
@@ -389,9 +405,9 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
               ev.preventDefault();
               const limpio = nombre.trim();
               if (!limpio || !dia) return;
-              ponerEvento(dia, limpio);
-              setNombre("");
-              setPoniendo(false);
+              if (editando) editarEvento(editando, dia, limpio);
+              else ponerEvento(dia, limpio);
+              cerrarForma();
             }}
           >
             {/*
@@ -427,11 +443,23 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
             </label>
             <div className="sai-agenda-forma-pie">
               <button type="submit" className="sai-agenda-guardar" disabled={!nombre.trim() || !dia}>
-                Guardar
+                {editando ? "Guardar cambios" : "Guardar"}
               </button>
-              <button type="button" className="sai-agenda-cancelar" onClick={() => setPoniendo(false)}>
+              <button type="button" className="sai-agenda-cancelar" onClick={cerrarForma}>
                 Cancelar
               </button>
+              {/* Borrar vive también aquí, no solo en el aspa de la lista: si
+                  abriste el evento para cambiarlo y lo que querías era
+                  quitarlo, tener que cerrar y buscar la ×  es un rodeo. */}
+              {editando && (
+                <button
+                  type="button"
+                  className="sai-agenda-borrar"
+                  onClick={() => { quitarEvento(editando); cerrarForma(); }}
+                >
+                  Borrar
+                </button>
+              )}
             </div>
           </form>
         )}
@@ -600,129 +628,9 @@ const HOJA = `
 }
 .sai-agenda-mando:active { background: var(--sai-color-relleno); }
 
-/* ── La rejilla ─────────────────────────────────────────────────────────── */
-.sai-agenda-rejilla {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  row-gap: var(--sai-espacio-2);
-}
-
-.sai-agenda-inicial {
-  display: grid;
-  place-items: center;
-  padding-bottom: var(--sai-espacio-3);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
-}
-
-/* ALTO FIJO, NO CUADRADO. Con «aspect-ratio: 1» en una columna de 575 px cada
-   celda medía 82×82 y el mes entero 858 px de alto: no cabía en la ventana y
-   había que desplazarse para ver la última semana de un mes que se consulta
-   de un vistazo. Con 52 px de alto el mes mide 340 y se ve entero. */
-.sai-agenda-hueco { height: 52px; }
-
-/* El día: número grande y centrado, con sitio debajo para el punto. Nada de
-   relleno de fondo — la celda solo se pinta cuando es hoy. */
-/* Ahora es un botón: hay que quitarle lo que el navegador le pone y devolverle
-   el aspecto de celda. El área tocable es la celda ENTERA —52 px de alto por
-   una séptima parte del ancho— y no solo el círculo del número: apuntar a un
-   disco de 38 px con el pulgar en un teléfono es pedir puntería. */
-.sai-agenda-dia {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 52px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* El círculo se insinúa al pasar por encima: es lo que dice «esto se toca»
-   antes de tocarlo. En el día de hoy no cambia nada, que ya está relleno. */
-@media (hover: hover) and (pointer: fine) {
-  .sai-agenda-dia:hover .sai-agenda-num { background: var(--sai-color-papel); }
-  .sai-agenda-dia[data-hoy="si"]:hover .sai-agenda-num { background: var(--sai-color-tinta); }
-}
-.sai-agenda-dia:active .sai-agenda-num { background: var(--sai-color-relleno); }
-.sai-agenda-dia[data-hoy="si"]:active .sai-agenda-num { background: var(--sai-color-tinta); }
-.sai-agenda-num {
-  display: grid;
-  transition: background var(--sai-tiempo-hover) var(--sai-curva);
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  font-size: var(--sai-tipo-cuerpo);
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
-}
-
-/* HOY: círculo relleno, como el día actual del calendario del sistema. Va en
-   tinta y no en lima: la lima da 1.25:1 contra blanco y el número encima
-   tendría que ser oscuro, con lo que el círculo dejaría de leerse como
-   relleno. En tinta, el número invierte a papel y da 10.4:1. */
-.sai-agenda-dia[data-hoy="si"] .sai-agenda-num {
-  background: var(--sai-color-tinta);
-  color: var(--sai-color-papel);
-}
-
-/* EL PARCIAL: un aro, no un relleno. Dos rellenos en el mismo mes compiten, y
-   el parcial no es un día que hiciste: es uno que viene. */
-.sai-agenda-dia[data-parcial="si"] .sai-agenda-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600);
-}
-
-/* ACABAR EL TEMARIO: aro, como el parcial, pero en el acento. Los dos son
-   fechas que vienen, así que comparten forma; lo que los separa es el color,
-   y el acento es el de «esto lo pones tú» frente al terracota del examen, que
-   es una fecha que no negocia nadie.
-
-   Aro y no relleno: el relleno ya es hoy, y dos rellenos en el mismo mes
-   obligan a mirar dos veces para saber cuál es cuál. */
-.sai-agenda-dia[data-meta="si"] .sai-agenda-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-azul-600);
-}
-
-/* Un evento propio marca el día con un aro apagado. Va DESPUÉS de los otros
-   dos en la hoja para que, si coincide con el parcial o con la meta, gane el
-   aro de la fecha del curso: la del alumno la puso él y se acuerda. */
-.sai-agenda-dia[data-mio="si"] .sai-agenda-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
-}
-.sai-agenda-dia[data-meta="si"][data-mio="si"] .sai-agenda-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-azul-600);
-}
-.sai-agenda-dia[data-parcial="si"][data-mio="si"] .sai-agenda-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600);
-}
-
-/* EL DÍA QUE SE ESTÁ AGENDANDO gana el aro más grueso de todos, y gana a
-   cualquier otro: mientras el formulario está abierto, lo único que importa
-   saber es dónde va a caer lo que estás escribiendo. */
-.sai-agenda-dia[data-eligiendo="si"] .sai-agenda-num {
-  box-shadow: inset 0 0 0 2px var(--sai-color-tinta);
-}
-.sai-agenda-dia[data-hoy="si"][data-eligiendo="si"] .sai-agenda-num {
-  background: var(--sai-color-tinta);
-  box-shadow: 0 0 0 2px var(--sai-color-superficie), 0 0 0 4px var(--sai-color-tinta);
-}
-
-.sai-agenda-punto {
-  position: absolute;
-  bottom: 2px;
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: transparent;
-}
-.sai-agenda-punto[data-visible="si"] { background: var(--sai-color-azul-600); }
-/* Sobre el círculo relleno de hoy, el punto sube a papel para que se vea. */
-.sai-agenda-dia[data-hoy="si"] .sai-agenda-punto[data-visible="si"] {
-  background: var(--sai-color-azul-100);
-}
+/* La rejilla del mes se mudó a «mes.tsx»: la comparten esta pantalla y
+   el panel lateral, y dos copias de un calendario se separan en cuanto
+   alguien ajusta una. */
 
 /* ── El pie ─────────────────────────────────────────────────────────────── */
 .sai-agenda .sai-agenda-cuenta {
@@ -825,10 +733,13 @@ const HOJA = `
   opacity: 1;
   transition: color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva);
 }
+/* EL ASPA YA NO SE ESCONDE TRAS EL CURSOR.
+   Estaba en «opacity: 0» hasta pasar por encima, que es lo elegante y lo que
+   hace que nadie sepa que se puede borrar: Sairam pidió «que se puedan
+   eliminar eventos» cuando el botón llevaba ahí desde el principio. Un control
+   que existe pero no se ve, para el que lo usa no existe. Se queda apagado y
+   visible, y se enciende al acercarse. */
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-quitar { opacity: 0; }
-  .sai-agenda-evento:hover .sai-agenda-quitar,
-  .sai-agenda-quitar:focus-visible { opacity: 1; }
   .sai-agenda-quitar:hover { background: var(--sai-color-papel); color: var(--sai-color-tinta); }
 }
 
@@ -919,6 +830,42 @@ const HOJA = `
   font-size: var(--sai-tipo-cuerpo-s);
   color: var(--sai-color-texto-medio);
 }
+/* El nombre editable es un botón, pero tiene que leerse como el texto que era:
+   sin fondo, sin borde, alineado a la izquierda y con el mismo tipo. Lo único
+   que lo delata es el cursor y el subrayado al acercarse. */
+.sai-agenda-editar {
+  display: block;
+  width: 100%;
+  padding: 0 0 0 var(--sai-espacio-3);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-editar:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* Borrar va en TEXTO y no en píldora: es la salida destructiva de un
+   formulario cuya acción principal es guardar. Con la misma forma que
+   «Guardar» competirían, y aquí el error caro es borrar sin querer. */
+.sai-agenda-borrar {
+  min-height: var(--sai-espacio-tactil);
+  margin-left: auto;
+  padding: 0 var(--sai-espacio-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-terracota-900);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-borrar:hover { background: var(--sai-color-terracota-fondo); }
+}
+
 .sai-agenda-evento-pie {
   padding-left: var(--sai-espacio-3);
   font-size: var(--sai-tipo-cuerpo-s);

@@ -65,6 +65,7 @@ export function Marco({
   materia,
   onMateria,
   onFarmadle,
+  panel,
   banner,
   children,
 }: {
@@ -74,6 +75,8 @@ export function Marco({
   onMateria: (m: Materia) => void;
   /** Atajo al juego del día desde la barra, esté donde esté el alumno. */
   onFarmadle?: () => void;
+  /** La columna lateral. Sin ella, el contenido ocupa el ancho entero. */
+  panel?: React.ReactNode;
   banner?: React.ReactNode;
   /** El contenido de la zona activa. Ocupa el ancho entero. */
   children: React.ReactNode;
@@ -189,17 +192,34 @@ export function Marco({
           boxSizing: "border-box",
         }}
       >
-        {/* UNA SOLA COLUMNA.
-            Aquí vivían la columna lateral con el panel y la lengüeta que la
-            recogía. Sairam las quitó las tres para reordenar el temario desde
-            cero, así que el armazón deja de repartir ancho: el contenido lo
-            ocupa entero y cada zona decide su propia forma por dentro.
+        <div className="sai-columnas" data-zona={zona}>
+        {/*
+          DOS COLUMNAS: el contenido y la lateral.
 
-            `key` y `data-zona`: la clave remonta el árbol al cambiar de zona
-            —así el crossfade arranca de cero cada vez— y el atributo es lo que
-            engancha la animación. */}
+          EL CONTENIDO VA PRIMERO EN EL DOCUMENTO, y la columna después. No es
+          casual: quien navega con lector de pantalla oye primero lo que vino a
+          hacer y después lo que lo acompaña. Que la lateral se VEA a la
+          derecha lo resuelve el CSS, no el orden del JSX.
+
+          Y ahí está la trampa que ya costó una tarde: `order` NO reordena las
+          PISTAS de una rejilla, solo decide qué elemento cae en cada una. Hay
+          que invertir las dos cosas —las pistas y el orden— o ninguna. Con
+          solo el `order`, el contenido se metía en la pista de 260 px y el
+          panel se quedaba con todo el ancho.
+
+          `key` y `data-zona`: la clave remonta el árbol al cambiar de zona
+          —así el crossfade arranca de cero cada vez— y el atributo es lo que
+          engancha la animación.
+        */}
         <div key={zona} data-zona={zona} className="sai-contenido" style={{ minWidth: 0 }}>
           {children}
+        </div>
+
+        {panel && (
+          <div className="sai-lateral" aria-label="Tu avance">
+            {panel}
+          </div>
+        )}
         </div>
       </main>
 

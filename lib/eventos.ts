@@ -103,6 +103,31 @@ export function ponerEvento(dia: string, nombre: string): Evento {
   return evento;
 }
 
+/**
+ * Cambia un evento que ya existe.
+ *
+ * Manda el MISMO id, y por eso el servidor hace `upsert` y no `insert`: editar
+ * y reintentar un alta que falló son la misma operación desde fuera —«que este
+ * evento quede así»— y distinguirlas obligaría a llevar la cuenta de qué llegó
+ * y qué no, que es justo lo que la cola ya no quiere saber.
+ */
+export function editarEvento(id: string, dia: string, nombre: string) {
+  const limpio = nombre.trim().slice(0, LIMITE_NOMBRE);
+  const lista = leerEventos().map((e) => (e.id === id ? { ...e, dia, nombre: limpio } : e));
+  guardarLocal(lista);
+
+  const evento = lista.find((e) => e.id === id);
+  if (!evento) return;
+
+  void fetch("/api/eventos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(evento),
+  })
+    .then((r) => { if (!r.ok) encolar({ tipo: "poner", evento }); })
+    .catch(() => encolar({ tipo: "poner", evento }));
+}
+
 /** Quita un evento. */
 export function quitarEvento(id: string) {
   guardarLocal(leerEventos().filter((e) => e.id !== id));

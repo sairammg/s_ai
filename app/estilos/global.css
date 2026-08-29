@@ -58,14 +58,32 @@
 /* Marco de la app. Los componentes del sistema traen sus estilos en línea; lo
    único que no cabe ahí son las consultas de medio, así que el responsivo del
    armazón vive aquí y en ningún otro lado. Medidas: los tokens del sistema. */
-/* El armazón ya no reparte ancho: el contenido lo ocupa entero y cada zona
-   decide su forma por dentro. Aquí estaba la rejilla de dos pistas —contenido
-   y columna lateral de 260— con el aviso de que `order` no reordena pistas,
-   que costó una tarde. Se fue con el panel. */
+/* ── El armazón: contenido y columna lateral ───────────────────────────────
+   La pista ANCHA va primera y la de 260 después, en el mismo orden en que
+   están en el JSX. Así no hace falta ningún `order`, y con él desaparece la
+   trampa que ya costó una tarde: `order` NO reordena las pistas de una
+   rejilla, solo decide qué elemento cae en cada una. La vez anterior el panel
+   iba primero en el JSX y hubo que invertir las dos cosas; poniendo el
+   contenido primero, no hay nada que invertir.
+
+   `minmax(0, 1fr)` y no `1fr` a secas: el mínimo por omisión de una pista es
+   `auto`, así que un hijo ancho —una tabla, un bloque de código— la estira y
+   saca la página de la ventana. */
+.sai-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sai-espacio-lateral);
+  gap: var(--sai-espacio-6);
+  align-items: start;
+}
 .sai-zonas { display: flex; }
 .sai-movil { display: none; }
 
 @media (max-width: 900px) {
+  /* Bajo 900 no caben dos columnas sin dejar el contenido en 300 px. La
+     lateral se apila DEBAJO: arriba estorbaría entre la barra y lo que el
+     alumno vino a hacer. */
+  .sai-columnas { grid-template-columns: 1fr; }
+  .sai-lateral { margin-top: var(--sai-espacio-6); }
   .sai-zonas { display: none; }
   /* La barra inferior es `fixed`: lo que se pegue abajo tiene que reservarle
      su alto o queda debajo. `env(safe-area-inset-bottom)` cubre además el

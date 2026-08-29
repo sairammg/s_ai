@@ -295,8 +295,26 @@
  */
 :root { --sai-alto-cabecera: calc(var(--sai-espacio-barra-inferior) + 1px); }
 
-/* Aquí estaba la columna lateral pegajosa, con su alto máximo y su barra de
-   desplazamiento fina. Se fue con el panel. */
+/* ── La columna lateral, pegajosa ─────────────────────────────────────────
+   Se queda a la vista mientras el contenido corre. Sin esto, el dato que
+   contesta «cuánto me queda y cuánto llevo» solo existe si no has bajado.
+
+   El alto máximo y el desplazamiento propio son para que una lista de
+   dieciocho temas no empuje la columna más allá de la ventana: corre por
+   dentro, no arrastra la página. */
+@media (min-width: 901px) {
+  .sai-columnas > .sai-lateral {
+    position: sticky;
+    top: calc(var(--sai-alto-cabecera) + var(--sai-espacio-2));
+    max-height: calc(100vh - var(--sai-alto-cabecera) - var(--sai-espacio-3));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* La barra de desplazamiento de la columna es cromo, no contenido: fina y
+       en el gris del sistema, para que no compita con la del documento. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--sai-color-borde) transparent;
+  }
+}
 
 /* ── Atmósfera ────────────────────────────────────────────────────────────
    El resplandor que en la referencia va detrás del contenido. Es lo único

@@ -6,6 +6,7 @@ import { Temario, type DestinoPractica } from "@/components/app/temario";
 import { Practica } from "@/components/app/practica";
 import { Casos } from "@/components/app/casos";
 import { Progreso } from "@/components/app/progreso";
+import { Panel } from "@/components/app/panel";
 import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
@@ -324,6 +325,7 @@ export function Aplicacion() {
       onZona={irA}
       materia={materia}
       onMateria={setMateria}
+      panel={<Panel materia={materia} />}
       onFarmadle={() => {
         // Se entra desde donde estés y sin arrastrar destino: si venías de un
         // tema, el Farmadle no tiene nada que ver con él.
