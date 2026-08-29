@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion, MotionConfig } from "motion/react";
-import type { Materia, Topico } from "@/lib/temario";
+import type { Topico } from "@/lib/temario";
 import { PARCIALES } from "@/lib/temario";
 
 /**
@@ -73,23 +73,42 @@ function distanciaAnillo(i: number, actual: number, largo: number): number {
 
 export type ModoPractica = "escribir" | "opcion";
 
+/** Una cifra de la cara de la tarjeta: el número grande y qué es. */
+export type Cifra = { num: React.ReactNode; uni?: string; pie: string };
+/** Un botón de la cara. El primero va en lima; los demás, sobrios. */
+export type Accion = { texto: string; onClick: () => void };
+
+/**
+ * ── POR QUÉ ESTE COMPONENTE YA NO SABE DE DOMINIO NI DE MODOS ─────────────
+ *
+ * Nació para el temario y traía dentro sus dos cifras —«% de dominio» y
+ * «reactivos»— y sus dos botones —«Escribir el fármaco» y «Opción múltiple»,
+ * o uno solo en lab—. Flashcards necesita el MISMO gesto para elegir tema,
+ * pero sus cifras son otras (tarjetas del mazo) y su acción es una sola.
+ *
+ * La salida fácil era copiar el componente y cambiarle las tripas. La correcta
+ * es que el carrusel sepa de TEMAS y de nada más: quien lo usa dice qué cifras
+ * enseñar y qué botones poner. Así elegir tema es el mismo gesto en las dos
+ * pantallas —y lo seguirá siendo, porque es el mismo código.
+ */
 export function CarruselTemas({
   topicos,
-  materia,
-  dominioDe,
-  reactivosDe,
+  cifras,
+  acciones,
+  aviso,
   esAsesino,
   recomendado,
-  onPracticar,
 }: {
   topicos: Topico[];
-  materia: Materia;
-  dominioDe: (t: Topico) => number | null;
-  reactivosDe: (t: Topico) => number | null;
-  esAsesino: (t: Topico) => boolean;
+  /** Qué números enseña la cara de la tarjeta. */
+  cifras: (t: Topico) => Cifra[];
+  /** Qué se puede hacer con este tema. Vacío = no hay nada que hacer. */
+  acciones: (t: Topico) => Accion[];
+  /** Qué decir cuando no hay acciones. */
+  aviso?: (t: Topico) => string;
+  esAsesino?: (t: Topico) => boolean;
   /** El tema que la app recomienda, si está en la lista. */
   recomendado?: Topico | null;
-  onPracticar: (t: Topico, modo: ModoPractica) => void;
 }) {
   const [actual, setActual] = React.useState(0);
   /** Desplazamiento continuo, en píxeles, mientras el dedo o la rueda mandan. */
@@ -255,9 +274,8 @@ export function CarruselTemas({
   const tema = topicos[actual];
   if (!largo || !tema) return null;
 
-  const pct = dominioDe(tema);
-  const reactivos = reactivosDe(tema);
-  const asesino = esAsesino(tema);
+  const asesino = !!esAsesino?.(tema);
+  const dichas = cifras(tema);
 
   return (
     /*
@@ -311,6 +329,13 @@ export function CarruselTemas({
                 tabIndex={fuera ? -1 : 0}
                 aria-hidden={fuera || undefined}
                 aria-current={i === actual ? "true" : undefined}
+                // `initial={false}` como en la baraja: sin él, motion anima
+                // desde y=0 al montar y la rueda se DESPLIEGA cada vez que
+                // entras a la pantalla —dieciocho fichas apiladas que se
+                // abren en abanico—. Es bonito una vez y molesto siempre: lo
+                // que se viene a hacer aquí es elegir un tema, y durante medio
+                // segundo no se puede porque todo se está moviendo.
+                initial={false}
                 animate={{
                   y: d * PASO + desliz,
                   opacity: fuera ? 0 : 1 - Math.abs(d) * 0.22,
@@ -361,12 +386,11 @@ export function CarruselTemas({
               >
                 <TarjetaTema
                   topico={t}
-                  materia={materia}
-                  pct={dominioDe(t)}
-                  reactivos={reactivosDe(t)}
-                  asesino={esAsesino(t)}
+                  cifras={cifras(t)}
+                  acciones={acciones(t)}
+                  aviso={aviso?.(t)}
+                  asesino={!!esAsesino?.(t)}
                   viva={activa}
-                  onPracticar={onPracticar}
                 />
               </motion.article>
             );
@@ -387,8 +411,7 @@ export function CarruselTemas({
       {/* La región viva anuncia el cambio sin repetir la tarjeta entera: para
           quien no la ve, lo que cambió es qué tema está seleccionado. */}
       <p className="sai-car-aviso" aria-live="polite">
-        {tema.titulo}. {pct == null ? "Sin practicar" : `${pct} % de dominio`}.
-        {reactivos != null && ` ${reactivos} reactivos.`}
+        {tema.titulo}. {dichas.map((c) => `${c.num}${c.uni ?? ""} ${c.pie}`).join(". ")}.
         {asesino && " Tema asesino, pesa uno punto seis."}
       </p>
     </div>
@@ -398,18 +421,16 @@ export function CarruselTemas({
 
 /** La cara de la tarjeta. Datos del tema, no una foto. */
 function TarjetaTema({
-  topico, materia, pct, reactivos, asesino, viva, onPracticar,
+  topico, cifras, acciones, aviso, asesino, viva,
 }: {
   topico: Topico;
-  materia: Materia;
-  pct: number | null;
-  reactivos: number | null;
+  cifras: Cifra[];
+  acciones: Accion[];
+  aviso?: string;
   asesino: boolean;
   viva: boolean;
-  onPracticar: (t: Topico, modo: ModoPractica) => void;
 }) {
   const p = PARCIALES[topico.parcial];
-  const vacio = reactivos === 0;
 
   return (
     <div className="sai-car-cara">
@@ -424,39 +445,36 @@ function TarjetaTema({
       <p className="sai-car-sub">{topico.sub}</p>
 
       <div className="sai-car-cifras">
-        <span className="sai-car-cifra">
-          <span className="sai-car-num">{pct == null ? "—" : pct}</span>
-          <span className="sai-car-uni">{pct == null ? "" : "%"}</span>
-          <span className="sai-car-pie">{pct == null ? "sin practicar" : "de dominio"}</span>
-        </span>
-        <span className="sai-car-cifra">
-          <span className="sai-car-num">{reactivos ?? "—"}</span>
-          <span className="sai-car-pie">reactivos</span>
-        </span>
+        {cifras.map((c) => (
+          <span className="sai-car-cifra" key={c.pie}>
+            <span className="sai-car-num">{c.num}</span>
+            {c.uni && <span className="sai-car-uni">{c.uni}</span>}
+            <span className="sai-car-pie">{c.pie}</span>
+          </span>
+        ))}
       </div>
 
       {/* Los botones solo se tabulan en la tarjeta viva: las de atrás están
           giradas y a media opacidad, y un blanco de teclado ahí manda el foco
-          a algo que no se está mirando. */}
+          a algo que no se está mirando.
+
+          El PRIMERO va en lima y los demás sobrios: el sistema pide una acción
+          principal, y quien usa el componente decide cuál poniéndola primero. */}
       <div className="sai-car-acciones">
-        {vacio ? (
-          <p className="sai-car-vacio">Este tema todavía no tiene reactivos.</p>
-        ) : materia === "lab" ? (
-          <button type="button" className="sai-car-boton" tabIndex={viva ? 0 : -1}
-                  onClick={() => onPracticar(topico, "opcion")}>
-            Resolver los casos
-          </button>
+        {acciones.length === 0 ? (
+          <p className="sai-car-vacio">{aviso ?? "Este tema todavía no tiene contenido."}</p>
         ) : (
-          <>
-            <button type="button" className="sai-car-boton" tabIndex={viva ? 0 : -1}
-                    onClick={() => onPracticar(topico, "escribir")}>
-              Escribir el fármaco
+          acciones.map((a, i) => (
+            <button
+              key={a.texto}
+              type="button"
+              className={i === 0 ? "sai-car-boton" : "sai-car-boton sai-car-boton-sobrio"}
+              tabIndex={viva ? 0 : -1}
+              onClick={a.onClick}
+            >
+              {a.texto}
             </button>
-            <button type="button" className="sai-car-boton sai-car-boton-sobrio" tabIndex={viva ? 0 : -1}
-                    onClick={() => onPracticar(topico, "opcion")}>
-              Opción múltiple
-            </button>
-          </>
+          ))
         )}
       </div>
     </div>

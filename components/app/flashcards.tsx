@@ -4,13 +4,12 @@ import * as React from "react";
 import {
   Button,
   EmptyState,
-  LevelSymbol,
   Skeleton,
 } from "@/components/sai";
 import { LIMITE_GRATIS } from "@/lib/practica";
 import { AVISO_PROGRESO, dominio, leerProgreso, registrarRepaso, type Progreso } from "@/lib/progreso";
-import { PARCIALES } from "@/lib/temario";
-import { nivelDesde } from "@/components/ui/menisco";
+import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
+import { CarruselTemas } from "@/components/app/carrusel-temas";
 import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
@@ -187,7 +186,6 @@ const CSS_MOVIMIENTO = `
   @keyframes sai-fc-entra-adelante { from { opacity: 0; transform: translate3d(20px,0,0) } to { opacity: 1; transform: none } }
   @keyframes sai-fc-entra-atras    { from { opacity: 0; transform: translate3d(-20px,0,0) } to { opacity: 1; transform: none } }
   @keyframes sai-fc-revela         { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
-  @keyframes sai-fc-fila           { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
 
   .sai-fc-entrada[data-direccion=adelante] { animation: sai-fc-entra-adelante var(--sai-tiempo-entrada) var(--sai-curva) both }
   .sai-fc-entrada[data-direccion=atras]    { animation: sai-fc-entra-atras var(--sai-tiempo-entrada) var(--sai-curva) both }
@@ -203,35 +201,14 @@ const CSS_MOVIMIENTO = `
     animation: sai-fc-revela var(--sai-tiempo-entrada) var(--sai-curva) var(--sai-tiempo-presion) both;
   }
 
-  /* Filas del índice: entran escalonadas y responden al dedo con un filo. */
-  .sai-fc-fila-mazo {
-    animation: sai-fc-fila var(--sai-tiempo-entrada) var(--sai-curva) both;
-    animation-delay: calc(var(--sai-fc-k, 0) * 40ms);
-    transition:
-      background var(--sai-tiempo-hover) var(--sai-curva),
-      box-shadow var(--sai-tiempo-hover) var(--sai-curva),
-      transform var(--sai-tiempo-presion) var(--sai-curva);
-  }
-  /* El hover va detrás de la consulta de medio: sin ella, en táctil el estado
-     se queda pegado después de tocar, porque el navegador finge un hover que
-     nadie retira hasta el siguiente toque. */
-  @media (hover: hover) and (pointer: fine) {
-    .sai-fc-fila-mazo:hover {
-      background: var(--sai-color-superficie-alta);
-      box-shadow: inset 0 0 0 1px var(--sai-color-borde);
-    }
-  }
-  .sai-fc-fila-mazo:active { transform: scale(.995) }
-  .sai-fc-fila-mazo:focus-visible { outline: 2px solid var(--sai-color-azul-600); outline-offset: 2px }
+  /* Aquí vivían las filas del índice, con su entrada escalonada y su filo al
+     pasar el dedo. Las sustituyó el carrusel. */
 
   @media (prefers-reduced-motion: reduce) {
     .sai-fc-entrada[data-direccion=adelante],
     .sai-fc-entrada[data-direccion=atras],
-    .sai-fc-revela,
-    .sai-fc-fila-mazo { animation: none !important }
-    .sai-carta-avance > span,
-    .sai-fc-fila-mazo { transition: none !important }
-    .sai-fc-fila-mazo:active { transform: none !important }
+    .sai-fc-revela { animation: none !important }
+    .sai-carta-avance > span { transition: none !important }
   }
 `;
 
@@ -240,7 +217,10 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   const [estado, setEstado] = React.useState<Estado>("cargando");
   const [banco, setBanco] = React.useState<Tarjeta[]>([]);
   const [deep, setDeep] = React.useState(false);
-  const [tema, setTema] = React.useState<string | null>(null);
+  // El mazo se identifica por TÓPICO y no por un tema suelto: un tópico
+  // puede cubrir varios temas del banco, y filtrando por uno solo el mazo
+  // saldría corto sin que nada lo dijera.
+  const [tema, setTema] = React.useState<Topico | null>(null);
   const [i, setI] = React.useState(0);
   const [volteada, setVolteada] = React.useState(false);
   // De qué lado entra la siguiente tarjeta: 1 avanza, -1 regresa.
@@ -272,18 +252,19 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
   const mazo = React.useMemo(() => {
     if (!tema) return [];
-    const todas = banco.filter((c) => c.tema === tema);
+    const todas = banco.filter((c) => tema.temas.includes(c.tema));
     return deep ? todas : todas.slice(0, LIMITE_GRATIS);
   }, [banco, tema, deep]);
 
-  const recortado = !!tema && !deep && banco.filter((c) => c.tema === tema).length > LIMITE_GRATIS;
+  const recortado =
+    !!tema && !deep && banco.filter((c) => tema.temas.includes(c.tema)).length > LIMITE_GRATIS;
 
   // El muro sale al agotar el mazo recortado, no al abrirlo.
   React.useEffect(() => {
     if (tema && recortado && i >= mazo.length && mazo.length > 0) onMuro?.();
   }, [tema, recortado, i, mazo.length, onMuro]);
 
-  function abrir(t: string) {
+  function abrir(t: Topico) {
     setTema(t);
     setI(0);
     setVolteada(false);
@@ -316,14 +297,34 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
     );
   }
 
-  // ── Índice de mazos, agrupado por parcial ───────────────────────────────
+  // ── Índice de mazos: el mismo carrusel que el temario ───────────────────
+  //
+  // Eran filas de relleno gris con un menisco a la izquierda y «15 tarjetas» a
+  // la derecha, agrupadas por parcial. Funcionaban, pero elegir tema aquí no
+  // se parecía en nada a elegir tema en el temario — y es la misma decisión,
+  // tomada por la misma persona, con los mismos dieciocho nombres.
+  //
+  // Ahora es el mismo componente. Lo que cambia son las cifras —tarjetas del
+  // mazo, no reactivos— y la acción, que aquí es una sola. La agrupación por
+  // parcial se va con las filas: el carrusel ya dice el parcial en la cara de
+  // cada tarjeta, y tres cabeceras para una rueda continua sobraban.
   if (!tema) {
-    const porParcial: Record<string, Record<string, number>> = {};
-    const orden: string[] = [];
+    const cuenta: Record<string, number> = {};
+    let asesinos = new Set<string>();
     for (const c of banco) {
-      if (!porParcial[c.p]) { porParcial[c.p] = {}; orden.push(c.p); }
-      porParcial[c.p][c.tema] = (porParcial[c.p][c.tema] ?? 0) + 1;
+      cuenta[c.tema] = (cuenta[c.tema] ?? 0) + 1;
+      if (c.killer) asesinos.add(c.tema);
     }
+
+    // Los tópicos que de verdad tienen mazo, en orden de temario. Se recorren
+    // las dos materias porque el banco manda: si algún día hay flashcards de
+    // lab, aparecen solas.
+    const topicos = (Object.keys(TEMARIO) as Materia[])
+      .flatMap((m) => TEMARIO[m].topicos)
+      .filter((t) => t.temas.some((x) => (cuenta[x] ?? 0) > 0));
+
+    const tarjetasDe = (t: Topico) =>
+      t.temas.reduce((a, x) => a + (cuenta[x] ?? 0), 0);
 
     return (
       <>
@@ -344,54 +345,30 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
             Flashcards
           </h1>
           <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
-            Toca un tema para repasar su mazo. Primero contesta de memoria; después voltea.
+            Gira la rueda o arrastra para elegir tema. Primero contesta de
+            memoria; después voltea.
           </p>
         </header>
 
-        {orden.map((p) => (
-          <section key={p} style={{ marginBottom: 32 }}>
-            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>
-              {PARCIALES[Number(p[0]) as 1 | 2 | 3]?.numero ?? p}
-              <sup>{PARCIALES[Number(p[0]) as 1 | 2 | 3]?.ordinal ?? ""}</sup> parcial
-            </div>
-            <div style={{ display: "grid", gap: 4 }}>
-              {Object.entries(porParcial[p]).map(([t, n], k) => (
-                <button
-                  key={t}
-                  className="sai-fc-fila-mazo"
-                  onClick={() => abrir(t)}
-                  // El escalonado se topa a la octava fila: un mazo largo no
-                  // puede hacer esperar medio segundo a quien ya sabe qué toca.
-                  style={{
-                    ["--sai-fc-k" as string]: Math.min(k, 8),
-                    border: 0,
-                    textAlign: "left",
-                    background: "var(--sai-color-relleno)",
-                    borderRadius: "var(--sai-radio-fila)",
-                    padding: "12px 20px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                    cursor: "pointer",
-                    fontFamily: "var(--sai-tipo-familia)",
-                  }}
-                >
-                  <LevelSymbol
-                    level={nivelDesde(dominio(progreso, [t]))}
-                    size={22}
-                    title={`${t}: ${dominio(progreso, [t]) ?? "sin practicar"}`}
-                  />
-                  <span style={{ flex: 1, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
-                    {t}
-                  </span>
-                  <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
-                    {n} {n === 1 ? "tarjeta" : "tarjetas"}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        ))}
+        <CarruselTemas
+          topicos={topicos}
+          esAsesino={(t: Topico) => t.temas.some((x) => asesinos.has(x))}
+          cifras={(t: Topico) => {
+            const n = tarjetasDe(t);
+            const pct = dominio(progreso, t.temas);
+            return [
+              { num: n, pie: n === 1 ? "tarjeta" : "tarjetas" },
+              {
+                num: pct == null ? "—" : pct,
+                uni: pct == null ? undefined : "%",
+                pie: pct == null ? "sin practicar" : "de dominio",
+              },
+            ];
+          }}
+          acciones={(t: Topico) => [
+            { texto: "Repasar el mazo", onClick: () => abrir(t) },
+          ]}
+        />
       </>
     );
   }
@@ -417,7 +394,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
         description={
           recortado
             ? "El plan gratis entrega cinco tarjetas por mazo. El resto está en el plan profundo."
-            : `Repasaste ${mazo.length} ${mazo.length === 1 ? "tarjeta" : "tarjetas"} de ${tema}.`
+            : `Repasaste ${mazo.length} ${mazo.length === 1 ? "tarjeta" : "tarjetas"} de ${tema.titulo}.`
         }
         action={<Button variant="secundaria" size="medio" onClick={() => setTema(null)}>Ver los mazos</Button>}
       />

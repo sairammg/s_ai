@@ -198,22 +198,40 @@ export function Temario({
         {filtrados.length > 0 ? (
           <CarruselTemas
             topicos={filtrados}
-            materia={materia}
             recomendado={destacado}
-            dominioDe={(t) => dominio(progreso, t.temas)}
-            reactivosDe={(t) => cuantos(t)}
-            esAsesino={(t) => t.temas.some((x) => asesinos.has(x))}
-            onPracticar={(t, modo) => {
-              const listos = disponibles
-                ? t.temas.filter((x) => (disponibles[x] ?? 0) > 0)
-                : null;
-              onPracticar?.({
-                materia,
-                titulo: t.titulo,
-                temas: listos && listos.length ? listos : t.temas,
-                disponibles: cuantos(t),
-                modo,
-              });
+            esAsesino={(t: Topico) => t.temas.some((x) => asesinos.has(x))}
+            cifras={(t: Topico) => {
+              const pct = dominio(progreso, t.temas);
+              return [
+                { num: pct == null ? "—" : pct, uni: pct == null ? undefined : "%",
+                  pie: pct == null ? "sin practicar" : "de dominio" },
+                { num: cuantos(t) ?? "—", pie: "reactivos" },
+              ];
+            }}
+            aviso={() => "Este tema todavía no tiene reactivos."}
+            acciones={(t: Topico) => {
+              if (cuantos(t) === 0) return [];
+              const ir = (modo: "escribir" | "opcion") => () => {
+                const listos = disponibles
+                  ? t.temas.filter((x) => (disponibles[x] ?? 0) > 0)
+                  : null;
+                onPracticar?.({
+                  materia,
+                  titulo: t.titulo,
+                  temas: listos && listos.length ? listos : t.temas,
+                  disponibles: cuantos(t),
+                  modo,
+                });
+              };
+              // En LAB no hay elección: `aplicacion.tsx` manda lab a casos con
+              // incisos siempre, porque es cálculo. Ofrecer «Escribir el
+              // fármaco» ahí sería un botón que no hace lo que dice.
+              return materia === "lab"
+                ? [{ texto: "Resolver los casos", onClick: ir("opcion") }]
+                : [
+                    { texto: "Escribir el fármaco", onClick: ir("escribir") },
+                    { texto: "Opción múltiple", onClick: ir("opcion") },
+                  ];
             }}
           />
         ) : (
