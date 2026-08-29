@@ -68,9 +68,10 @@ function guardarLocal(lista: Evento[]) {
 }
 
 function encolar(p: Pendiente) {
-  const cola = leerJSON<Pendiente[]>(CLAVE_COLA, []);
-  cola.push(p);
-  escribirJSON(CLAVE_COLA, cola);
+  // Se colapsa también al encolar: sin esto, apuntar y borrar el mismo evento
+  // tres veces sin red deja seis operaciones en la cola para un evento que ya
+  // no existe.
+  escribirJSON(CLAVE_COLA, colapsar([...leerJSON<Pendiente[]>(CLAVE_COLA, []), p]));
 }
 
 /**
@@ -112,6 +113,33 @@ export function quitarEvento(id: string) {
 }
 
 /**
+ * Deja UNA operación por evento: la última.
+ *
+ * ── El fallo que esto arregla, visto en el navegador ──────────────────────
+ *
+ * La cola guardaba las operaciones tal cual, en orden. Un alta que falló y una
+ * baja que sí pasó dejaban la cola en «poner», porque solo se reencola lo que
+ * falla — y al siguiente arranque ese «poner» se mandaba y EL EVENTO BORRADO
+ * VOLVÍA. Lo medí: local con cero eventos, servidor con uno, y la siguiente
+ * lectura lo habría devuelto a la pantalla.
+ *
+ * Lo que importa de un evento no es su historia, es dónde acabó. Si lo último
+ * que se hizo fue borrarlo, se manda la baja y nada más: si el alta nunca
+ * llegó al servidor, la baja no encuentra nada y no pasa nada — un `delete`
+ * de cero renglones responde igual de bien.
+ *
+ * Se conserva el ORDEN de la última operación de cada evento para no alterar
+ * la secuencia entre eventos distintos.
+ */
+function colapsar(cola: Pendiente[]): Pendiente[] {
+  const ultima = new Map<string, Pendiente>();
+  for (const p of cola) {
+    ultima.set(p.tipo === "poner" ? p.evento.id : p.id, p);
+  }
+  return [...ultima.values()];
+}
+
+/**
  * Trae lo que hay en la cuenta y vacía la cola.
  *
  * El orden importa: PRIMERO se manda lo pendiente y DESPUÉS se lee. Al revés,
@@ -122,7 +150,7 @@ export function quitarEvento(id: string) {
 export async function sincronizarEventos(): Promise<void> {
   if (typeof window === "undefined") return;
 
-  const cola = leerJSON<Pendiente[]>(CLAVE_COLA, []);
+  const cola = colapsar(leerJSON<Pendiente[]>(CLAVE_COLA, []));
   if (cola.length) {
     const quedan: Pendiente[] = [];
     for (const p of cola) {
