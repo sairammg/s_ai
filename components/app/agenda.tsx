@@ -292,6 +292,10 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
               data-parcial={esParcial ? "si" : undefined}
               data-meta={esMeta ? "si" : undefined}
               data-mio={esMio ? "si" : undefined}
+              // Mientras se escribe un evento, el día elegido se señala en el
+              // mes: sin eso, el formulario dice «jueves 3» y en la rejilla no
+              // se ve dónde cae — y el mes está justo al lado.
+              data-eligiendo={poniendo && dia === clave ? "si" : undefined}
               // El nombre lo dice todo, porque el número solo no dice nada:
               // qué día es, qué hay puesto y qué pasa si lo tocas.
               aria-label={[
@@ -390,15 +394,24 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
               setPoniendo(false);
             }}
           >
-            <label className="sai-agenda-campo">
+            {/*
+              EL DÍA NO ES UN CAMPO, ES EL MES DE AL LADO.
+
+              Aquí había un `<input type="date">`, y al tocarlo Chrome abría su
+              propio calendario: azul, con su tipografía, sus flechas y sus
+              botones «Borrar» y «Hoy» en inglés de sistema. Un segundo
+              calendario encima del calendario, con otro aspecto, para elegir
+              un día en una pantalla que YA es un mes entero.
+
+              El selector de fecha es la rejilla. Aquí solo se enseña qué día
+              está elegido y se dice cómo cambiarlo. Un campo menos que
+              rellenar, y ningún widget prestado.
+            */}
+            <div className="sai-agenda-elegido">
               <span className="sai-agenda-etiqueta">Día</span>
-              <input
-                type="date"
-                value={dia}
-                onChange={(ev) => setDia(ev.target.value)}
-                required
-              />
-            </label>
+              <strong>{dia ? fechaLarga(dia) : "toca un día en el mes"}</strong>
+              <span className="sai-agenda-pista">Toca otro día para cambiarlo.</span>
+            </div>
             <label className="sai-agenda-campo">
               <span className="sai-agenda-etiqueta">Qué es</span>
               <input
@@ -686,6 +699,17 @@ const HOJA = `
   box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600);
 }
 
+/* EL DÍA QUE SE ESTÁ AGENDANDO gana el aro más grueso de todos, y gana a
+   cualquier otro: mientras el formulario está abierto, lo único que importa
+   saber es dónde va a caer lo que estás escribiendo. */
+.sai-agenda-dia[data-eligiendo="si"] .sai-agenda-num {
+  box-shadow: inset 0 0 0 2px var(--sai-color-tinta);
+}
+.sai-agenda-dia[data-hoy="si"][data-eligiendo="si"] .sai-agenda-num {
+  background: var(--sai-color-tinta);
+  box-shadow: 0 0 0 2px var(--sai-color-superficie), 0 0 0 4px var(--sai-color-tinta);
+}
+
 .sai-agenda-punto {
   position: absolute;
   bottom: 2px;
@@ -835,6 +859,18 @@ const HOJA = `
   border-top: 1px solid var(--sai-color-filo);
 }
 .sai-agenda-campo { display: grid; gap: 6px; }
+
+/* El día elegido, en texto. No es un control: se cambia tocando el mes. */
+.sai-agenda-elegido { display: grid; gap: 2px; }
+.sai-agenda-elegido strong {
+  font-size: var(--sai-tipo-cuerpo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-agenda-pista {
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado-claro);
+}
 .sai-agenda-etiqueta {
   font-size: var(--sai-tipo-cuerpo-s);
   color: var(--sai-color-apagado);
