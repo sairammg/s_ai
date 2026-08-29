@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/sai";
+import { Pensando } from "@/components/app/pensando";
 
 /**
  * El tutor: conversación libre con la IA.
@@ -247,7 +248,16 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes sai-palabra { from { opacity: 0; transform: translateY(2px) } to { opacity: 1; transform: none } }
         @keyframes sai-burbuja { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
-        @keyframes sai-latido { 0%,100% { opacity:.25 } 50% { opacity:.7 } }
+        /* La frase que solo oyen los lectores de pantalla. Se recorta y no se
+           apaga: «display: none» la sacaría del árbol y no se anunciaría. */
+        .sai-chat-oculto {
+          position: absolute;
+          width: 1px; height: 1px;
+          margin: -1px; padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
 
         /* ── EL HILO ES UN CUADERNO, NO UNA CONVERSACIÓN ────────────────────
            Antes tu pregunta era una burbuja gris pegada a la derecha y la
@@ -304,7 +314,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         @media (prefers-reduced-motion: reduce) {
           .sai-chat-palabra,
           .sai-hilo-pregunta { animation: none !important; transition: none !important }
-          .sai-chat-punto { animation: none !important; opacity: .45 }
+          /* Los tres puntos se fueron; lo suyo lo apaga ahora «pensando.tsx». */
         }
       ` }} />
 
@@ -341,20 +351,20 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           ) : t.texto ? (
             <Respuesta key={i} texto={t.texto} vivo={escribiendo && i === turnos.length - 1} />
           ) : (
-            // Mientras no llega la primera letra: tres puntos latiendo, no un
-            // spinner. El spinner dice «cargando»; esto dice «está pensando».
-            <div key={i} style={{ display: "flex", gap: 4, margin: "20px 0 0" }}>
-              {[0, 1, 2].map((k) => (
-                <span
-                  key={k}
-                  className="sai-chat-punto"
-                  style={{
-                    width: 6, height: 6, borderRadius: 999,
-                    background: "var(--sai-color-tinta)",
-                    animation: `sai-latido 1.1s ${k * 0.16}s ease-in-out infinite`,
-                  }}
-                />
-              ))}
+            /*
+              Mientras no llega la primera letra. Eran tres puntos latiendo, y
+              el razonamiento sigue siendo el mismo: un spinner dice «cargando»
+              y esto tiene que decir «está pensando». Lo que cambia es cuánto
+              lo dice — un orbe con la palabra dentro ocupa el hueco de la
+              respuesta que viene, así que el hilo no da un salto cuando el
+              texto empieza a caer.
+
+              Va `aria-hidden` entero y la frase de al lado es la que se oye:
+              ocho letras sueltas en el árbol se leen letra por letra.
+            */
+            <div key={i}>
+              <Pensando />
+              <span className="sai-chat-oculto">El tutor está pensando.</span>
             </div>
           )
         )}
