@@ -12,6 +12,15 @@ import {
 } from "@/lib/agenda";
 import { AVISO_PROGRESO, leerDias, leerProgreso } from "@/lib/progreso";
 import { TEMARIO, type Materia } from "@/lib/temario";
+import {
+  AVISO_EVENTOS,
+  LIMITE_NOMBRE,
+  leerEventos,
+  ponerEvento,
+  quitarEvento,
+  sincronizarEventos,
+  type Evento,
+} from "@/lib/eventos";
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -99,6 +108,20 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
   const [dias, setDias] = React.useState<Actividad>({});
   const [tocados, setTocados] = React.useState<Set<string>>(new Set());
   const [ancla, setAncla] = React.useState(() => new Date());
+  const [mios, setMios] = React.useState<Evento[]>([]);
+  const [poniendo, setPoniendo] = React.useState(false);
+  const [dia, setDia] = React.useState("");
+  const [nombre, setNombre] = React.useState("");
+
+  React.useEffect(() => {
+    const refrescar = () => setMios(leerEventos());
+    refrescar();
+    window.addEventListener(AVISO_EVENTOS, refrescar);
+    // Se manda lo pendiente y se trae lo de la cuenta. Si falla, se queda lo
+    // local y no pasa nada visible.
+    void sincronizarEventos();
+    return () => window.removeEventListener(AVISO_EVENTOS, refrescar);
+  }, []);
 
   React.useEffect(() => {
     const refrescar = () => {
@@ -134,6 +157,7 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
           nombre: "Acabar el temario",
           pie: `${pendientes} ${pendientes === 1 ? "tema" : "temas"} por tocar · ${porDia} al día`,
           tipo: "meta" as const,
+          id: undefined as string | undefined,
         }]
       : []),
     {
@@ -145,7 +169,15 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
       nombre: "El parcial de Farmacología",
       pie: faltan > 0 ? `en ${faltan} ${faltan === 1 ? "día" : "días"}` : "hoy",
       tipo: "parcial" as const,
+      id: undefined as string | undefined,
     },
+    ...mios.map((e) => ({
+      clave: e.dia,
+      nombre: e.nombre,
+      pie: "",
+      tipo: "mio" as const,
+      id: e.id,
+    })),
   ].sort((a, b) => a.clave.localeCompare(b.clave));
 
   const practicados = semanas
@@ -218,6 +250,7 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
           const esHoy = clave === hoy;
           const esParcial = clave === FECHA_PARCIAL;
           const esMeta = eventos.some((e) => e.tipo === "meta" && e.clave === clave);
+          const esMio = mios.some((e) => e.dia === clave);
           return (
             <span
               key={clave}
@@ -225,6 +258,7 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
               data-hoy={esHoy ? "si" : undefined}
               data-parcial={esParcial ? "si" : undefined}
               data-meta={esMeta ? "si" : undefined}
+              data-mio={esMio ? "si" : undefined}
             >
               <span className="sai-agenda-num">{Number(clave.slice(-2))}</span>
               {/* El punto va DEBAJO del número y no detrás: en el círculo de
@@ -263,13 +297,87 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
         <h2 className="sai-agenda-sub">Lo que viene</h2>
         <ul className="sai-agenda-eventos">
           {eventos.map((e) => (
-            <li key={e.clave} className="sai-agenda-evento" data-tipo={e.tipo}>
+            <li key={e.id ?? e.tipo} className="sai-agenda-evento" data-tipo={e.tipo}>
               <span className="sai-agenda-evento-fecha">{fechaCorta(e.clave)}</span>
               <span className="sai-agenda-evento-nombre">{e.nombre}</span>
-              <span className="sai-agenda-evento-pie">{e.pie}</span>
+              {e.pie && <span className="sai-agenda-evento-pie">{e.pie}</span>}
+              {/* Solo se borra lo que puso el alumno. El parcial y la fecha de
+                  acabar el temario se CALCULAN: quitarlas no las quitaría,
+                  volverían al siguiente render, y un botón que no hace lo que
+                  dice es peor que no tener botón. */}
+              {e.id && (
+                <button
+                  type="button"
+                  className="sai-agenda-quitar"
+                  onClick={() => quitarEvento(e.id!)}
+                  aria-label={`Quitar «${e.nombre}»`}
+                  title="Quitar"
+                >
+                  <Aspa />
+                </button>
+              )}
             </li>
           ))}
         </ul>
+
+        {/*
+          AÑADIR. El formulario no está siempre abierto: en una columna de
+          320 px, dos campos y un botón desplegados pesan más que la lista que
+          los acompaña, y lo que se viene a hacer aquí casi siempre es MIRAR.
+        */}
+        {!poniendo ? (
+          <button type="button" className="sai-agenda-anadir" onClick={() => {
+            setPoniendo(true);
+            // Arranca en hoy: la mayoría de lo que se apunta es de esta
+            // semana, y un campo de fecha en blanco obliga a teclear el año.
+            setDia(claveDia());
+            setNombre("");
+          }}>
+            + Añadir un evento
+          </button>
+        ) : (
+          <form
+            className="sai-agenda-forma"
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              const limpio = nombre.trim();
+              if (!limpio || !dia) return;
+              ponerEvento(dia, limpio);
+              setNombre("");
+              setPoniendo(false);
+            }}
+          >
+            <label className="sai-agenda-campo">
+              <span className="sai-agenda-etiqueta">Día</span>
+              <input
+                type="date"
+                value={dia}
+                onChange={(ev) => setDia(ev.target.value)}
+                required
+              />
+            </label>
+            <label className="sai-agenda-campo">
+              <span className="sai-agenda-etiqueta">Qué es</span>
+              <input
+                type="text"
+                value={nombre}
+                onChange={(ev) => setNombre(ev.target.value)}
+                placeholder="Entrega del caso clínico"
+                maxLength={LIMITE_NOMBRE}
+                autoFocus
+                required
+              />
+            </label>
+            <div className="sai-agenda-forma-pie">
+              <button type="submit" className="sai-agenda-guardar" disabled={!nombre.trim() || !dia}>
+                Guardar
+              </button>
+              <button type="button" className="sai-agenda-cancelar" onClick={() => setPoniendo(false)}>
+                Cancelar
+              </button>
+            </div>
+          </form>
+        )}
       </section>
 
       {/* ═══ EL REPARTO ════════════════════════════════════════════════════
@@ -326,6 +434,16 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
       </div>
       </div>
     </div>
+  );
+}
+
+/** El aspa de quitar. Pequeña y apagada: es una salida, no una acción. */
+function Aspa() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
   );
 }
 
@@ -491,6 +609,19 @@ const HOJA = `
   box-shadow: inset 0 0 0 1px var(--sai-color-azul-600);
 }
 
+/* Un evento propio marca el día con un aro apagado. Va DESPUÉS de los otros
+   dos en la hoja para que, si coincide con el parcial o con la meta, gane el
+   aro de la fecha del curso: la del alumno la puso él y se acuerda. */
+.sai-agenda-dia[data-mio="si"] .sai-agenda-num {
+  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+}
+.sai-agenda-dia[data-meta="si"][data-mio="si"] .sai-agenda-num {
+  box-shadow: inset 0 0 0 1px var(--sai-color-azul-600);
+}
+.sai-agenda-dia[data-parcial="si"][data-mio="si"] .sai-agenda-num {
+  box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600);
+}
+
 .sai-agenda-punto {
   position: absolute;
   bottom: 2px;
@@ -581,6 +712,113 @@ const HOJA = `
 }
 .sai-agenda-evento[data-tipo="meta"] .sai-agenda-evento-nombre::before { background: var(--sai-color-azul-600); }
 .sai-agenda-evento[data-tipo="parcial"] .sai-agenda-evento-nombre::before { background: var(--sai-color-terracota-600); }
+/* Los del alumno en apagado: los dos calculados son fechas del curso y los
+   suyos son suyos. Distinguirlos por color y no por rótulo evita una etiqueta
+   «mío» en cada renglón de una columna de 320 px. */
+.sai-agenda-evento[data-tipo="mio"] .sai-agenda-evento-nombre::before { background: var(--sai-color-apagado); }
+
+/* El aspa aparece con el cursor y siempre en táctil, donde no hay cursor que
+   la revele. Ocupa su sitio desde el principio: si apareciera al pasar por
+   encima, el nombre se movería justo cuando vas a leerlo. */
+.sai-agenda-evento { position: relative; padding-right: var(--sai-espacio-6); }
+.sai-agenda-quitar {
+  position: absolute;
+  top: var(--sai-espacio-2);
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--sai-espacio-tactil);
+  height: var(--sai-espacio-tactil);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--sai-color-apagado-claro);
+  opacity: 1;
+  transition: color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-quitar { opacity: 0; }
+  .sai-agenda-evento:hover .sai-agenda-quitar,
+  .sai-agenda-quitar:focus-visible { opacity: 1; }
+  .sai-agenda-quitar:hover { background: var(--sai-color-papel); color: var(--sai-color-tinta); }
+}
+
+/* ── Añadir ─────────────────────────────────────────────────────────────── */
+.sai-agenda-anadir {
+  margin-top: var(--sai-espacio-3);
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-3);
+  margin-left: calc(var(--sai-espacio-3) * -1);
+  border: 0;
+  border-radius: var(--sai-radio-fila);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-texto-medio);
+  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-anadir:hover { background: var(--sai-color-papel); color: var(--sai-color-tinta); }
+}
+
+.sai-agenda-forma {
+  display: grid;
+  gap: var(--sai-espacio-3);
+  margin-top: var(--sai-espacio-4);
+  padding-top: var(--sai-espacio-4);
+  border-top: 1px solid var(--sai-color-filo);
+}
+.sai-agenda-campo { display: grid; gap: 6px; }
+.sai-agenda-etiqueta {
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+.sai-agenda-forma input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-3);
+  border: 1px solid var(--sai-color-filo);
+  border-radius: var(--sai-radio-fila);
+  background: var(--sai-color-superficie);
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo);
+  color: var(--sai-color-tinta);
+}
+/* El foco lleva el acento SÓLIDO: la 1.4.11 pide 3:1 para el indicador y un
+   borde translúcido sobre campo blanco no llega. */
+.sai-agenda-forma input:focus-visible {
+  border-color: var(--sai-color-azul-600);
+  box-shadow: var(--sai-sombra-foco);
+  outline: none;
+}
+
+.sai-agenda-forma-pie { display: flex; gap: var(--sai-espacio-2); }
+.sai-agenda-guardar {
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-4);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  background: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+}
+.sai-agenda-guardar:disabled { opacity: .5; cursor: default; }
+.sai-agenda-cancelar {
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-texto-medio);
+}
 .sai-agenda-evento-pie {
   padding-left: var(--sai-espacio-3);
   font-size: var(--sai-tipo-cuerpo-s);
