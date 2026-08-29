@@ -30,12 +30,15 @@ export function BarraEstudio({
   materias,
   onMateria,
   temas,
+  onFarmadle,
 }: {
   materia: string;
   materias: { id: string; label: string; meta: string }[];
   onMateria: (id: string) => void;
   /** Cuántos temas tiene la materia abierta. */
   temas: number;
+  /** Entra al Farmadle desde donde estés. */
+  onFarmadle?: () => void;
 }) {
   // Misma disciplina que `reloj.tsx`: nada de `Date` durante el render, o el
   // servidor y el navegador pintan horas distintas y React repinta la raíz.
@@ -141,8 +144,28 @@ export function BarraEstudio({
           </div>
         </div>
 
+        {/* ── El juego del día ─────────────────────────────────────────
+            Aquí y no solo en la ruleta de modos. Para entrar al Farmadle
+            había que hacer cuatro toques —Práctica, girar la ruleta, la
+            ficha, «Empezar»— y es lo único de la app que se abre TODOS los
+            días y se acaba en dos minutos. Un juego diario detrás de cuatro
+            toques se juega una semana y se abandona.
+
+            Va en la barra porque la barra está en todas las pantallas: se
+            entra desde donde estés, sin perder lo que estabas haciendo. */}
+        {onFarmadle && (
+          <div className="sai-barra-tramo sai-barra-juego" style={{ marginLeft: "auto" }}>
+            <div className="sai-eyebrow">juego del día</div>
+            <div className="sai-barra-valor">
+              <button type="button" className="sai-barra-boton sai-tocable" onClick={onFarmadle}>
+                Farmadle
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* ── El pomodoro ──────────────────────────────────────────────── */}
-        <div className="sai-barra-tramo" style={{ marginLeft: "auto" }}>
+        <div className="sai-barra-tramo" style={onFarmadle ? undefined : { marginLeft: "auto" }}>
           <Pomodoro />
         </div>
       </div>

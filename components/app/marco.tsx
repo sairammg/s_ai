@@ -64,6 +64,7 @@ export function Marco({
   onZona,
   materia,
   onMateria,
+  onFarmadle,
   banner,
   children,
 }: {
@@ -71,6 +72,8 @@ export function Marco({
   onZona: (z: Zona) => void;
   materia: Materia;
   onMateria: (m: Materia) => void;
+  /** Atajo al juego del día desde la barra, esté donde esté el alumno. */
+  onFarmadle?: () => void;
   banner?: React.ReactNode;
   /** El contenido de la zona activa. Ocupa el ancho entero. */
   children: React.ReactNode;
@@ -170,6 +173,7 @@ export function Marco({
             materias={materias}
             onMateria={(id) => onMateria(id as Materia)}
             temas={TEMARIO[materia].topicos.length}
+            onFarmadle={onFarmadle}
           />
 
           {banner}

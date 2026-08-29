@@ -324,6 +324,13 @@ export function Aplicacion() {
       onZona={irA}
       materia={materia}
       onMateria={setMateria}
+      onFarmadle={() => {
+        // Se entra desde donde estés y sin arrastrar destino: si venías de un
+        // tema, el Farmadle no tiene nada que ver con él.
+        setDestino(null);
+        setLibre("farmadle");
+        setZona("Práctica");
+      }}
     >
       {cuerpo}
       <Guia abierta={guia} onCerrar={() => setGuia(false)} />
