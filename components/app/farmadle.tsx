@@ -81,6 +81,8 @@ export function Farmadle({ onSalir }: { onSalir: () => void }) {
       // `key` fuerza el remontaje al cambiar de fármaco: sin él, las pistas
       // abiertas y los fallos del anterior se quedarían en la partida nueva.
       key={objetivo.nombre}
+      titulo="farmadle"
+      entrada="Se abre una pista, escribes el fármaco. Si no atinas, se abre la siguiente."
       rotulo={delDia ? "el fármaco de hoy" : "otro fármaco"}
       pistas={pistas}
       formas={[objetivo.nombre, ...(objetivo.alias ?? [])]}

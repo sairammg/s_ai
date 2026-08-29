@@ -92,6 +92,8 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
 
   return (
     <JuegoPistas
+      titulo="caso del día"
+      entrada="Se abre una pista, escribes el diagnóstico. Si no atinas, se abre la siguiente."
       rotulo={caso.tema}
       pistas={caso.pistas}
       formas={[caso.enfermedad, ...(caso.alias ?? [])]}

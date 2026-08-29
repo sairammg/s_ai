@@ -48,6 +48,8 @@ export function coincide(valor: string, formas: string[]): boolean {
 }
 
 export function JuegoPistas({
+  titulo,
+  entrada,
   rotulo,
   pistas,
   formas,
@@ -58,7 +60,11 @@ export function JuegoPistas({
   onSalir,
   children,
 }: {
-  /** La línea chica de arriba: el tema, el escenario. */
+  /** El nombre del juego. Sin él se entra a una pantalla sin identidad. */
+  titulo: string;
+  /** Una línea diciendo cómo se juega. */
+  entrada: string;
+  /** La línea chica sobre las pistas: el tema, el escenario. */
   rotulo: React.ReactNode;
   pistas: string[];
   /** Todas las formas válidas de escribir la respuesta. */
@@ -108,6 +114,20 @@ export function JuegoPistas({
     <div className="sai-dx">
       <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
+      {/*
+        LA CABECERA FALTABA Y SE NOTABA.
+
+        Se entraba directo a «otro fármaco · quedan 5 pistas», sin nada que
+        dijera qué es esta pantalla ni cómo se juega. En el temario o en
+        flashcards el contexto viene de dónde tocaste; aquí llegas desde una
+        ruleta de modos y la pantalla tiene que presentarse sola.
+      */}
+      <header className="sai-dx-cabecera">
+        <div className="sai-eyebrow">{titulo}</div>
+        <h1 className="sai-dx-titulo">{pregunta}</h1>
+        <p className="sai-dx-entrada">{entrada}</p>
+      </header>
+
       {/* La línea mide PISTAS GASTADAS, que es lo que se está jugando. */}
       <div
         className="sai-dx-avance"
@@ -142,7 +162,6 @@ export function JuegoPistas({
 
         {!resuelto && (
           <>
-            <p className="sai-dx-pregunta">{pregunta}</p>
             <input
               ref={campo}
               className="sai-campo"
@@ -179,7 +198,34 @@ export function JuegoPistas({
  * invertida la cerraría a media hoja. La convención son las angulares.
  */
 const HOJA = `
-.sai-dx { position: relative; }
+/* TODO EL JUEGO EN UNA COLUMNA.
+   La línea de avance colgaba del contenedor a ancho completo —1391 px— y el
+   contenido iba a 575 centrados: 408 px de desfase entre una cosa y la otra.
+   La línea parecía del armazón, no del juego. Ahora comparten columna y la
+   línea mide justo lo que mide lo que está midiendo. */
+.sai-dx {
+  position: relative;
+  max-width: var(--sai-tipo-medida);
+  margin-inline: auto;
+}
+
+.sai-dx-cabecera { margin-bottom: var(--sai-espacio-5); }
+.sai-dx-titulo {
+  margin: var(--sai-espacio-2) 0 0;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-display-m);
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--sai-color-tinta);
+}
+.sai-dx .sai-dx-entrada {
+  max-width: none;
+  margin: var(--sai-espacio-3) 0 0;
+  font-size: var(--sai-tipo-cuerpo);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  color: var(--sai-color-apagado);
+}
 
 /* La misma línea de 2 px que Práctica y Flashcards. Aquí mide PISTAS
    GASTADAS, que es lo que se está jugando: llena del todo significa «ya no
@@ -189,7 +235,7 @@ const HOJA = `
   border-radius: 999px;
   background: var(--sai-color-filo);
   overflow: hidden;
-  margin-bottom: 72px;
+  margin-bottom: var(--sai-espacio-6);
 }
 .sai-dx-avance > span {
   display: block;
@@ -198,7 +244,7 @@ const HOJA = `
   transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
 }
 
-.sai-dx-cuerpo { max-width: var(--sai-tipo-medida); margin-inline: auto; }
+.sai-dx-cuerpo { /* la columna la pone «.sai-dx»; esto solo agrupa */ }
 .sai-dx .sai-dx-cuerpo p { max-width: none; }
 
 .sai-dx-tema {
@@ -234,6 +280,10 @@ const HOJA = `
   font-variant-numeric: tabular-nums;
   color: var(--sai-color-apagado-claro);
 }
+
+/* El campo, separado de la última pista. Pegado, el ojo lo lee como parte del
+   texto del caso en vez de como el sitio donde se contesta. */
+.sai-dx .sai-campo { margin-top: var(--sai-espacio-5); }
 
 .sai-dx-pregunta {
   margin: var(--sai-espacio-6) 0 var(--sai-espacio-4);
