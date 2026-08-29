@@ -17,7 +17,7 @@ import { Modos, type Modo as ModoLibre } from "@/components/app/modos";
 import { Chat } from "@/components/app/chat";
 import { Guia, guiaPendiente } from "@/components/app/guia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
-import { Bienvenida, bienvenidaPendiente } from "@/components/app/bienvenida";
+import { Arranque, arranquePendiente } from "@/components/app/arranque";
 import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
@@ -55,9 +55,9 @@ export function Aplicacion() {
   const [configurar, setConfigurar] = React.useState(false);
   /** «Ahorita no». Dura lo que dure la sesión: sin perfil, vuelve a ofrecerse. */
   const [pospuesto, setPospuesto] = React.useState(false);
-  /** El saludo escrito a mano. Se decide en un efecto porque lee localStorage:
-   *  leerlo al renderizar rompe la hidratación —el servidor no lo tiene— y
-   *  React repinta con un aviso en consola. */
+  /** El cuestionario de arranque. Se decide en un efecto porque lee
+   *  localStorage: leerlo al renderizar rompe la hidratación —el servidor no
+   *  lo tiene— y React repinta con un aviso en consola. */
   const [saludo, setSaludo] = React.useState(false);
 
   /**
@@ -76,14 +76,26 @@ export function Aplicacion() {
     if (guiaPendiente()) setGuia(true);
   }, [perfil]);
 
-  // El saludo va delante del cuestionario y solo para quien nunca lo ha
-  // contestado: es la bienvenida a la app, no un separador entre pantallas.
-  // Espera a `perfil` por lo mismo que la guía — con dependencias vacías se
-  // dispararía al montar, cuando todavía no se sabe si el alumno es nuevo.
+  /**
+   * El arranque NO depende del perfil de la IA.
+   *
+   * Aquí había `if (perfil !== null) return;`, heredado de la bienvenida vieja,
+   * que solo saludaba a quien nunca había configurado el asistente. Este
+   * cuestionario pregunta por el ESTUDIO —materia, guía, meta— y eso no tiene
+   * nada que ver: atado a aquello, un alumno con perfil hecho no lo vería
+   * nunca y la app abriría sin saber qué materia quiere.
+   *
+   * Corregí la puerta del render y se me pasó ESTE efecto, que es el que la
+   * abre. Van tres veces hoy que cambio uno de los dos mecanismos que sostienen
+   * algo y doy el trabajo por hecho.
+   *
+   * Dependencias vacías: solo lee `localStorage`, y eso se hace una vez al
+   * montar. En el render rompería la hidratación, porque el servidor no lo
+   * tiene.
+   */
   React.useEffect(() => {
-    if (perfil !== null) return;
-    if (bienvenidaPendiente()) setSaludo(true);
-  }, [perfil]);
+    if (arranquePendiente()) setSaludo(true);
+  }, []);
 
   // El cuestionario del asistente se lanza solo al alumno que nunca lo
   // contestó. Se distingue «no tiene perfil» de «lo dejó vacío»: quien ya pasó
@@ -127,8 +139,25 @@ export function Aplicacion() {
   // Antes que nada: el alumno nuevo configura su asistente. Va antes del marco
   // porque no es una zona más — es la pantalla completa, sin navegación que
   // invite a irse a la mitad.
-  if (saludo && perfil === null && !configurar) {
-    return <Bienvenida onSeguir={() => setSaludo(false)} />;
+  // Sin `perfil === null`: esa condición era de la bienvenida vieja, que solo
+  // saludaba a quien nunca había contestado el cuestionario del asistente. El
+  // arranque pregunta por el ESTUDIO —materia, guía, meta— y eso no tiene nada
+  // que ver con si configuró la IA. Atado a aquello, un alumno con perfil
+  // hecho nunca lo vería y la app abriría sin saber qué materia quiere.
+  if (saludo && !configurar) {
+    return (
+      <Arranque
+        onListo={({ materia: m, verGuia }) => {
+          // La materia elegida se aplica de una vez: es la única de las tres
+          // respuestas que cambia lo que se ve en el siguiente segundo.
+          setMateria(m);
+          // La guía se pide aquí y no se deja al efecto de `guiaPendiente`:
+          // ese ya corrió al montar, antes de que existiera esta respuesta.
+          if (verGuia) setGuia(true);
+          setSaludo(false);
+        }}
+      />
+    );
   }
   if (perfil === null && !pospuesto && !configurar) {
     return (
