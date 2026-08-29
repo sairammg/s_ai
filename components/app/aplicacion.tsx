@@ -301,7 +301,7 @@ export function Aplicacion() {
   } else if (zona === "Flashcards") {
     cuerpo = <Flashcards onMuro={abrirMuro} />;
   } else if (zona === "Calendario") {
-    cuerpo = <Agenda />;
+    cuerpo = <Agenda materia={materia} />;
   } else if (zona === "Progreso") {
     cuerpo = <Progreso onPracticar={() => irA("Temario")} />;
   } else {

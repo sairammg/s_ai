@@ -10,7 +10,8 @@ import {
   semanasDelMes,
   type Actividad,
 } from "@/lib/agenda";
-import { AVISO_PROGRESO, leerDias } from "@/lib/progreso";
+import { AVISO_PROGRESO, leerDias, leerProgreso } from "@/lib/progreso";
+import { TEMARIO, type Materia } from "@/lib/temario";
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -46,12 +47,68 @@ import { AVISO_PROGRESO, leerDias } from "@/lib/progreso";
 /** Las iniciales, empezando en domingo como el calendario del sistema. */
 const DIAS = ["D", "L", "M", "M", "J", "V", "S"];
 
-export function Agenda() {
+/**
+ * Cuántos días se apartan para repasar, y por qué esta regla y no otra.
+ *
+ * Cubrir el temario y repasarlo no son lo mismo: la primera pasada te enseña
+ * el tema y la segunda es la que lo fija. Si el plan llena los días hasta el
+ * examen con temas nuevos, el último se estudia la noche antes y no se repasa
+ * nunca.
+ *
+ * La regla es un TERCIO del tiempo que queda, con suelo de tres días y techo
+ * de la mitad. El tercio no sale de ninguna medición —es un criterio, y por
+ * eso la pantalla lo escribe («dejando 4 días para repasar») en vez de aplicar
+ * un número que nadie ve—. El suelo existe porque con dos días no hay repaso
+ * que valga; el techo, porque a falta de cuatro días no tiene sentido dedicar
+ * tres a repasar lo que aún no has visto.
+ */
+function repartirDias(faltan: number) {
+  if (faltan <= 1) return { temario: faltan, repaso: 0 };
+  const tercio = Math.round(faltan / 3);
+  const repaso = Math.min(Math.max(tercio, 3), Math.floor(faltan / 2));
+  return { temario: faltan - repaso, repaso };
+}
+
+/** La fecha de dentro de n días, en la clave del registro. */
+function dentroDe(n: number): string {
+  const f = new Date();
+  f.setDate(f.getDate() + n);
+  return claveDia(f);
+}
+
+/**
+ * La fecha de un evento. En CORTO —«vie, 11 sept»— porque la columna de la
+ * lista mide 13ch y el mes escrito entero la parte en dos renglones: la
+ * segunda línea empuja el nombre del evento y la lista deja de leerse como
+ * una columna alineada.
+ */
+function fechaCorta(clave: string): string {
+  const [a, m, d] = clave.split("-").map(Number);
+  return new Date(a, m - 1, d)
+    .toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" });
+}
+
+/** La misma fecha con el mes entero, para cuando va dentro de una frase. */
+function fechaLarga(clave: string): string {
+  const [a, m, d] = clave.split("-").map(Number);
+  return new Date(a, m - 1, d)
+    .toLocaleDateString("es-MX", { day: "numeric", month: "long" });
+}
+
+export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
   const [dias, setDias] = React.useState<Actividad>({});
+  const [tocados, setTocados] = React.useState<Set<string>>(new Set());
   const [ancla, setAncla] = React.useState(() => new Date());
 
   React.useEffect(() => {
-    const refrescar = () => setDias({ ...leerDias() });
+    const refrescar = () => {
+      setDias({ ...leerDias() });
+      // Un tema «tocado» es uno con al menos un intento. No se mide dominio
+      // aquí: la pregunta que contesta el plan es «¿ya lo viste?», no «¿lo
+      // dominas?» — eso vive en Progreso y tiene su propia ponderación.
+      const p = leerProgreso();
+      setTocados(new Set(Object.keys(p).filter((t) => (p[t]?.intentos ?? 0) > 0)));
+    };
     refrescar();
     window.addEventListener(AVISO_PROGRESO, refrescar);
     return () => window.removeEventListener(AVISO_PROGRESO, refrescar);
@@ -61,6 +118,35 @@ export function Agenda() {
   const semanas = React.useMemo(() => semanasDelMes(ancla), [ancla]);
   const faltan = diasParaParcial();
   const seguidos = racha(dias);
+
+  // ── El plan ──────────────────────────────────────────────────────────────
+  const topicos = TEMARIO[materia].topicos;
+  const pendientes = topicos.filter((t) => !t.temas.some((x) => tocados.has(x))).length;
+  const reparto = repartirDias(Math.max(0, faltan));
+  const finTemario = dentroDe(reparto.temario);
+  const porDia = reparto.temario > 0 ? Math.ceil(pendientes / reparto.temario) : pendientes;
+
+  /** Los dos hitos que la app sabe fechar. No hay eventos escritos a mano. */
+  const eventos = [
+    ...(pendientes > 0 && faltan > 1
+      ? [{
+          clave: finTemario,
+          nombre: "Acabar el temario",
+          pie: `${pendientes} ${pendientes === 1 ? "tema" : "temas"} por tocar · ${porDia} al día`,
+          tipo: "meta" as const,
+        }]
+      : []),
+    {
+      clave: FECHA_PARCIAL,
+      // «El parcial de Farmacología» y no el nombre de la materia: ese ya
+      // viene compuesto —«Teoría · Farmacología»— y encajado en la frase
+      // quedaba «El parcial de Teoría · Farmacología». Además el examen es
+      // uno solo para las dos: teoría y lab no tienen fechas distintas.
+      nombre: "El parcial de Farmacología",
+      pie: faltan > 0 ? `en ${faltan} ${faltan === 1 ? "día" : "días"}` : "hoy",
+      tipo: "parcial" as const,
+    },
+  ].sort((a, b) => a.clave.localeCompare(b.clave));
 
   const practicados = semanas
     .flat()
@@ -117,12 +203,14 @@ export function Agenda() {
           const practico = (dias[clave]?.intentos ?? 0) > 0;
           const esHoy = clave === hoy;
           const esParcial = clave === FECHA_PARCIAL;
+          const esMeta = eventos.some((e) => e.tipo === "meta" && e.clave === clave);
           return (
             <span
               key={clave}
               className="sai-agenda-dia"
               data-hoy={esHoy ? "si" : undefined}
               data-parcial={esParcial ? "si" : undefined}
+              data-meta={esMeta ? "si" : undefined}
             >
               <span className="sai-agenda-num">{Number(clave.slice(-2))}</span>
               {/* El punto va DEBAJO del número y no detrás: en el círculo de
@@ -142,8 +230,79 @@ export function Agenda() {
       <div className="sai-agenda-leyenda">
         <span><span className="sai-agenda-muestra" data-tipo="hoy" aria-hidden /> hoy</span>
         <span><span className="sai-agenda-muestra" data-tipo="punto" aria-hidden /> practicaste</span>
+        <span><span className="sai-agenda-muestra" data-tipo="meta" aria-hidden /> acabar el temario</span>
         <span><span className="sai-agenda-muestra" data-tipo="parcial" aria-hidden /> el parcial</span>
       </div>
+
+      {/* ═══ LO QUE VIENE ══════════════════════════════════════════════════
+          Los eventos van EN LISTA y no solo marcados en la rejilla. Un aro
+          alrededor de un número dice «aquí pasa algo» pero no qué: para
+          saberlo habría que acordarse de la leyenda, que está al lado pero
+          igual hay que cruzarla. La lista lo escribe. */}
+      <section className="sai-agenda-bloque">
+        <h2 className="sai-agenda-sub">Lo que viene</h2>
+        <ul className="sai-agenda-eventos">
+          {eventos.map((e) => (
+            <li key={e.clave} className="sai-agenda-evento" data-tipo={e.tipo}>
+              <span className="sai-agenda-evento-fecha">{fechaCorta(e.clave)}</span>
+              <span className="sai-agenda-evento-nombre">{e.nombre}</span>
+              <span className="sai-agenda-evento-pie">{e.pie}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ═══ EL REPARTO ════════════════════════════════════════════════════
+          Cuántos de los días que quedan van a temario y cuántos a repaso. La
+          barra son los mismos dos números que la frase de abajo, y está para
+          que la proporción se vea sin leerla: si el tramo de repaso es una
+          rendija, se nota antes de contar.
+
+          El tercio que se aparta NO es una medición, es un criterio — por eso
+          la frase lo dice con todas sus letras en vez de aplicarlo callando. */}
+      {faltan > 0 && (
+        <section className="sai-agenda-bloque">
+          <h2 className="sai-agenda-sub">Cómo repartir lo que queda</h2>
+
+          <div
+            className="sai-agenda-barra"
+            role="img"
+            aria-label={`${reparto.temario} de ${faltan} días para cubrir el temario y ${reparto.repaso} para repasar`}
+          >
+            <span
+              className="sai-agenda-tramo"
+              data-tramo="temario"
+              style={{ flexGrow: reparto.temario }}
+            />
+            <span
+              className="sai-agenda-tramo"
+              data-tramo="repaso"
+              style={{ flexGrow: reparto.repaso }}
+            />
+          </div>
+
+          <div className="sai-agenda-reparto">
+            <span className="sai-agenda-parte" data-tramo="temario">
+              <span className="sai-agenda-parte-num">{reparto.temario}</span>
+              <span className="sai-agenda-parte-pie">
+                {reparto.temario === 1 ? "día de temario" : "días de temario"}
+              </span>
+            </span>
+            <span className="sai-agenda-parte" data-tramo="repaso">
+              <span className="sai-agenda-parte-num">{reparto.repaso}</span>
+              <span className="sai-agenda-parte-pie">
+                {reparto.repaso === 1 ? "día de repaso" : "días de repaso"}
+              </span>
+            </span>
+          </div>
+
+          <p className="sai-agenda-nota">
+            {pendientes === 0
+              ? `Ya tocaste los ${topicos.length} temas. Lo que queda es repaso.`
+              : `Te faltan ${pendientes} ${pendientes === 1 ? "tema" : "temas"} por tocar: ${porDia} al día para acabar el ${fechaLarga(finTemario)}, dejando ${reparto.repaso} ${reparto.repaso === 1 ? "día" : "días"} para repasar.`}
+          </p>
+        </section>
+      )}
     </div>
   );
 }
@@ -239,7 +398,11 @@ const HOJA = `
   color: var(--sai-color-apagado-claro);
 }
 
-.sai-agenda-hueco { aspect-ratio: 1; }
+/* ALTO FIJO, NO CUADRADO. Con «aspect-ratio: 1» en una columna de 575 px cada
+   celda medía 82×82 y el mes entero 858 px de alto: no cabía en la ventana y
+   había que desplazarse para ver la última semana de un mes que se consulta
+   de un vistazo. Con 52 px de alto el mes mide 340 y se ve entero. */
+.sai-agenda-hueco { height: 52px; }
 
 /* El día: número grande y centrado, con sitio debajo para el punto. Nada de
    relleno de fondo — la celda solo se pinta cuando es hoy. */
@@ -247,7 +410,7 @@ const HOJA = `
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
+  height: 52px;
 }
 .sai-agenda-num {
   display: grid;
@@ -273,6 +436,17 @@ const HOJA = `
    el parcial no es un día que hiciste: es uno que viene. */
 .sai-agenda-dia[data-parcial="si"] .sai-agenda-num {
   box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600);
+}
+
+/* ACABAR EL TEMARIO: aro, como el parcial, pero en el acento. Los dos son
+   fechas que vienen, así que comparten forma; lo que los separa es el color,
+   y el acento es el de «esto lo pones tú» frente al terracota del examen, que
+   es una fecha que no negocia nadie.
+
+   Aro y no relleno: el relleno ya es hoy, y dos rellenos en el mismo mes
+   obligan a mirar dos veces para saber cuál es cuál. */
+.sai-agenda-dia[data-meta="si"] .sai-agenda-num {
+  box-shadow: inset 0 0 0 1px var(--sai-color-azul-600);
 }
 
 .sai-agenda-punto {
@@ -309,10 +483,109 @@ const HOJA = `
 .sai-agenda-muestra { width: 10px; height: 10px; border-radius: 999px; }
 .sai-agenda-muestra[data-tipo="hoy"] { background: var(--sai-color-tinta); }
 .sai-agenda-muestra[data-tipo="punto"] { width: 5px; height: 5px; background: var(--sai-color-azul-600); }
+.sai-agenda-muestra[data-tipo="meta"] { box-shadow: inset 0 0 0 1px var(--sai-color-azul-600); }
 .sai-agenda-muestra[data-tipo="parcial"] { box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600); }
+
+/* ── Los bloques de abajo ───────────────────────────────────────────────── */
+/* Separados por un filo y no metidos en tarjetas: es la misma gramática que
+   Cuenta y que el panel. */
+.sai-agenda-bloque {
+  margin-top: var(--sai-espacio-6);
+  padding-top: var(--sai-espacio-5);
+  border-top: 1px solid var(--sai-color-filo);
+}
+.sai-agenda-sub {
+  margin: 0 0 var(--sai-espacio-4);
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  color: var(--sai-color-tinta);
+}
+
+/* ── Lo que viene ───────────────────────────────────────────────────────── */
+.sai-agenda-eventos { margin: 0; padding: 0; list-style: none; }
+/* La fecha en su columna y el nombre en la suya: alineadas, la vista baja por
+   los nombres sin tropezar con fechas de distinto largo. */
+.sai-agenda-evento {
+  display: grid;
+  grid-template-columns: 13ch minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--sai-espacio-1) var(--sai-espacio-3);
+  padding: var(--sai-espacio-3) 0;
+}
+.sai-agenda-evento + .sai-agenda-evento { border-top: 1px solid var(--sai-color-filo); }
+.sai-agenda-evento-fecha {
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-apagado);
+}
+/* La pastilla de color va a la IZQUIERDA del nombre, con el mismo tono que el
+   aro de su día en la rejilla: es lo que une la lista con el mes. */
+.sai-agenda-evento-nombre {
+  position: relative;
+  padding-left: var(--sai-espacio-3);
+  font-size: var(--sai-tipo-cuerpo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-agenda-evento-nombre::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .25em;
+  width: 3px;
+  height: 1em;
+  border-radius: 999px;
+}
+.sai-agenda-evento[data-tipo="meta"] .sai-agenda-evento-nombre::before { background: var(--sai-color-azul-600); }
+.sai-agenda-evento[data-tipo="parcial"] .sai-agenda-evento-nombre::before { background: var(--sai-color-terracota-600); }
+.sai-agenda-evento-pie {
+  grid-column: 2;
+  padding-left: var(--sai-espacio-3);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+
+/* ── El reparto ─────────────────────────────────────────────────────────── */
+.sai-agenda-barra {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin-bottom: var(--sai-espacio-4);
+}
+.sai-agenda-tramo { border-radius: 999px; min-width: 3px; }
+.sai-agenda-tramo[data-tramo="temario"] { background: var(--sai-color-tinta); }
+/* El repaso en relleno y no en acento: el acento ya es el hito de acabar el
+   temario, y usarlo aquí para otra cosa lo gasta. */
+.sai-agenda-tramo[data-tramo="repaso"] { background: var(--sai-color-relleno); box-shadow: inset 0 0 0 1px var(--sai-color-filo); }
+
+.sai-agenda-reparto { display: flex; gap: var(--sai-espacio-6); }
+.sai-agenda-parte { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.sai-agenda-parte-num {
+  font-size: var(--sai-tipo-dato);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-tinta);
+}
+.sai-agenda-parte-pie {
+  flex-basis: 100%;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado-claro);
+}
+
+.sai-agenda .sai-agenda-nota {
+  max-width: none;
+  margin: var(--sai-espacio-4) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado);
+}
 
 @media (max-width: 480px) {
   .sai-agenda-num { width: 34px; height: 34px; }
+  .sai-agenda-dia, .sai-agenda-hueco { height: 46px; }
+  .sai-agenda-evento { grid-template-columns: 1fr; }
+  .sai-agenda-evento-pie { grid-column: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
