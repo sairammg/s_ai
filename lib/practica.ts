@@ -64,11 +64,26 @@ export function limitarGratis<T>(arr: T[], deep: boolean): { ronda: T[]; recorta
  * completo o alguna de sus palabras. Ocho como máximo.
  */
 export function sugerencias(consulta: string, casos: Caso[]): string[] {
+  return sugerenciasDe(consulta, casos.map((c) => c.ans));
+}
+
+/**
+ * Lo mismo pero sobre una lista de nombres suelta, para los juegos de pistas.
+ *
+ * Se separó de `sugerencias` cuando el Farmadle pasó a pedir el fármaco
+ * escrito: allí la lista no sale de una ronda de casos, sale del banco de
+ * fármacos. La lógica de coincidencia es la misma y no debe divergir — quien
+ * teclee «beta» tiene que ver lo mismo en las dos pantallas.
+ *
+ * DOS CARACTERES DE PISO, no uno. Con una sola letra esto deja de ser una
+ * ayuda para escribir y pasa a ser un catálogo: tecleas «a» y ves ocho
+ * fármacos que empiezan por a, y el juego se convierte en leer la lista. Con
+ * dos, ya tienes que saber por dónde va.
+ */
+export function sugerenciasDe(consulta: string, lista: string[]): string[] {
   const n = normalizar(consulta);
-  if (!n) return [];
-  const nombres = [...new Set(casos.map((c) => c.ans))].sort((a, b) =>
-    a.localeCompare(b, "es")
-  );
+  if (n.length < 2) return [];
+  const nombres = [...new Set(lista)].sort((a, b) => a.localeCompare(b, "es"));
   const vistos = new Set<string>();
   return nombres
     .filter((nombre) => {

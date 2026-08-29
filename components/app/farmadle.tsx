@@ -88,6 +88,10 @@ export function Farmadle({ onSalir }: { onSalir: () => void }) {
       formas={[objetivo.nombre, ...(objetivo.alias ?? [])]}
       pregunta="¿Qué fármaco es?"
       marcador="Escribe el fármaco"
+      // Los 28 del banco. Se incluyen los alias porque quien escribe
+      // «epinefrina» tiene que ver «Adrenalina»: el desplegable ayuda a
+      // ESCRIBIR, y ahí es justo donde alguien se atasca.
+      candidatos={FARMACOS.flatMap((f) => [f.nombre, ...(f.alias ?? [])])}
       resuelto={!!hecho}
       onResolver={resolver}
       onSalir={onSalir}

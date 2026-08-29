@@ -3,7 +3,8 @@
 import * as React from "react";
 import { Button } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
-import { normalizar } from "@/lib/practica";
+import { normalizar, sugerenciasDe } from "@/lib/practica";
+import { Sugerencias } from "@/components/app/sugerencias";
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -55,6 +56,7 @@ export function JuegoPistas({
   formas,
   pregunta,
   marcador,
+  candidatos,
   resuelto,
   onResolver,
   onSalir,
@@ -71,6 +73,12 @@ export function JuegoPistas({
   formas: string[];
   pregunta: string;
   marcador: string;
+  /**
+   * De dónde salen las sugerencias al escribir. Vacío o sin pasar = sin
+   * desplegable: el Caso del día no tiene lista de enfermedades hasta que el
+   * banco se llene, y ofrecer un desplegable vacío es peor que no ofrecerlo.
+   */
+  candidatos?: string[];
   /** Cuando ya se resolvió, quien lo usa manda lo que va después. */
   resuelto: boolean;
   onResolver: (r: Resultado) => void;
@@ -81,9 +89,16 @@ export function JuegoPistas({
   const [fallos, setFallos] = React.useState<string[]>([]);
   const [valor, setValor] = React.useState("");
   const [aviso, setAviso] = React.useState<string | null>(null);
+  const [abierto, setAbierto] = React.useState(false);
   const campo = React.useRef<HTMLInputElement>(null);
 
   const quedan = pistas.length - abiertas;
+
+  // Se recalcula solo al cambiar lo escrito, no en cada render.
+  const opciones = React.useMemo(
+    () => (abierto && candidatos?.length ? sugerenciasDe(valor, candidatos) : []),
+    [abierto, valor, candidatos]
+  );
 
   function comprobar() {
     const v = valor.trim();
@@ -92,12 +107,14 @@ export function JuegoPistas({
     if (coincide(v, formas)) {
       setValor("");
       setAviso(null);
+      setAbierto(false);
       onResolver({ acerto: true, pistasUsadas: abiertas });
       return;
     }
 
     setFallos([...fallos, v]);
     setValor("");
+    setAbierto(false);
 
     if (abiertas < pistas.length) {
       setAbiertas(abiertas + 1);
@@ -162,15 +179,36 @@ export function JuegoPistas({
 
         {!resuelto && (
           <>
-            <input
-              ref={campo}
-              className="sai-campo"
-              value={valor}
-              placeholder={marcador}
-              autoComplete="off"
-              onChange={(e) => { setValor(e.target.value); setAviso(null); }}
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); comprobar(); } }}
-            />
+            {/* El desplegable va DENTRO de un contenedor relativo: se
+                posiciona absoluto respecto al campo, y sin esto se cuelga del
+                primer ancestro posicionado, que es la pantalla entera. */}
+            <div className="sai-dx-campo">
+              <input
+                ref={campo}
+                className="sai-campo"
+                value={valor}
+                placeholder={marcador}
+                autoComplete="off"
+                onChange={(e) => { setValor(e.target.value); setAviso(null); setAbierto(true); }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") { e.preventDefault(); comprobar(); }
+                  else if (e.key === "Escape") setAbierto(false);
+                }}
+              />
+              {abierto && opciones.length > 0 && (
+                <Sugerencias
+                  opciones={opciones}
+                  onElegir={(n) => {
+                    // Se rellena y se cierra, pero NO se comprueba solo: en
+                    // Práctica elegir una sugerencia era la respuesta, aquí
+                    // fallar cuesta una pista. Que el dedo decida cuándo.
+                    setValor(n);
+                    setAbierto(false);
+                    campo.current?.focus();
+                  }}
+                />
+              )}
+            </div>
             {fallos.length > 0 && (
               <ul className="sai-dx-fallos" aria-label="Lo que ya probaste">
                 {fallos.map((f, i) => <li key={i}>{f}</li>)}
@@ -281,9 +319,11 @@ const HOJA = `
   color: var(--sai-color-apagado-claro);
 }
 
+.sai-dx-campo { position: relative; }
+
 /* El campo, separado de la última pista. Pegado, el ojo lo lee como parte del
    texto del caso en vez de como el sitio donde se contesta. */
-.sai-dx .sai-campo { margin-top: var(--sai-espacio-5); }
+.sai-dx .sai-dx-campo { margin-top: var(--sai-espacio-5); }
 
 .sai-dx-pregunta {
   margin: var(--sai-espacio-6) 0 var(--sai-espacio-4);

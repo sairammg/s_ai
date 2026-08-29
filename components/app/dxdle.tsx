@@ -38,6 +38,8 @@ type Fase = "cargando" | "sin-casos" | "jugando";
 export function Dxdle({ onSalir }: { onSalir: () => void }) {
   const [fase, setFase] = React.useState<Fase>("cargando");
   const [caso, setCaso] = React.useState<CasoDx | null>(null);
+  /** Todas las enfermedades del banco: el desplegable sale de aquí. */
+  const [nombres, setNombres] = React.useState<string[]>([]);
   const [dx, setDx] = React.useState<Resultado | null>(null);
   const [logrados, setLogrados] = React.useState<string[]>([]);
   const [valor, setValor] = React.useState("");
@@ -51,7 +53,9 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((datos) => {
         if (!vivo) return;
-        const hoy = casoDelDia(datos?.contenido?.CASOS_DX ?? []);
+        const banco: CasoDx[] = datos?.contenido?.CASOS_DX ?? [];
+        setNombres(banco.flatMap((c) => [c.enfermedad, ...(c.alias ?? [])]));
+        const hoy = casoDelDia(banco);
         if (!hoy) { setFase("sin-casos"); return; }
         setCaso(hoy);
         setFase("jugando");
@@ -99,6 +103,7 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
       formas={[caso.enfermedad, ...(caso.alias ?? [])]}
       pregunta="¿Qué tiene?"
       marcador="Escribe el diagnóstico"
+      candidatos={nombres}
       resuelto={!!dx}
       onResolver={(r) => { setDx(r); setTimeout(() => campo.current?.focus(), 60); }}
       onSalir={onSalir}
