@@ -173,6 +173,20 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
         </p>
       </header>
 
+      {/*
+        DOS COLUMNAS: el mes a la izquierda, lo que viene a la derecha.
+
+        Apiladas, la pantalla medía 1241 px de alto en una ventana de 749: para
+        ver «cuántos días me quedan de temario» había que desplazarse por
+        debajo del mes entero. Y a la vez sobraban 816 px a la derecha, en
+        blanco. Un calendario es lo que menos sentido tiene consultar a
+        scroll — se mira de un vistazo o no se mira.
+
+        Es además la forma de cualquier calendario de escritorio: el mes ocupa
+        el sitio y la lista de lo que viene vive al lado.
+      */}
+      <div className="sai-agenda-cuerpo">
+      <div className="sai-agenda-columna">
       {/* El mes y sus mandos. El mes es el titular del bloque: un calendario
           que ya escribe «Agosto de 2026» no necesita otro rótulo encima. */}
       <div className="sai-agenda-mes">
@@ -227,13 +241,19 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
           : `${practicados} ${practicados === 1 ? "día practicado" : "días practicados"} en ${nombreMes(ancla).toLowerCase()}.`}
       </p>
 
+      {/* La leyenda explica SOLO lo que no está explicado en otro sitio: el
+          círculo de hoy y el punto de haber practicado. Los dos aros —acabar
+          el temario y el parcial— ya vienen nombrados en «Lo que viene», con
+          una pastilla del mismo color al lado; repetirlos aquí era decir dos
+          veces lo mismo en la misma pantalla. */}
       <div className="sai-agenda-leyenda">
         <span><span className="sai-agenda-muestra" data-tipo="hoy" aria-hidden /> hoy</span>
         <span><span className="sai-agenda-muestra" data-tipo="punto" aria-hidden /> practicaste</span>
-        <span><span className="sai-agenda-muestra" data-tipo="meta" aria-hidden /> acabar el temario</span>
-        <span><span className="sai-agenda-muestra" data-tipo="parcial" aria-hidden /> el parcial</span>
       </div>
 
+      </div>
+
+      <div className="sai-agenda-lado">
       {/* ═══ LO QUE VIENE ══════════════════════════════════════════════════
           Los eventos van EN LISTA y no solo marcados en la rejilla. Un aro
           alrededor de un número dice «aquí pasa algo» pero no qué: para
@@ -303,6 +323,8 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
           </p>
         </section>
       )}
+      </div>
+      </div>
     </div>
   );
 }
@@ -325,13 +347,33 @@ function Galon({ vuelta }: { vuelta?: boolean }) {
  * invertida la cerraría a media hoja. La convención son las angulares.
  */
 const HOJA = `
+/* No va a la medida de LECTURA: aquí no se lee, se consulta una rejilla. 1000
+   es donde el mes cabe cómodo con la columna de al lado sin que el ojo tenga
+   que cruzar media pantalla entre una y otra. */
 .sai-agenda {
-  max-width: var(--sai-tipo-medida);
+  max-width: 1000px;
   margin-inline: auto;
   font-family: var(--sai-tipo-familia);
 }
 
-.sai-agenda-cabecera { margin-bottom: var(--sai-espacio-6); }
+.sai-agenda-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: var(--sai-espacio-7);
+  align-items: start;
+}
+.sai-agenda-columna, .sai-agenda-lado { min-width: 0; }
+
+/* En la columna lateral el primer bloque NO lleva filo arriba: ahí no separa
+   dos bloques, va pegado al borde superior y se lee como un subrayado suelto.
+   El de abajo sí, que es el que de verdad separa. */
+.sai-agenda-lado > .sai-agenda-bloque:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sai-agenda-cabecera { margin-bottom: var(--sai-espacio-5); }
 .sai-agenda-titulo {
   margin: var(--sai-espacio-2) 0 0;
   font-size: var(--sai-tipo-display-m);
@@ -483,8 +525,6 @@ const HOJA = `
 .sai-agenda-muestra { width: 10px; height: 10px; border-radius: 999px; }
 .sai-agenda-muestra[data-tipo="hoy"] { background: var(--sai-color-tinta); }
 .sai-agenda-muestra[data-tipo="punto"] { width: 5px; height: 5px; background: var(--sai-color-azul-600); }
-.sai-agenda-muestra[data-tipo="meta"] { box-shadow: inset 0 0 0 1px var(--sai-color-azul-600); }
-.sai-agenda-muestra[data-tipo="parcial"] { box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600); }
 
 /* ── Los bloques de abajo ───────────────────────────────────────────────── */
 /* Separados por un filo y no metidos en tarjetas: es la misma gramática que
@@ -506,11 +546,13 @@ const HOJA = `
 .sai-agenda-eventos { margin: 0; padding: 0; list-style: none; }
 /* La fecha en su columna y el nombre en la suya: alineadas, la vista baja por
    los nombres sin tropezar con fechas de distinto largo. */
+/* El evento va APILADO —fecha encima, nombre debajo— y no en dos columnas.
+   En la columna lateral hay 320 px: con la fecha ocupando 13ch al lado, al
+   nombre le quedaban 200 y «El parcial de Farmacología» se partía en tres
+   renglones. Apilado es además como lo escribe cualquier lista de eventos. */
 .sai-agenda-evento {
   display: grid;
-  grid-template-columns: 13ch minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--sai-espacio-1) var(--sai-espacio-3);
+  gap: 2px;
   padding: var(--sai-espacio-3) 0;
 }
 .sai-agenda-evento + .sai-agenda-evento { border-top: 1px solid var(--sai-color-filo); }
@@ -540,7 +582,6 @@ const HOJA = `
 .sai-agenda-evento[data-tipo="meta"] .sai-agenda-evento-nombre::before { background: var(--sai-color-azul-600); }
 .sai-agenda-evento[data-tipo="parcial"] .sai-agenda-evento-nombre::before { background: var(--sai-color-terracota-600); }
 .sai-agenda-evento-pie {
-  grid-column: 2;
   padding-left: var(--sai-espacio-3);
   font-size: var(--sai-tipo-cuerpo-s);
   color: var(--sai-color-apagado);
@@ -581,11 +622,20 @@ const HOJA = `
   color: var(--sai-color-apagado);
 }
 
+/* Por debajo de 900 no caben dos columnas sin dejar el mes en 300 px: se
+   apilan, y el primer bloque del lado recupera su filo porque ahí sí separa. */
+@media (max-width: 900px) {
+  .sai-agenda-cuerpo { grid-template-columns: 1fr; gap: 0; }
+  .sai-agenda-lado > .sai-agenda-bloque:first-child {
+    margin-top: var(--sai-espacio-6);
+    padding-top: var(--sai-espacio-5);
+    border-top: 1px solid var(--sai-color-filo);
+  }
+}
+
 @media (max-width: 480px) {
   .sai-agenda-num { width: 34px; height: 34px; }
   .sai-agenda-dia, .sai-agenda-hueco { height: 46px; }
-  .sai-agenda-evento { grid-template-columns: 1fr; }
-  .sai-agenda-evento-pie { grid-column: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
