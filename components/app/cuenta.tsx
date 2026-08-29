@@ -5,14 +5,12 @@ import {
   Badge,
   Banner,
   Button,
-  Card,
   FeedbackState,
-  Icon,
   Skeleton,
   Stepper,
   TextField,
 } from "@/components/sai";
-import { GlifoApariencia, GlifoCuenta, GlifoSalir } from "@/components/app/glifos";
+import { GlifoSalir } from "@/components/app/glifos";
 import { Hilos } from "@/components/app/hilos";
 import { Interruptor } from "@/components/app/controles";
 import { createClient } from "@/lib/supabase/client";
@@ -46,34 +44,81 @@ import { Planes } from "@/components/app/planes";
 /** `explicaciones` es null cuando nunca ha usado la IA: le tocan las de cortesía. */
 type Estado = { auth: boolean; deep: boolean; email?: string; explicaciones?: number | null } | null;
 
+/**
+ * Un grupo de ajustes.
+ *
+ * Era una tarjeta —papel, filo, esquina de 28, relleno de 28— con un glifo
+ * gris a la izquierda del título. Nueve apiladas son nueve cajas iguales, y
+ * los nueve glifos, nueve manchas iguales: ninguna decía qué había dentro,
+ * porque a 20 px y en gris un icono de «reporte» y uno de «progreso» son el
+ * mismo garabato. Lo que distingue un grupo de otro es su título.
+ *
+ * Ahora son grupos separados por un filo, como una lista de Ajustes: título,
+ * la frase que explica de qué va, y debajo lo que se toca. El filo va en TODOS,
+ * incluido el primero: ahí no separa dos grupos, separa el correo del alumno de
+ * los ajustes, que es un corte igual de real.
+ */
 function Seccion({
-  glifo,
   titulo,
   descripcion,
   children,
 }: {
-  glifo: React.ReactNode;
   titulo: string;
   descripcion?: string;
   children: React.ReactNode;
 }) {
   return (
-    <Card level={0} padding={28} style={{ marginBottom: 12 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: descripcion ? 4 : 20 }}>
-        <span style={{ color: "var(--sai-color-apagado)" }}>{glifo}</span>
-        <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: "var(--sai-color-tinta)" }}>
-          {titulo}
-        </h2>
-      </div>
-      {descripcion && (
-        <p style={{ margin: "0 0 20px 32px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
-          {descripcion}
-        </p>
-      )}
-      <div className="sai-sangria-seccion">{children}</div>
-    </Card>
+    <section className="sai-ajuste">
+      <h2 className="sai-ajuste-titulo">{titulo}</h2>
+      {descripcion && <p className="sai-ajuste-desc">{descripcion}</p>}
+      <div className="sai-ajuste-cuerpo">{children}</div>
+    </section>
   );
 }
+
+/**
+ * La hoja de la pantalla.
+ *
+ * Sin comillas invertidas: esto es una plantilla literal y una comilla
+ * invertida la cerraría a media hoja. La convención son las angulares.
+ */
+const HOJA_CUENTA = `
+.sai-cuenta { max-width: var(--sai-tipo-medida); margin-inline: auto; }
+
+.sai-ajuste {
+  padding-top: var(--sai-espacio-5);
+  margin-top: var(--sai-espacio-5);
+  border-top: 1px solid var(--sai-color-filo);
+}
+
+.sai-ajuste-titulo {
+  margin: 0;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  line-height: var(--sai-tipo-titulo-interlinea);
+  color: var(--sai-color-tinta);
+}
+
+/* La frase de debajo NO se capa a 58ch por su cuenta: la capa el contenedor,
+   una vez, como en el resto de la app. Capada por párrafo y en «ch» —que se
+   mide sobre la letra de cada uno— cada descripción quedaba con un ancho
+   distinto y el borde derecho de la columna se rompía. */
+.sai-cuenta .sai-ajuste-desc {
+  max-width: none;
+  margin: var(--sai-espacio-2) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado);
+}
+
+.sai-ajuste-cuerpo { margin-top: var(--sai-espacio-4); }
+
+/* La sangría de 32 px existía para alinear el contenido con el título, que
+   empezaba después del glifo. Sin glifo no hay nada de lo que colgar. */
+.sai-cuenta .sai-sangria-seccion { margin-left: 0; padding-left: 0; }
+`;
 
 export function Cuenta({
   onMuro,
@@ -182,8 +227,10 @@ export function Cuenta({
   if (!yo) return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /></div>;
 
   return (
-    <>
-      <header style={{ marginBottom: 20 }}>
+    <div className="sai-cuenta">
+      <style dangerouslySetInnerHTML={{ __html: HOJA_CUENTA }} />
+
+      <header>
         <div className="sai-eyebrow">cuenta y ajustes</div>
         <h1
           style={{
@@ -201,7 +248,6 @@ export function Cuenta({
 
       {/* Sesión primero: es lo que la gente viene a buscar aquí. */}
       <Seccion
-        glifo={<GlifoCuenta size={20} />}
         titulo="Sesión"
         descripcion={
           yo.auth
@@ -228,7 +274,6 @@ export function Cuenta({
 
       {yo.auth && (
         <Seccion
-          glifo={<GlifoCuenta size={20} />}
           titulo="Explicaciones con IA"
           descripcion={
             yo.explicaciones == null
@@ -261,7 +306,6 @@ export function Cuenta({
 
       {yo.auth && (
         <Seccion
-          glifo={<GlifoCuenta size={20} />}
           titulo="Tus conversaciones"
           descripcion="Lo que ya le preguntaste a la IA. Releerlas no cuesta nada: esas explicaciones ya las pagaste."
         >
@@ -271,7 +315,6 @@ export function Cuenta({
 
       {onAsistente && (
         <Seccion
-          glifo={<GlifoCuenta size={20} />}
           titulo="Tu asistente"
           descripcion="Cómo quieres que te expliquen cuando falles un reactivo: qué se te dificulta, si prefieres una analogía o el paso a paso, y qué tan extensa la quieres."
         >
@@ -283,7 +326,6 @@ export function Cuenta({
 
       {yo.auth && (
         <Seccion
-          glifo={<Icon name="revisar" size={20} />}
           titulo="Contraseña"
           descripcion="Entrar con código siempre funciona. La contraseña es un atajo: te ahorra esperar el correo cada vez."
         >
@@ -320,7 +362,6 @@ export function Cuenta({
       )}
 
       <Seccion
-        glifo={<GlifoApariencia size={20} />}
         titulo="Apariencia"
         descripcion="El modo nocturno usa los mismos tokens: cambia el valor, no el diseño."
       >
@@ -366,7 +407,6 @@ export function Cuenta({
       </Seccion>
 
       <Seccion
-        glifo={<Icon name="reporte" size={20} />}
         titulo="Plan"
         descripcion={
           yo.deep
@@ -437,7 +477,6 @@ export function Cuenta({
 
       {onGuia && (
         <Seccion
-          glifo={<Icon name="revisar" size={20} />}
           titulo="Cómo se usa"
           descripcion="Qué hace cada zona, cómo se lee tu nivel y qué entrega cada plan."
         >
@@ -448,7 +487,6 @@ export function Cuenta({
       )}
 
       <Seccion
-        glifo={<Icon name="vidaMedia" size={20} />}
         titulo="Rutina de estudio"
         descripcion={`Faltan ${Math.max(0, diasParaParcial())} días para el parcial. ${
           diasSeguidos > 0
@@ -492,7 +530,6 @@ export function Cuenta({
       </Seccion>
 
       <Seccion
-        glifo={<Icon name="progreso" size={20} />}
         titulo="Tu avance"
         descripcion={
           practicados === 0
@@ -543,6 +580,6 @@ export function Cuenta({
           </FeedbackState>
         )}
       </Seccion>
-    </>
+    </div>
   );
 }
