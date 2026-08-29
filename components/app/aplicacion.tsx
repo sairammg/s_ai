@@ -10,6 +10,7 @@ import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
+import { Dxdle } from "@/components/app/dxdle";
 import { Muro } from "@/components/app/muro";
 import { Repaso } from "@/components/app/repaso";
 import { Contrarreloj } from "@/components/app/contrarreloj";
@@ -242,6 +243,8 @@ export function Aplicacion() {
         );
       } else if (libre === "farmadle") {
         cuerpo = <Farmadle />;
+      } else if (libre === "dxdle") {
+        cuerpo = <Dxdle onSalir={() => setLibre(null)} />;
       } else {
         cuerpo = (
           <Repaso

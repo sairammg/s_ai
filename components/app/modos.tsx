@@ -12,7 +12,7 @@ import { Ruleta } from "@/components/app/ruleta";
  * pone el componente, no cada modo.
  */
 
-export type Modo = "repaso" | "contrarreloj" | "farmadle" | "escribir" | "opcion";
+export type Modo = "repaso" | "contrarreloj" | "farmadle" | "dxdle" | "escribir" | "opcion";
 
 type Ficha = {
   id: Modo;
@@ -33,6 +33,8 @@ const FICHAS: Ficha[] = [
     que: "Casos con cuatro opciones, como en el examen.", pideTema: true },
   { id: "farmadle", nombre: "Farmadle",
     que: "Adivina el fármaco del día por sus atributos." },
+  { id: "dxdle", nombre: "Caso del día",
+    que: "Pistas de una en una: primero el diagnóstico, después con qué se trata." },
 ];
 
 export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => void }) {

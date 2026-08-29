@@ -16,6 +16,30 @@ function banco(): Banco {
     CACHE = JSON.parse(
       readFileSync(join(process.cwd(), "data", "contenido.json"), "utf8")
     );
+    /*
+     * Los casos del Dxdle viven en su PROPIO archivo y se pegan aquí.
+     *
+     * Aparte porque los escribe una persona a mano, caso por caso, y mezclarlos
+     * con los 864 elementos de `contenido.json` haría que cada corrección
+     * ortográfica tocara el archivo grande. Pegados aquí, en cambio, pasan por
+     * el mismo muro que todo lo demás: si vivieran en `/public` para ahorrarse
+     * esta línea, dejarían de estar detrás del muro y esa es la regla 1.
+     *
+     * Si el archivo no existe todavía, el banco se queda sin esa llave y el
+     * juego enseña su estado vacío. No revienta: no tener casos aún es un
+     * estado normal, no un error.
+     */
+    try {
+      const dx = JSON.parse(
+        readFileSync(join(process.cwd(), "data", "casos-dx.json"), "utf8")
+      );
+      // Los renglones con `_ejemplo` son la plantilla del archivo, no casos.
+      CACHE!.CASOS_DX = Array.isArray(dx)
+        ? dx.filter((c) => c && !c._ejemplo)
+        : [];
+    } catch {
+      CACHE!.CASOS_DX = [];
+    }
   }
   return CACHE!;
 }
@@ -35,6 +59,16 @@ const LIMITES: Record<string, { modo: "porTema" | "temasCompletos"; n: number }>
   CASOS_TEORIA: { modo: "porTema",        n: 3 }, // 54 gratis de 553 · 90%
   DR_CASOS:     { modo: "porTema",        n: 2 }, // 30 gratis de 135 · 78%
   FLASHCARDS:   { modo: "porTema",        n: 2 }, // 36 gratis de 154 · 77%
+  /*
+   * El Dxdle es UN caso al día para todos, elegido con la fecha como semilla.
+   * Recortarlo «n por tema» le daría a un alumno free un banco distinto del de
+   * uno de pago, y con eso el caso del día dejaría de ser el mismo para los dos
+   * — que es lo único que hace que se lo cuenten en el pasillo.
+   *
+   * Va entero, y no es regalar el banco: son unos pocos casos y el valor está
+   * en resolverlos, no en leerlos. La probadita aquí sería peor que no tenerlo.
+   */
+  CASOS_DX:     { modo: "porTema",        n: 999 },
 };
 
 const tema = (x: any) => String(x?.tema ?? "_");
@@ -135,7 +169,7 @@ export async function GET() {
 
   const b = banco();
   const cuerpo: Banco = {};
-  for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS"]) {
+  for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS", "CASOS_DX"]) {
     const arr = b[nombre] ?? [];
     cuerpo[nombre] = deep ? arr : probadita(nombre, arr);
   }

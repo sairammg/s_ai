@@ -1,0 +1,22 @@
+[
+  {
+    "_ejemplo": true,
+    "_lee_esto": "Este renglón es la PLANTILLA, no un caso. El validador y el juego lo ignoran por el «_ejemplo». Cópialo, quítale las dos claves que empiezan con guion bajo, y llénalo. Borra este renglón cuando ya tengas los tuyos.",
+
+    "tema": "Uno de los temas del temario, escrito igual que en lib/temario.ts",
+    "parcial": "1P",
+
+    "pistas": [
+      "La primera va de lo general: edad, sexo, contexto. Con esta sola casi nadie debería atinarle.",
+      "La segunda, el síntoma que trae al paciente.",
+      "La tercera, el signo de exploración que estrecha el diagnóstico.",
+      "La cuarta, el laboratorio o estudio que ya casi lo confirma."
+    ],
+
+    "enfermedad": "El diagnóstico, como lo dirías en clase",
+    "alias": ["otras formas en que el alumno podría escribirlo", "abreviaturas", "el nombre viejo"],
+
+    "tratamiento": ["Lo que de verdad se da", "otra opción igual de válida"],
+    "trampa": "Opcional. El error clásico de este caso: qué NO va, y por qué se confunde."
+  }
+]
