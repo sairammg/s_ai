@@ -207,7 +207,7 @@ button.sai-mes-dia { cursor: pointer; }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  button.sai-mes-dia:hover .sai-mes-num { background: var(--sai-color-papel); }
+  button.sai-mes-dia:hover .sai-mes-num { background: var(--sai-color-superficie-alta); }
   button.sai-mes-dia[data-hoy="si"]:hover .sai-mes-num { background: var(--sai-color-tinta); }
 }
 button.sai-mes-dia:active .sai-mes-num { background: var(--sai-color-relleno); }

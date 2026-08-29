@@ -72,8 +72,25 @@
 .sai-columnas {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--sai-espacio-lateral);
-  gap: var(--sai-espacio-6);
+  gap: var(--sai-espacio-4);
   align-items: start;
+}
+
+/* ── LAS DOS SUPERFICIES GRANDES SON TARJETAS ──────────────────────────────
+   Es la atmósfera de la referencia: fondo de color y encima bloques blandos y
+   más claros. Funciona porque la tarjeta SUBE respecto al fondo —papel es más
+   claro que superficie desde que el fondo se tiñó— así que se despega sin
+   necesitar sombra.
+
+   El relleno de `main` no se toca: ese es el aire entre el borde de la ventana
+   y las tarjetas, que es justo lo que las hace parecer piezas apoyadas y no
+   franjas pegadas al canto. */
+.sai-contenido,
+.sai-lateral {
+  background: var(--sai-color-papel);
+  border-radius: var(--sai-radio-card);
+  padding: var(--sai-espacio-5);
+  box-sizing: border-box;
 }
 .sai-zonas { display: flex; }
 .sai-movil { display: none; }

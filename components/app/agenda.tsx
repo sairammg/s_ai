@@ -624,7 +624,7 @@ const HOJA = `
   transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-mando:hover { background: var(--sai-color-papel); color: var(--sai-color-tinta); }
+  .sai-agenda-mando:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
 }
 .sai-agenda-mando:active { background: var(--sai-color-relleno); }
 
@@ -740,7 +740,7 @@ const HOJA = `
    que existe pero no se ve, para el que lo usa no existe. Se queda apagado y
    visible, y se enciende al acercarse. */
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-quitar:hover { background: var(--sai-color-papel); color: var(--sai-color-tinta); }
+  .sai-agenda-quitar:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
 }
 
 /* ── Añadir ─────────────────────────────────────────────────────────────── */
@@ -759,7 +759,7 @@ const HOJA = `
   transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-anadir:hover { background: var(--sai-color-papel); color: var(--sai-color-tinta); }
+  .sai-agenda-anadir:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
 }
 
 .sai-agenda-forma {
