@@ -69,12 +69,25 @@
    `minmax(0, 1fr)` y no `1fr` a secas: el mínimo por omisión de una pista es
    `auto`, así que un hijo ancho —una tabla, un bloque de código— la estira y
    saca la página de la ventana. */
+/* LA COLUMNA VA A LA IZQUIERDA, como en la referencia.
+   Y hay que hacer DOS cosas, no una:
+     1. la pista de 260 va primera
+     2. el `order` manda la lateral a la primera pista
+   `order` por sí solo NO reordena las pistas —solo decide qué elemento cae en
+   cada una—, así que con la mitad del cambio el contenido se metía en los
+   260 px y el panel se quedaba con todo el ancho. Ya pasó una vez.
+
+   El JSX no se toca: el contenido sigue PRIMERO en el documento, que es lo que
+   hace que un lector de pantalla oiga antes lo que el alumno vino a hacer y
+   después lo que lo acompaña. Lo que cambia es dónde se ve, no dónde se lee. */
 .sai-columnas {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--sai-espacio-lateral);
+  grid-template-columns: var(--sai-espacio-lateral) minmax(0, 1fr);
   gap: var(--sai-espacio-4);
   align-items: start;
 }
+.sai-columnas > .sai-lateral { order: 1; }
+.sai-columnas > .sai-contenido { order: 2; }
 
 /* ── LAS DOS SUPERFICIES GRANDES SON TARJETAS ──────────────────────────────
    Es la atmósfera de la referencia: fondo de color y encima bloques blandos y
@@ -100,7 +113,10 @@
      lateral se apila DEBAJO: arriba estorbaría entre la barra y lo que el
      alumno vino a hacer. */
   .sai-columnas { grid-template-columns: 1fr; }
-  .sai-lateral { margin-top: var(--sai-espacio-6); }
+  /* Apilado, el `order` la pondría ENCIMA del contenido: entre la barra y lo
+     que el alumno vino a hacer. Se devuelve al final. */
+  .sai-columnas > .sai-lateral { order: 2; margin-top: var(--sai-espacio-4); }
+  .sai-columnas > .sai-contenido { order: 1; }
   .sai-zonas { display: none; }
   /* La barra inferior es `fixed`: lo que se pegue abajo tiene que reservarle
      su alto o queda debajo. `env(safe-area-inset-bottom)` cubre además el
