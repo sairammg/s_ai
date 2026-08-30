@@ -32,6 +32,8 @@ después de esa fecha sirve para esta ventana de venta.
 | `/api/hilos` | Las conversaciones guardadas con la IA | listo |
 | `/api/chat` | El tutor conversacional, **en streaming** | listo |
 | `/admin/reglas` | Editor de esa memoria. **Exige sesión y `es_admin()`** | listo |
+| `/privacidad` · `/terminos` | Los legales. Portados de la app FastAPI del apex, que era donde vivían | listo |
+| `/api/lead` | «Apartar mi lugar». **La única ruta pública que escribe** | listo |
 
 Los bancos de prueba `/v2` y `/v3` se borraron: quedaron publicados en
 producción sin candado, y `/v3` montaba la aplicación entera. Si alguna vez se
@@ -232,9 +234,32 @@ Coolify en el VPS. Variables en el panel:
 | `NEXT_PUBLIC_SUPABASE_URL` | sí | sí |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | sí | sí |
 | `ANTHROPIC_API_KEY` | **no** | sí |
+| `TELEGRAM_BOT_TOKEN` | **no** | sí |
+| `TELEGRAM_CHAT_ID` | **no** | sí |
 
 El `Dockerfile` copia `data/` al runtime. Sin esa línea, `/api/contenido`
 devuelve 500 en producción aunque el contenedor arranque sano.
+
+Las dos de Telegram son para el aviso de `/api/lead`. Sin ellas el formulario
+sigue funcionando —el lead se guarda en `leads` igual— pero nadie se entera de
+que llegó hasta que alguien mire la tabla.
+
+## EL DOMINIO PRINCIPAL NO SIRVE ESTE REPO
+
+`app.sailab.com.mx` es esta aplicación. `sailab.com.mx` y `www` son **otra
+cosa**: una app FastAPI que sirve una copia congelada de la landing vieja —la
+del «$199 por el semestre»— y responde `{"detail":"Not Found"}` en todo lo
+demás, `/entrar` y `/app` incluidos.
+
+Se comprueba en dos segundos y conviene hacerlo antes de perder una tarde:
+
+    curl -s https://sailab.com.mx/ | grep -c _next/static     # 0  = no es Next
+    curl -s https://app.sailab.com.mx/ | grep -c _next/static # >0 = sí lo es
+
+Ningún push mueve el apex mientras esa app esté al frente. El cambio es de
+infraestructura —Coolify o Cloudflare—, no de código. Lo que este repo sí hizo
+fue quitar el motivo para no cambiarlo: `/privacidad`, `/terminos` y
+`/api/lead` existían solo allá, y ahora están aquí.
 
 Todo lo que empieza con `NEXT_PUBLIC_` se hornea en el bundle al construir: si
 la variable no está marcada como de build, el navegador no la ve. Y `SITE_URL`
@@ -335,6 +360,12 @@ sin decir por qué y desde fuera se veía igual de sano.
   que se subió del localStorage al migrar: cuentan para el dominio, no para el
   calendario, porque el registro viejo no guardaba qué tema fue qué día.
   Se crea con `supabase/intentos.sql`.
+- `leads` — quién apartó su lugar en la portada. Antes existía SOLO como
+  mensaje de Telegram, y un aviso que no llega era un alumno perdido sin
+  rastro. Ahora la base es el registro y Telegram el aviso. Escribe `anon`
+  —quien aparta no tiene cuenta todavía— pero **no puede leer**: sin política
+  de `select`, la lista de nombres y teléfonos no sale con la llave que va
+  horneada en el bundle. Se crea con `supabase/leads.sql`.
 - `codigos` — un código, un uso, con caducidad. Canje por RPC `canjear_codigo`.
 - `accesos` — `free` se otorga al registrarse; `deep` al canjear.
 - `perfil_ia` — una fila por alumno con cómo quiere que le expliquen. Que no

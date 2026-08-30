@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { restanteParaParcial, tramosDeCuenta, type Restante } from "@/lib/agenda";
+import Link from "next/link";
+import { Apartar } from "@/components/inicio/apartar";
 import { ASESINOS, CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, TEMAS, masDe } from "@/lib/banco";
 import { Planes } from "@/components/app/planes";
 import { PLANES, precioLargo } from "@/lib/planes";
@@ -377,6 +379,17 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
         </Revelar>
       </section>
 
+      {/* ── Apartar lugar ───────────────────────────────────────────────
+          Va PEGADO a los planes y no al final. Quien acaba de leer el precio
+          está en el único momento en que la pregunta «¿lo quiero?» ya tiene
+          respuesta; mandarlo a bajar dos secciones más para poder decir que sí
+          es perder a quien ya había decidido. */}
+      <section className="sai-lp-seccion" id="apartar">
+        <Revelar>
+          <Apartar />
+        </Revelar>
+      </section>
+
       {/* ── Cierre ──────────────────────────────────────────────────────── */}
       <section className="sai-lp-seccion">
         <Revelar>
@@ -407,6 +420,14 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
           <span className="sai-lp-banda-titulo">s.ai lab</span>
           <p className="sai-lp-banda-texto">
             Farmacología para sexto semestre · Facultad de Medicina, UANL
+          </p>
+          {/* Los legales, a la vista. No es adorno de pie de página: el
+              formulario de arriba enlaza al aviso de privacidad, y hasta hoy
+              esa ruta respondía 404 en esta aplicación. */}
+          <p className="sai-lp-banda-legal">
+            <Link href="/privacidad">Aviso de privacidad</Link>
+            <span aria-hidden> · </span>
+            <Link href="/terminos">Términos y condiciones</Link>
           </p>
         </div>
       </footer>
@@ -627,6 +648,65 @@ const HOJA = `
 /* ── El cierre ──────────────────────────────────────────────────────────── */
 .sai-lp-cierre { text-align: center; padding: 72px 32px; border-radius: var(--sai-radio-card); background: var(--sai-color-superficie-alta); }
 .sai-lp-cierre-pie { margin: 20px auto 32px; max-width: 52ch; font-size: var(--sai-tipo-cuerpo); line-height: var(--sai-tipo-cuerpo-interlinea); color: var(--sai-color-texto-medio); }
+
+/* ── Apartar lugar ──────────────────────────────────────────────────────────
+   Misma caja que el cierre —fondo alto y esquina de tarjeta— porque son las
+   dos únicas piezas de la página que piden algo. Que se parezcan es la señal
+   de que las dos son el final del recorrido, no dos secciones más. */
+.sai-lp-apartar { padding: 56px 32px; border-radius: var(--sai-radio-card); background: var(--sai-color-superficie-alta); text-align: center; }
+.sai-lp-apartar-pie { margin: 16px auto 32px; max-width: 46ch; font-size: var(--sai-tipo-cuerpo); line-height: var(--sai-tipo-cuerpo-interlinea); color: var(--sai-color-texto-medio); }
+
+/* La columna del formulario es ESTRECHA a propósito. Un campo de texto de
+   ochocientos píxeles de ancho para escribir un teléfono de diez dígitos se
+   lee como un error de maquetación, y además obliga al ojo a saltar del
+   rótulo al cursor. */
+.sai-lp-forma { max-width: 30rem; margin: 0 auto; text-align: left; display: flex; flex-direction: column; gap: 20px; }
+.sai-lp-campo { display: flex; flex-direction: column; gap: 8px; }
+.sai-lp-campo label { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-tinta); }
+.sai-lp-campo input {
+  min-height: 52px; padding: 0 16px;
+  border: 1px solid var(--sai-color-borde);
+  border-radius: var(--sai-radio-campo);
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo);
+}
+/* El foco se VE. Es un formulario de venta: quien lo recorre con teclado tiene
+   que saber en qué campo está sin adivinarlo. */
+.sai-lp-campo input:focus-visible { outline: none; border-color: var(--sai-color-azul-600); box-shadow: var(--sai-sombra-foco); }
+.sai-lp-pista { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado-claro); }
+
+.sai-lp-forma .sai-lp-boton { width: 100%; }
+.sai-lp-forma .sai-lp-boton:disabled { opacity: .65; cursor: default; transform: none; }
+
+.sai-lp-aviso { margin: 0; padding: 14px 16px; border-radius: var(--sai-radio-fila); font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-interlinea); }
+/* El acuse va en el menta de «correcto» y el fallo en terracota, que es lo que
+   el sistema usa para «atención». No hay rojo en v3.6, y un formulario que no
+   se mandó es atención, no alarma. */
+/* Los filos van en el 600 y el texto en el 900, que es la regla de la casa:
+   un objeto gráfico necesita 3:1 y el texto 4.5:1. Escribí «terracota-300» de
+   memoria y ese corte NO EXISTE —la familia tiene 050, 100, 600 y 900—, así
+   que el filo se habría caído a «currentColor» sin que nada avisara. */
+.sai-lp-aviso-bien { max-width: 30rem; margin: 0 auto; background: var(--sai-color-menta-050); color: var(--sai-color-menta-900); border: 1px solid var(--sai-color-menta-600); }
+.sai-lp-aviso-mal { background: var(--sai-color-terracota-050); color: var(--sai-color-terracota-900); border: 1px solid var(--sai-color-terracota-600); }
+
+.sai-lp-legal { margin: 0; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-interlinea); color: var(--sai-color-apagado-claro); }
+/* SUBRAYADO EXPLÍCITO. Algo del reajuste global pone «text-decoration: none» a
+   todos los enlaces, y aquí el color no salva la diferencia: medido, el enlace
+   quedaba en rgb(90,97,105) sobre un párrafo en rgb(98,104,102) — el mismo gris
+   a ojo. Un enlace que no se ve como enlace, en la línea donde el alumno acepta
+   el aviso de privacidad, es un consentimiento que nadie puede leer antes de
+   darlo. */
+.sai-lp-legal a { color: var(--sai-color-apagado); text-decoration: underline; text-underline-offset: 3px; }
+
+.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-azul-100); }
+.sai-lp-banda-legal a { color: var(--sai-color-azul-100); text-decoration: none; }
+.sai-lp-banda-legal a:hover { color: var(--sai-color-papel); text-decoration: underline; }
+
+@media (max-width: 640px) {
+  .sai-lp-apartar { padding: 40px 20px; }
+}
 
 /* ── La banda de color ──────────────────────────────────────────────────── */
 .sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-color-azul-900); padding: 120px 32px 44px; margin-inline: -1px; }
