@@ -13,6 +13,7 @@ import {
 } from "@/lib/agenda";
 import { AVISO_PROGRESO, leerDias, leerProgreso, type Progreso } from "@/lib/progreso";
 import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
+import { leerRepasados, alternarRepasado } from "@/lib/repasados";
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -61,6 +62,21 @@ function estadoDe(progreso: Progreso, t: Topico): Estado {
   }
   const pct = intentos ? Math.round((aciertos / intentos) * 100) : null;
   return { pct, intentos, dominado: intentos >= MINIMO_INTENTOS && (pct ?? 0) >= UMBRAL };
+}
+
+/** La palomita. Solo el trazo: el círculo lo pinta el botón. */
+function Palomita() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
+      <path
+        d="M5 13l4.5 4.5L19 7"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 export function Panel({
@@ -113,6 +129,11 @@ export function Panel({
   }, []);
 
   const tramos = tramosDeCuenta(r);
+  /* Lo que el alumno ha palomeado. Se lee al montar y al cambiar de materia:
+     cada una lleva su propia lista. */
+  const [repasados, setRepasados] = React.useState<Set<string>>(new Set());
+  React.useEffect(() => { setRepasados(leerRepasados(materia)); }, [materia]);
+
   const hoy = claveDia();
   const topicos = TEMARIO[materia].topicos;
   const estados = topicos.map((t) => ({ t, e: estadoDe(progreso, t) }));
@@ -193,24 +214,58 @@ export function Panel({
         </div>
 
         {/* ═══ 4 · LA LISTA ═══════════════════════════════════════════════
-            El círculo no se palomea a mano: se llena solo cuando el dominio
-            real lo dice. Una casilla que el alumno marca es una promesa que se
-            hace a sí mismo; el dominio es lo que de verdad contestó. */}
+
+            DOS SEÑALES POR RENGLÓN, Y NO SIGNIFICAN LO MISMO.
+
+            La PALOMITA la pone el alumno: «esto ya lo repasé». La app no puede
+            saberlo — se estudia también en el libro, en clase y en la copia de
+            alguien— así que se lo pregunta.
+
+            El PORCENTAJE es lo que la app midió, y ese no lo mueve nadie
+            palomeando. El pie de la pantalla promete «tu nivel sale de lo que
+            resuelves, no de un porcentaje inventado», y una casilla que
+            moviera esa cifra convertiría la frase en mentira.
+
+            Verlas juntas sirve justo cuando NO coinciden: «llevo diez vistos y
+            la app me reconoce tres» es lo que hay que saber a doce días. */}
         <ul className="sai-panel-temas">
-          {estados.map(({ t, e }) => (
-            <li key={t.titulo} className="sai-panel-tema" data-dominado={e.dominado ? "si" : undefined}>
-              <span className="sai-panel-marca" aria-hidden />
-              <span className="sai-panel-tema-nombre">{t.titulo}</span>
-              <span className="sai-panel-tema-dato">
-                {e.pct == null ? "—" : `${e.pct} %`}
-              </span>
-            </li>
-          ))}
+          {estados.map(({ t, e }) => {
+            const repasado = repasados.has(t.titulo);
+            return (
+              <li
+                key={t.titulo}
+                className="sai-panel-tema"
+                data-dominado={e.dominado ? "si" : undefined}
+                data-repasado={repasado ? "si" : undefined}
+              >
+                {/*
+                  Un botón de verdad y no un `div` con `onClick`: se llega con
+                  el tabulador, responde a Enter y se anuncia con su estado.
+                  `aria-pressed` y no `checked` porque no hay formulario que
+                  enviar — es un interruptor.
+                */}
+                <button
+                  type="button"
+                  className="sai-panel-palomita sai-tocable"
+                  aria-pressed={repasado}
+                  aria-label={`${t.titulo}: ${repasado ? "repasado" : "sin repasar"}`}
+                  onClick={() => setRepasados(alternarRepasado(materia, t.titulo))}
+                >
+                  <Palomita />
+                </button>
+                <span className="sai-panel-tema-nombre">{t.titulo}</span>
+                <span className="sai-panel-tema-dato">
+                  {e.pct == null ? "—" : `${e.pct} %`}
+                </span>
+              </li>
+            );
+          })}
         </ul>
 
         <p className="sai-panel-nota">
-          Dominado es {UMBRAL} % o más con al menos {MINIMO_INTENTOS} intentos.
-          Con menos no hay dominio, hay ruido.
+          Palomea lo que ya repasaste. El porcentaje es aparte: sale de lo que
+          resuelves, y dominado es {UMBRAL} % o más con al menos{" "}
+          {MINIMO_INTENTOS} intentos.
         </p>
       </section>
     </aside>
@@ -326,33 +381,79 @@ const HOJA = `
 }
 .sai-panel-tema {
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sai-espacio-2);
   padding: var(--sai-espacio-2) 0;
 }
 .sai-panel-tema + .sai-panel-tema { border-top: 1px solid var(--sai-color-filo); }
 
-/* El círculo se llena solo, con el dominio real. No es una casilla que se
-   palomea: una casilla es una promesa que el alumno se hace a sí mismo, y el
-   dominio es lo que de verdad contestó. */
-.sai-panel-marca {
-  width: 12px;
-  height: 12px;
+/* LA PALOMITA. Vacía es un aro; palomeada se llena de tinta y enseña el trazo.
+   El área tocable son 22 px y no los 12 que mide el aro: en 260 px de columna,
+   con dieciocho renglones seguidos, un blanco de 12 px se falla. */
+.sai-panel-palomita {
+  width: 22px;
+  height: 22px;
+  margin-left: -5px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: transparent;
+  cursor: pointer;
+  position: relative;
+}
+.sai-panel-palomita::before {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px var(--sai-color-borde);
 }
-.sai-panel-tema[data-dominado="si"] .sai-panel-marca {
+.sai-panel-palomita svg { position: relative; }
+.sai-panel-tema[data-repasado="si"] .sai-panel-palomita { color: var(--sai-color-papel); }
+.sai-panel-tema[data-repasado="si"] .sai-panel-palomita::before {
   background: var(--sai-color-tinta);
   box-shadow: none;
 }
+/* EL BLANCO SE AGRANDA SIN QUE CREZCA EL DIBUJO.
+   El aro mide 22 px, y 22 no pasa ni el mínimo de 24 que pide la 2.5.8. En vez
+   de engordar el círculo —dieciocho aros grandes en una columna de 260 px la
+   vuelven una lista de botones— se estira el blanco con un pseudo-elemento
+   invisible: 44 px de lado, que es lo que pide un dedo, con el mismo aspecto.
+   No empuja el maquetado porque va posicionado. */
+.sai-panel-palomita::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+.sai-panel-palomita:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
 
 .sai-panel-tema-nombre {
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  /* LIGHT, como pidió Sairam por la referencia de GineSys. Es el peso 300 que
+     el sistema ya tiene para las cifras; aquí funciona porque son dieciocho
+     renglones seguidos y el peso normal los vuelve un muro. */
+  font-weight: var(--sai-tipo-peso-dato);
   color: var(--sai-color-apagado);
 }
+/* Dominado sube el color: es la señal MEDIDA, y sigue viviendo aparte de la
+   palomita. Un tema puede estar palomeado y no dominado —lo repasaste pero
+   fallas— y esa discrepancia es justo lo que hay que poder ver. */
 .sai-panel-tema[data-dominado="si"] .sai-panel-tema-nombre { color: var(--sai-color-tinta); }
+
+/* Tachado al palomear. La línea va con el color del texto y no encima con un
+   filo aparte: así se apaga junto con él y no queda flotando. */
+.sai-panel-tema[data-repasado="si"] .sai-panel-tema-nombre {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  color: var(--sai-color-apagado-claro);
+}
 
 .sai-panel-tema-dato {
   font-size: var(--sai-tipo-cuerpo-s);
