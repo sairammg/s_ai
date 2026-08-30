@@ -46,8 +46,41 @@ import { motion, MotionConfig } from "motion/react";
 /**
  * Cuántos píxeles de dedo mueven la rueda un puesto. No es el alto de la
  * ficha: es la sensibilidad del arrastre.
+ *
+ * ── POR QUÉ SON DOS NÚMEROS ────────────────────────────────────────────────
+ *
+ * Con 60 px en todas partes, recorrer los dieciocho temas de Teoría costaba
+ * 1 080 px de arrastre. En un ratón eso es una rueda; en un iPhone de 800 px
+ * de alto útil son TRES pasadas de pulgar seguidas, porque el dedo se acaba
+ * antes que la lista. Sairam lo describió exacto: «se desliza mucho y poco a
+ * la vez».
+ *
+ * En el teléfono baja a 34: el mismo recorrido cuesta 612 px, una pasada
+ * larga. No baja más porque por debajo de ~30 px el temblor de un pulgar
+ * apoyado ya mueve la rueda sola.
  */
-const PASO = 60;
+const PASO_ANCHO = 60;
+const PASO_ESTRECHO = 34;
+
+/**
+ * ── LA INERCIA ─────────────────────────────────────────────────────────────
+ *
+ * Esto es la mitad del «se desliza poco». Todo lo que se arrastra en un
+ * teléfono PATINA al soltarlo; esta rueda iba pegada al dedo 1:1 y se paraba
+ * en seco donde parabas tú, así que un tirón avanzaba solo lo que hubiera
+ * recorrido el pulgar. El gesto que todo el mundo hace —lanzar y soltar— no
+ * hacía nada.
+ *
+ * `FRENO` es cuánto sobrevive la velocidad en cada cuadro de 16 ms. Con .94 la
+ * rueda recorre unas seis o siete fichas tras un lanzamiento fuerte y se para
+ * en algo menos de un segundo.
+ *
+ * `TOPE` limita el lanzamiento inicial. Sin él, un manotazo mete una velocidad
+ * absurda y la rueda da vueltas hasta marear.
+ */
+const FRENO = 0.94;
+const TOPE_VELOCIDAD = 2.6; // px por ms
+const VELOCIDAD_MINIMA = 0.08;
 
 /**
  * ── LA RUEDA ES UN CÍRCULO, Y EL EJE ESTÁ FUERA DE LA PANTALLA ────────────
@@ -188,6 +221,26 @@ export function Ruleta({
 
   const largo = topicos.length;
 
+  /** La sensibilidad depende del ancho: el pulgar y el ratón no son lo mismo. */
+  const paso = estrecho ? PASO_ESTRECHO : PASO_ANCHO;
+
+  /*
+   * LOS TRES PASOS, SOLO EN EL TELÉFONO.
+   *
+   * En la captura de Sairam la pantalla enseñaba a la vez la rueda de 420 px,
+   * la tarjeta del tema y sus botones de modo. Cabía, y por eso era incómodo:
+   * media pantalla era superficie que se movía debajo de otra cosa que había
+   * que leer.
+   *
+   * Así que en móvil se reparte en tres momentos, y cada uno se queda la
+   * pantalla entera: girar, confirmar, empezar. En escritorio no hay nada que
+   * repartir —la rueda y la tarjeta caben una al lado de la otra— y se queda
+   * como está.
+   */
+  const [pasoActual, setPasoActual] = React.useState<1 | 2 | 3>(1);
+  const [pendiente, setPendiente] = React.useState<Accion | null>(null);
+  const [cuenta, setCuenta] = React.useState(3);
+
   /**
    * El desplazamiento vive TAMBIÉN en una referencia, y no solo en el estado.
    *
@@ -210,13 +263,13 @@ export function Ruleta({
       let saltos = 0;
       // `while` y no `if`: un gesto rápido de trackpad manda 300 px de golpe, y
       // con un solo paso por evento la rueda se quedaría atrás del dedo.
-      while (d >= PASO) { d -= PASO; saltos -= 1; }
-      while (d <= -PASO) { d += PASO; saltos += 1; }
+      while (d >= paso) { d -= paso; saltos -= 1; }
+      while (d <= -paso) { d += paso; saltos += 1; }
       deslizRef.current = d;
       setDesliz(d);
       if (saltos !== 0) setActual((v) => (((v + saltos) % largo) + largo) % largo);
     },
-    [largo]
+    [largo, paso]
   );
 
   /** Asienta el desplazamiento. Se usa al soltar y al saltar a una ficha. */
@@ -255,6 +308,37 @@ export function Ruleta({
    * sugerencia que se reimpone contra lo que el alumno acaba de tocar deja de
    * ser una sugerencia.
    */
+  /*
+   * LA CUENTA ATRÁS.
+   *
+   * Ochocientos milisegundos por cifra, no mil: a un segundo exacto los tres
+   * números se sienten una espera, y esto no es una espera — es un respiro
+   * para levantar la vista antes del primer reactivo.
+   *
+   * Con «Empezar ya» al lado, porque un conteo del que no puedes salir es un
+   * obstáculo a partir de la segunda vez que lo ves.
+   */
+  React.useEffect(() => {
+    if (!estrecho || pasoActual !== 3 || !pendiente) return;
+    if (cuenta <= 0) {
+      const ir = pendiente;
+      setPendiente(null);
+      setPasoActual(1);
+      ir.onClick();
+      return;
+    }
+    const t = setTimeout(() => setCuenta((c) => c - 1), 800);
+    return () => clearTimeout(t);
+  }, [estrecho, pasoActual, pendiente, cuenta]);
+
+  /* Si la lista cambia —otra materia, otra búsqueda— el tema confirmado ya no
+     existe: se vuelve al principio en vez de dejar un conteo apuntando a algo
+     que se fue. */
+  React.useEffect(() => {
+    setPasoActual(1);
+    setPendiente(null);
+  }, [topicos]);
+
   const colocado = React.useRef(false);
   React.useEffect(() => {
     if (colocado.current || !destacada) return;
@@ -312,13 +396,161 @@ export function Ruleta({
   const activo = React.useRef(false);
   const recorrido = React.useRef(0);
 
+  /* La velocidad del dedo, en px por ms, y el cuadro que la va frenando. */
+  const velocidad = React.useRef(0);
+  const instante = React.useRef(0);
+  const cuadro = React.useRef<number | null>(null);
+
+  const frenar = React.useCallback(() => {
+    if (cuadro.current !== null) {
+      cancelAnimationFrame(cuadro.current);
+      cuadro.current = null;
+    }
+  }, []);
+
+  /**
+   * El lanzamiento. Sigue empujando la rueda después de soltar, cada vez menos.
+   *
+   * Pasa por `empujar`, el mismo sitio por el que pasa el dedo: si tuviera su
+   * propia cuenta habría dos maneras de mover la rueda y una acabaría
+   * desincronizada de la otra.
+   */
+  const lanzar = React.useCallback(
+    (v0: number, alTerminar?: () => void) => {
+      let v = Math.max(-TOPE_VELOCIDAD, Math.min(TOPE_VELOCIDAD, v0));
+      let anterior = performance.now();
+      const seguir = () => {
+        const ahora = performance.now();
+        // Se topa el delta: si la pestaña se va a segundo plano, el primer
+        // cuadro al volver traería medio segundo de golpe y la rueda daría un
+        // salto absurdo.
+        const dt = Math.min(ahora - anterior, 32);
+        anterior = ahora;
+        v *= Math.pow(FRENO, dt / 16);
+        if (Math.abs(v) < VELOCIDAD_MINIMA) {
+          cuadro.current = null;
+          asentar();
+          alTerminar?.();
+          return;
+        }
+        empujar(v * dt);
+        cuadro.current = requestAnimationFrame(seguir);
+      };
+      cuadro.current = requestAnimationFrame(seguir);
+    },
+    [empujar, asentar]
+  );
+
+  /* El lanzamiento sigue solo después de soltar, así que hay que cortarlo al
+     desmontar. Es el único cuadro vivo: el giro al azar pasa por aquí también. */
+  React.useEffect(() => {
+    return () => {
+      if (cuadro.current !== null) cancelAnimationFrame(cuadro.current);
+    };
+  }, []);
+
+  /**
+   * SI LA PESTAÑA SE VA, EL GIRO TERMINA AQUÍ.
+   *
+   * `requestAnimationFrame` NO CORRE en una pestaña oculta —comprobado: cero
+   * cuadros por segundo—, así que un giro empezado justo antes de cambiar de
+   * app se queda a medias: la rueda congelada y «Girando…» encendido para
+   * siempre. Al volver, el botón está muerto y no hay forma de revivirlo salvo
+   * recargar.
+   *
+   * Lo descubrí porque mi propia pestaña de pruebas estaba de fondo, o sea por
+   * accidente. Al alumno le pasaría a propósito: se sale a WhatsApp mientras la
+   * rueda gira, que es exactamente lo que hace cualquiera.
+   */
+  React.useEffect(() => {
+    const alCambiar = () => {
+      if (!document.hidden) return;
+      frenar();
+      asentar();
+      setGirando(false);
+    };
+    document.addEventListener("visibilitychange", alCambiar);
+    return () => document.removeEventListener("visibilitychange", alCambiar);
+  }, [frenar, asentar]);
+
+  /**
+   * GIRAR AL AZAR.
+   *
+   * Es una ruleta, y una ruleta que solo se empuja con el dedo es media
+   * ruleta. Además resuelve algo real: a doce días del parcial, elegir tema
+   * es una decisión más, y hay días en que lo que hace falta es que la tome
+   * otro.
+   *
+   * Frena al final en vez de parar en seco —los tramos se alargan con el cubo
+   * del avance— porque una ruleta que se detiene de golpe no parece que haya
+   * girado, parece que ha saltado.
+   */
+  /**
+   * En móvil, elegir el modo NO arranca: manda al paso 3, y es el conteo el
+   * que arranca. En escritorio la acción es la acción, sin intermediarios.
+   *
+   * Se envuelve el `onClick` en vez de duplicar los botones: el texto, el
+   * orden y la lógica de qué modos existen siguen viniendo de quien usa la
+   * rueda —Temario decide que en Lab solo hay «Resolver los casos»— y esto
+   * solo cambia cuándo se dispara.
+   */
+  const accionesDePaso = React.useCallback(
+    (o: OpcionRuleta): Accion[] => {
+      const propias = acciones(o);
+      if (!estrecho) return propias;
+      return propias.map((a) => ({
+        ...a,
+        onClick: () => {
+          setPendiente(a);
+          setCuenta(3);
+          setPasoActual(3);
+        },
+      }));
+    },
+    [acciones, estrecho]
+  );
+
+  const [girando, setGirando] = React.useState(false);
+  const alAzar = React.useCallback(() => {
+    if (girando || largo < 2) return;
+    frenar();
+    setGirando(true);
+
+    /*
+     * EL GIRO ES UN IMPULSO, NO UNA SERIE DE PASOS.
+     *
+     * Mi primera versión encadenaba `setTimeout` y movía la rueda una ficha
+     * cada vez. Medida en el navegador tardaba DIECISÉIS segundos, y lo achaqué
+     * al coste de renderizar dieciocho tarjetas por paso. Era falso: la pestaña
+     * de la prueba estaba en segundo plano y ahí Chrome estrangula los
+     * temporizadores a uno por segundo. El diseño no tenía ese fallo.
+     *
+     * Se queda el impulso igual, por un motivo que sí se sostiene: es el mismo
+     * camino que recorre el dedo. Un solo sitio donde se mueve la rueda —dedo o
+     * botón— en vez de dos mecanismos que hay que mantener de acuerdo. Y
+     * animado por cuadro, se adapta al ritmo de la pantalla en vez de imponer
+     * el suyo.
+     *
+     * La velocidad sale de despejar la suma geométrica del freno:
+     * distancia ≈ v0 · 16 / (1 − FRENO). Se pide una distancia de entre seis y
+     * quince fichas y se calcula el impulso que la recorre.
+     */
+    const fichas = 6 + Math.floor(Math.random() * 10);
+    const sentido = Math.random() < 0.5 ? 1 : -1;
+    const v0 = (fichas * paso * (1 - FRENO)) / 16;
+    lanzar(sentido * v0, () => setGirando(false));
+  }, [girando, largo, paso, lanzar, frenar]);
+
   /** Cinco píxeles: por debajo, el temblor de un dedo al tocar. */
   const UMBRAL = 5;
 
   function alBajar(e: React.PointerEvent) {
     if ((e.target as HTMLElement).closest(".sai-car-boton, .sai-car-mando")) return;
+    frenar();
     activo.current = true;
     ultimo.current = e.clientY;
+    instante.current = performance.now();
+    velocidad.current = 0;
     recorrido.current = 0;
     setArrastrando(true);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -328,15 +560,26 @@ export function Ruleta({
     const dy = e.clientY - ultimo.current;
     ultimo.current = e.clientY;
     recorrido.current += Math.abs(dy);
+
+    // La velocidad se SUAVIZA, no se toma cruda. El último evento antes de
+    // levantar el dedo suele venir con un delta minúsculo —el pulgar ya se
+    // está despegando— y tomarlo tal cual mataba el lanzamiento justo en el
+    // gesto que más pide inercia.
+    const ahora = performance.now();
+    const dt = Math.max(1, ahora - instante.current);
+    instante.current = ahora;
+    velocidad.current = velocidad.current * 0.7 + (dy / dt) * 0.3;
+
     empujar(dy);
   }
   function alSoltar(e: React.PointerEvent) {
     if (!activo.current) return;
     activo.current = false;
     setArrastrando(false);
-    // Asienta en la ficha más cercana: si se soltó a medio paso, el resto lo
-    // hace el muelle.
-    asentar();
+    // Si el dedo iba lanzado, la rueda sigue sola; si no, se asienta en la
+    // ficha más cercana y el resto lo hace el muelle.
+    if (Math.abs(velocidad.current) > VELOCIDAD_MINIMA) lanzar(velocidad.current);
+    else asentar();
     try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch {}
   }
   /**
@@ -376,10 +619,11 @@ export function Ruleta({
       ref={caja}
       className="sai-car"
       data-arrastrando={arrastrando ? "si" : undefined}
+      data-paso={estrecho ? pasoActual : undefined}
       role="group"
       aria-label="Temas"
       style={{
-        ["--sai-car-paso" as string]: `${PASO}px`,
+        ["--sai-car-paso" as string]: `${paso}px`,
         // El radio lo usa el aro de la hoja; el ángulo, el componente. Escrito
         // en los dos sitios, el día que uno cambie el aro dejaría de coincidir
         // con la curva que describen las fichas.
@@ -395,6 +639,19 @@ export function Ruleta({
       }}
     >
       <style dangerouslySetInnerHTML={{ __html: HOJA }} />
+
+      {/* ═══ LOS TRES PASOS (solo teléfono) ════════════════════════════════
+          El rótulo va ARRIBA y los botones abajo, al alcance del pulgar. Decir
+          «de 3» no es adorno: un flujo por pasos sin cuántos faltan se siente
+          más largo de lo que es. */}
+      {estrecho && pasoActual !== 3 && (
+        <p className="sai-car-paso-cabeza">
+          <span className="sai-eyebrow">Paso {pasoActual} de 3</span>
+          <span className="sai-car-paso-que">
+            {pasoActual === 1 ? "Elige tu tema" : "Confirma y elige cómo"}
+          </span>
+        </p>
+      )}
 
       {/* ═══ LA RUEDA ══════════════════════════════════════════════════════ */}
       <div className="sai-car-rueda">
@@ -434,7 +691,7 @@ export function Ruleta({
                 animate={(() => {
                   // La posición continua en puestos: el entero es la ficha y el
                   // decimal, lo que lleva movido el dedo. De ahí sale el ángulo.
-                  const p = d + desliz / PASO;
+                  const p = d + desliz / paso;
                   const rad = (p * ANGULO * Math.PI) / 180;
                   return {
                     // «cos - 1» y no «cos»: así la ficha activa queda en x=0 y
@@ -498,7 +755,7 @@ export function Ruleta({
                 <TarjetaOpcion
                   opcion={t}
                   cifras={cifras?.(t) ?? []}
-                  acciones={acciones(t)}
+                  acciones={accionesDePaso(t)}
                   aviso={aviso?.(t)}
                   viva={activa}
                 />
@@ -517,6 +774,74 @@ export function Ruleta({
           </button>
         </div>
       </div>
+
+      {/* ═══ EL PIE DE LOS PASOS ═══════════════════════════════════════════ */}
+      {estrecho && pasoActual === 1 && (
+        <div className="sai-car-paso-pie">
+          <button
+            type="button"
+            className="sai-car-paso-boton"
+            onClick={alAzar}
+            disabled={girando || largo < 2}
+          >
+            {girando ? "Girando…" : "Al azar"}
+          </button>
+          <button
+            type="button"
+            className="sai-car-paso-boton sai-car-paso-boton-fuerte"
+            onClick={() => setPasoActual(2)}
+            disabled={girando}
+          >
+            Este tema
+          </button>
+        </div>
+      )}
+
+      {estrecho && pasoActual === 2 && (
+        <div className="sai-car-paso-pie">
+          <button
+            type="button"
+            className="sai-car-paso-boton"
+            onClick={() => setPasoActual(1)}
+          >
+            Cambiar tema
+          </button>
+        </div>
+      )}
+
+      {estrecho && pasoActual === 3 && (
+        <div className="sai-car-listo">
+          <span className="sai-eyebrow">Paso 3 de 3</span>
+          <h3 className="sai-car-listo-titulo">¿Estás listo?</h3>
+          <p className="sai-car-listo-que">
+            {tema.titulo}
+            {pendiente ? ` · ${pendiente.texto}` : ""}
+          </p>
+
+          {/* «assertive» y no «polite»: el número cambia cada 800 ms y va a
+              disparar algo. Un aviso cortés llegaría tarde. */}
+          <div className="sai-car-cuenta-atras" aria-live="assertive" aria-atomic="true">
+            {cuenta}
+          </div>
+
+          <div className="sai-car-paso-pie">
+            <button
+              type="button"
+              className="sai-car-paso-boton"
+              onClick={() => { setPendiente(null); setPasoActual(2); }}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="sai-car-paso-boton sai-car-paso-boton-fuerte"
+              onClick={() => setCuenta(0)}
+            >
+              Empezar ya
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* La región viva anuncia el cambio sin repetir la tarjeta entera: para
           quien no la ve, lo que cambió es qué tema está seleccionado. */}
@@ -645,6 +970,103 @@ const HOJA = `
   background: var(--sai-color-banda);
   min-height: 420px;
   padding: var(--sai-espacio-5);
+}
+
+/* ══ LOS TRES PASOS, SOLO EN EL TELÉFONO ═════════════════════════════════
+   En escritorio no se dibuja nada de esto —el componente ni lo renderiza— y
+   la rueda convive con la tarjeta como hasta ahora.
+
+   Lo que hace el reparto es «display», no opacidad ni alto cero: una tarjeta
+   escondida con opacidad sigue ocupando sitio y sigue siendo tabulable, y el
+   alumno acabaría llegando con el teclado a botones que no ve.
+
+   Y va con «display» y no con motion a propósito: motion escribe transform y
+   opacity EN LÍNEA, y una consulta de medio no puede con un estilo en línea.
+   Esa lección ya la pagó esta app con las tarjetas vecinas de la rueda. */
+/* 860 y no 900: es EXACTAMENTE el corte de «usaEstrecho», que es quien decide
+   si hay pasos. Con dos números distintos, entre 861 y 900 la hoja recortaría
+   una rueda que el componente sigue dibujando entera. */
+@media (max-width: 860px) {
+  .sai-car[data-paso="1"] .sai-car-baraja { display: none; }
+  .sai-car[data-paso="2"] .sai-car-rueda,
+  .sai-car[data-paso="2"] .sai-car-mandos { display: none; }
+  .sai-car[data-paso="3"] .sai-car-rueda,
+  .sai-car[data-paso="3"] .sai-car-mandos,
+  .sai-car[data-paso="3"] .sai-car-baraja { display: none; }
+
+  /* La caja baja de 420 a 300. En una pantalla de 800 px útiles, 420 eran más
+     de la mitad dedicada a una superficie que se mueve debajo de lo que hay
+     que leer. Con 300 caben cinco fichas, que es cuanto se puede mirar de
+     golpe. */
+  .sai-car-rueda { min-height: 300px; }
+}
+
+.sai-car-paso-cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 var(--sai-espacio-3);
+}
+.sai-car-paso-que {
+  font-size: var(--sai-tipo-cuerpo);
+  color: var(--sai-color-tinta);
+}
+
+.sai-car-paso-pie {
+  display: flex;
+  gap: var(--sai-espacio-3);
+  margin-top: var(--sai-espacio-4);
+}
+.sai-car-paso-boton {
+  flex: 1;
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-4);
+  border: 1px solid var(--sai-color-borde);
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo);
+  cursor: pointer;
+}
+/* La lima solo RELLENA: contra blanco da 1.25:1, así que nunca es trazo ni
+   texto. Encima va la tinta oscura del sistema, medida a 10.96:1. */
+.sai-car-paso-boton-fuerte {
+  border-color: transparent;
+  background: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+}
+.sai-car-paso-boton:disabled { opacity: .55; cursor: default; }
+.sai-car-paso-boton:focus-visible {
+  outline: none;
+  box-shadow: var(--sai-sombra-foco);
+}
+
+/* ── «¿Estás listo?» ──────────────────────────────────────────────────── */
+.sai-car-listo {
+  text-align: center;
+  padding: var(--sai-espacio-6) var(--sai-espacio-4);
+}
+.sai-car-listo-titulo {
+  margin: 8px 0 0;
+  font-size: var(--sai-tipo-display-m);
+  font-weight: var(--sai-tipo-peso-display);
+  color: var(--sai-color-tinta);
+}
+.sai-car-listo-que {
+  margin: 8px 0 0;
+  font-size: var(--sai-tipo-cuerpo);
+  color: var(--sai-color-texto-medio);
+}
+/* La cifra manda en la pantalla porque es lo único que está pasando. Tabular
+   para que el 3, el 2 y el 1 no muevan nada al sucederse. */
+.sai-car-cuenta-atras {
+  margin: var(--sai-espacio-5) 0;
+  font-size: clamp(72px, 26vw, 128px);
+  font-weight: var(--sai-tipo-peso-dato);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-tinta);
 }
 
 .sai-car-velo {
