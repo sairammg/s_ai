@@ -348,6 +348,7 @@ export function Aplicacion() {
 
 
   return (
+    <>
     <Marco
       zona={zona}
       onZona={irA}
@@ -373,18 +374,51 @@ export function Aplicacion() {
       }}
     >
       {cuerpo}
-      <Recorrido
-        abierto={recorrido}
-        onCerrar={() => setRecorrido(false)}
-        onVerDetalle={() => setGuia(true)}
-      />
-      <Guia abierta={guia} onCerrar={() => setGuia(false)} />
-      <Muro
-        abierto={muro}
-        onCerrar={() => setMuro(false)}
-        dominio={resumen.general}
-        foco={resumen.foco}
-      />
     </Marco>
+
+    {/*
+      LAS TRES CAPAS VAN FUERA DE «Marco», por lo mismo.
+
+      Estaban dentro, o sea dentro de `.sai-contenido`, y su velo no cubría ni
+      el riel ni la barra de arriba: con un modal abierto se podía cambiar de
+      zona pulsando por encima de él. Comprobado —`elementFromPoint` sobre la
+      barra devolvía `sai-barra-caja` con la guía abierta—.
+
+      En el MURO eso importa más: un muro que se rodea no es un muro. No es un
+      agujero de seguridad —el recorte del banco lo hace `/api/contenido` en el
+      servidor y no una capa de la interfaz— pero sí es una promesa rota en
+      pantalla.
+    */}
+
+    {/*
+      EL RECORRIDO VA FUERA DE «Marco», Y ESO ES LO QUE LO ARREGLA.
+
+      Estaba dentro, como hermano de `cuerpo`, y React lo colocaba en
+      `.sai-contenido`. Ahí su `z-index: 60` no compite contra el riel (25) ni
+      contra el encabezado (20): quedan en el contexto de apilamiento de
+      arriba, y `.sai-contenido` crea el suyo con la animación de cruce.
+
+      Se veía en la captura de Sairam y se reprodujo aquí: la tarjeta parecía
+      cortada por la izquierda —estaba DEBAJO del riel— y el velo no atenuaba
+      ni la barra de arriba ni los botones que el recorrido está señalando. Un
+      foco que no puede pintar por encima de lo que señala no señala nada.
+
+      Medir no lo cazaba: la tarjeta estaba en x=12, ancho 300, dentro de la
+      ventana. La geometría era correcta; el orden de pintado, no. Eso solo lo
+      enseña una captura.
+    */}
+    <Recorrido
+      abierto={recorrido}
+      onCerrar={() => setRecorrido(false)}
+      onVerDetalle={() => setGuia(true)}
+    />
+    <Guia abierta={guia} onCerrar={() => setGuia(false)} />
+    <Muro
+      abierto={muro}
+      onCerrar={() => setMuro(false)}
+      dominio={resumen.general}
+      foco={resumen.foco}
+    />
+    </>
   );
 }

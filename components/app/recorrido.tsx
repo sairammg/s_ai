@@ -205,6 +205,30 @@ export function Recorrido({
     else terminar();
   }
 
+  /*
+   * SE DIBUJA EN EL «BODY», Y ESO NO ES UN DETALLE DE MONTAJE.
+   *
+   * `<Recorrido>` se pasa como hijo de `<Marco>`, así que React lo colocaba
+   * dentro de `.sai-contenido` — y ahí su `z-index: 60` NO compite contra el
+   * riel (25) ni contra el encabezado (20): esos viven en el contexto de
+   * apilamiento de arriba, y `.sai-contenido` crea el suyo propio con la
+   * animación de cruce entre zonas.
+   *
+   * El resultado se ve en la captura de Sairam y se reprodujo aquí: la tarjeta
+   * parecía cortada por la izquierda —en realidad estaba DEBAJO del riel— y el
+   * velo no atenuaba ni la barra de arriba ni los propios botones que el
+   * recorrido está señalando. Un foco que no puede pintar por encima de lo que
+   * señala no señala nada.
+   *
+   * Medir no lo cazaba: la tarjeta estaba en x=12, ancho 300, dentro de la
+   * ventana. La geometría era correcta y el orden de pintado no. Eso solo lo
+   * enseña una captura.
+   *
+   * La salida no es un portal —eso pedía `@types/react-dom`, una dependencia
+   * nueva para mover un div— sino montarlo DONDE CORRESPONDE: fuera de
+   * `<Marco>`, hermano suyo y no hijo. Ahí no hay ningún contexto de
+   * apilamiento por encima y el `z-index` vuelve a significar lo que dice.
+   */
   if (!abierto || !parada) return null;
 
   const ultimo = i + 1 >= paradas.length;
