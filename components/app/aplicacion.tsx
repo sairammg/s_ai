@@ -19,6 +19,7 @@ import { Modos, type Modo as ModoLibre } from "@/components/app/modos";
 import { Chat } from "@/components/app/chat";
 import { Guia, guiaPendiente } from "@/components/app/guia";
 import { Recorrido, recorridoPendiente, marcarRecorridoVisto } from "@/components/app/recorrido";
+import { CambiarMateria } from "@/components/app/cambiar-materia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
 import { Arranque, arranquePendiente } from "@/components/app/arranque";
 import { calcularDominio } from "@/lib/dominio";
@@ -56,6 +57,12 @@ export function Aplicacion() {
   const [muro, setMuro] = React.useState(false);
   const [guia, setGuia] = React.useState(false);
   const [recorrido, setRecorrido] = React.useState(false);
+
+  /*
+   * La materia que PIDIÓ, todavía sin aplicar. El conmutador ya no cambia de
+   * temario: abre la pregunta, y quien cambia es el «Sí».
+   */
+  const [materiaPedida, setMateriaPedida] = React.useState<Materia | null>(null);
   /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
   const [perfil, setPerfil] = React.useState<Perfil | null | undefined>(undefined);
   const [configurar, setConfigurar] = React.useState(false);
@@ -353,7 +360,12 @@ export function Aplicacion() {
       zona={zona}
       onZona={irA}
       materia={materia}
-      onMateria={setMateria}
+      onMateria={(m) => {
+        // Pulsar el lado en el que ya estás no es un cambio, y preguntar por
+        // algo que no va a pasar entrena a confirmar sin leer.
+        if (m === materia) return;
+        setMateriaPedida(m);
+      }}
       panel={
         <Panel
           materia={materia}
@@ -411,6 +423,15 @@ export function Aplicacion() {
       abierto={recorrido}
       onCerrar={() => setRecorrido(false)}
       onVerDetalle={() => setGuia(true)}
+    />
+    <CambiarMateria
+      desde={materia}
+      hacia={materiaPedida}
+      onCancelar={() => setMateriaPedida(null)}
+      onConfirmar={() => {
+        if (materiaPedida) setMateria(materiaPedida);
+        setMateriaPedida(null);
+      }}
     />
     <Guia abierta={guia} onCerrar={() => setGuia(false)} />
     <Muro

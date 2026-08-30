@@ -152,6 +152,23 @@ function registrar(tema: string, acierto: boolean, cuentaDominio: boolean): Prog
   return memoria.temas;
 }
 
+/**
+ * Fuerza el envío de lo que quede pendiente, y dice si quedó todo arriba.
+ *
+ * El progreso YA se guarda solo: cada intento se escribe en local y se encola,
+ * y la cola sale a la cuenta en ese mismo momento. Esto no añade un guardado
+ * nuevo — cierra el que pudo quedarse a medias. La cola solo tiene algo dentro
+ * si un envío falló, o sea sin conexión o con la cuenta caída, y en ese caso
+ * este es el reintento.
+ *
+ * Existe porque al cambiar de materia hay que poder decirle al alumno «tu
+ * avance está guardado» con la verdad delante, no de memoria.
+ */
+export async function guardarPendientes(): Promise<boolean> {
+  await subirCola();
+  return cola().length === 0;
+}
+
 /** Manda la cola a la cuenta. Lo que no se suba se queda para el siguiente. */
 async function subirCola(): Promise<void> {
   if (typeof window === "undefined") return;
