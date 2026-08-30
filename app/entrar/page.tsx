@@ -388,7 +388,7 @@ export default function Entrar() {
           </span>
           <h1 className="sai-lienzo-marca">s_ai</h1>
           <p className="sai-lienzo-entrada">
-            Diagnostica lo que traes flojo, practica con casos clínicos y
+            Diagnostica lo que traes débil, practica con casos clínicos y
             pregúntale al tutor lo que no te cuadre.
           </p>
         </header>

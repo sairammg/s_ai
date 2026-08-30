@@ -17,7 +17,7 @@ import type { createServerClient } from "@/lib/supabase/server";
 
 type Cliente = ReturnType<typeof createServerClient>;
 
-/** Cuántos temas flojos se le cuentan a la IA. Más que esto es ruido. */
+/** Cuántos temas débiles se le cuentan a la IA. Más que esto es ruido. */
 const TEMAS_EN_CONTEXTO = 3;
 
 /** Cómo se traduce cada estilo a algo que la IA pueda obedecer. */
@@ -129,7 +129,7 @@ async function reglasDeLaCasa(sb: Cliente): Promise<string[]> {
 }
 
 /**
- * Cómo va el alumno: el tema del reactivo primero, y luego lo más flojo.
+ * Cómo va el alumno: el tema del reactivo primero, y luego lo más débil.
  *
  * El tema actual va aparte aunque también salga en la lista: es el que la IA
  * tiene enfrente, y es la diferencia entre «esto se te ha atorado antes» y un
@@ -152,11 +152,11 @@ async function historial(sb: Cliente, temaActual?: string): Promise<string[]> {
   if (suyo) {
     lineas.push(`En «${suyo.tema}» lleva ${pct(suyo)}% (${suyo.aciertos} de ${suyo.intentos}).`);
   }
-  // La RPC ya viene del más flojo al más dominado.
-  const flojos = filas.filter((f) => f !== suyo && pct(f) < 70).slice(0, TEMAS_EN_CONTEXTO);
-  if (flojos.length) {
+  // La RPC ya viene del más débil al más dominado.
+  const débiles = filas.filter((f) => f !== suyo && pct(f) < 70).slice(0, TEMAS_EN_CONTEXTO);
+  if (débiles.length) {
     lineas.push(
-      "Donde más falla: " + flojos.map((f) => `${f.tema} (${pct(f)}%)`).join(", ") + "."
+      "Donde más falla: " + débiles.map((f) => `${f.tema} (${pct(f)}%)`).join(", ") + "."
     );
   }
   return lineas;

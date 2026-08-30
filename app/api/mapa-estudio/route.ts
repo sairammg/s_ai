@@ -26,7 +26,7 @@ function mapaDeterminista(body: Body) {
     .map((c) => ({
       concepto: c.concepto,
       prioridad: c.estado === "danger" ? "alta" : "media",
-      porque_truena: `Vas en ${c.pct}%. ${c.asesino ? "Es tema asesino: pesa fuerte en el examen." : "Te falta afianzarlo antes del examen."}`,
+      porque_truena: `Vas en ${c.pct}%. ${c.asesino ? "Es tema preguntable: pesa fuerte en el examen." : "Te falta afianzarlo antes del examen."}`,
       que_estudiar: [
         "Repasa el mecanismo y la indicación principal.",
         "Clava el efecto adverso clave y su antídoto.",
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
 
   const rojos = body.conceptos.filter((c) => c.estado === "danger");
   const amarillos = body.conceptos.filter((c) => c.estado === "warn");
-  const resumen = body.conceptos.map((c) => `- ${c.concepto}: ${c.pct}% (${c.estado}${c.asesino ? ", asesino" : ""})`).join("\n");
+  const resumen = body.conceptos.map((c) => `- ${c.concepto}: ${c.pct}% (${c.estado}${c.asesino ? ", preguntable" : ""})`).join("\n");
 
   const system = [
     "Eres s_ai, tutor de Farmacología para Medicina (México). Voz directa, cálida, tuteo MX, CERO relleno, de quien escribe el examen.",

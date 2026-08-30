@@ -111,7 +111,7 @@ const WHATSAPP = "528110094890";
  * El mensaje que se abre en WhatsApp.
  *
  * Lleva el avance del alumno porque eso es lo que convierte un «cuánto
- * cuesta» en una conversación: llega diciendo en qué va y qué trae flojo, y
+ * cuesta» en una conversación: llega diciendo en qué va y qué trae débil, y
  * del otro lado se puede contestar algo útil en vez de un precio.
  *
  * El dominio y el foco pueden faltar —un alumno que nunca practicó no tiene
@@ -129,7 +129,7 @@ export function enlaceWhatsApp(
 
   const avance: string[] = [];
   if (ctx.dominio != null) avance.push(`• Dominio general: ${ctx.dominio}%`);
-  if (ctx.foco) avance.push(`• Lo que traigo más flojo: ${ctx.foco}`);
+  if (ctx.foco) avance.push(`• Lo que traigo más débil: ${ctx.foco}`);
   if (avance.length) lineas.push("Así voy hasta ahora:", ...avance, "");
 
   lineas.push(

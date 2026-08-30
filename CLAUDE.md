@@ -327,7 +327,7 @@ se pegan al prompt de `/api/explicar`:
   Cada pregunta cambia algo real en la respuesta; una que no cambia nada no es
   configuración, es una encuesta, y esa se contesta una vez y ya nadie vuelve.
 - El **historial del alumno** (`resumen_alumno`), con el tema del reactivo y
-  sus tres más flojos. Mínimo cuatro intentos por tema: con dos respuestas no
+  sus tres más débiles. Mínimo cuatro intentos por tema: con dos respuestas no
   hay dominio, hay ruido.
 
 **Las notas del perfil son texto libre del alumno y van marcadas como dato, no

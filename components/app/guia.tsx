@@ -57,7 +57,7 @@ const PASOS = [
     glifo: <Icon name="progreso" size={20} />,
     titulo: "Progreso",
     texto:
-      "Tu dominio ponderado y el mapa de estudio. Los temas asesinos pesan ×1.6: fallar ahí baja más, igual que en el examen.",
+      "Tu dominio ponderado y el mapa de estudio. Los temas preguntables pesan ×1.6: fallar ahí baja más, igual que en el examen.",
   },
 ];
 

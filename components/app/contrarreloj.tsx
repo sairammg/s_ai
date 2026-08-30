@@ -22,7 +22,7 @@ import { TEMARIO, type Materia } from "@/lib/temario";
  * se quiere entrenar. Lo que se falló se revisa al final, junto.
  *
  * El mazo sale de `armarMazo`, el mismo del repaso: pondera por lo que traes
- * flojo y los asesinos pesan ×1.6. Un contrarreloj sobre reactivos al azar es
+ * débil y los asesinos pesan ×1.6. Un contrarreloj sobre reactivos al azar es
  * un videojuego; sobre los que fallas, es estudiar.
  */
 
@@ -205,7 +205,7 @@ export function Contrarreloj({
             que falles lo revisas al final, junto.
           </p>
           <p style={{ margin: "0 0 20px", fontSize: 13, lineHeight: 1.6, color: "var(--sai-color-apagado)" }}>
-            Salen los temas que traes más flojos, y los asesinos con más
+            Salen los temas que traes más débiles, y los asesinos con más
             frecuencia. En el parcial no hay tiempo de razonar cada reactivo
             desde cero: esto entrena tenerlo a la mano.
           </p>

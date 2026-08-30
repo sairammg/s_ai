@@ -46,7 +46,7 @@ const SISTEMA = [
   "  §§ ¿Y cómo distingo un agonista de un antagonista? | Ponme un caso de glaucoma | ¿Cuál cae más en el parcial?",
   "Reglas de ese renglón:",
   "- Van en la voz del ALUMNO, como si él las escribiera. No «¿Quieres que te explique X?», sino «Explícame X».",
-  "- Salen de lo que ACABAS de decir y de lo que él trae flojo, no de un catálogo genérico. Si mencionaste tres cosas, que una lleve a la que no tocaste.",
+  "- Salen de lo que ACABAS de decir y de lo que él trae débil, no de un catálogo genérico. Si mencionaste tres cosas, que una lleve a la que no tocaste.",
   "- Máximo ocho palabras cada una. Se leen de un vistazo o no se tocan.",
   "- Nunca escribas §§ en otro lado ni expliques que existe: el alumno ve botones, no marcas.",
 ].join("\n");

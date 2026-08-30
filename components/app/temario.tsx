@@ -170,7 +170,7 @@ export function Temario({
             <sup>{PARCIALES[t.parcial].ordinal}</sup> parcial
           </>
         ),
-        marca: t.temas.some((x) => asesinos.has(x)) ? "asesino ×1.6" : undefined,
+        marca: t.temas.some((x) => asesinos.has(x)) ? "preguntable ×1.6" : undefined,
       })),
     [filtrados, asesinos]
   );

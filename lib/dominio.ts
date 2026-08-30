@@ -8,7 +8,7 @@
  * `byC[c].killer`, que se encendía con una sola pregunta asesina.
  *
  * El resto también se conserva: los cortes de estado son 40 y 70, y el orden de
- * la lista pone primero los asesinos y, dentro de cada grupo, lo más flojo.
+ * la lista pone primero los asesinos y, dentro de cada grupo, lo más débil.
  */
 
 import type { Progreso } from "./progreso";

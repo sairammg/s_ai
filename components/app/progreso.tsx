@@ -468,7 +468,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
             <div className="sai-tema-fila" key={f.tema}>
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
                 <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>{f.tema}</span>
-                {f.asesino && <span className="sai-eyebrow">asesino · ×1.6</span>}
+                {f.asesino && <span className="sai-eyebrow">preguntable · ×1.6</span>}
                 <span style={{ marginLeft: "auto" }}>
                   <Badge tone={TONO[f.estado]} dot plain>{PALABRA[f.estado]}</Badge>
                 </span>

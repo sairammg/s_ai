@@ -45,7 +45,7 @@ export function Muro({
   onCerrar: () => void;
   /** Dominio real, o `null` si todavía no practica. */
   dominio: number | null;
-  /** Tema más flojo, si lo hay. */
+  /** Tema más débil, si lo hay. */
   foco: string | null;
 }) {
   const [codigo, setCodigo] = React.useState("");

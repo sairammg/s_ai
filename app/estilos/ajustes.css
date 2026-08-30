@@ -1,3 +1,17 @@
+/* ══ LA INTERLETRA DEL PESO LIGHT ═════════════════════════════════════════
+   Sairam la pidió a -4: «no tan separados».
+
+   El sistema la tiene en -.024em y el peso light —300— es el único que la usa
+   en toda la app: las cifras grandes, los nombres del temario en el panel, las
+   fichas de la rueda. A ese peso las letras tienen menos tinta y el mismo aire
+   entre ellas se lee como más; cerrarlo las vuelve a juntar en palabra.
+
+   Se sobrescribe el token en vez de editar `sai/tipo.css`, que es del paquete y
+   no se toca — la misma disciplina que ya usa el bloque de los radios. Con
+   `:root:root` porque el paquete lo declara en `:root` y a igual especificidad
+   ganaría el que se cargue después. */
+:root:root { --sai-tipo-interletra-dato: -.04em; }
+
 @import "./soan.css";   /* SOAN · re-skin. Borrar esta línea vuelve a v3.6. */
 @import "./zuno.css";   /* ZUNO · la paleta de la plantilla. Borrarla vuelve a SOAN. */
 /**

@@ -364,7 +364,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
                 <sup>{PARCIALES[t.parcial].ordinal}</sup> parcial
               </>
             ),
-            marca: t.temas.some((x) => asesinos.has(x)) ? "asesino ×1.6" : undefined,
+            marca: t.temas.some((x) => asesinos.has(x)) ? "preguntable ×1.6" : undefined,
           }))}
           cifras={(o) => {
             const t = porId.get(o.id)!;
@@ -452,7 +452,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
                 caja compitiendo con la pregunta por ser lo primero que se mira. */}
             <p className="sai-carta-tema">
               {carta.tema}
-              {carta.killer && <span className="sai-carta-asesino"> · asesino</span>}
+              {carta.killer && <span className="sai-carta-asesino"> · preguntable</span>}
             </p>
 
             <p className="sai-carta-pregunta">{carta.q}</p>

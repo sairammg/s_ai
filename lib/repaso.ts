@@ -32,7 +32,7 @@ export function dominioSuave(progreso: Progreso, temas: string[]): number {
   return aciertos / (intentos + 3);
 }
 
-/** Peso de un reactivo: lo flojo pesa más, y el asesino pesa ×1.6 como siempre. */
+/** Peso de un reactivo: lo débil pesa más, y el asesino pesa ×1.6 como siempre. */
 export function pesoReactivo(
   progreso: Progreso,
   tema: string,
@@ -45,7 +45,7 @@ export function pesoReactivo(
 
 /**
  * Muestreo ponderado SIN reemplazo: se saca uno, se quita del bombo y se
- * vuelve a sortear sobre lo que queda. Sin quitarlo, un tema muy flojo saldría
+ * vuelve a sortear sobre lo que queda. Sin quitarlo, un tema muy débil saldría
  * repetido y la sesión perdería la mezcla.
  */
 export function armarMazo<T extends { tema: string; asesino?: boolean }>(

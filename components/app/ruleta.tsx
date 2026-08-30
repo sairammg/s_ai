@@ -1101,6 +1101,7 @@ const HOJA = `
   margin: var(--sai-espacio-5) 0;
   font-size: clamp(72px, 26vw, 128px);
   font-weight: var(--sai-tipo-peso-dato);
+  letter-spacing: var(--sai-tipo-interletra-dato);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--sai-color-tinta);

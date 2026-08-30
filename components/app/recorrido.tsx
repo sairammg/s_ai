@@ -95,7 +95,7 @@ const PARADAS: Parada[] = [
     donde: ['[aria-label="Progreso"]'],
     titulo: "Progreso",
     texto:
-      "Tu dominio real y qué temas traes flojos. Los que más pesan en el examen cuentan ×1.6.",
+      "Tu dominio real y qué temas traes débiles. Los que más pesan en el examen cuentan ×1.6.",
   },
   {
     donde: [".sai-barra-juego button", ".sai-barra-boton"],

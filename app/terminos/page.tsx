@@ -110,7 +110,7 @@ export default function Terminos() {
       <Apartado titulo="Lo que no te prometo">
         <p>
           No te prometo que apruebes. Esto es material de práctica: te dice en
-          qué paso te equivocas y qué temas traes flojos, pero el examen lo
+          qué paso te equivocas y qué temas traes débiles, pero el examen lo
           presentas tú y la calificación depende de cosas que no controlo.
         </p>
         <p>

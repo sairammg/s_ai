@@ -212,7 +212,7 @@ function Tira() {
 const LOQUEHACE = [
   {
     icono: "ic-01",
-    titulo: "Te dice qué traes flojo",
+    titulo: "Te dice qué traes débil",
     cuerpo:
       "El dominio se calcula con lo que resuelves, tema por tema. Los que más pesan en el parcial cuentan ×1.6, así que fallar ahí baja más — igual que en el examen.",
     dato: `${TEMAS} temas medidos`,
@@ -358,7 +358,7 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
               { n: String(PREGUNTAS), q: "preguntas de examen" },
               { n: masDe(CASOS_CLINICOS), q: "casos clínicos con viñeta" },
               { n: String(FLASHCARDS), q: "flashcards, varias con su trampa" },
-              { n: String(ASESINOS), q: "reactivos de temas asesinos" },
+              { n: String(ASESINOS), q: "reactivos de temas preguntables" },
             ].map((x) => (
               <div key={x.q} className="sai-lp-numero">
                 <div className="sai-lp-cifra">{x.n}</div>

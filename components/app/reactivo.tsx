@@ -77,7 +77,7 @@ export function TemaDelCaso({ tema, asesino }: { tema: string; asesino?: boolean
   return (
     <p className="sai-caso-tema">
       {tema}
-      {asesino && <span className="sai-caso-asesino"> · asesino ×1.6</span>}
+      {asesino && <span className="sai-caso-asesino"> · preguntable ×1.6</span>}
     </p>
   );
 }

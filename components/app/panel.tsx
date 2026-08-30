@@ -440,6 +440,9 @@ const HOJA = `
      el sistema ya tiene para las cifras; aquí funciona porque son dieciocho
      renglones seguidos y el peso normal los vuelve un muro. */
   font-weight: var(--sai-tipo-peso-dato);
+  /* La interletra va con el peso: sin ella este era el único texto light de la
+     app con el espaciado del texto normal. */
+  letter-spacing: var(--sai-tipo-interletra-dato);
   color: var(--sai-color-apagado);
 }
 /* Dominado sube el color: es la señal MEDIDA, y sigue viviendo aparte de la
