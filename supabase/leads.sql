@@ -44,7 +44,7 @@ create index if not exists leads_creado on public.leads (creado_en desc);
 
 alter table public.leads enable row level security;
 
--- ── LA POLÍTICA, QUE ES LA PARTE DELICADA ─────────────────────────────────
+-- ---- LA POLITICA, QUE ES LA PARTE DELICADA ----
 --
 -- Aquí escribe gente SIN SESIÓN: quien aparta su lugar todavía no tiene
 -- cuenta, esa es justo la razón de que aparte lugar. Así que `anon` tiene que
