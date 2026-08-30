@@ -629,10 +629,6 @@ export function Ruleta({
         // con la curva que describen las fichas.
         ["--sai-car-radio" as string]: `${RADIO}px`,
       }}
-      onPointerDown={alBajar}
-      onPointerMove={alMover}
-      onPointerUp={alSoltar}
-      onPointerCancel={alSoltar}
       onKeyDown={(e) => {
         if (e.key === "ArrowDown") { e.preventDefault(); mover(1); }
         else if (e.key === "ArrowUp") { e.preventDefault(); mover(-1); }
@@ -653,8 +649,29 @@ export function Ruleta({
         </p>
       )}
 
-      {/* ═══ LA RUEDA ══════════════════════════════════════════════════════ */}
-      <div className="sai-car-rueda">
+      {/*
+        ═══ LA RUEDA ════════════════════════════════════════════════════════
+
+        EL GESTO VIVE AQUÍ, NO EN LA CAJA ENTERA.
+
+        Estaba en `.sai-car`, y con los pasos eso se volvió un fallo serio: en
+        el paso 2 la rueda ni se dibuja, pero la caja seguía capturando el
+        arrastre vertical. Medido en un teléfono de 390 px, la página mide
+        2 581 px en una ventana de 844 — o sea que hay que desplazarse sí o sí—
+        y poner el dedo sobre la tarjeta para bajar NO BAJABA NADA. Peor: el
+        arrastre movía la rueda escondida, así que al volver al paso 1 el tema
+        había cambiado solo.
+
+        Ahora el gesto y su `touch-action` están en la rueda y solo en ella.
+        Fuera de ella el dedo hace lo que hace en cualquier página: desplazar.
+      */}
+      <div
+        className="sai-car-rueda"
+        onPointerDown={alBajar}
+        onPointerMove={alMover}
+        onPointerUp={alSoltar}
+        onPointerCancel={alSoltar}
+      >
         {/* Los dos velos: la rueda no termina en seco, se desvanece. Sin ellos
             las fichas se cortan a media letra contra el borde y se lee como un
             error de dibujado, no como un ciclo. */}
@@ -697,7 +714,18 @@ export function Ruleta({
                     // «cos - 1» y no «cos»: así la ficha activa queda en x=0 y
                     // las demás se retiran hacia el eje. Sin el -1, la rueda
                     // entera aparecería desplazada 320 px a la derecha.
-                    x: RADIO * (Math.cos(rad) - 1),
+                    //
+                    // EN EL TELÉFONO LA RETIRADA SE ACHICA A UN TERCIO. Con el
+                    // valor entero, la tercera ficha se va 52 px y la cuarta 92
+                    // hacia la izquierda, y en 390 px de ancho eso no se lee
+                    // como profundidad: se lee como texto roto. En la captura de
+                    // Sairam se veía «coholes y fármacos» y «neralidades y
+                    // farmacocinética».
+                    //
+                    // La curva no desaparece, se aplana: el eje del gesto es el
+                    // vertical y ese no se toca. Un nombre que no se puede leer
+                    // no es un tema que se pueda elegir.
+                    x: (estrecho ? 0.35 : 1) * RADIO * (Math.cos(rad) - 1),
                     y: RADIO * Math.sin(rad),
                     opacity: fuera ? 0 : 1 - Math.abs(d) * 0.22,
                   };
@@ -948,14 +976,11 @@ const HOJA = `
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--sai-color-filo);
   font-family: var(--sai-tipo-familia);
-  /* EL NAVEGADOR NO SE QUEDA CON EL GESTO. Sin esto, en el teléfono el dedo
-     desplaza la página y el arrastre nunca llega: el navegador decide antes
-     que nosotros y ya no suelta. «pan-x» deja pasar el barrido horizontal,
-     que es el de «atrás». */
-  touch-action: pan-x;
-  cursor: grab;
+  /* El «touch-action» se fue A LA RUEDA. Aquí bloqueaba el desplazamiento
+     vertical de TODA la caja —cabecera, tarjeta y botones incluidos—, y en el
+     paso 2, donde ni siquiera hay rueda, dejaba la página sin poder bajar. */
 }
-.sai-car[data-arrastrando="si"] { cursor: grabbing; }
+.sai-car[data-arrastrando="si"] .sai-car-rueda { cursor: grabbing; }
 /* Mientras se arrastra no se selecciona texto: en el escritorio, arrastrar
    sobre los nombres de los temas los iba pintando de azul. */
 .sai-car[data-arrastrando="si"] * { user-select: none; }
@@ -967,6 +992,13 @@ const HOJA = `
 .sai-car-rueda {
   position: relative;
   overflow: hidden;
+  /* EL NAVEGADOR NO SE QUEDA CON EL GESTO. Sin esto, en el teléfono el dedo
+     desplaza la página y el arrastre nunca llega: el navegador decide antes
+     que nosotros y ya no suelta. «pan-x» deja pasar el barrido horizontal,
+     que es el de «atrás». Solo aquí: fuera de la rueda, desplazar es
+     desplazar. */
+  touch-action: pan-x;
+  cursor: grab;
   background: var(--sai-color-banda);
   min-height: 420px;
   padding: var(--sai-espacio-5);
@@ -1001,11 +1033,16 @@ const HOJA = `
   .sai-car-rueda { min-height: 300px; }
 }
 
+/* CON RELLENO PROPIO. La caja tiene esquina de 28 px y «overflow: hidden», así
+   que un texto pegado al borde pierde su primera letra dentro de la curva: en
+   el teléfono de Sairam se leía «ASO 1 DE 3». No se ve midiendo cajas —la
+   medida daba x=24, correcta— solo mirando. */
 .sai-car-paso-cabeza {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 0 0 var(--sai-espacio-3);
+  margin: 0;
+  padding: var(--sai-espacio-4) var(--sai-espacio-4) var(--sai-espacio-3);
 }
 .sai-car-paso-que {
   font-size: var(--sai-tipo-cuerpo);
@@ -1015,7 +1052,7 @@ const HOJA = `
 .sai-car-paso-pie {
   display: flex;
   gap: var(--sai-espacio-3);
-  margin-top: var(--sai-espacio-4);
+  padding: var(--sai-espacio-4);
 }
 .sai-car-paso-boton {
   flex: 1;
@@ -1309,7 +1346,17 @@ const HOJA = `
    propio desplazamiento nativo, que pelearía con el arrastre. Solo baja de
    alto: 420 en un teléfono es media pantalla para elegir. */
 @media (max-width: 860px) {
-  .sai-car { grid-template-columns: 1fr; }
+  /* «minmax(0, 1fr)» y NO «1fr» a secas. Es el mismo aviso que ya está escrito
+     en «global.css» para las columnas de la app, y aquí la regla de móvil se lo
+     había saltado mientras la de escritorio —minmax(0,4fr) minmax(0,6fr)— sí lo
+     respetaba.
+     «1fr» es «minmax(auto, 1fr)», y ese mínimo automático deja que un hijo
+     ancho ESTIRE la pista por encima del contenedor. Medido en un viewport de
+     390 px: la caja daba 342 y la baraja 375, o sea 33 px asomando por fuera,
+     que es lo que en el teléfono de Sairam recortaba la «P» de «PASO 2 DE 3».
+     La rueda no lo sufría porque su «overflow: hidden» ya le pone el mínimo a
+     cero; la baraja es «visible» y sí arrastraba su ancho mínimo. */
+  .sai-car { grid-template-columns: minmax(0, 1fr); }
   .sai-car-rueda { min-height: 260px; padding: var(--sai-espacio-4); }
   .sai-car-pista { padding-inline: var(--sai-espacio-4); }
   .sai-car-velo { height: var(--sai-espacio-6); }
