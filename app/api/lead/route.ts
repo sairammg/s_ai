@@ -90,20 +90,51 @@ function faltaLaTabla(mensaje: string) {
 }
 
 /**
+ * Por qué no salió el aviso. Se devuelve en la respuesta.
+ *
+ * No lleva nada sensible —ni el token, ni el chat, ni el mensaje— y a cambio
+ * hace diagnosticable desde fuera algo que si no obliga a entrar a los
+ * registros del contenedor.
+ */
+type Aviso = "ok" | "sin_configurar" | "rechazado" | "sin_respuesta";
+
+/**
  * El aviso a Telegram.
  *
  * No revienta la petición si falla: el lead ya está guardado y el alumno no
- * tiene por qué ver un error porque a Sairam no le sonó el teléfono. Devuelve
- * si llegó, para que quien lea los logs sepa cuál de los dos caminos funcionó.
+ * tiene por qué ver un error porque a Sairam no le sonó el teléfono.
  *
- * Sin las dos variables de entorno no se intenta siquiera. Ese es el caso
- * normal en desarrollo, y llenar la consola de avisos de algo que está bien
- * apagado enseña a ignorar la consola.
+ * ── EL SILENCIO ERA UN FALLO ──────────────────────────────────────────────
+ *
+ * Antes, sin las dos variables, esto devolvía `false` y NO DECÍA NADA. El
+ * razonamiento era que en desarrollo están apagadas a propósito y llenar la
+ * consola de avisos de algo que está bien enseña a ignorar la consola.
+ *
+ * Eso es cierto en desarrollo y falso en producción, donde las variables SÍ
+ * tienen que estar. La primera prueba en producción devolvió «avisado: false»
+ * sin una sola línea que dijera por qué, y distinguir «faltan las variables»
+ * de «Telegram las rechazó» exigía entrar al contenedor.
+ *
+ * Es exactamente el fallo que el CLAUDE.md documenta con la llave de Anthropic:
+ * nueve días caída porque el respaldo era silencioso. Así que en producción
+ * grita, en desarrollo calla, y el motivo viaja en la respuesta.
  */
-async function avisar(nombre: string, telefono: string, plan: string, origen: string) {
+async function avisar(
+  nombre: string, telefono: string, plan: string, origen: string
+): Promise<Aviso> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return false;
+  if (!token || !chat) {
+    if (process.env.NODE_ENV === "production") {
+      console.error(
+        "[lead] SIN AVISO: falta",
+        !token ? "TELEGRAM_BOT_TOKEN" : "",
+        !chat ? "TELEGRAM_CHAT_ID" : "",
+        "— el lead se guardó, pero nadie se enteró"
+      );
+    }
+    return "sin_configurar";
+  }
 
   // Las «angular quotes» y no las comillas invertidas: este texto va dentro de
   // una plantilla, y una comilla invertida aquí la cerraría a media línea.
@@ -124,13 +155,16 @@ async function avisar(nombre: string, telefono: string, plan: string, origen: st
       signal: AbortSignal.timeout(6000),
     });
     if (!r.ok) {
-      console.error("[lead] telegram respondió", r.status);
-      return false;
+      // El cuerpo de Telegram dice cuál de los dos está mal: «chat not found»
+      // es el id, «Unauthorized» es el token. Va al registro, no a la
+      // respuesta.
+      console.error("[lead] telegram respondió", r.status, (await r.text()).slice(0, 200));
+      return "rechazado";
     }
-    return true;
+    return "ok";
   } catch (e) {
     console.error("[lead] telegram no respondió:", (e as Error).message);
-    return false;
+    return "sin_respuesta";
   }
 }
 
@@ -195,7 +229,8 @@ export async function POST(req: NextRequest) {
     guardado = true;
   }
 
-  const avisado = await avisar(nombre, telefono, plan, origen);
+  const aviso = await avisar(nombre, telefono, plan, origen);
+  const avisado = aviso === "ok";
 
   if (!guardado && !avisado) {
     // Ni base ni Telegram. Aquí sí hay que fallar: el formulario enseña su
@@ -209,5 +244,5 @@ export async function POST(req: NextRequest) {
     console.warn("[lead] solo quedó en telegram; la base no lo tomó");
   }
 
-  return NextResponse.json({ ok: true, guardado, avisado });
+  return NextResponse.json({ ok: true, guardado, avisado, aviso });
 }
