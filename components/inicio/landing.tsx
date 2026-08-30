@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { restanteParaParcial, type Restante } from "@/lib/agenda";
+import { restanteParaParcial, tramosDeCuenta, type Restante } from "@/lib/agenda";
 import { ASESINOS, CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, TEMAS, masDe } from "@/lib/banco";
 import { Planes } from "@/components/app/planes";
 import { PLANES, precioLargo } from "@/lib/planes";
@@ -50,14 +50,20 @@ function ChipParcial() {
   React.useEffect(() => {
     const leer = () => setR(restanteParaParcial(new Date()));
     leer();
-    const t = setInterval(leer, 60_000);
+    // Diez segundos, como las otras dos. Aquí la cifra baja hasta el minuto y
+    // quien llega a comprar puede tener abierta también la app: dos relojes
+    // distintos para la misma cuenta se contradicen a la vista.
+    const t = setInterval(leer, 10_000);
     return () => clearInterval(t);
   }, []);
+  const tramos = tramosDeCuenta(r);
   return (
     <span className="sai-lp-chip">
       <span className="sai-lp-punto" aria-hidden />
       <span style={{ visibility: r ? undefined : "hidden" }}>
-        {r?.pasado ? "El parcial ya pasó" : `Faltan ${r?.dias ?? 0} días para el parcial`}
+        {r?.pasado
+          ? "El parcial ya pasó"
+          : `Faltan ${tramos.fuerte} · ${tramos.fino} para el parcial`}
       </span>
     </span>
   );
@@ -514,6 +520,10 @@ const HOJA = `
   background: var(--sai-color-relleno);
   font-size: var(--sai-tipo-cuerpo-s);
   color: var(--sai-color-texto-medio);
+  /* Cifras de ancho fijo. Es una píldora que se ajusta a su texto, y desde que
+     la cuenta baja al minuto el número cambia solo: sin esto el 1 es más
+     angosto que el 8 y la píldora respiraría sola en mitad de la portada. */
+  font-variant-numeric: tabular-nums;
 }
 .sai-lp-punto { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-color-menta-600); flex: none; }
 @media (prefers-reduced-motion: no-preference) { .sai-lp-punto { animation: sai-lp-late 2.4s ease-in-out infinite; } }
