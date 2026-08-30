@@ -163,14 +163,6 @@ export type Restante = {
   dias: number;
   horas: number;
   minutos: number;
-  /**
-   * Las horas COMPLETAS que faltan, sin partirlas en días.
-   *
-   * No es `dias * 24 + horas` calculado en la pantalla: es el mismo minutaje
-   * dividido de otra forma. Que salga de aquí y no de cada sitio que lo pinta
-   * es la diferencia entre un número y cuatro números que empiezan iguales.
-   */
-  horasTotales: number;
   pasado: boolean;
 };
 
@@ -187,36 +179,39 @@ export function restanteParaParcial(ahora = new Date()): Restante {
   parcial.setHours(HORA_PARCIAL, 0, 0, 0);
 
   let ms = parcial.getTime() - ahora.getTime();
-  if (ms <= 0) return { dias: 0, horas: 0, minutos: 0, horasTotales: 0, pasado: true };
+  if (ms <= 0) return { dias: 0, horas: 0, minutos: 0, pasado: true };
 
   const min = Math.floor(ms / 60000);
   return {
     dias: Math.floor(min / 1440),
     horas: Math.floor((min % 1440) / 60),
     minutos: min % 60,
-    horasTotales: Math.floor(min / 60),
     pasado: false,
   };
 }
 
 /**
- * LA CUENTA, EN HORAS.
+ * LA CUENTA: DÍAS Y HORAS.
  *
- * Sairam la pidió así y el motivo se ve solo al leerla: «12 días» es una cifra
- * que no obliga a nada —cabe otro fin de semana dentro— y «300 h» es la misma
- * verdad contada de una forma que no deja sitio para eso. El número no cambia;
- * cambia lo que se siente al verlo, que es justo para lo que sirve una cuenta
- * regresiva a doce días de un parcial.
+ * Estuvo en horas totales —«277 h»— porque Sairam lo pidió así, con el
+ * argumento de que «12 días» no obliga a nada y la misma verdad en horas sí.
+ * Lo probó unos días y pidió volver: a doscientas y pico, la cifra deja de
+ * medir y pasa a ser un número grande. «11 días · 13 h» se convierte en un
+ * plan sin tener que dividir.
  *
- * Los MINUTOS se quedan, y no son adorno: sin ellos la cifra se movería una vez
- * por hora y un contador que no se mueve se lee como un contador roto. Son la
- * prueba de que está vivo.
+ * EL ÚLTIMO DÍA CAMBIA DE UNIDAD. Con `dias` en cero, «0 días · 5 h» es peor
+ * que no decir nada: la cifra que manda pasa a ser la hora, y el tramo fino a
+ * los minutos. Ese día el número importa de verdad y tiene que moverse.
  *
  * Devuelve los dos tramos por separado porque la barra de arriba esconde el
- * fino en el teléfono y la columna no. Una sola función para las dos pantallas:
- * dos plantillas parecidas escritas aparte se desincronizan en cuanto alguien
- * toca una, y este número ya se pinta en dos sitios a la vez.
+ * fino en el teléfono y la columna no. Una sola función para las tres
+ * pantallas que la pintan —barra, panel y portada—: tres plantillas parecidas
+ * escritas aparte se desincronizan en cuanto alguien toca una.
  */
 export function tramosDeCuenta(r: Restante | null): { fuerte: string; fino: string } {
-  return { fuerte: `${r?.horasTotales ?? 0} h`, fino: `${r?.minutos ?? 0} min` };
+  const dias = r?.dias ?? 0;
+  const horas = r?.horas ?? 0;
+  const minutos = r?.minutos ?? 0;
+  if (dias === 0) return { fuerte: `${horas} h`, fino: `${minutos} min` };
+  return { fuerte: `${dias} ${dias === 1 ? "día" : "días"}`, fino: `${horas} h` };
 }

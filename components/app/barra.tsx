@@ -48,7 +48,9 @@ export function BarraEstudio({
   React.useEffect(() => {
     const leer = () => setR(restanteParaParcial(new Date()));
     leer();
-    // Diez segundos, no uno: la cifra más fina que se pinta es el minuto.
+    // Diez segundos y no un minuto: el ÚLTIMO DÍA la cuenta cambia de unidad y
+    // pasa a enseñar minutos. El resto del semestre sobra, pero un reloj que
+    // solo va fino el día que importa tiene que estar fino desde antes.
     const t = setInterval(leer, 10_000);
     return () => clearInterval(t);
   }, []);
@@ -152,11 +154,11 @@ export function BarraEstudio({
               ) : (
                 <>
                   {tramos.fuerte}
-                  {/* Los minutos solo en escritorio. En un teléfono la barra
+                  {/* El tramo fino solo en escritorio. En un teléfono la barra
                       necesitaba 571 px para caber en 390 y se desbordaba de
-                      lado; a un vistazo en el móvil lo que decide son las horas
-                      que quedan, no los minutos dentro de la hora. La cifra
-                      fuerte no se esconde nunca: es la respuesta. */}
+                      lado; a un vistazo lo que decide son los DÍAS que quedan,
+                      no las horas dentro del día. La cifra fuerte no se esconde
+                      nunca: es la respuesta. */}
                   <span className="sai-barra-ancha"> · {tramos.fino}</span>
                 </>
               )}

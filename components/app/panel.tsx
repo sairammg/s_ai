@@ -119,7 +119,8 @@ export function Panel({
     const leer = () => setR(restanteParaParcial(new Date()));
     leer();
     // Diez segundos, igual que la barra de arriba. Antes iba a sesenta y estaba
-    // bien: se mostraban días y horas. Ahora que la cifra baja hasta el minuto,
+    // bien a esa escala. La cuenta volvió a días y horas, pero el último día
+    // baja a minutos, y ese día
     // las DOS pantallas pintan la misma cuenta a la vez, y con relojes distintos
     // podían enseñar minutos distintos en la misma ventana. No hay reloj común
     // —eso sería maquinaria para un número que solo tiene que coincidir consigo

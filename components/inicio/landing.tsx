@@ -52,7 +52,7 @@ function ChipParcial() {
   React.useEffect(() => {
     const leer = () => setR(restanteParaParcial(new Date()));
     leer();
-    // Diez segundos, como las otras dos. Aquí la cifra baja hasta el minuto y
+    // Diez segundos, como las otras dos. El último día la cuenta baja a minutos y
     // quien llega a comprar puede tener abierta también la app: dos relojes
     // distintos para la misma cuenta se contradicen a la vista.
     const t = setInterval(leer, 10_000);
