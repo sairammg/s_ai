@@ -223,15 +223,7 @@ export function Marco({
           una fila, un tercer hijo se lleva su parte del ancho. Robaba ~360 px
           —el contenido caía de 1431 a 1069— y su texto flotaba suelto a la
           derecha, fuera de toda tarjeta. Dos síntomas, un solo fallo. */}
-      <footer
-        style={{
-          borderTop: "1px solid var(--sai-color-borde)",
-          padding: "20px 20px 72px",
-          textAlign: "center",
-          fontSize: "var(--sai-tipo-eyebrow)",
-          color: "var(--sai-color-apagado-claro)",
-        }}
-      >
+      <footer className="sai-pie">
         Tu nivel sale de lo que resuelves, no de un porcentaje inventado.
       </footer>
       </div>

@@ -289,32 +289,27 @@
  * lleva el padre (0,2,0 contra 0,1,0). No es un truco, es lo que hace que la
  * desviación viva donde viven las desviaciones.
  *
- * La cabecera mide 56 de alto más 1 de filo. Los 56 salen del token de la
- * barra; el píxel del filo se suma aparte para que si el token cambia, esto
- * cambie con él.
  */
-:root { --sai-alto-cabecera: calc(var(--sai-espacio-barra-inferior) + 1px); }
 
-/* ── La columna lateral, pegajosa ─────────────────────────────────────────
-   Se queda a la vista mientras el contenido corre. Sin esto, el dato que
-   contesta «cuánto me queda y cuánto llevo» solo existe si no has bajado.
+/* SE FUE `--sai-alto-cabecera`. Valía 57 —la fila del logotipo más su filo— y
+   se usaba para descolgar el panel pegajoso por debajo del encabezado. Dos
+   motivos para quitarlo y no solo dejar de usarlo: ya no hay nada pegajoso que
+   descolgar, y el número era FALSO. El encabezado mide 143 con la barra de
+   estudio dentro, así que cualquiera que volviera a apoyarse en él para medir
+   «cuánto ocupa lo de arriba» se llevaría 86 px de error sin que nada avisara.
+   Un token que miente y que nadie consume solo espera a que alguien lo crea. */
 
-   El alto máximo y el desplazamiento propio son para que una lista de
-   dieciocho temas no empuje la columna más allá de la ventana: corre por
-   dentro, no arrastra la página. */
-@media (min-width: 901px) {
-  .sai-columnas > .sai-lateral {
-    position: sticky;
-    top: calc(var(--sai-alto-cabecera) + var(--sai-espacio-2));
-    max-height: calc(100vh - var(--sai-alto-cabecera) - var(--sai-espacio-3));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /* La barra de desplazamiento de la columna es cromo, no contenido: fina y
-       en el gris del sistema, para que no compita con la del documento. */
-    scrollbar-width: thin;
-    scrollbar-color: var(--sai-color-borde) transparent;
-  }
-}
+/* EL ARMAZÓN DE VENTANA NO VIVE AQUÍ, vive al final de `global.css`. No es
+   capricho de orden: `global.css` ABRE con `@import "./ajustes.css"`, así que
+   todo lo suyo va después y gana con la misma especificidad. Puesto aquí, tres
+   de sus reglas —el relleno de `main`, el `align-items` de las columnas y el
+   del pie— perdían en silencio contra las de `global.css`, que es donde esas
+   tres propiedades se declaran. Se comprobó midiendo el estilo calculado: el
+   `height` sí llegaba y el `padding-bottom` no.
+   La alternativa era doblar selectores como hace el resto de este archivo.
+   Duplicar una clase se justifica para vencer al PAQUETE, que no se toca; para
+   vencer a la hoja de al lado basta con escribirlo en el sitio correcto. */
+
 
 /* ── Atmósfera ────────────────────────────────────────────────────────────
    El resplandor que en la referencia va detrás del contenido. Es lo único

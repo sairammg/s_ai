@@ -142,6 +142,23 @@
     border-radius: var(--sai-radio-tile);
   }
 }
+/* ── EL PIE ────────────────────────────────────────────────────────────────
+   Sale del `style` en línea de `marco.tsx` por la razón de siempre: en
+   escritorio su relleno de abajo tiene que encoger —ahí es una franja fija, no
+   el final de una página— y un estilo en línea no entiende de consultas de
+   medio. El recorte vive en `ajustes.css`, con el resto del armazón.
+
+   `flex: none` porque es hermano de un `main` que pide `flex: 1`: sin él, el
+   reparto podría comerse la línea cuando la ventana es baja. */
+.sai-pie {
+  flex: none;
+  border-top: 1px solid var(--sai-color-borde);
+  padding: var(--sai-espacio-4) var(--sai-espacio-4) 72px;
+  text-align: center;
+  font-size: var(--sai-tipo-eyebrow);
+  color: var(--sai-color-apagado-claro);
+}
+
 .sai-zonas { display: flex; }
 .sai-movil { display: none; }
 
@@ -401,4 +418,81 @@
   .sai-movil-destino:active { transform: none; }
   .sai-velo, .sai-velo > *, .sai-reactivo,
   .sai-acuse, .sai-acuse[data-tono="correcto"] { animation: none; }
+}
+
+/* ── LA VENTANA ES LA APP: LA PÁGINA NO CORRE, CORRE EL CONTENIDO ─────────
+ *
+ * El panel se quedaba a la vista con `position: sticky`. No funcionaba, y la
+ * medición dice por qué: `sticky` pega el elemento contra el borde superior
+ * SOLO MIENTRAS DURA SU BLOQUE CONTENEDOR, que aquí es la fila de la rejilla.
+ * Esa fila mide lo que mide la más alta de las dos columnas — y el panel ES la
+ * más alta. Le quedaban 7 px de recorrido; a partir del octavo bajaba con la
+ * página como si la regla no existiera.
+ *
+ * Peor: el panel medía 704 px y solo tenía 598 px de ventana debajo. Era ÉL
+ * quien provocaba el desplazamiento del que luego se caía.
+ *
+ * Y había un tercer fallo escondido detrás de los dos: se pegaba a 65 px
+ * —`--sai-alto-cabecera`, que solo cuenta la fila del logotipo— cuando el
+ * encabezado real mide 143 con la barra de estudio. Aunque todo lo demás
+ * hubiera estado bien, el panel se habría metido 78 px DEBAJO del encabezado.
+ *
+ * Ninguno de los tres se arregla ajustando números, porque el planteamiento
+ * era el equivocado: `sticky` sirve para que algo acompañe a un documento que
+ * corre, y esto no es un documento. Es una aplicación, y en una aplicación el
+ * armazón no se mueve porque NO ESTÁ EN EL FLUJO QUE SE MUEVE.
+ *
+ * Así que la ventana se vuelve el marco: el armazón mide exactamente el alto
+ * de la ventana, y lo que corre es cada columna por dentro. El panel deja de
+ * necesitar `sticky` —y deja de poder moverse, que no es lo mismo que estarse
+ * quieto por casualidad—, el encabezado ya no lo tapa porque no hay nada que
+ * meterle debajo, y el compositor del tutor pasa a pegarse al fondo de la
+ * conversación en vez de al fondo de la ventana.
+ *
+ * `dvh` y no `vh`: en el móvil la barra del navegador entra y sale, y `vh` se
+ * queda con la ventana grande. Bajo 901 esto no aplica —ahí las columnas se
+ * apilan y la página vuelve a correr entera, que es lo correcto con el pulgar—
+ * pero el token se usa igual por si el corte se mueve.
+ */
+@media (min-width: 901px) {
+  .sai-armazon { height: 100dvh; }
+
+  /* `min-height: 0` en toda la cadena. Sin él un hijo flex no baja de su
+     tamaño de contenido, así que la columna larga estiraría el armazón por
+     debajo de la ventana y volveríamos a tener una página que corre — el
+     mismo fallo, con más pasos. */
+  .sai-cuerpo { height: 100dvh; min-height: 0; }
+
+  .sai-lienzo-main {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    /* Los 96 px de abajo eran aire para rebasar el final del documento. Ya no
+       hay documento que rebasar: el contenido termina donde termina la
+       ventana, y ese aire sería un hueco muerto permanente. */
+    padding-bottom: var(--sai-espacio-4);
+  }
+
+  /* `stretch` y no `start`: las dos columnas tienen que llegar al fondo para
+     poder correr por dentro. Con `start` cada una mide su contenido y no hay
+     caja que desbordar. */
+  .sai-columnas { flex: 1; min-height: 0; align-items: stretch; }
+
+  .sai-contenido,
+  .sai-lateral {
+    min-height: 0;
+    overflow-y: auto;
+    /* Que el rebote de una columna no arrastre a la otra ni a la página. */
+    overscroll-behavior: contain;
+    /* La barra de desplazamiento es cromo, no contenido: fina y en el gris del
+       sistema, para que no compita con lo que se está leyendo. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--sai-color-borde) transparent;
+  }
+
+  /* El pie deja de ser un párrafo al final de una página larga y pasa a ser
+     una franja fija. Los 72 px de abajo reservaban el sitio de la barra móvil,
+     que a este ancho ni existe: sostenerlos aquí sería gastar el 14 % del alto
+     de la ventana en aire bajo una sola línea. */
+  .sai-pie { padding: var(--sai-espacio-3) var(--sai-espacio-4); }
 }
