@@ -607,7 +607,48 @@
    de distancia, y repetirlo aquí gastaría el ancho que necesita lo que no
    está en ninguna otra parte. */
 @media (max-width: 720px) {
-  .sai-barra-caja { gap: 8px; padding: 6px 20px; }
+  /*
+   * LA BARRA RESPIRA, Y SI NO CABE SE PARTE EN DOS.
+   *
+   * El comentario de abajo calculaba 22 px de holgura, y era cierto cuando
+   * había DOS controles. Después llegó el atajo a Farmadle —que Sairam pidió
+   * a la barra justamente para que se entrara desde cualquier pantalla— y los
+   * cuatro pasaron a sumar EXACTAMENTE los 350 px disponibles en un iPhone de
+   * 390. Cero holgura. No se desbordaba, así que ninguna prueba lo cazaba: se
+   * veía apretado, que es lo que dijo él.
+   *
+   * Dos cambios. La separación sube de 8 a 12 y el relleno de los botones baja
+   * de 20 a 14, que devuelve 12 px de aire en 390. Y `flex-wrap`, que es lo
+   * que lo hace de verdad adaptable: donde cabe en una fila se queda en una, y
+   * donde no —un Android de 360— pasa a dos en vez de apretarse más.
+   *
+   * Esto CONTRADICE la decisión que hay escrita abajo («aquí no se apila en dos
+   * filas: en un móvil el alto es lo escaso»), y el motivo es que ya no elige
+   * entre una fila y dos: elige entre dos filas y cuatro controles pegados. La
+   * segunda fila además solo aparece cuando hace falta.
+   */
+  .sai-barra-caja { gap: 10px 12px; padding: 6px 20px; flex-wrap: wrap; }
+  .sai-barra-boton { padding: 0 14px; }
+
+  /*
+   * Y LA FILA DEL LOGOTIPO SE VA, QUE ES DE DONDE SALE EL ALTO.
+   *
+   * Partir la barra en dos la sube de 65 a 118 px, y esos 53 px hay que
+   * pagarlos de algún sitio o el remedio es peor: en un teléfono el alto es lo
+   * escaso —medido, el cromo ya se lleva el 43 % de la pantalla—.
+   *
+   * Salen de aquí. Esta fila son 56 px que solo dicen «s.ai lab», y en un
+   * teléfono el navegador ya lo está diciendo justo debajo, en su propia barra
+   * de dirección: en la captura de Sairam se lee «sailab.com.mx» a dos
+   * centímetros del logotipo. Es la única pieza de cromo de esta pantalla que
+   * repite algo que el sistema ya pone gratis.
+   *
+   * Cambio neto: 3 px menos que antes, y cuatro controles que ya no se tocan.
+   * En escritorio no se toca nada: allí caben de sobra en una fila.
+   */
+  /* (la regla que esconde la fila del logotipo NO puede ir aquí: se define más
+     abajo en este mismo archivo y, a igual especificidad, gana la última. Va
+     pegada a su definición.) */
   /* Con 12 de separación la barra pedía 370 y cabía en 390, pero NO en 360 —
      que es un Android corriente. Apretar la separación y el relleno de los
      dos controles la deja en 338: 22 px de holgura en el ancho real más
@@ -719,6 +760,20 @@
   height: 56px;
   display: flex;
   align-items: center;
+}
+
+/* EN EL TELÉFONO NO SE DIBUJA. Son 56 px que solo dicen «s.ai lab», y ahí el
+   navegador ya lo está diciendo justo debajo en su barra de dirección — en la
+   captura de Sairam se lee «sailab.com.mx» a dos centímetros del logotipo. Es
+   la única pieza de cromo de esa pantalla que repite algo que el sistema pone
+   gratis, y paga los 53 px que cuesta partir la barra de estudio en dos filas
+   para que sus cuatro controles dejen de tocarse.
+
+   Va aquí y no en el bloque de móvil de arriba: se define en ESTE archivo, así
+   que a igual especificidad manda la regla que va después. Puesta arriba no
+   hacía nada, y lo comprobé midiendo — el logotipo seguía visible a 320 px. */
+@media (max-width: 720px) {
+  .sai-encabezado-fila { display: none; }
 }
 
 /* En el teléfono el riel se esconde entero: ahí manda la barra inferior, que
