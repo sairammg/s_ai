@@ -133,13 +133,31 @@
   --sai-degradado-accion: #D2F0A3;
   --sai-color-sobre-fuego: #243027;
 
-  /* LA BANDA VERDE, Y SU TEXTO. Fijas en los dos modos, igual que la lima.
+  /* LA BANDA, Y SU TEXTO. Fijas en los dos modos, igual que la lima.
      No pueden salir de `azul-900`: ese token SE INVIERTE —en nocturno pasa a
      #C8E2DA, que es claro— y la banda dejaría de ser la banda. Es el mismo
      caso que el acento: un color de marca no cambia porque cambie la hora.
-     Medido sobre #1F3634:  blanco 12.84:1  ·  blanco al 70 % 7.17:1
-                            blanco al 40 % 3.47:1, que es el mínimo de un filo. */
-  --sai-color-banda: #1F3634;
+
+     ── DE VERDE OSCURO A NEGRO ─────────────────────────────────────────────
+
+     Lo pidió Sairam. Medido, sube todo lo que va encima:
+
+                          #1F3634      #000000
+       blanco               12.84   ->   21.00
+       blanco al 70 %        7.17   ->    9.90   (texto, mínimo 4.5)
+       blanco al 40 %        3.40   ->    3.66   (filo, mínimo 3.0)
+       la lima              10.23   ->   16.73
+
+     Y ARREGLA UN FALLO QUE NADIE HABÍA VISTO. En nocturno el papel del panel
+     es #1F3634 — el MISMO valor que tenía la banda—, así que la tarjeta de la
+     cuenta regresiva se dibujaba del color exacto de su fondo: ratio 1.00,
+     invisible. Con el negro pasa a 1.64 y vuelve a existir. La petición era
+     estética; el arreglo salió de medirla.
+
+     Lo único que baja es el aro punteado de la rueda, que es adorno y va
+     `aria-hidden`: sube de 22 % a 25 % de blanco para conservar exactamente la
+     misma presencia que tenía (1.99 -> 2.03). */
+  --sai-color-banda: #000000;
   --sai-color-sobre-banda: #FFFFFF;
 
   /* El velo de las hojas modales, en el tono del texto de Zuno. */

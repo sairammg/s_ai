@@ -1129,7 +1129,11 @@ const HOJA = `
   margin-top: calc(var(--sai-car-radio) * -1);
   margin-left: calc(var(--sai-car-radio) * -1);
   border-radius: 999px;
-  border: 1px dashed color-mix(in srgb, var(--sai-color-sobre-banda) 22%, transparent);
+  /* 25 % y no 22: la banda pasó de verde oscuro a negro y el aro habría perdido
+     presencia. Con 25 da 2.03 sobre negro, que es lo mismo que daba con 22
+     sobre el verde (1.99). Es adorno —va «aria-hidden»— así que no tiene
+     mínimo que cumplir; lo que se conserva es que se vea igual que antes. */
+  border: 1px dashed color-mix(in srgb, var(--sai-color-sobre-banda) 25%, transparent);
   pointer-events: none;
 }
 
