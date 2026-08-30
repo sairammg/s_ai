@@ -181,45 +181,6 @@ async function avisar(
   }
 }
 
-/**
- * DIAGNÓSTICO TEMPORAL — QUITAR EN CUANTO SUENE EL TELÉFONO.
- *
- * En el contenedor, «env | grep TELEGRAM» las enseña con valor. En el proceso
- * de Node, `process.env.TELEGRAM_BOT_TOKEN` sale vacío. Las dos cosas no pueden
- * ser ciertas a la vez a menos que el NOMBRE no sea el que parece: un espacio
- * al final, un espacio duro, un guion bajo que en realidad es otro carácter.
- * En «env» eso es invisible; en JSON, no.
- *
- * Devuelve NOMBRES y LARGOS. Nunca valores: el largo dice si está vacía y el
- * nombre entre comillas dice si trae basura, y ninguna de las dos cosas sirve
- * para suplantar el bot.
- */
-function claves() {
-  const hay = (k: string) => Boolean(process.env[k]);
-  return {
-    // Las del Dockerfile. Si estas faltaran, el contenedor no sería el que creemos.
-    delDockerfile: ["NODE_ENV", "PORT", "HOSTNAME"].filter(hay),
-
-    // Las que Coolify inyecta él solo. Si NO hay ninguna, Coolify no está
-    // pasando entorno a este contenedor en absoluto, y el problema no son mis
-    // dos variables: son todas.
-    deCoolify: Object.keys(process.env).filter((k) => k.startsWith("COOLIFY")).length,
-
-    // La prueba de control. Misma configuración que las de Telegram —Build no,
-    // Runtime sí— y la IA funciona, así que ESTA tiene que estar. Si está y las
-    // de Telegram no, el fallo es de esas dos filas. Si tampoco está, el fallo
-    // es de cómo llega el entorno.
-    anthropic: hay("ANTHROPIC_API_KEY"),
-    supabaseUrl: hay("NEXT_PUBLIC_SUPABASE_URL"),
-
-    telegram: Object.keys(process.env)
-      .filter((k) => k.toUpperCase().includes("TELEGRAM"))
-      .map((k) => JSON.stringify(k)),
-
-    totalVariables: Object.keys(process.env).length,
-  };
-}
-
 export async function POST(req: NextRequest) {
   const ip =
     req.headers.get("cf-connecting-ip") ??
@@ -296,5 +257,5 @@ export async function POST(req: NextRequest) {
     console.warn("[lead] solo quedó en telegram; la base no lo tomó");
   }
 
-  return NextResponse.json({ ok: true, guardado, avisado, aviso, claves: claves() });
+  return NextResponse.json({ ok: true, guardado, avisado, aviso });
 }
