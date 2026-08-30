@@ -311,6 +311,63 @@ export function Marco({
               </button>
             );
           })}
+
+          {/*
+            CUENTA TAMBIÉN EN EL TELÉFONO, Y NO ES UN EXTRA.
+
+            Estaba SOLO en el riel, y el riel no existe bajo 900 px. O sea que
+            desde un teléfono no había forma de llegar a Cuenta: ni ver el plan,
+            ni cerrar sesión, ni configurar cómo explica la IA — ni CANJEAR EL
+            CÓDIGO, que es como se paga esto. El alumno recibe su código por
+            WhatsApp, en el teléfono, y no tenía dónde meterlo.
+
+            Salió señalando botones para el recorrido guiado: el paso de Cuenta
+            se saltaba en móvil porque su control no existía. El recorrido no lo
+            causó, lo destapó.
+
+            Va separado de las seis zonas por lo mismo que en el riel: no es un
+            destino de estudio, es donde se sale. Aquí esa distinción no se
+            puede dibujar con un hueco —la fila reparte el ancho a partes
+            iguales— así que la lleva el filo de la izquierda.
+          */}
+          <button
+            type="button"
+            className="sai-movil-destino sai-movil-cuenta"
+            onClick={() => onZona("Cuenta")}
+            aria-current={zona === "Cuenta" ? "page" : undefined}
+            aria-label="Cuenta y ajustes"
+            title="Cuenta y ajustes"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              minHeight: 44,
+              border: 0,
+              background: "none",
+              cursor: "pointer",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 4,
+              padding: 0,
+              fontFamily: "inherit",
+              fontSize: "var(--sai-tipo-eyebrow)",
+              color: zona === "Cuenta" ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
+            }}
+          >
+            <GlifoCuenta size={20} />
+            <span
+              style={{
+                maxWidth: "100%",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                visibility: zona === "Cuenta" ? "visible" : "hidden",
+              }}
+            >
+              Cuenta
+            </span>
+          </button>
         </div>
       </nav>
     </div>

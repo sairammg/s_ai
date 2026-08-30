@@ -496,3 +496,11 @@
      de la ventana en aire bajo una sola línea. */
   .sai-pie { padding: var(--sai-espacio-3) var(--sai-espacio-4); }
 }
+
+/* El filo que separa Cuenta de las seis zonas en la barra del teléfono. En el
+   riel esa distinción la dibuja un hueco —«margin-top: auto» manda Cuenta al
+   fondo— pero aquí la fila reparte el ancho a partes iguales y no hay hueco
+   que dar. Un filo dice lo mismo con un píxel. */
+.sai-movil-cuenta {
+  border-left: 1px solid var(--sai-color-filo) !important;
+}

@@ -18,6 +18,7 @@ import { Contrarreloj } from "@/components/app/contrarreloj";
 import { Modos, type Modo as ModoLibre } from "@/components/app/modos";
 import { Chat } from "@/components/app/chat";
 import { Guia, guiaPendiente } from "@/components/app/guia";
+import { Recorrido, recorridoPendiente, marcarRecorridoVisto } from "@/components/app/recorrido";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
 import { Arranque, arranquePendiente } from "@/components/app/arranque";
 import { calcularDominio } from "@/lib/dominio";
@@ -54,6 +55,7 @@ export function Aplicacion() {
   const [diaPedido, setDiaPedido] = React.useState<string | null>(null);
   const [muro, setMuro] = React.useState(false);
   const [guia, setGuia] = React.useState(false);
+  const [recorrido, setRecorrido] = React.useState(false);
   /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
   const [perfil, setPerfil] = React.useState<Perfil | null | undefined>(undefined);
   const [configurar, setConfigurar] = React.useState(false);
@@ -77,7 +79,21 @@ export function Aplicacion() {
    */
   React.useEffect(() => {
     if (perfil === undefined) return;
-    if (guiaPendiente()) setGuia(true);
+    /*
+     * EL RECORRIDO VA PRIMERO, Y LA GUÍA SOLO SI YA SE VIO.
+     *
+     * Las dos responden a preguntas distintas. El recorrido dice DÓNDE está
+     * cada cosa señalando el botón de verdad; la guía dice QUÉ significan el
+     * dominio, los seis niveles y el plan gratis. Un alumno que abre la app por
+     * primera vez necesita lo primero: seis párrafos delante de una pantalla
+     * que aún no entiende no se leen.
+     *
+     * Se abren en orden y nunca a la vez —dos capas modales encima de la misma
+     * pantalla es un callejón—, y el recorrido termina ofreciendo la guía a
+     * quien quiera el detalle.
+     */
+    if (recorridoPendiente()) setRecorrido(true);
+    else if (guiaPendiente()) setGuia(true);
   }, [perfil]);
 
   /**
@@ -318,7 +334,13 @@ export function Aplicacion() {
     cuerpo = (
       <Cuenta
         onMuro={abrirMuro}
-        onGuia={() => setGuia(true)}
+        onGuia={() => {
+          // Desde Cuenta se vuelve a ver el recorrido: quien lo pide suele
+          // estar buscando dónde estaba algo, no qué significa el dominio.
+          // La guía escrita sigue a un toque, al final del recorrido.
+          marcarRecorridoVisto();
+          setRecorrido(true);
+        }}
         onAsistente={() => setConfigurar(true)}
       />
     );
@@ -351,6 +373,11 @@ export function Aplicacion() {
       }}
     >
       {cuerpo}
+      <Recorrido
+        abierto={recorrido}
+        onCerrar={() => setRecorrido(false)}
+        onVerDetalle={() => setGuia(true)}
+      />
       <Guia abierta={guia} onCerrar={() => setGuia(false)} />
       <Muro
         abierto={muro}
