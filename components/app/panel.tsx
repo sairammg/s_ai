@@ -7,6 +7,7 @@ import {
   claveDia,
   nombreMes,
   restanteParaParcial,
+  tramosDeCuenta,
   type Actividad,
   type Restante,
 } from "@/lib/agenda";
@@ -101,10 +102,17 @@ export function Panel({
     // horas distintas y React repintaría la raíz entera.
     const leer = () => setR(restanteParaParcial(new Date()));
     leer();
-    const t = setInterval(leer, 60_000);
+    // Diez segundos, igual que la barra de arriba. Antes iba a sesenta y estaba
+    // bien: se mostraban días y horas. Ahora que la cifra baja hasta el minuto,
+    // las DOS pantallas pintan la misma cuenta a la vez, y con relojes distintos
+    // podían enseñar minutos distintos en la misma ventana. No hay reloj común
+    // —eso sería maquinaria para un número que solo tiene que coincidir consigo
+    // mismo— pero igualar el paso deja el desacuerdo en diez segundos.
+    const t = setInterval(leer, 10_000);
     return () => clearInterval(t);
   }, []);
 
+  const tramos = tramosDeCuenta(r);
   const hoy = claveDia();
   const topicos = TEMARIO[materia].topicos;
   const estados = topicos.map((t) => ({ t, e: estadoDe(progreso, t) }));
@@ -132,7 +140,7 @@ export function Panel({
             <span style={{ visibility: r ? undefined : "hidden" }}>
               {r?.pasado
                 ? "El parcial ya pasó"
-                : `${r?.dias ?? 0} ${r?.dias === 1 ? "día" : "días"} · ${r?.horas ?? 0} h`}
+                : `${tramos.fuerte} · ${tramos.fino}`}
             </span>
           </div>
           <div className="sai-panel-cuenta-pie">El parcial es el 11 de septiembre</div>

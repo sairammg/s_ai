@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { restanteParaParcial, type Restante } from "@/lib/agenda";
+import { restanteParaParcial, tramosDeCuenta, type Restante } from "@/lib/agenda";
 import { Pomodoro } from "@/components/app/pomodoro";
 
 /**
@@ -47,11 +47,12 @@ export function BarraEstudio({
   React.useEffect(() => {
     const leer = () => setR(restanteParaParcial(new Date()));
     leer();
-    // Diez segundos, no uno: aquí solo se muestran horas y días.
+    // Diez segundos, no uno: la cifra más fina que se pinta es el minuto.
     const t = setInterval(leer, 10_000);
     return () => clearInterval(t);
   }, []);
 
+  const tramos = tramosDeCuenta(r);
   const activa = materias.find((m) => m.id === materia);
 
   return (
@@ -132,12 +133,13 @@ export function BarraEstudio({
                 "el parcial ya pasó"
               ) : (
                 <>
-                  {r?.dias ?? 0} días
-                  {/* Las horas solo en escritorio. En un teléfono la barra
+                  {tramos.fuerte}
+                  {/* Los minutos solo en escritorio. En un teléfono la barra
                       necesitaba 571 px para caber en 390 y se desbordaba de
-                      lado; a un vistazo en el móvil lo que decide es cuántos
-                      días quedan, no cuántas horas dentro del día. */}
-                  <span className="sai-barra-ancha"> {r?.horas ?? 0} h</span>
+                      lado; a un vistazo en el móvil lo que decide son las horas
+                      que quedan, no los minutos dentro de la hora. La cifra
+                      fuerte no se esconde nunca: es la respuesta. */}
+                  <span className="sai-barra-ancha"> · {tramos.fino}</span>
                 </>
               )}
             </span>
