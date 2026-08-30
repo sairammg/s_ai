@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Wordmark, Icon } from "@/components/sai";
+import { Icon } from "@/components/sai";
 import { BarraEstudio } from "@/components/app/barra";
 import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -167,10 +167,6 @@ export function Marco({
 
       <div className="sai-cuerpo">
         <header className="sai-encabezado" style={{ position: "sticky", top: 0, zIndex: 20 }}>
-          <div className="sai-encabezado-fila">
-            <Wordmark size={16} />
-          </div>
-
           <BarraEstudio
             materia={materia}
             materias={materias}

@@ -501,13 +501,17 @@
 
    El filo va arriba y no abajo: el `border-bottom` del encabezado ya cierra
    el bloque entero, y dos filos seguidos leen como dos barras. */
-.sai-barra {
-  border-top: 1px solid var(--sai-color-filo);
-}
+/* SIN FILO ARRIBA. Separaba esta barra de la fila del logotipo, y esa fila ya
+   no existe: ahora sería una línea contra el canto de la ventana, dibujando la
+   frontera de nada. */
 .sai-barra-caja {
   max-width: var(--sai-espacio-columna);
   margin: 0 auto;
-  padding: 8px 20px;
+  /* 14 y no 8. Con la fila del logotipo encima, los 8 bastaban —el aire lo
+     ponía la fila—. Sin ella los rótulos quedan pegados al canto superior de
+     la ventana. Cuesta 12 px de los 56 que se recuperaron; la cabecera acaba
+     en 99 contra los 143 de antes. */
+  padding: 14px 20px;
   display: flex;
   align-items: center;
   gap: 32px;
@@ -752,28 +756,27 @@
 /* Cuenta al fondo: no es un destino de estudio, es donde se sale. */
 .sai-riel-cuenta { margin-top: auto; }
 
-/* La fila de marca del encabezado, ahora que las zonas se fueron al riel. */
-.sai-encabezado-fila {
-  max-width: var(--sai-espacio-columna);
-  margin: 0 auto;
-  padding: 0 20px;
-  height: 56px;
+/* LA MARCA, DENTRO DE LA BARRA.
+   Tenía una fila para ella sola: 1 423 px de ancho para un logotipo de 54, o
+   sea el 96 % vacío, y 56 px de alto en todas las zonas. Ahora va como primer
+   tramo de la barra —que ya existía y tenía sitio de sobra— y la cabecera baja
+   de 143 a 87.
+   El filo de la derecha la separa de «MATERIA» sin gastar un hueco: son dos
+   cosas distintas pegadas en la misma fila, y sin él se leen como una. */
+.sai-barra-marca {
+  flex: none;
   display: flex;
   align-items: center;
+  padding-right: var(--sai-espacio-4);
+  border-right: 1px solid var(--sai-color-filo);
+  align-self: stretch;
 }
 
-/* EN EL TELÉFONO NO SE DIBUJA. Son 56 px que solo dicen «s.ai lab», y ahí el
-   navegador ya lo está diciendo justo debajo en su barra de dirección — en la
-   captura de Sairam se lee «sailab.com.mx» a dos centímetros del logotipo. Es
-   la única pieza de cromo de esa pantalla que repite algo que el sistema pone
-   gratis, y paga los 53 px que cuesta partir la barra de estudio en dos filas
-   para que sus cuatro controles dejen de tocarse.
-
-   Va aquí y no en el bloque de móvil de arriba: se define en ESTE archivo, así
-   que a igual especificidad manda la regla que va después. Puesta arriba no
-   hacía nada, y lo comprobé midiendo — el logotipo seguía visible a 320 px. */
+/* En el teléfono no se dibuja, por lo mismo que no se dibujaba su fila: ahí el
+   navegador ya dice «sailab.com.mx» dos centímetros más arriba, y ese ancho lo
+   necesitan los cuatro controles para no tocarse. */
 @media (max-width: 720px) {
-  .sai-encabezado-fila { display: none; }
+  .sai-barra-marca { display: none; }
 }
 
 /* En el teléfono el riel se esconde entero: ahí manda la barra inferior, que

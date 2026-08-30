@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { restanteParaParcial, tramosDeCuenta, type Restante } from "@/lib/agenda";
+import { Wordmark } from "@/components/sai";
 import { Pomodoro } from "@/components/app/pomodoro";
 
 /**
@@ -58,6 +59,23 @@ export function BarraEstudio({
   return (
     <div className="sai-barra">
       <div className="sai-barra-caja">
+        {/*
+          LA MARCA ENTRA AQUÍ, Y ANTES TENÍA UNA FILA PARA ELLA SOLA.
+
+          Medido en escritorio: esa fila ocupaba 1 423 px de ancho para un
+          logotipo de 54. El 96 % vacío, y 56 px de alto que se llevaba de la
+          pantalla en TODAS las zonas.
+
+          Metida en la barra no cuesta alto —la fila ya existe y tiene sitio de
+          sobra— y de paso llena el flanco izquierdo, que es donde el ojo
+          empieza a leer. En el teléfono se esconde, por lo mismo que se
+          escondía la fila: ahí el navegador ya dice «sailab.com.mx» dos
+          centímetros más arriba.
+        */}
+        <div className="sai-barra-marca" aria-hidden>
+          <Wordmark size={16} />
+        </div>
+
         {/* ── Qué estoy estudiando ─────────────────────────────────────── */}
         <div className="sai-barra-tramo">
           <div className="sai-eyebrow">materia</div>
