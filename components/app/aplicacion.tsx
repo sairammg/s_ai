@@ -50,6 +50,8 @@ export function Aplicacion() {
   const [modo, setModo] = React.useState<Modo>("Escribir");
   /** `null` = el índice de modos. Se limpia al salir de Práctica. */
   const [libre, setLibre] = React.useState<ModoLibre | null>(null);
+  /** El día que el alumno tocó en el panel, para abrirlo en el Calendario. */
+  const [diaPedido, setDiaPedido] = React.useState<string | null>(null);
   const [muro, setMuro] = React.useState(false);
   const [guia, setGuia] = React.useState(false);
   /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
@@ -147,6 +149,10 @@ export function Aplicacion() {
      */
     const volviendo = z === zona;
     setZona(z);
+    // El día pedido se olvida al salir: sin esto, volver al Calendario más
+    // tarde reabriría el formulario en un día que el alumno tocó hace media
+    // hora y ya no recuerda.
+    if (z !== "Calendario") setDiaPedido(null);
     if (z !== "Práctica" || volviendo) { setDestino(null); setLibre(null); }
   }
 
@@ -305,7 +311,7 @@ export function Aplicacion() {
   } else if (zona === "Flashcards") {
     cuerpo = <Flashcards onMuro={abrirMuro} />;
   } else if (zona === "Calendario") {
-    cuerpo = <Agenda materia={materia} />;
+    cuerpo = <Agenda materia={materia} diaInicial={diaPedido} />;
   } else if (zona === "Progreso") {
     cuerpo = <Progreso onPracticar={() => irA("Temario")} />;
   } else {
@@ -325,7 +331,17 @@ export function Aplicacion() {
       onZona={irA}
       materia={materia}
       onMateria={setMateria}
-      panel={<Panel materia={materia} />}
+      panel={
+        <Panel
+          materia={materia}
+          onDia={(clave) => {
+            // El panel no agenda: lleva al Calendario con el día puesto. Ahí
+            // está el formulario, y el mes entero para moverse si se equivocó.
+            setDiaPedido(clave);
+            irA("Calendario");
+          }}
+        />
+      }
       onFarmadle={() => {
         // Se entra desde donde estés y sin arrastrar destino: si venías de un
         // tema, el Farmadle no tiene nada que ver con él.

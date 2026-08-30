@@ -62,7 +62,25 @@ function estadoDe(progreso: Progreso, t: Topico): Estado {
   return { pct, intentos, dominado: intentos >= MINIMO_INTENTOS && (pct ?? 0) >= UMBRAL };
 }
 
-export function Panel({ materia }: { materia: Materia }) {
+export function Panel({
+  materia,
+  onDia,
+}: {
+  materia: Materia;
+  /**
+   * Qué hacer al tocar un día del mes.
+   *
+   * El panel no agenda: en 260 px no cabe un formulario, y el destino
+   * Calendario ya hace eso con el mes entero. Lo que hace es LLEVARTE allí con
+   * el día puesto — que es lo que se espera de tocar un día en un sitio donde
+   * no hay dónde escribir.
+   *
+   * Sin esta función el mes se pinta como texto y no como botones. No es un
+   * detalle: un botón que no hace nada es una promesa rota, y el lector de
+   * pantalla anunciaría treinta y cinco controles inertes.
+   */
+  onDia?: (clave: string) => void;
+}) {
   const [progreso, setProgreso] = React.useState<Progreso>({});
   const [dias, setDias] = React.useState<Actividad>({});
   const [r, setR] = React.useState<Restante | null>(null);
@@ -129,12 +147,16 @@ export function Panel({ materia }: { materia: Materia }) {
         <Mes
           compacto
           ancla={ancla}
+          onDia={onDia}
           marcas={(clave) => ({
             hoy: clave === hoy,
             parcial: clave === FECHA_PARCIAL,
             practico: (dias[clave]?.intentos ?? 0) > 0,
-            etiqueta:
-              clave === FECHA_PARCIAL ? "el parcial" : (dias[clave]?.intentos ?? 0) > 0 ? "practicaste" : undefined,
+            etiqueta: [
+              onDia ? `Abrir el ${Number(clave.slice(-2))} en el calendario` : null,
+              clave === FECHA_PARCIAL ? "el parcial" : null,
+              (dias[clave]?.intentos ?? 0) > 0 ? "practicaste" : null,
+            ].filter(Boolean).join(". ") || undefined,
           })}
         />
         <div className="sai-panel-leyenda">

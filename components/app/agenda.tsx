@@ -103,7 +103,14 @@ function fechaLarga(clave: string): string {
     .toLocaleDateString("es-MX", { day: "numeric", month: "long" });
 }
 
-export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
+export function Agenda({
+  materia = "teoria",
+  diaInicial,
+}: {
+  materia?: Materia;
+  /** Si vienes de tocar un día en el panel, se abre con ese día puesto. */
+  diaInicial?: string | null;
+}) {
   const [dias, setDias] = React.useState<Actividad>({});
   const [tocados, setTocados] = React.useState<Set<string>>(new Set());
   const [ancla, setAncla] = React.useState(() => new Date());
@@ -223,6 +230,27 @@ export function Agenda({ materia = "teoria" }: { materia?: Materia }) {
     setEditando(null);
     setNombre("");
   }
+
+  /**
+   * Abrir el día que llega del panel.
+   *
+   * `diaInicial` cambia de identidad cada vez que se toca un día allí —lleva la
+   * clave del día— así que el efecto se dispara una vez por toque. Si el
+   * alumno vuelve a tocar el MISMO día, la clave no cambia y esto no corre:
+   * es correcto, porque el formulario ya está abierto en ese día.
+   */
+  React.useEffect(() => {
+    if (!diaInicial) return;
+    // El mes visible salta al del día elegido: el panel solo enseña el mes en
+    // curso, pero si algún día enseñara otro, llegar aquí y no ver el día
+    // marcado sería desconcertante.
+    setAncla(new Date(Number(diaInicial.slice(0, 4)), Number(diaInicial.slice(5, 7)) - 1, 1));
+    setDia(diaInicial);
+    setNombre("");
+    setEditando(null);
+    setPoniendo(true);
+    setTimeout(() => campoNombre.current?.focus(), 80);
+  }, [diaInicial]);
 
   function mover(n: number) {
     setAncla((f) => new Date(f.getFullYear(), f.getMonth() + n, 1));
