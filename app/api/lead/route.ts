@@ -181,6 +181,25 @@ async function avisar(
   }
 }
 
+/**
+ * DIAGNÓSTICO TEMPORAL — QUITAR EN CUANTO SUENE EL TELÉFONO.
+ *
+ * En el contenedor, «env | grep TELEGRAM» las enseña con valor. En el proceso
+ * de Node, `process.env.TELEGRAM_BOT_TOKEN` sale vacío. Las dos cosas no pueden
+ * ser ciertas a la vez a menos que el NOMBRE no sea el que parece: un espacio
+ * al final, un espacio duro, un guion bajo que en realidad es otro carácter.
+ * En «env» eso es invisible; en JSON, no.
+ *
+ * Devuelve NOMBRES y LARGOS. Nunca valores: el largo dice si está vacía y el
+ * nombre entre comillas dice si trae basura, y ninguna de las dos cosas sirve
+ * para suplantar el bot.
+ */
+function claves() {
+  return Object.keys(process.env)
+    .filter((k) => k.toUpperCase().includes("TELEGRAM"))
+    .map((k) => ({ nombre: JSON.stringify(k), largo: (process.env[k] ?? "").length }));
+}
+
 export async function POST(req: NextRequest) {
   const ip =
     req.headers.get("cf-connecting-ip") ??
@@ -257,5 +276,5 @@ export async function POST(req: NextRequest) {
     console.warn("[lead] solo quedó en telegram; la base no lo tomó");
   }
 
-  return NextResponse.json({ ok: true, guardado, avisado, aviso });
+  return NextResponse.json({ ok: true, guardado, avisado, aviso, claves: claves() });
 }
