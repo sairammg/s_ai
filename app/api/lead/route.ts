@@ -96,7 +96,19 @@ function faltaLaTabla(mensaje: string) {
  * hace diagnosticable desde fuera algo que si no obliga a entrar a los
  * registros del contenedor.
  */
-type Aviso = "ok" | "sin_configurar" | "rechazado" | "sin_respuesta";
+type Aviso =
+  | "ok"
+  /* Las tres variantes de «no llegan» separan causas MUY distintas:
+     faltan las dos    -> el contenedor no es el que crees, o el entorno no es
+                          el que lleva las variables
+     falta solo una    -> un nombre mal escrito, o un clic que apagó una sola
+     Sin esta distinción, las dos se ven igual desde fuera y se persigue la
+     equivocada. No dice qué VALEN, solo si EXISTEN. */
+  | "faltan_las_dos"
+  | "falta_el_token"
+  | "falta_el_chat"
+  | "rechazado"
+  | "sin_respuesta";
 
 /**
  * El aviso a Telegram.
@@ -133,7 +145,8 @@ async function avisar(
         "— el lead se guardó, pero nadie se enteró"
       );
     }
-    return "sin_configurar";
+    if (!token && !chat) return "faltan_las_dos";
+    return !token ? "falta_el_token" : "falta_el_chat";
   }
 
   // Las «angular quotes» y no las comillas invertidas: este texto va dentro de
