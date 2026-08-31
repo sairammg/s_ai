@@ -23,14 +23,32 @@ import { pares, reparte, limpieza, PARES_POR_PARTIDA, type Carta } from "@/lib/m
 
 const ESPERA_FALLO = 900;
 
-type Estado = "jugando" | "ganada";
+type Estado = "asomando" | "jugando" | "ganada";
+
+/**
+ * EL VISTAZO DE APERTURA.
+ *
+ * La partida empieza con las doce destapadas y a los 2,6 s se voltean. No es
+ * adorno: sin él las dos primeras jugadas son a ciegas por fuerza —no hay nada
+ * que recordar todavía— y el juego arranca con dos intentos regalados que no
+ * enseñan nada.
+ *
+ * Con el vistazo, la primera jugada ya es memoria. Y de paso el alumno LEE los
+ * doce textos aunque no los retenga, que en un juego de farmacología es la
+ * mitad del valor.
+ *
+ * 2,6 s por doce cartas: unos 200 ms por carta, que es lo que cuesta leer
+ * «Inhibe la subunidad 30S» sin detenerse. Se puede cortar tocando cualquier
+ * carta — quien ya se las sabe no debería esperar.
+ */
+const VISTAZO = 2600;
 
 export function Memorama({ onSalir }: { onSalir: () => void }) {
   const [cartas, setCartas] = React.useState<Carta[]>([]);
   const [vueltas, setVueltas] = React.useState<string[]>([]);
   const [halladas, setHalladas] = React.useState<Set<string>>(new Set());
   const [intentos, setIntentos] = React.useState(0);
-  const [estado, setEstado] = React.useState<Estado>("jugando");
+  const [estado, setEstado] = React.useState<Estado>("asomando");
   const [bloqueado, setBloqueado] = React.useState(false);
   const reloj = React.useRef<number | null>(null);
 
@@ -43,7 +61,7 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
     setVueltas([]);
     setHalladas(new Set());
     setIntentos(0);
-    setEstado("jugando");
+    setEstado("asomando");
     setBloqueado(false);
   }, []);
 
@@ -56,9 +74,20 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
     if (reloj.current !== null) clearTimeout(reloj.current);
   }, []);
 
+  /* El vistazo se cierra solo. Va en su propio efecto y no encadenado al
+     reparto para que «Otra partida» lo reinicie sin hilos sueltos. */
+  React.useEffect(() => {
+    if (estado !== "asomando") return;
+    const t = setTimeout(() => setEstado("jugando"), VISTAZO);
+    return () => clearTimeout(t);
+  }, [estado, cartas]);
+
   const total = cartas.length / 2;
 
   function tocar(c: Carta) {
+    // Durante el vistazo, tocar no destapa: lo corta. Quien ya se las sabe no
+    // tiene por qué esperar los 2,6 s.
+    if (estado === "asomando") { setEstado("jugando"); return; }
     if (bloqueado || estado !== "jugando") return;
     if (halladas.has(c.par) || vueltas.includes(c.id)) return;
 
@@ -134,7 +163,8 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
           <>
             <div className="sai-mem-tablero" data-bloqueado={bloqueado ? "si" : undefined}>
               {cartas.map((c) => {
-                const abierta = vueltas.includes(c.id) || halladas.has(c.par);
+                const abierta =
+                  estado === "asomando" || vueltas.includes(c.id) || halladas.has(c.par);
                 return (
                   <button
                     key={c.id}
@@ -149,7 +179,27 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
                     aria-label={abierta ? c.texto : "Carta tapada"}
                     disabled={halladas.has(c.par)}
                   >
-                    <span className="sai-mem-texto">{abierta ? c.texto : ""}</span>
+                    {/*
+                      DOS CARAS DE VERDAD, no un texto que aparece.
+
+                      El giro necesita que el texto EXISTA mientras la carta
+                      rota; si se montara al abrir, saldría de golpe a mitad de
+                      la vuelta. Antes solo se montaba abierta, justo para que no
+                      se pudiera espiar — así que la protección se muda: la cara
+                      de atrás no se pinta («backface-visibility»), el rótulo
+                      dice «Carta tapada» a los lectores, y «user-select: none»
+                      impide destaparlo seleccionando la página.
+
+                      Contra quien abra el inspector no hay defensa, y tampoco
+                      hace falta: en un juego de estudio, hacer trampa es hacerse
+                      trampa.
+                    */}
+                    <span className="sai-mem-giro">
+                      <span className="sai-mem-cara sai-mem-dorso" aria-hidden />
+                      <span className="sai-mem-cara sai-mem-frente" aria-hidden={!abierta}>
+                        <span className="sai-mem-texto">{c.texto}</span>
+                      </span>
+                    </span>
                   </button>
                 );
               })}
@@ -237,29 +287,64 @@ const HOJA = `
    el cursor ni se ve pulsable algo que no lo está. */
 .sai-mem-tablero[data-bloqueado="si"] { pointer-events: none; }
 
+/* ── EL GIRO ───────────────────────────────────────────────────────────────
+   La carta deja de ser una caja con texto y pasa a ser un marco con DOS CARAS
+   montadas espalda con espalda. Lo que gira es el envoltorio; las caras se
+   quedan quietas dentro de él, una a 0° y otra a 180°.
+
+   «backface-visibility: hidden» es lo que hace que solo se vea una: sin eso se
+   verían las dos superpuestas, la de atrás en espejo.
+
+   La «perspective» va en el botón y no en el envoltorio porque tiene que ser la
+   distancia del OJO a la carta. Puesta dentro, cada carta sería su propio punto
+   de fuga y el tablero se vería como doce cajas independientes en vez de doce
+   cartas sobre una mesa. */
 .sai-mem-carta {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 900px;
+  /* Sin esto, seleccionar la página destapa el tablero entero: el texto de la
+     cara oculta está en el DOM porque el giro lo necesita. */
+  user-select: none;
+}
+.sai-mem-giro {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .5s var(--sai-curva);
+}
+.sai-mem-carta[data-abierta="si"] .sai-mem-giro { transform: rotateY(180deg); }
+
+.sai-mem-cara {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
   padding: var(--sai-espacio-3);
-  border: 1px solid var(--sai-color-filo);
   border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-relleno);
-  color: transparent;
-  cursor: pointer;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   overflow: hidden;
 }
-/* Tapada NO enseña su texto, y se quita del árbol de accesibilidad por el
-   «aria-label»: sin las dos cosas, seleccionar la página o usar un lector
-   destapa el tablero entero. */
-.sai-mem-carta[data-abierta="si"] {
-  background: var(--sai-color-papel);
-  border-color: var(--sai-color-borde);
-  color: var(--sai-color-tinta);
-  cursor: default;
+.sai-mem-dorso {
+  border: 1px solid var(--sai-color-filo);
+  background: var(--sai-color-relleno);
 }
+.sai-mem-frente {
+  transform: rotateY(180deg);
+  border: 1px solid var(--sai-color-borde);
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+}
+.sai-mem-carta[data-abierta="si"] { cursor: default; }
 /* La pareja encontrada se queda en lima: es el único relleno cromático del
    sistema y aquí dice «esto ya está». Texto oscuro encima, 10.96:1. */
-.sai-mem-carta[data-hallada="si"] {
+.sai-mem-carta[data-hallada="si"] .sai-mem-frente {
   background: var(--sai-degradado-accion);
   border-color: transparent;
   color: var(--sai-color-sobre-fuego);
@@ -342,5 +427,11 @@ const HOJA = `
   border-color: transparent;
   background: var(--sai-degradado-accion);
   color: var(--sai-color-sobre-fuego);
+}
+
+/* Quien pide menos movimiento no ve la vuelta: la carta cambia de cara y ya.
+   El juego no pierde nada — la información está en qué dice, no en cómo llegó. */
+@media (prefers-reduced-motion: reduce) {
+  .sai-mem-giro { transition: none; }
 }
 `;
