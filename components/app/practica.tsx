@@ -174,7 +174,7 @@ export function Practica({
     return (
       <EmptyState
         level={0}
-        title="Todavía no hay reactivos de este tema"
+        title="Este tema todavía no está disponible"
         description={`${titulo} no tiene casos en tu plan. Prueba otro tema del temario.`}
         action={<Button variant="secundaria" size="medio" onClick={onSalir}>Volver al temario</Button>}
       />

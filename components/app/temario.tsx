@@ -233,13 +233,27 @@ export function Temario({
             cifras={(o) => {
               const t = porId.get(o.id)!;
               const pct = dominio(progreso, t.temas);
+              /*
+               * SOLO EL DOMINIO. La cuenta de reactivos por tema se quitó a
+               * petición de Sairam: al alumno no le sirve y sí le informa mal.
+               * «6 reactivos» hace que un tema parezca flaco cuando lo que mide
+               * es cuánto banco hay escrito de él, no cuánto tiene que estudiar
+               * — y el banco crece durante el semestre.
+               *
+               * Los números del banco se quedan en la PORTADA, que es donde son
+               * un argumento de compra y no un juicio sobre el tema que acabas
+               * de abrir.
+               *
+               * `cuantos(t)` sigue vivo: lo usa `acciones` para no ofrecer
+               * botones de un tema sin nada que resolver. Se sigue sabiendo, ya
+               * no se enseña.
+               */
               return [
                 { num: pct == null ? "—" : pct, uni: pct == null ? undefined : "%",
                   pie: pct == null ? "sin practicar" : "de dominio" },
-                { num: cuantos(t) ?? "—", pie: "reactivos" },
               ];
             }}
-            aviso={() => "Este tema todavía no tiene reactivos."}
+            aviso={() => "Este tema todavía no está disponible."}
             acciones={(o) => {
               const t = porId.get(o.id)!;
               if (cuantos(t) === 0) return [];

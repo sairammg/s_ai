@@ -39,7 +39,7 @@ const PASOS = [
     glifo: <GlifoTemario size={20} />,
     titulo: "Temario",
     texto:
-      "Todos los temas de la materia, por parcial. Cada uno muestra cuántos reactivos tienes disponibles y tu dominio. Toca uno para practicarlo.",
+      "Todos los temas de la materia, por parcial. Cada uno muestra tu dominio. Toca uno para practicarlo.",
   },
   {
     glifo: <Icon name="diagnostico" size={20} />,
