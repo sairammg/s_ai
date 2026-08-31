@@ -31,10 +31,11 @@ const FICHAS: Ficha[] = [
     que: "Una viñeta y lo sacas de la nada, sin opciones.", pideTema: true },
   { id: "opcion", nombre: "Opción múltiple",
     que: "Casos con cuatro opciones, como en el examen.", pideTema: true },
-  { id: "farmadle", nombre: "Farmadle",
-    que: "Adivina el fármaco del día por sus atributos." },
-  { id: "dxdle", nombre: "Caso del día",
-    que: "Pistas de una en una: primero el diagnóstico, después con qué se trata." },
+  /* FARMADLE Y CASO DEL DÍA SE FUERON A «JUEGOS», y no se duplican aquí.
+     Dos puertas al mismo sitio no son el doble de acceso: son dos sitios donde
+     buscarlo. A Práctica se entra sabiendo qué se va a hacer; a Juegos se entra
+     sin plan, y pasar por delante de «Escribir el fármaco» para llegar al
+     Farmadle era cobrarle a cada uno el camino del otro. */
 ];
 
 export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => void }) {

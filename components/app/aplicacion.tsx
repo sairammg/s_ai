@@ -11,6 +11,8 @@ import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
+import { Juegos, type Juego } from "@/components/app/juegos";
+import { Memorama } from "@/components/app/memorama";
 import { Dxdle } from "@/components/app/dxdle";
 import { Muro } from "@/components/app/muro";
 import { Repaso } from "@/components/app/repaso";
@@ -63,6 +65,10 @@ export function Aplicacion() {
    * temario: abre la pregunta, y quien cambia es el «Sí».
    */
   const [materiaPedida, setMateriaPedida] = React.useState<Materia | null>(null);
+
+  /* El juego abierto. `null` es el panel de juegos, igual que `libre` en
+     Práctica: mismo patrón, para que las dos zonas se lean igual por dentro. */
+  const [juego, setJuego] = React.useState<Juego | null>(null);
   /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
   const [perfil, setPerfil] = React.useState<Perfil | null | undefined>(undefined);
   const [configurar, setConfigurar] = React.useState(false);
@@ -177,6 +183,10 @@ export function Aplicacion() {
     // hora y ya no recuerda.
     if (z !== "Calendario") setDiaPedido(null);
     if (z !== "Práctica" || volviendo) { setDestino(null); setLibre(null); }
+    /* Misma regla en Juegos: tocar el destino estando dentro de una partida
+       devuelve al panel. Sin esto el riel queda muerto ahí igual que quedaba en
+       Práctica, y la única salida es el botón del pie. */
+    if (z !== "Juegos" || volviendo) setJuego(null);
   }
 
   // Antes que nada: el alumno nuevo configura su asistente. Va antes del marco
@@ -331,6 +341,22 @@ export function Aplicacion() {
     }
   } else if (zona === "Tutor") {
     cuerpo = <Chat onMuro={abrirMuro} />;
+  } else if (zona === "Juegos") {
+    /*
+     * Los juegos viven aquí, no en Práctica. El Farmadle y el Caso del día
+     * siguen siendo los mismos componentes —no hay copias— y el Memorama es
+     * nuevo. Volver del juego devuelve al panel, no a Temario: quien acaba una
+     * partida casi siempre quiere otra o la de al lado.
+     */
+    if (juego === "farmadle") {
+      cuerpo = <Farmadle onSalir={() => setJuego(null)} />;
+    } else if (juego === "dxdle") {
+      cuerpo = <Dxdle onSalir={() => setJuego(null)} />;
+    } else if (juego === "memorama") {
+      cuerpo = <Memorama onSalir={() => setJuego(null)} />;
+    } else {
+      cuerpo = <Juegos onElegir={(j) => setJuego(j)} />;
+    }
   } else if (zona === "Flashcards") {
     cuerpo = <Flashcards onMuro={abrirMuro} />;
   } else if (zona === "Calendario") {

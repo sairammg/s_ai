@@ -108,3 +108,16 @@ export function GlifoTutor(p: GlifoProps) {
     p
   );
 }
+
+/** Juegos. Un dado: dice «juego» sin necesitar rótulo, que es lo que se le pide
+ *  a un icono de riel donde los nombres no caben. */
+export function GlifoJuegos({ size = 18 }: GlifoProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="8.5" cy="8.5" r="1.35" fill="currentColor" />
+      <circle cx="15.5" cy="15.5" r="1.35" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.35" fill="currentColor" />
+    </svg>
+  );
+}

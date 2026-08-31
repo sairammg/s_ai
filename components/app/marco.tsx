@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Icon } from "@/components/sai";
+import { GlifoJuegos } from "@/components/app/glifos";
 import { BarraEstudio } from "@/components/app/barra";
 import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -32,7 +33,10 @@ import { TEMARIO, type Materia } from "@/lib/temario";
  * Cuenta va aparte, al fondo del riel: no es un destino de estudio, es donde
  * se sale. Mezclarla con las demás la convertía en una zona más.
  */
-export const ZONAS = ["Temario", "Práctica", "Tutor", "Flashcards", "Calendario", "Progreso"] as const;
+/* «Juegos» entra entre Práctica y Tutor, y el sitio no es casual: el riel se
+   lee como un recorrido —qué estudiar, cómo practicarlo, cómo jugarlo, a quién
+   preguntarle— y meterlo al final lo habría dejado como un apéndice. */
+export const ZONAS = ["Temario", "Práctica", "Juegos", "Tutor", "Flashcards", "Calendario", "Progreso"] as const;
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
 
 /** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
@@ -51,6 +55,7 @@ function GlifoCalendario({ size = 18 }: { size?: number }) {
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   if (zona === "Temario") return <GlifoTemario size={size} />;
   if (zona === "Práctica") return <Icon name="diagnostico" size={size} />;
+  if (zona === "Juegos") return <GlifoJuegos size={size} />;
   if (zona === "Tutor") return <GlifoTutor size={size} />;
   if (zona === "Flashcards") return <GlifoFlashcards size={size} />;
   if (zona === "Calendario") return <GlifoCalendario size={size} />;
