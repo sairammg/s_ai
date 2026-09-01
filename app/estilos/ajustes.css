@@ -524,6 +524,29 @@
   min-height: 44px;
   display: flex;
   align-items: center;
+  min-width: 0;
+}
+
+/*
+ * LA RED DE SEGURIDAD: UN TRAMO NUNCA PINTA ENCIMA DEL DE AL LADO.
+ *
+ * Medido a 768 px: la barra necesita 928 px de contenido y tiene 768. Con
+ * «flex-wrap: nowrap» y «min-width: 0» en cada tramo, flexbox los encoge por
+ * debajo de su texto —196 px para un contenido de 293, 61 para 92— y como el
+ * texto lleva «white-space: nowrap» y nadie lo recortaba, se salía de su caja
+ * y se pintaba SOBRE el vecino. En pantalla se leía
+ * «Teoría 18 en el temario 9 días · 13 h» todo encima.
+ *
+ * Esconder tramos según el ancho —lo de más abajo— evita llegar a ese punto,
+ * pero es una lista de casos y siempre habrá uno que no esté: un idioma más
+ * largo, un zoom, un nombre de materia nuevo. Esto es lo que hace que el fallo
+ * no pueda ocurrir: si no cabe, se recorta con puntos suspensivos, que se lee
+ * como «hay más» y nunca como un error de dibujado.
+ */
+.sai-barra-valor > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ── El atajo al juego del día ─────────────────────────────────────────────
@@ -558,7 +581,7 @@
 
 /* En el teléfono la barra ya iba justa: el rótulo se va y queda el botón, que
    es lo único que se toca. El nombre lo dice el propio botón. */
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .sai-barra-juego .sai-eyebrow { display: none; }
   .sai-barra-juego .sai-barra-valor { min-height: 0; }
 }
@@ -605,7 +628,25 @@
    cronómetro. «Temas» se va: el número está en el propio temario, a un dedo
    de distancia, y repetirlo aquí gastaría el ancho que necesita lo que no
    está en ninguna otra parte. */
-@media (max-width: 720px) {
+/*
+ * ── LO QUE SOBRA EN CUANTO NO CABE ────────────────────────────────────────
+ *
+ * Estas dos reglas vivían en el bloque del teléfono, a 720 px. Pero la barra
+ * deja de caber MUCHO antes: a 768 pide 928 px de contenido. Entre 721 y 900
+ * el riel ya está escondido y la barra seguía enseñándolo todo, así que sus
+ * tramos se encogían y se encabalgaban. Ése era el bug.
+ *
+ * Suben al corte medio del sistema —960—, que es donde el armazón deja de
+ * tener sitio de sobra. Se van los dos tramos que están dichos en otra parte:
+ * «18 en el temario» lo dice la pantalla de Temario, y el nombre largo de la
+ * materia lo dice el conmutador que tiene al lado.
+ */
+@media (max-width: 959px) {
+  .sai-barra-opcional { display: none; }
+  .sai-barra-ancha { display: none; }
+}
+
+@media (max-width: 639px) {
   /*
    * LA BARRA RESPIRA, Y SI NO CABE SE PARTE EN DOS.
    *
@@ -653,14 +694,8 @@
      dos controles la deja en 338: 22 px de holgura en el ancho real más
      estrecho que vamos a ver. */
   .sai-barra-switch button { padding: 0 12px; }
-  /* Medido: con los cuatro tramos completos la barra necesita 571 px, y un
-     teléfono tiene 390. Se desbordaba de lado — el mismo fallo que ya nos
-     costó una vez en el temario. Aquí no se apila en dos filas: en un móvil
-     el alto es lo escaso, y dos filas de cromo fijo se comen la pantalla.
-     Se queda lo que no está en ninguna otra parte: el mando para cambiar de
-     materia, cuántos días faltan y el cronómetro. */
-  .sai-barra-opcional { display: none; }
-  .sai-barra-ancha { display: none; }
+  /* `.sai-barra-opcional` y `.sai-barra-ancha` ya se fueron en el corte de
+     960: aquí abajo hace rato que no están. */
   /* Sin rótulos: en una sola línea el valor se explica solo, y son 21 px de
      alto que en un teléfono valen más que la etiqueta. */
   .sai-barra .sai-eyebrow { display: none; }
@@ -763,7 +798,7 @@
 /* En el teléfono no se dibuja, por lo mismo que no se dibujaba su fila: ahí el
    navegador ya dice «sailab.com.mx» dos centímetros más arriba, y ese ancho lo
    necesitan los cuatro controles para no tocarse. */
-@media (max-width: 720px) {
+@media (max-width: 639px) {
   .sai-barra-marca { display: none; }
 }
 
