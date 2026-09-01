@@ -1,0 +1,133 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   BOTÓN
+   ───────────────────────────────────────────────────────────────────────────
+   Antes vivía entero en `style={{}}` dentro de `Button.jsx`, con el hover en
+   estado de React (`onMouseEnter` → `useState`). Tres consecuencias que no
+   eran teóricas:
+
+     · En un teléfono NO HAY `mouseenter`. El hover no existía en móvil, y tras
+       un toque el estado se quedaba encendido hasta tocar otra cosa.
+     · Los colores estaban escritos a mano: #25292B, #D6DBDE, #F1F3F4. Ninguno
+       era token, así que el modo nocturno no los alcanzaba.
+     · Como el color iba en línea, la única forma de ajustarlo desde fuera era
+       `!important` — y el comentario de `ajustes.css` lo decía con esas
+       palabras. Al bajar los estilos aquí, esos `!important` sobran.
+
+   Los estados van en CSS y bajo `@media (hover: hover)`, que es lo que hace
+   que un dedo y un ratón se comporten distinto sin una línea de JavaScript.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sai-esp-8);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--sai-radio-pildora);
+  font-family: var(--sai-tipo-familia);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva),
+    box-shadow var(--sai-tiempo-hover) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+.sai-boton:active:not(:disabled) { transform: scale(0.98); }
+
+/* ── Tamaños ──────────────────────────────────────────────────────────────
+   Los tres altos del contrato de v3.6 se conservan: 52 · 44 · 38. El chico
+   mide 38 de alto porque va en filas densas, pero su ÁREA TÁCTIL llega a 44
+   con un pseudo-elemento invisible: el dedo tiene su objetivo sin que la fila
+   se infle. Es la regla de los 44 px cumplida sin rediseñar la fila. */
+.sai-boton[data-tamano="grande"] { min-height: 52px; padding: 0 30px; font-size: var(--sai-tipo-cuerpo); }
+.sai-boton[data-tamano="medio"]  { min-height: 44px; padding: 0 22px; font-size: var(--sai-tipo-cuerpo-s); }
+.sai-boton[data-tamano="chico"]  { min-height: 38px; padding: 0 var(--sai-esp-16); font-size: var(--sai-tipo-cuerpo-s); }
+
+.sai-boton[data-tamano="chico"]::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: var(--sai-tactil);
+  transform: translateY(-50%);
+}
+
+/* ── Primaria · la acción que avanza ──────────────────────────────────────
+   Relleno lima, texto tinta: 14.20:1. La lima da 1.25 contra papel, así que
+   solo puede rellenar — y encima solo aguanta el oscuro.
+   Una por pantalla. El botón nombra la acción: «Comprobar respuesta», nunca
+   «Continuar». */
+.sai-boton[data-variante="primaria"] {
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);
+}
+
+/* ── Secundaria · papel con filo ───────────────────────────────────────── */
+.sai-boton[data-variante="secundaria"] {
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+}
+
+/* ── Texto · la salida ─────────────────────────────────────────────────────
+   «Atrás», «Ahorita no», «Ver todo». Va en el 600 de la familia de acción,
+   que da 5.64 sobre papel: pasa AA como texto, cosa que el corte de v3.6 no
+   hacía aunque medio paquete lo usara igual. */
+.sai-boton[data-variante="texto"] {
+  background: transparent;
+  color: var(--sai-color-accion-600);
+  padding-inline: var(--sai-esp-8);
+  font-weight: var(--sai-tipo-peso-cuerpo);
+}
+
+/* ── Seleccionada · la opción elegida ─────────────────────────────────────
+   Antes era una orilla en degradado de tres paradas sobre un relleno de
+   papel, con un `<span>` interior para simularla. Ahora es lo que siempre
+   quiso decir: el tinte de la familia con su filo y su texto.
+   Y el estado no lo dice SOLO el color — también el peso. */
+.sai-boton[data-variante="seleccionada"] {
+  background: var(--sai-color-accion-050);
+  color: var(--sai-color-accion-900);       /* 7.06 sobre su 050 */
+  box-shadow: inset 0 0 0 1px var(--sai-color-accion-600);
+}
+
+/* ── Apagado ──────────────────────────────────────────────────────────────
+   Sin sombra y sin movimiento. La razón por la que está apagado se escribe al
+   lado; nunca se adivina. */
+.sai-boton:disabled {
+  background: var(--sai-color-relleno);
+  color: var(--sai-color-apagado);
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+.sai-boton[data-variante="texto"]:disabled { background: transparent; }
+
+/* ── Hover · SOLO donde hay cursor ────────────────────────────────────────
+   Ésta es la línea que arregla el bug de móvil: con `hover: hover` un
+   teléfono nunca entra aquí, así que no hay estado que se quede pegado. */
+@media (hover: hover) and (pointer: fine) {
+  .sai-boton[data-variante="primaria"]:hover:not(:disabled) {
+    background: var(--sai-color-accion-relleno-alta);
+  }
+  .sai-boton[data-variante="secundaria"]:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--sai-color-apagado);
+  }
+  .sai-boton[data-variante="texto"]:hover:not(:disabled) {
+    color: var(--sai-color-accion-900);
+    background: var(--sai-color-accion-050);
+  }
+  .sai-boton[data-variante="seleccionada"]:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 2px var(--sai-color-accion-600);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-boton { transition: none; }
+  .sai-boton:active:not(:disabled) { transform: none; }
+}

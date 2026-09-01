@@ -1,6 +1,19 @@
 @import "./tokens.css";
 @import "./ajustes.css";
 @import "./lienzo.css";
+
+/* ── La capa de componentes ───────────────────────────────────────────────
+   Un archivo por componente compartido. Va DESPUÉS de `ajustes.css` a
+   propósito: mientras ese archivo siga teniendo CSS de componente sin
+   repartir, el orden de importación es lo único que decide quién gana, y
+   quiero que gane lo nuevo. Cuando `ajustes.css` quede vacío —fases 2 y 3—
+   esto pasa a `@layer` y el orden deja de depender de la posición. */
+@import "./componentes/boton.css";
+@import "./componentes/boton-icono.css";
+@import "./componentes/chip.css";
+@import "./componentes/distintivo.css";
+@import "./componentes/tarjeta.css";
+@import "./componentes/chat.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

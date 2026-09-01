@@ -184,7 +184,7 @@ export type OpcionRuleta = {
  * Quien decide qué se anima es motion, así que la condición tiene que llegarle
  * a motion.
  */
-function usaEstrecho(): boolean {
+function useEstrecho(): boolean {
   const [si, setSi] = React.useState(false);
   React.useEffect(() => {
     const m = window.matchMedia("(max-width: 860px)");
@@ -217,7 +217,7 @@ export function Ruleta({
   /** Desplazamiento continuo, en píxeles, mientras el dedo o la rueda mandan. */
   const [desliz, setDesliz] = React.useState(0);
   const [arrastrando, setArrastrando] = React.useState(false);
-  const estrecho = usaEstrecho();
+  const estrecho = useEstrecho();
 
   const largo = topicos.length;
 
@@ -1015,7 +1015,7 @@ const HOJA = `
    Y va con «display» y no con motion a propósito: motion escribe transform y
    opacity EN LÍNEA, y una consulta de medio no puede con un estilo en línea.
    Esa lección ya la pagó esta app con las tarjetas vecinas de la rueda. */
-/* 860 y no 900: es EXACTAMENTE el corte de «usaEstrecho», que es quien decide
+/* 860 y no 900: es EXACTAMENTE el corte de «useEstrecho», que es quien decide
    si hay pasos. Con dos números distintos, entre 861 y 900 la hoja recortaría
    una rueda que el componente sigue dibujando entera. */
 @media (max-width: 860px) {

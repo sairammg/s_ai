@@ -405,13 +405,23 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           marginInline: "auto",
         }}
       >
-        <div
-          aria-hidden
-          style={{
-            height: 46, marginBottom: -8, pointerEvents: "none",
-            background: "linear-gradient(to bottom, transparent, var(--sai-color-superficie) 78%)",
-          }}
-        />
+        {/*
+          EL VELO QUE DESVANECE EL HILO BAJO EL COMPOSITOR.
+
+          Degradaba a `superficie`, que es el color del MARCO, mientras el
+          contenedor de esta pantalla es `papel`. O sea que fundía al color
+          equivocado y en vez de desvanecer dibujaba una banda gris con dos
+          bordes duros — el «bloque fantasma» que se veía flotando encima del
+          campo. El velo se escribió cuando este contenedor era gris; un
+          re-skin posterior le cambió el fondo de debajo y nadie recalculó el
+          degradado.
+
+          Y con el hilo VACÍO no desvanece nada, porque no hay texto que corra
+          por debajo: ahí solo era ruido. Ahora no se dibuja.
+        */}
+        {!vacio && (
+          <div aria-hidden className="sai-chat-velo" />
+        )}
         <div
           style={{
             display: "flex", alignItems: "flex-end", gap: 8,

@@ -1,22 +1,50 @@
 import React from 'react';
 import { Icon } from './Icon.jsx';
 
-// Los chips filtran, no reportan estado. El activo es tinta sólida; los demás, relleno gris.
-export function Chip({ active = false, disabled = false, multiple = false, onRemove, children, style, ...rest }) {
+/**
+ * Los chips FILTRAN, no reportan estado. Lo que reporta estado es `Badge`.
+ *
+ * ── QUÉ CAMBIÓ EN LA FASE 2 ───────────────────────────────────────────────
+ * Los estilos bajaron a `app/estilos/componentes/chip.css`, y de paso:
+ *
+ *  · El tamaño era 13.5 px. Un decimal fuera de escala, y era el origen de los
+ *    «13.5 px» que se veían medidos en el DOM. Ahora usa `cuerpo-s`, 14.
+ *  · Era un `<span>` con `onClick`. Sin `tabindex`, sin `role`, sin respuesta
+ *    a Enter y sin anillo de foco: quien navegaba con teclado no podía filtrar.
+ *    Ahora, si es interactivo, se dibuja como `<button>` de verdad; si no,
+ *    sigue siendo un `<span>` para no meter un botón donde no hay acción.
+ *  · `onClick` ya está en el contrato. El `.d.ts` no lo declaraba aunque el
+ *    componente lo propagara, que es justo lo que obligaba a componer encima.
+ */
+export function Chip({
+  active = false,
+  disabled = false,
+  multiple = false,
+  onRemove,
+  onClick,
+  className = '',
+  children,
+  ...rest
+}) {
+  const interactivo = Boolean(onClick) && !disabled;
+  const Elemento = interactivo ? 'button' : 'span';
+
   return (
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', gap: 9,
-      padding: onRemove ? '7px 12px 7px 14px' : '9px 16px',
-      borderRadius: 'var(--sai-radio-pildora)',
-      background: active && !multiple ? 'var(--sai-color-tinta)' : 'var(--sai-color-relleno)',
-      color: active && !multiple ? 'var(--sai-color-papel)' : 'var(--sai-color-texto-medio)',
-      fontFamily: 'var(--sai-tipo-familia)', fontSize: 13.5, letterSpacing: '-.012em',
-      opacity: disabled ? 0.38 : 1, cursor: disabled ? 'default' : 'pointer',
-      transition: 'background var(--sai-tiempo-hover) var(--sai-curva)', ...style
-    }} {...rest}>
+    <Elemento
+      {...(interactivo ? { type: 'button', onClick, 'aria-pressed': active } : {})}
+      data-puesto={active ? 'si' : undefined}
+      data-multiple={multiple ? 'si' : undefined}
+      data-apagado={disabled ? 'si' : undefined}
+      className={`sai-chip ${className}`.trim()}
+      {...rest}
+    >
       {children}
-      {multiple && active ? <Icon name="correcto" size={15} color="var(--sai-color-azul-600)" /> : null}
-      {onRemove ? <span onClick={onRemove} style={{ color: 'var(--sai-color-apagado-claro)', cursor: 'pointer' }}>✕</span> : null}
-    </span>
+      {multiple && active ? <Icon name="correcto" size={15} color="currentColor" /> : null}
+      {onRemove ? (
+        <button type="button" className="sai-chip-quitar" aria-label="Quitar" onClick={onRemove}>
+          ✕
+        </button>
+      ) : null}
+    </Elemento>
   );
 }

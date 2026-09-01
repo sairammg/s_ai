@@ -24,7 +24,18 @@ import * as React from "react";
 const BARRIDO = 240;
 const INICIO = 90 + (360 - BARRIDO) / 2;
 
-const MARCAS = 25;
+/**
+ * Veinte divisiones: una marca cada 5 %.
+ *
+ * Estaban en 25, y con `i % Math.round(25 / 4)` —o sea `i % 6`— las marcas
+ * largas caían en 0, 24, 48, 72 y 96 %. El comentario decía «las de cada 25 %
+ * más largas» y ninguna de ellas estaba en un múltiplo de 25: el medidor
+ * llevaba una escala que no marcaba lo que decía marcar.
+ *
+ * Con 20 divisiones, `i % 5` da 0, 25, 50, 75 y 100 exactos.
+ */
+const MARCAS = 20;
+const MARCA_MAYOR = 5;
 
 function polar(cx: number, cy: number, r: number, grados: number) {
   const rad = (grados * Math.PI) / 180;
@@ -83,7 +94,7 @@ export function Arco({
         {/* Las marcas: la escala del medidor. */}
         {Array.from({ length: MARCAS + 1 }, (_, i) => {
           const g = INICIO + (BARRIDO * i) / MARCAS;
-          const mayor = i % Math.round(MARCAS / 4) === 0;
+          const mayor = i % MARCA_MAYOR === 0;
           const a = polar(c, c, r + 7, g);
           const b = polar(c, c, r + (mayor ? 15 : 11), g);
           return (
@@ -120,19 +131,37 @@ export function Arco({
           style={{ transition: "stroke-dashoffset var(--sai-tiempo-profundidad) var(--sai-curva)" }}
         />
 
-        {/* El punto de la punta: dice dónde quedó, que en un arco largo no es
-            obvio de un vistazo. */}
-        {dibujado > 1 && (
-          <circle
-            cx={polar(c, c, r, fin).x}
-            cy={polar(c, c, r, fin).y}
-            r={7}
-            fill="var(--sai-color-papel)"
-            stroke="var(--sai-color-fuego-600)"
-            strokeWidth={3}
-            style={{ transition: "all var(--sai-tiempo-profundidad) var(--sai-curva)" }}
-          />
-        )}
+        {/*
+          EL PUNTO DE LA PUNTA · dice dónde quedó, que en un arco largo no es
+          obvio de un vistazo.
+
+          ── POR QUÉ SE MUEVE CON UNA ROTACIÓN Y NO CON `cx`/`cy` ─────────────
+          Antes se dibujaba solo si `dibujado > 1`, o sea que MONTABA ya en su
+          posición final mientras el arco seguía creciendo por debajo. Durante
+          esos 360 ms el punto flotaba solo, despegado del trazo — que es
+          exactamente lo que se veía y lo que parecía un error de geometría.
+
+          Ahora existe desde el primer fotograma, en el arranque del arco, y lo
+          que se anima es un GIRO alrededor del centro. Importa que sea un giro
+          y no `cx`/`cy`: interpolar dos puntos de una circunferencia recorre
+          la CUERDA, así que el punto cortaría por dentro en vez de seguir el
+          arco. Girando, va pegado al trazo por construcción.
+        */}
+        <circle
+          cx={polar(c, c, r, INICIO).x}
+          cy={polar(c, c, r, INICIO).y}
+          r={7}
+          fill="var(--sai-color-papel)"
+          stroke="var(--sai-color-fuego-600)"
+          strokeWidth={3}
+          opacity={dibujado > 1 ? 1 : 0}
+          style={{
+            transformOrigin: `${c}px ${c}px`,
+            transform: `rotate(${(BARRIDO * dibujado) / 100}deg)`,
+            transition:
+              "transform var(--sai-tiempo-profundidad) var(--sai-curva), opacity var(--sai-tiempo-hover) var(--sai-curva)",
+          }}
+        />
       </svg>
 
       {/* La cifra, centrada sobre el arco y en tinta: el fuego no lleva texto. */}

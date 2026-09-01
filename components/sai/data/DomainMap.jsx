@@ -13,7 +13,11 @@ export function DomainMap({ axes = [], values = [], kinds = [], size = 500, styl
   };
   const anillo = (r) => Array.from({ length: 6 }, (_, i) => pt(i, r).join(',')).join(' ');
   const forma = values.map((v, i) => pt(i, (v / 100) * R).join(',')).join(' ');
-  const id = React.useId ? React.useId().replace(/:/g, '') : 'dm';
+  // `React.useId` se llamaba dentro de un ternario que comprobaba si existe.
+  // Un hook detrás de una condición es un hook que unas veces se ejecuta y
+  // otras no, y React los cuenta por orden. El guardia era para React 17; este
+  // proyecto va en 18, donde `useId` existe siempre.
+  const id = React.useId().replace(/:/g, '');
   return (
     <svg viewBox="-60 6 648 500" style={{ display: 'block', width: '100%', minWidth: 470, ...style }} aria-label="Mapa de dominio por bloque" {...rest}>
       <g fill="none" stroke="var(--sai-color-borde)" strokeWidth="1">

@@ -201,7 +201,7 @@ function Estilos({ children }: { children: React.ReactNode }) {
  * efectos aunque el JS todavía no se haya enterado. Este hook es solo para lo
  * que CSS no alcanza — el conteo y el observador.
  */
-export function usaMenosMovimiento(): boolean {
+export function useMenosMovimiento(): boolean {
   const [menos, setMenos] = React.useState(false);
 
   React.useEffect(() => {
@@ -557,8 +557,8 @@ export function Acomoda({
  * No inventa: aterriza EXACTAMENTE en `valor`. Con menos movimiento devuelve
  * el final desde el primer cuadro.
  */
-export function usaValorAnimado(valor: number, duracion = 300): number {
-  const menos = usaMenosMovimiento();
+export function useValorAnimado(valor: number, duracion = 300): number {
+  const menos = useMenosMovimiento();
   const [visible, setVisible] = React.useState(valor);
   const desde = React.useRef(valor);
 
@@ -621,7 +621,7 @@ export function Numero({
   className,
   style,
 }: NumeroProps) {
-  const menos = usaMenosMovimiento();
+  const menos = useMenosMovimiento();
   const [visible, setVisible] = React.useState(valor);
   const desde = React.useRef(valor);
 

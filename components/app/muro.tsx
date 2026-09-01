@@ -52,6 +52,20 @@ export function Muro({
   const [enviando, setEnviando] = React.useState(false);
   const [resultado, setResultado] = React.useState<{ ok: boolean; mensaje: string } | null>(null);
 
+  /*
+   * ESTOS DOS HOOKS ESTABAN DEBAJO DEL `return null`, Y ES UN BUG DE VERDAD.
+   *
+   * Con el muro cerrado React no los ejecutaba; al abrirlo aparecían dos hooks
+   * que en el render anterior no existían. React los cuenta por orden, no por
+   * nombre, así que eso lanza «Rendered more hooks than during the previous
+   * render» y desmonta el árbol.
+   *
+   * Y esto es EL MURO DE PAGO: la pantalla por la que se cobra. De todos los
+   * sitios donde podía estar, es el peor.
+   */
+  const caja = React.useRef<HTMLDivElement>(null);
+  useModalAccesible(caja, onCerrar);
+
   if (!abierto) return null;
 
   function pedirPorWhatsApp() {
@@ -85,9 +99,6 @@ export function Muro({
       setEnviando(false);
     }
   }
-
-  const caja = React.useRef<HTMLDivElement>(null);
-  useModalAccesible(caja, onCerrar);
 
   return (
     /* `backdrop={false}` y el desplazamiento aquí, como en la guía: el Modal

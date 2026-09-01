@@ -62,15 +62,28 @@ const PASOS = [
 ];
 
 export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => void }) {
-  if (!abierta) return null;
+  /*
+   * LOS HOOKS VAN ANTES DEL `return null`, Y NO ES ESTILO.
+   *
+   * Estaban debajo: con la guía cerrada React no los ejecutaba, y al abrirla
+   * aparecían dos hooks que antes no existían. React cuenta los hooks por
+   * orden y no por nombre, así que eso es «Rendered more hooks than during the
+   * previous render» — la excepción que desmonta el árbol y deja la pantalla
+   * en blanco.
+   *
+   * Que no reventara siempre es suerte: depende de si el componente llegó a
+   * renderizarse cerrado antes de abrirse.
+   */
+  const caja = React.useRef<HTMLDivElement>(null);
 
-  function cerrar() {
+  const cerrar = React.useCallback(() => {
     marcarGuiaVista();
     onCerrar();
-  }
+  }, [onCerrar]);
 
-  const caja = React.useRef<HTMLDivElement>(null);
   useModalAccesible(caja, cerrar);
+
+  if (!abierta) return null;
 
   return (
     /* `backdrop={false}`: el Modal del sistema centra su caja con inset 0, y una

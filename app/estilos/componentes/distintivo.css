@@ -1,0 +1,57 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DISTINTIVO (Badge) · esto SÍ reporta estado
+   ───────────────────────────────────────────────────────────────────────────
+   Teñido al 050 de su familia, texto en el 900. Nada de píldoras de acento
+   sólido: un relleno saturado grita más que el contenido que está calificando.
+
+   EL COLOR NUNCA ES EL ÚNICO PORTADOR. El punto va siempre con su palabra, y
+   la palabra dice lo mismo que el color. Quien no distingue el menta del
+   terracota lee «verificado» y «hay que verlo» igual de bien.
+
+   El tamaño era 12.5 px — decimal y por debajo del suelo. Ahora es 12 justo.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-distintivo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-esp-8);
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 0 var(--sai-esp-12);
+  border-radius: var(--sai-radio-pildora);
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-eyebrow);
+  font-weight: var(--sai-tipo-peso-titulo);
+  background: var(--sai-color-senal-050);
+  color: var(--sai-color-senal-900);
+}
+
+.sai-distintivo-punto {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: var(--sai-radio-pildora);
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.sai-distintivo[data-tono="verificado"] { background: var(--sai-color-verificado-050); color: var(--sai-color-verificado-900); }
+.sai-distintivo[data-tono="inferido"]   { background: var(--sai-color-inferido-050);   color: var(--sai-color-inferido-900); }
+.sai-distintivo[data-tono="fuera"]      { background: var(--sai-color-atencion-050);   color: var(--sai-color-atencion-900); }
+.sai-distintivo[data-tono="revision"]   { background: var(--sai-color-relleno);        color: var(--sai-color-texto-medio); }
+
+/* Sin píldora: solo el punto y la palabra, para meterlo en una línea de texto. */
+.sai-distintivo[data-plano="si"] {
+  background: none;
+  padding: 0;
+  min-height: 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-weight: var(--sai-tipo-peso-cuerpo);
+  color: var(--sai-color-texto-medio);
+}
+.sai-distintivo[data-plano="si"] .sai-distintivo-punto { opacity: 1; }
+.sai-distintivo[data-plano="si"][data-tono="activo"]     .sai-distintivo-punto { background: var(--sai-color-senal-600); }
+.sai-distintivo[data-plano="si"][data-tono="verificado"] .sai-distintivo-punto { background: var(--sai-color-verificado-600); }
+.sai-distintivo[data-plano="si"][data-tono="inferido"]   .sai-distintivo-punto { background: var(--sai-color-inferido-600); }
+.sai-distintivo[data-plano="si"][data-tono="fuera"]      .sai-distintivo-punto { background: var(--sai-color-atencion-600); }
+.sai-distintivo[data-plano="si"][data-tono="revision"]   .sai-distintivo-punto { background: var(--sai-color-apagado); }
