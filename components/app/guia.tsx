@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useModalAccesible } from "@/components/app/modal-accesible";
 import { Button, Icon, LevelSymbol, Modal } from "@/components/sai";
-import { GlifoFlashcards, GlifoTemario } from "@/components/app/glifos";
+import { GlifoFlashcards, GlifoTemario, TRAZO_GLIFO } from "@/components/app/glifos";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
 import { BotonVivo } from "@/components/app/boton-vivo";
 
@@ -42,7 +42,7 @@ const PASOS = [
       "Todos los temas de la materia, por parcial. Cada uno muestra tu dominio. Toca uno para practicarlo.",
   },
   {
-    glifo: <Icon name="diagnostico" size={20} />,
+    glifo: <Icon name="diagnostico" size={20} strokeWidth={TRAZO_GLIFO} />,
     titulo: "Práctica",
     texto:
       "Tres formas: escribir el fármaco de una viñeta clínica, resolver casos de opción múltiple, o el farmadle. En lab son casos de cálculo con incisos.",
@@ -54,7 +54,7 @@ const PASOS = [
       "Mazos por tema para active recall. Contesta de memoria antes de voltear. Varias traen la «trampa de redacción»: dónde el banco de la facultad se contradice.",
   },
   {
-    glifo: <Icon name="progreso" size={20} />,
+    glifo: <Icon name="progreso" size={20} strokeWidth={TRAZO_GLIFO} />,
     titulo: "Progreso",
     texto:
       "Tu dominio ponderado y el mapa de estudio. Los temas preguntables pesan ×1.6: fallar ahí baja más, igual que en el examen.",

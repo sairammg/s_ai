@@ -7,15 +7,34 @@
  * un glifo que falte se dibuja y se suma». Se dibujan aquí, y no dentro de
  * `components/sai/`, para que el paquete siga siendo copiable tal cual.
  *
- * Misma especificación que los 13 originales: caja de 24, trazo 1.35, remates y
- * uniones redondos, sin relleno, color heredado.
+ * Misma especificación que los 13 originales: caja de 24, remates y uniones
+ * redondos, sin relleno, color heredado. Con una desviación, abajo.
  */
+
+/**
+ * EL TRAZO SUBE DE 1.35 A 1.8, Y ES UNA DESVIACIÓN DEL PAQUETE.
+ *
+ * Sairam: «se ven muy delgados». Tiene razón y se puede medir: 1.35 sobre una
+ * caja de 24 es el 5.6 % del lado, y los ocho iconos del riel se dibujan a
+ * 23 px — o sea 1.3 px de trazo real, que a esa escala se deshace. Las
+ * familias que se usan para navegación andan por el 8 % (Feather y Lucide
+ * dibujan a 2 sobre 24).
+ *
+ * 1.8 deja el 7.5 %: se sostiene sin engordar. Es un número y se cambia en un
+ * sitio.
+ *
+ * Se exporta porque los DOS iconos del riel que vienen del paquete —Práctica y
+ * Progreso— tienen que ir al mismo grosor, y su componente acepta `strokeWidth`
+ * como prop. Así se igualan sin editar `components/sai/`, que es la regla de la
+ * casa: se compone encima, no se toca el paquete.
+ */
+export const TRAZO_GLIFO = 1.8;
 
 const BASE = {
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.35,
+  strokeWidth: TRAZO_GLIFO,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
 };
@@ -129,6 +148,26 @@ export function GlifoJuegos(p: GlifoProps) {
       <circle cx="8.6" cy="8.6" r="1.3" fill="currentColor" stroke="none" />
       <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
       <circle cx="15.4" cy="15.4" r="1.3" fill="currentColor" stroke="none" />
+    </>,
+    p
+  );
+}
+
+/**
+ * Calendario: la hoja del mes.
+ *
+ * Vivía suelto dentro de `marco.tsx`, con su propio `<svg>` y el 1.35 escrito a
+ * mano — el mismo fallo que tenía el dado, pero más viejo. Al subir el trazo se
+ * quedó atrás y fue el único de los ocho que siguió fino, que es como se
+ * descubrió.
+ *
+ * Aquí hereda la especificación y el próximo cambio de grosor le llega solo.
+ */
+export function GlifoCalendario(p: GlifoProps) {
+  return envoltura(
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="3" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
     </>,
     p
   );

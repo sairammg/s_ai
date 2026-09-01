@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Icon } from "@/components/sai";
-import { GlifoJuegos } from "@/components/app/glifos";
+import { GlifoJuegos, GlifoCalendario, TRAZO_GLIFO } from "@/components/app/glifos";
 import { BarraEstudio } from "@/components/app/barra";
 import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -40,26 +40,15 @@ export const ZONAS = ["Temario", "Práctica", "Juegos", "Tutor", "Flashcards", "
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
 
 /** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
-/** La hoja del mes. Dibujado a mano, como el resto de los glifos propios. */
-function GlifoCalendario({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" strokeWidth="1.35"
-         strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="5" width="18" height="16" rx="3" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
-    </svg>
-  );
-}
 
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   if (zona === "Temario") return <GlifoTemario size={size} />;
-  if (zona === "Práctica") return <Icon name="diagnostico" size={size} />;
+  if (zona === "Práctica") return <Icon name="diagnostico" size={size} strokeWidth={TRAZO_GLIFO} />;
   if (zona === "Juegos") return <GlifoJuegos size={size} />;
   if (zona === "Tutor") return <GlifoTutor size={size} />;
   if (zona === "Flashcards") return <GlifoFlashcards size={size} />;
   if (zona === "Calendario") return <GlifoCalendario size={size} />;
-  if (zona === "Progreso") return <Icon name="progreso" size={size} />;
+  if (zona === "Progreso") return <Icon name="progreso" size={size} strokeWidth={TRAZO_GLIFO} />;
   return <GlifoCuenta size={size} />;
 }
 
