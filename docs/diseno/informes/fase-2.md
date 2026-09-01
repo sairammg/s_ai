@@ -167,6 +167,83 @@ producción, no un bug. Queda corregido en el diagnóstico.
 *Lo que sigue funcionando, comprobado:* la rueda gira con la rueda del ratón
 (7 → 10), los mandos avanzan (10 → 11) y el título de la tarjeta acompaña.
 
+### La barra superior · se encabalgaba entre 640 y 960
+
+**Causa medida a 768 px:** la barra necesita **928 px** de contenido y tiene
+768. Con `flex-wrap: nowrap` y `min-width: 0` en cada tramo, flexbox los encoge
+por debajo de su texto —196 px para un contenido de 293, 61 para 92— y como el
+texto lleva `white-space: nowrap` y nadie lo recortaba, se salía de su caja y
+se pintaba **sobre el vecino**. En pantalla se leía «Teoría 18 en el temario
+9 días · 13 h» todo encima.
+
+Dos arreglos, y el segundo es el que importa:
+
+1. Las reglas que esconden los tramos redundantes vivían en el corte de 720,
+   pero la barra deja de caber mucho antes. Suben a **960**, el corte medio del
+   sistema. Se van los dos que están dichos en otra parte: «18 en el temario»
+   lo dice la pantalla de Temario y el nombre largo de la materia lo dice el
+   conmutador que tiene al lado. *(De paso desaparece el «Teoría» duplicado que
+   señalaba el diagnóstico.)*
+2. **Una red de seguridad permanente**: `overflow: hidden` con puntos
+   suspensivos en el valor. Esconder tramos según el ancho es una lista de
+   casos y siempre habrá uno que no esté —un idioma más largo, un zoom, una
+   materia nueva—. Esto hace que el fallo no pueda ocurrir: si no cabe, se
+   recorta con puntos suspensivos, que se lee como «hay más» y nunca como un
+   error de dibujado.
+
+*Verificado a 390, 768, 900 y 1100:* cero solapes reales, cero texto recortado,
+cero desborde horizontal. Los cortes de la barra pasan de 640/720 a los 639/960
+del sistema.
+
+### El radar · tres problemas que eran el mismo
+
+Los rótulos eran `<text>` dentro del `viewBox` del SVG, y de ahí salían los
+tres a la vez:
+
+- **No se envuelven**, así que quien lo usaba tenía que recortarlos en
+  JavaScript a 18 caracteres: «GENERALIDADES Y…», «REPOSICIÓN DE…». La
+  abreviatura no la pedía el diseño, la imponía el SVG.
+- **No respetan la escala tipográfica.** El `viewBox` mide 648 de ancho y se
+  dibujaba a 460 px: escala 0.71, así que un `fontSize: 15` acababa
+  **renderizándose a 10.6 px**. El código decía 15 y la pantalla enseñaba 10,
+  por debajo del suelo del sistema. Esto no estaba en el diagnóstico.
+- **Se salían del recorte**, y la salida había sido un `overflow: visible` que
+  solo movía el problema al recorte de la tarjeta.
+
+**Los rótulos salen del SVG y pasan a HTML**, colocados con una rejilla de 3×3
+alrededor del lienzo. Se envuelven solos, usan las clases del sistema y no hay
+nada que abreviar. El SVG se queda con lo que sabe hacer: la forma.
+
+Además: **ahora se ven los valores** —el diagnóstico decía «sin valores» y era
+cierto: enseñaba una silueta y el alumno adivinaba si aquel vértice era un 40 o
+un 70—, los anillos suben de `filo` a `borde` porque son la escala y no
+decoración, y los colores salen de tokens (iban en `#2E5FD0`, `#6155C4`,
+`#2E8A72` y tres azules de v3.6 escritos a mano, ninguno alcanzable por el modo
+nocturno).
+
+*Verificado:* **0 rótulos truncados** a 390 y a 768, y la fuente renderiza a
+**12 px en móvil y 14 en escritorio** — contra los 10.6 de antes.
+
+También se corrigió el `.d.ts`, que no declaraba `className` aunque el
+componente lo propagara: el mismo desajuste de contrato que el `CLAUDE.md`
+documentaba en `Chip` con `onClick`.
+
+### Una regresión que introduje yo, y su arreglo
+
+Al deshacer el re-skin, **las barras de dominio se volvieron azules**. Bajo
+ZUNO `azul-600` se pintaba verde; al recuperar las familias reales el token
+volvió a su azul de origen.
+
+Pero el arreglo no era repintarlas de verde: era **usar la familia correcta**.
+Una barra de dominio no es una señal ni un enlace — es la medida comprobada
+contra el banco, que es exactamente lo que promete el pie de la app («tu nivel
+sale de lo que resuelves, no de un porcentaje inventado»). Va en `verificado`.
+
+`ProgressBar` se migró entera de paso: fuera el degradado de `azul-300` a
+`azul-600` —dos cortes de la misma familia, así que no cargaba ningún dato—,
+fuera el rótulo a 13.5 px, y el avance entra como variable CSS
+(`--sai-avance`), que es el único `style` en línea que el sistema admite.
+
 ---
 
 ## Lo que falta de esta fase
@@ -178,10 +255,11 @@ producción, no un bug. Queda corregido en el diagnóstico.
 | Eyebrow + TituloSeccion | pendiente |
 | Dato (cifra + unidad, línea base) | pendiente |
 | Riel de navegación | pendiente |
-| **Barra superior** | pendiente · **entre 640 y 900 px los rótulos se encabalgan**: «Teoría 18 en el temario 9 días · 13 h» se pintan unos sobre otros. Detectado a 768 px al verificar la rueda |
+| **Barra superior** | **hecho** · cortes a 639/960 y red de seguridad contra el encabalgamiento |
 | Calendario (uno solo, con variante compacta) | pendiente |
 | **Rueda + PilaTarjetas** (`ruleta.tsx`) | **hecho** · silueta y máscara. Falta el swipe táctil documentado |
-| Radar «Por tema» | pendiente · etiquetas truncadas |
+| Radar «Por tema» | **hecho** · rótulos en HTML, completos, con sus valores |
+| `ProgressBar` | **hecho** · pasa a la familia `verificado` |
 
 Quedan además 35 componentes del paquete sin migrar, con sus decimales
 (`13.5`, `14.5`, `15.5`, `11.5`, `12.5`) y sus hovers en estado de React.

@@ -127,7 +127,11 @@ const HOJA_BENTO = `
 /* La barra de color de la referencia. Aquí el color SIGNIFICA: terracota es
    el paso de prioridad alta —donde estás fallando— y el acento los demás. No
    son colores de adorno por bloque como en el original. */
-.sai-camino-barra { border-radius: 999px; background: var(--sai-color-azul-300); }
+/* El camino de estudio: lo que TOCA HACER, así que va en la familia de acción.
+   Iba en «azul-300», que además era un corte decorativo sin oficio.
+   (Y sí, las comillas aquí son angulares: esto es una plantilla literal y una
+   comilla invertida la cerraría a media hoja.) */
+.sai-camino-barra { border-radius: 999px; background: var(--sai-color-accion-600); }
 .sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-color-terracota-600); }
 
 .sai-camino-cuerpo {
@@ -343,27 +347,18 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
   // El mapa tiene seis ejes fijos: los seis temas con más práctica.
   const ejes = filas.slice().sort((a, b) => b.intentos - a.intentos).slice(0, 6);
 
-  /**
-   * Los rótulos de los ejes se recortan.
+  /*
+   * LOS RÓTULOS YA NO SE RECORTAN.
    *
-   * El svg del paquete dibuja el texto DENTRO de su `viewBox`, así que un
-   * nombre largo no se envuelve ni se encoge: se sale y desaparece por el
-   * borde. En pantalla se leía «OGÍA GENERAL» y «RDIOVASCULAR» — parecía un
-   * fallo de render, y de hecho lo era.
+   * Aquí vivía un `rotuloEje` que cortaba el nombre a 18 caracteres por la
+   * última palabra que cupiera: «Sistema nervioso…», «Reposición de…». No era
+   * una decisión de diseño, era una servidumbre del SVG — un `<text>` no se
+   * envuelve, así que un nombre largo se salía del `viewBox` y desaparecía.
    *
-   * Se corta por la última palabra que quepa, no a mitad de palabra: «Sistema
-   * nervioso…» se entiende, «Sistema nervios…» se lee como una errata.
+   * En la Fase 2 los rótulos del mapa pasaron a ser HTML, que se envuelve
+   * solo. Así que el recorte sobra y los temas se llaman como se llaman.
    */
-  const rotuloEje = (t: string) => {
-    if (t.length <= 18) return t;
-    const palabras = t.split(" ");
-    let corto = palabras[0];
-    for (const p of palabras.slice(1)) {
-      if ((corto + " " + p).length > 18) break;
-      corto += " " + p;
-    }
-    return corto + "\u2026";
-  };
+
   const faltan = 6 - ejes.length;
 
   const resueltos = filas.reduce((a, f) => a + f.intentos, 0);
@@ -423,24 +418,13 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
           <div className="sai-eyebrow">por tema</div>
           {ejes.length >= 3 ? (
             <DomainMap
-              // El radar se capa y se centra. El paquete le pone `minWidth: 470`
-              // al svg y sin tope se estira a todo el ancho: los rótulos de los
-              // ejes se salían y se leía «OGÍA GENERAL».
-              // Y `overflow: visible` es la clave, no el ancho: un <svg> recorta
-              // por su `viewBox` según la hoja del navegador, así que los ejes
-              // laterales —los que menos sitio tienen— desaparecían por el
-              // borde. Dejándolo desbordar, el texto se pinta entero dentro de
-              // la tarjeta, que tiene relleno de sobra.
-              style={{
-                minWidth: 0,
-                marginTop: 20,
-                maxWidth: 460,
-                marginInline: "auto",
-                display: "block",
-                overflow: "visible",
-              }}
+              /* Sin `style` en línea. El tope de ancho, el centrado y el
+                 desbordamiento los pone ahora `componentes/radar.css`: eran
+                 parches para que el texto SVG no se saliera, y ya no hay texto
+                 SVG que se salga. */
+              className="sai-radar-progreso"
               axes={[
-                ...ejes.map((f) => rotuloEje(f.tema)),
+                ...ejes.map((f) => f.tema),
                 ...Array.from({ length: Math.max(0, faltan) }, () => "\u2014"),
               ]}
               values={[

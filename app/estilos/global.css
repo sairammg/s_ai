@@ -14,6 +14,8 @@
 @import "./componentes/distintivo.css";
 @import "./componentes/tarjeta.css";
 @import "./componentes/chat.css";
+@import "./componentes/radar.css";
+@import "./componentes/barra-progreso.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
