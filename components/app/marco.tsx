@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Icon } from "@/components/sai";
-import { GlifoJuegos, GlifoCalendario, TRAZO_GLIFO } from "@/components/app/glifos";
+import { GlifoJuegos, GlifoCalendario, GlifoPractica, GlifoProgreso } from "@/components/app/glifos";
 import { BarraEstudio } from "@/components/app/barra";
 import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -43,12 +43,12 @@ export type Zona = (typeof ZONAS)[number] | "Cuenta";
 
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   if (zona === "Temario") return <GlifoTemario size={size} />;
-  if (zona === "Práctica") return <Icon name="diagnostico" size={size} strokeWidth={TRAZO_GLIFO} />;
+  if (zona === "Práctica") return <GlifoPractica size={size} />;
   if (zona === "Juegos") return <GlifoJuegos size={size} />;
   if (zona === "Tutor") return <GlifoTutor size={size} />;
   if (zona === "Flashcards") return <GlifoFlashcards size={size} />;
   if (zona === "Calendario") return <GlifoCalendario size={size} />;
-  if (zona === "Progreso") return <Icon name="progreso" size={size} strokeWidth={TRAZO_GLIFO} />;
+  if (zona === "Progreso") return <GlifoProgreso size={size} />;
   return <GlifoCuenta size={size} />;
 }
 

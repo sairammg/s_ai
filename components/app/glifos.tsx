@@ -7,8 +7,31 @@
  * un glifo que falte se dibuja y se suma». Se dibujan aquí, y no dentro de
  * `components/sai/`, para que el paquete siga siendo copiable tal cual.
  *
- * Misma especificación que los 13 originales: caja de 24, remates y uniones
- * redondos, sin relleno, color heredado. Con una desviación, abajo.
+ * Caja de 24, sin relleno salvo detalles macizos, color heredado.
+ *
+ * ══ LA REGLA DE DIBUJO, Y POR QUÉ SE APARTA DEL PAQUETE ═══════════════════
+ *
+ * Sairam: «quiero iconos que no parezcan de IA». El diagnóstico no era el
+ * trazo: eran los CONCEPTOS —lista, diana, dado, globo, tarjetas, calendario,
+ * pulso, avatar— que son la primera opción obvia de cada idea, y todos con el
+ * remate redondo que traen Feather y compañía. Ese set podría ser de una app de
+ * contabilidad.
+ *
+ * Eligió conservar los conceptos y cambiar el DIBUJO. La regla:
+ *
+ *   remates RECTOS y uniones en ÁNGULO   (el paquete usa redondos)
+ *   solo 0°, 90° y 45°, más círculos completos
+ *   un único radio de esquina: 2.5
+ *
+ * El remate recto es el que más se nota: deja de parecer amable por defecto y
+ * pasa a parecer instrumental, que es donde ya está la tipografía.
+ *
+ * ── Lo que esto rompió al cambiarlo ────────────────────────────────────────
+ *
+ * `GlifoTemario` dibujaba sus viñetas con trazos de LONGITUD CERO —«h.02»— que
+ * solo existen porque un remate redondo los convierte en punto. Con remate
+ * recto no se dibuja nada: tres viñetas desaparecidas. Ahora son cuadrados
+ * macizos, que además siguen la regla de los 90°.
  */
 
 /**
@@ -35,8 +58,8 @@ const BASE = {
   fill: "none",
   stroke: "currentColor",
   strokeWidth: TRAZO_GLIFO,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
+  strokeLinecap: "butt" as const,
+  strokeLinejoin: "miter" as const,
 };
 
 export type GlifoProps = {
@@ -66,8 +89,8 @@ function envoltura(hijos: React.ReactNode, { size = 23, label, style }: GlifoPro
 export function GlifoCuenta(p: GlifoProps) {
   return envoltura(
     <>
-      <circle cx="12" cy="8.4" r="3.6" />
-      <path d="M4.8 20.2a7.4 7.4 0 0 1 14.4 0" />
+      <circle cx="12" cy="8.2" r="3.4" />
+      <path d="M4.8 20.4v-2.4l3.4-3.4h7.6l3.4 3.4v2.4" />
     </>,
     p
   );
@@ -77,8 +100,8 @@ export function GlifoCuenta(p: GlifoProps) {
 export function GlifoSalir(p: GlifoProps) {
   return envoltura(
     <>
-      <path d="M14.4 4.6H6.2a1.6 1.6 0 0 0-1.6 1.6v11.6a1.6 1.6 0 0 0 1.6 1.6h8.2" />
-      <path d="M13.4 12h8M18.2 8.6l3.2 3.4-3.2 3.4" />
+      <path d="M14 4.6H5.4v14.8H14" />
+      <path d="M12.8 12h8.6M18.2 8.8l3.2 3.2-3.2 3.2" />
     </>,
     p
   );
@@ -99,8 +122,10 @@ export function GlifoApariencia(p: GlifoProps) {
 export function GlifoTemario(p: GlifoProps) {
   return envoltura(
     <>
-      <path d="M9.2 6.8h11M9.2 12h11M9.2 17.2h7.4" />
-      <path d="M4.4 6.8h.02M4.4 12h.02M4.4 17.2h.02" />
+      <path d="M9.4 7h11M9.4 12h11M9.4 17h7.4" />
+      <rect x="3.6" y="6.1" width="1.8" height="1.8" fill="currentColor" stroke="none" />
+      <rect x="3.6" y="11.1" width="1.8" height="1.8" fill="currentColor" stroke="none" />
+      <rect x="3.6" y="16.1" width="1.8" height="1.8" fill="currentColor" stroke="none" />
     </>,
     p
   );
@@ -110,8 +135,8 @@ export function GlifoTemario(p: GlifoProps) {
 export function GlifoFlashcards(p: GlifoProps) {
   return envoltura(
     <>
-      <rect x="3.4" y="6.6" width="13" height="11" rx="2.4" />
-      <path d="M7.6 4.4h9.8a3 3 0 0 1 3 3v8.4" />
+      <rect x="3.4" y="6.8" width="13.2" height="11.4" rx="2.5" />
+      <path d="M7.4 4.4h10.7a2.5 2.5 0 0 1 2.5 2.5v9.4" />
     </>,
     p
   );
@@ -121,8 +146,8 @@ export function GlifoFlashcards(p: GlifoProps) {
 export function GlifoTutor(p: GlifoProps) {
   return envoltura(
     <>
-      <path d="M20.6 12.4c0 3.9-3.7 7-8.3 7-1 0-2-.15-2.9-.42L4.4 20.4l1.5-3.7C4.9 15.5 4.3 14 4.3 12.4c0-3.87 3.72-7 8.3-7s8 3.13 8 7Z" />
-      <path d="M9.4 12.4h.02M12.6 12.4h.02M15.8 12.4h.02" />
+      <rect x="3.4" y="4.4" width="17.2" height="12" rx="2.5" />
+      <path d="M8.2 16.4v4l4-4" />
     </>,
     p
   );
@@ -144,10 +169,10 @@ export function GlifoTutor(p: GlifoProps) {
 export function GlifoJuegos(p: GlifoProps) {
   return envoltura(
     <>
-      <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.4" />
-      <circle cx="8.6" cy="8.6" r="1.3" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
-      <circle cx="15.4" cy="15.4" r="1.3" fill="currentColor" stroke="none" />
+      <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="2.5" />
+      <rect x="7.7" y="7.7" width="2.2" height="2.2" fill="currentColor" stroke="none" />
+      <rect x="10.9" y="10.9" width="2.2" height="2.2" fill="currentColor" stroke="none" />
+      <rect x="14.1" y="14.1" width="2.2" height="2.2" fill="currentColor" stroke="none" />
     </>,
     p
   );
@@ -166,9 +191,46 @@ export function GlifoJuegos(p: GlifoProps) {
 export function GlifoCalendario(p: GlifoProps) {
   return envoltura(
     <>
-      <rect x="3" y="5" width="18" height="16" rx="3" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
+      <rect x="3.4" y="5.4" width="17.2" height="15.2" rx="2.5" />
+      <path d="M3.4 10.2h17.2M8.2 3.4v4M15.8 3.4v4" />
     </>,
+    p
+  );
+}
+
+/**
+ * Práctica: la diana, dibujada como un instrumento.
+ *
+ * Venía del paquete —dos círculos concéntricos— y ahí se queda con remate
+ * redondo, fuera de la regla. Se redibuja aquí para que los ocho del riel se
+ * construyan igual: mismos círculos, más cuatro marcas a 90° que son lo que
+ * separa una diana de un dibujo de dos aros.
+ *
+ * El concepto NO cambia. Eso era la otra opción y no es la que se eligió.
+ */
+export function GlifoPractica(p: GlifoProps) {
+  return envoltura(
+    <>
+      <circle cx="12" cy="12" r="7.4" />
+      <circle cx="12" cy="12" r="2.8" />
+      <path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6" />
+    </>,
+    p
+  );
+}
+
+/**
+ * Progreso: la escalera que sube.
+ *
+ * También venía del paquete, y era una línea de pulso: el genérico de
+ * «actividad», idéntico al de cualquier app de salud. El concepto sigue siendo
+ * avanzar, pero dibujado con la regla —solo 90°— se convierte en peldaños, que
+ * es además más honesto con lo que mide: el dominio sube a saltos, cuando un
+ * tema pasa el umbral, no en una onda continua.
+ */
+export function GlifoProgreso(p: GlifoProps) {
+  return envoltura(
+    <path d="M3.4 19.6h5V14.4h5V9.2h5V4.4" />,
     p
   );
 }
