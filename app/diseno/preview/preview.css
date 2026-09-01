@@ -1,0 +1,412 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROTOTIPO · dirección B «Clínica» — Fase 0
+   ───────────────────────────────────────────────────────────────────────────
+   TODO va dentro de `.dp`. Los tokens se declaran en el contenedor, no en
+   `:root`, así que SOMBREAN a los globales solo aquí dentro: producción no se
+   entera de que este archivo existe. En la Fase 1 este mismo bloque sube a la
+   capa de tokens y los nombres pasan a ser los de verdad.
+
+   Los ratios de los comentarios están calculados, no estimados. Si mueves un
+   valor, recalcula el número.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.dp {
+  /* ── Color ─────────────────────────────────────────────────────────────── */
+  --sai-papel: #ffffff;
+  --sai-superficie: #f4f5f7;
+  --sai-superficie-alta: #fafbfc;
+  --sai-relleno: #eaedf1;
+  --sai-filo: #e9ecf0;
+  --sai-borde: #dce0e5;
+
+  --sai-texto: #14181d;        /* 17.82 papel · 15.18 relleno */
+  --sai-texto-suave: #3c444d;  /*  9.88 papel ·  8.41 relleno */
+  --sai-texto-tenue: #586069;  /*  6.38 papel ·  5.43 relleno */
+
+  --sai-accion-050: #eaf3ec;
+  --sai-accion: #3a7350;         /* 5.60 papel · 4.77 relleno — texto Y trazo */
+  --sai-accion-fuerte: #2a5539;  /* 8.55 papel · 7.54 sobre accion-050 */
+  --sai-accion-relleno: #d2f0a3; /* SOLO relleno. 1.25 sobre papel */
+  --sai-accion-relleno-alta: #c7ec92;
+  --sai-accion-texto: #14181d;   /* 14.20 sobre la lima */
+  --sai-atencion: #a93f29;       /* 6.12 papel */
+
+  /* ── Tipografía ────────────────────────────────────────────────────────── */
+  --sai-familia: "Suisse Intl", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, sans-serif;
+
+  /* ── Espaciado · una escala, sin sufijos «b» ───────────────────────────── */
+  --sai-e1: 4px;   --sai-e2: 8px;   --sai-e3: 12px;
+  --sai-e4: 16px;  --sai-e5: 24px;  --sai-e6: 32px;
+  --sai-e7: 48px;  --sai-e8: 64px;  --sai-e9: 96px;
+
+  /* ── Radios · cuatro ───────────────────────────────────────────────────── */
+  --sai-r-control: 12px;
+  --sai-r-tarjeta: 20px;
+  --sai-r-hoja: 28px;
+  --sai-r-pildora: 999px;
+
+  /* ── Sombras · tres, y el foco ─────────────────────────────────────────── */
+  --sai-sombra-0: inset 0 0 0 1px var(--sai-filo);
+  --sai-sombra-1: 0 1px 2px rgba(20, 24, 29, 0.06);
+  --sai-sombra-2: 0 8px 24px -8px rgba(20, 24, 29, 0.12);
+  --sai-sombra-foco: 0 0 0 3px rgba(58, 115, 80, 0.35);
+
+  /* ── Motion · los que ya eran token ────────────────────────────────────── */
+  --sai-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --sai-t-hover: 140ms;
+  --sai-t-presion: 90ms;
+
+  font-family: var(--sai-familia);
+  color: var(--sai-texto-suave);
+  background: var(--sai-superficie);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+}
+
+.dp *,
+.dp *::before,
+.dp *::after { box-sizing: border-box; }
+
+.dp :where(button, input) { font: inherit; color: inherit; }
+
+/* Un solo anillo de foco en todo el prototipo. */
+.dp :where(a, button, input, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--sai-sombra-foco);
+  border-radius: var(--sai-r-control);
+}
+
+/* ═══ TIPOGRAFÍA ══════════════════════════════════════════════════════════ */
+/* Ocho estilos. Nada por debajo de 12 px. Sin decimales. */
+
+.dp-display-l { font-size: 56px; font-weight: 300; line-height: 1.05; letter-spacing: -0.03em;  color: var(--sai-texto); margin: 0; }
+.dp-display   { font-size: 40px; font-weight: 400; line-height: 1.10; letter-spacing: -0.025em; color: var(--sai-texto); margin: 0; }
+.dp-titulo    { font-size: 24px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; color: var(--sai-texto); margin: 0; }
+.dp-titulo-s  { font-size: 20px; font-weight: 500; line-height: 1.30; letter-spacing: -0.01em;  color: var(--sai-texto); margin: 0; }
+.dp-cuerpo    { font-size: 16px; font-weight: 400; line-height: 1.50; margin: 0; }
+.dp-cuerpo-s  { font-size: 14px; font-weight: 400; line-height: 1.45; margin: 0; }
+.dp-eyebrow   { font-size: 12px; font-weight: 500; line-height: 1.20; letter-spacing: 0.08em;
+                text-transform: uppercase; color: var(--sai-texto-tenue); margin: 0; }
+.dp-dato      { font-size: 40px; font-weight: 300; line-height: 1.00; letter-spacing: -0.02em;
+                color: var(--sai-texto); font-variant-numeric: tabular-nums lining-nums; }
+
+.dp-tenue { color: var(--sai-texto-tenue); }
+.dp-suave { color: var(--sai-texto-suave); }
+.dp-tinta { color: var(--sai-texto); }
+
+/* ═══ BOTÓN ═══════════════════════════════════════════════════════════════ */
+/* Los estados van en CSS y no en estado de React: en un teléfono no hay
+   `mouseenter`, así que hoy el hover del paquete no existe en móvil y en
+   cambio se queda pegado tras un toque. */
+
+.dp-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sai-e2);
+  min-height: 48px; padding: 0 var(--sai-e5);
+  border: 0; border-radius: var(--sai-r-pildora);
+  font-size: 16px; font-weight: 500; letter-spacing: -0.01em;
+  cursor: pointer; white-space: nowrap;
+  transition: background var(--sai-t-hover) var(--sai-curva),
+              box-shadow var(--sai-t-hover) var(--sai-curva),
+              transform var(--sai-t-presion) var(--sai-curva);
+}
+.dp-boton:active { transform: scale(0.98); }
+
+.dp-boton[data-variante="primaria"] {
+  background: var(--sai-accion-relleno);
+  color: var(--sai-accion-texto);            /* 14.20 */
+}
+.dp-boton[data-variante="secundaria"] {
+  background: var(--sai-papel);
+  color: var(--sai-texto);
+  box-shadow: inset 0 0 0 1px var(--sai-borde);
+}
+.dp-boton[data-variante="fantasma"] {
+  background: transparent;
+  color: var(--sai-accion);                  /* 5.60 */
+}
+.dp-boton[data-variante="icono"] {
+  min-height: 44px; width: 44px; padding: 0;
+  background: transparent; color: var(--sai-texto-suave);
+}
+.dp-boton:disabled {
+  background: var(--sai-relleno); color: var(--sai-texto-tenue);
+  box-shadow: none; cursor: default; transform: none;
+}
+.dp-boton[data-tamano="chico"] { min-height: 40px; padding: 0 var(--sai-e4); font-size: 14px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .dp-boton[data-variante="primaria"]:hover:not(:disabled)   { background: var(--sai-accion-relleno-alta); }
+  .dp-boton[data-variante="secundaria"]:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--sai-texto-tenue); }
+  .dp-boton[data-variante="fantasma"]:hover:not(:disabled),
+  .dp-boton[data-variante="icono"]:hover:not(:disabled)      { background: var(--sai-relleno); }
+}
+
+/* ═══ CHIP ════════════════════════════════════════════════════════════════ */
+/* 36 px de alto, pero el área táctil llega a 44 con un `::after` invisible:
+   así el dedo tiene su objetivo sin que la fila se infle. */
+
+.dp-chip {
+  position: relative;
+  display: inline-flex; align-items: center; gap: var(--sai-e2);
+  min-height: 36px; padding: 0 var(--sai-e4);
+  border: 0; border-radius: var(--sai-r-pildora);
+  background: var(--sai-papel);
+  box-shadow: inset 0 0 0 1px var(--sai-borde);
+  color: var(--sai-texto-suave);
+  font-size: 14px; font-weight: 400; cursor: pointer;
+  transition: background var(--sai-t-hover) var(--sai-curva),
+              box-shadow var(--sai-t-hover) var(--sai-curva);
+}
+.dp-chip::after {
+  content: ""; position: absolute; inset: 50% 0 auto 0;
+  height: 44px; transform: translateY(-50%);
+}
+.dp-chip[aria-pressed="true"] {
+  background: var(--sai-accion-050);
+  box-shadow: inset 0 0 0 1px var(--sai-accion);
+  color: var(--sai-accion-fuerte);           /* 7.54 sobre accion-050 */
+  font-weight: 500;                          /* el estado también pesa, no solo colorea */
+}
+.dp-chip[data-tipo="informativa"] {
+  cursor: default; background: var(--sai-relleno); box-shadow: none;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--sai-texto-tenue); min-height: 28px; padding: 0 var(--sai-e3);
+}
+.dp-chip[data-tipo="informativa"]::after { display: none; }
+.dp-chip[data-tipo="atencion"] {
+  cursor: default; background: transparent;
+  box-shadow: inset 0 0 0 1px var(--sai-atencion);
+  color: var(--sai-atencion);                /* 6.12 */
+  font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+  min-height: 28px; padding: 0 var(--sai-e3);
+}
+.dp-chip[data-tipo="atencion"]::after { display: none; }
+
+/* ═══ SEGMENTADO ══════════════════════════════════════════════════════════ */
+.dp-segmentado {
+  display: inline-flex; gap: var(--sai-e1); padding: var(--sai-e1);
+  background: var(--sai-relleno); border-radius: var(--sai-r-pildora);
+}
+.dp-segmentado button {
+  min-height: 36px; padding: 0 var(--sai-e4);
+  border: 0; border-radius: var(--sai-r-pildora);
+  background: transparent; color: var(--sai-texto-tenue);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: background var(--sai-t-hover) var(--sai-curva), color var(--sai-t-hover) var(--sai-curva);
+}
+.dp-segmentado button[aria-pressed="true"] {
+  background: var(--sai-papel); color: var(--sai-texto); box-shadow: var(--sai-sombra-1);
+}
+
+/* ═══ TARJETA · TILE ══════════════════════════════════════════════════════ */
+/* Una sola regla de padding y radio. Y NO se anida: hoy Progreso mete tarjeta
+   dentro de tarjeta dentro de tarjeta, y por eso se lee como un formulario. */
+
+.dp-tarjeta {
+  background: var(--sai-papel);
+  border-radius: var(--sai-r-tarjeta);
+  box-shadow: var(--sai-sombra-0);
+  padding: var(--sai-e6);
+}
+.dp-tile {
+  background: var(--sai-superficie-alta);
+  border-radius: var(--sai-r-control);
+  box-shadow: var(--sai-sombra-0);
+  padding: var(--sai-e5);
+}
+
+/* ═══ TITULAR DE SECCIÓN ══════════════════════════════════════════════════ */
+/* Eyebrow + título + una línea de contexto. En TODAS las secciones, incluidas
+   Temario y Progreso, que hoy no tienen titular. */
+.dp-titular { display: flex; flex-direction: column; gap: var(--sai-e2); margin-bottom: var(--sai-e6); }
+.dp-titular .dp-cuerpo { color: var(--sai-texto-suave); max-width: 58ch; }
+
+/* ═══ DATO ════════════════════════════════════════════════════════════════ */
+/* La cifra y la píldora comparten LÍNEA BASE. Hoy no lo hacen: la píldora
+   flota a media altura del número porque el flex las centra. */
+.dp-dato-fila { display: flex; align-items: baseline; gap: var(--sai-e3); flex-wrap: wrap; }
+.dp-dato-unidad { font-size: 20px; font-weight: 400; color: var(--sai-texto-tenue); }
+
+/* ═══ CAMPO ═══════════════════════════════════════════════════════════════ */
+.dp-campo {
+  display: flex; align-items: center; gap: var(--sai-e3);
+  min-height: 52px; padding: 0 var(--sai-e5);
+  background: var(--sai-papel); border-radius: var(--sai-r-control);
+  box-shadow: inset 0 0 0 1px var(--sai-borde);
+  transition: box-shadow var(--sai-t-hover) var(--sai-curva);
+}
+.dp-campo:focus-within { box-shadow: inset 0 0 0 1px var(--sai-accion), var(--sai-sombra-foco); }
+.dp-campo input {
+  flex: 1; min-width: 0; border: 0; outline: none; background: none;
+  font-size: 16px; color: var(--sai-texto);
+}
+.dp-campo input::placeholder { color: var(--sai-texto-tenue); }
+
+/* ═══ FILA DE TEMA ════════════════════════════════════════════════════════ */
+/* Sustituye a la rueda + pila de tarjetas. Una lista es lo que un alumno con
+   prisa puede escanear; una rueda de 18 fichas recortadas, no. */
+.dp-tema {
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
+  gap: var(--sai-e4); width: 100%;
+  min-height: 72px; padding: var(--sai-e4) var(--sai-e5);
+  border: 0; border-radius: var(--sai-r-control);
+  background: transparent; text-align: left; cursor: pointer;
+  transition: background var(--sai-t-hover) var(--sai-curva);
+}
+.dp-tema + .dp-tema { box-shadow: 0 -1px 0 var(--sai-filo); }
+@media (hover: hover) and (pointer: fine) {
+  .dp-tema:hover { background: var(--sai-superficie-alta); }
+}
+.dp-tema-nombre { display: flex; flex-direction: column; gap: var(--sai-e1); min-width: 0; }
+.dp-tema-meta { display: flex; align-items: center; gap: var(--sai-e2); flex-wrap: wrap; }
+
+/* La cifra de dominio va en su propia columna de ancho fijo y alineada a la
+   derecha, con cifras tabulares: si cada fila la coloca donde le queda, la
+   lista deja de leerse como una columna comparable, que es justo para lo que
+   sirve. */
+.dp-tema-dominio { display: grid; grid-template-columns: 92px 96px; align-items: center; gap: var(--sai-e3); }
+.dp-tema-dominio > :first-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* La barra de dominio. El progreso entra por variable CSS —valor realmente
+   dinámico—, que es la única excepción permitida al «nada de style inline». */
+.dp-barra { position: relative; height: 4px; width: 96px; border-radius: 999px; background: var(--sai-relleno); overflow: hidden; }
+.dp-barra::after {
+  content: ""; position: absolute; inset: 0 auto 0 0;
+  width: calc(var(--dominio, 0) * 100%);
+  background: var(--sai-accion); border-radius: inherit;
+}
+.dp-tema[data-sin-datos="si"] .dp-barra::after { display: none; }
+
+/* ═══ ARMAZÓN ═════════════════════════════════════════════════════════════ */
+.dp-armazon { display: grid; grid-template-columns: 72px 1fr; min-height: 100vh; }
+
+.dp-riel {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sai-e2);
+  padding: var(--sai-e5) var(--sai-e3);
+  background: var(--sai-superficie);
+  position: sticky; top: 0; height: 100vh;
+}
+.dp-riel-marca { margin-bottom: var(--sai-e5); font-size: 16px; font-weight: 500; color: var(--sai-texto); }
+.dp-riel-destino {
+  display: flex; align-items: center; gap: var(--sai-e3);
+  width: 48px; height: 48px; padding: 0; justify-content: center;
+  border: 0; border-radius: var(--sai-r-control);
+  background: transparent; color: var(--sai-texto-tenue);
+  cursor: pointer; white-space: nowrap; overflow: hidden;
+  transition: background var(--sai-t-hover) var(--sai-curva), color var(--sai-t-hover) var(--sai-curva);
+}
+.dp-riel-destino[aria-current="page"] { background: var(--sai-accion-050); color: var(--sai-accion-fuerte); }
+@media (hover: hover) and (pointer: fine) {
+  .dp-riel-destino:hover:not([aria-current]) { background: var(--sai-relleno); color: var(--sai-texto); }
+}
+.dp-riel-etiqueta { display: none; font-size: 14px; font-weight: 500; }
+.dp-riel-fondo { margin-top: auto; }
+
+.dp-cuerpo { display: flex; flex-direction: column; min-width: 0; }
+
+.dp-barra-sup {
+  display: flex; align-items: center; gap: var(--sai-e5);
+  padding: var(--sai-e4) var(--sai-e6);
+  background: var(--sai-superficie);
+  position: sticky; top: 0; z-index: 10;
+}
+/* «Teoría» ya no se dice dos veces: la materia queda en el segmentado y el
+   rótulo solo nombra la asignatura. */
+.dp-barra-sup .dp-crece { flex: 1; }
+
+.dp-main { padding: var(--sai-e6); display: grid; grid-template-columns: 1fr; gap: var(--sai-e6); align-items: start; }
+
+@media (min-width: 960px) {
+  .dp-main { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+@media (min-width: 1280px) {
+  .dp-armazon { grid-template-columns: 200px 1fr; }
+  .dp-riel { align-items: stretch; }
+  .dp-riel-destino { width: 100%; justify-content: flex-start; padding: 0 var(--sai-e4); }
+  .dp-riel-etiqueta { display: inline; }
+  .dp-main { padding: var(--sai-e7) var(--sai-e8); }
+}
+
+/* ── Móvil ───────────────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .dp-armazon { grid-template-columns: 1fr; }
+  .dp-riel { display: none; }
+  .dp-barra-sup { padding: var(--sai-e3) var(--sai-e4); gap: var(--sai-e3); }
+  .dp-main { padding: var(--sai-e4) var(--sai-e4) 96px; gap: var(--sai-e4); }
+  .dp-tarjeta { padding: var(--sai-e5) var(--sai-e4); }
+  .dp-oculto-movil { display: none; }
+  .dp-display { font-size: 32px; }
+  .dp-display-l { font-size: 40px; }
+
+  /* La asignatura sale de la barra en el teléfono: el segmentado ya dice en
+     qué materia estás, y con 390 px el rótulo se recortaba a media palabra. */
+  .dp-barra-sup > .dp-cuerpo { display: none; }
+
+  /* LA FILA DE TEMA SE APILA. Con `1fr auto` y una columna de dominio de 188
+     px fijos, en 390 el nombre caía a tres renglones y la ficha de peso se
+     partía en dos. Primero se diseña para el teléfono y después se expande:
+     aquí el nombre manda una línea entera y el dato baja a la siguiente. */
+  .dp-tema { grid-template-columns: 1fr; gap: var(--sai-e2); padding: var(--sai-e4) var(--sai-e3); }
+  .dp-tema-dominio {
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+  }
+  .dp-tema-dominio > :first-child { text-align: left; }
+  .dp-tema-dominio .dp-barra { width: 120px; }
+}
+
+/* Barra inferior: CINCO destinos, no ocho. Con seis, cada celda mide 48 px en
+   un teléfono de 390 y la etiqueta del activo se sale de su celda — que es
+   exactamente lo que pasa hoy. Los tres que faltan viven en «Más». */
+.dp-movil { display: none; }
+@media (max-width: 639px) {
+  .dp-movil {
+    display: flex; position: fixed; inset: auto 0 0 0; z-index: 30;
+    padding: var(--sai-e2) var(--sai-e2) calc(var(--sai-e2) + env(safe-area-inset-bottom));
+    background: var(--sai-papel); box-shadow: 0 -1px 0 var(--sai-filo);
+  }
+  .dp-movil button {
+    flex: 1; min-width: 0; min-height: 52px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sai-e1);
+    border: 0; background: none; cursor: pointer;
+    font-size: 12px; color: var(--sai-texto-tenue);
+  }
+  .dp-movil button[aria-current="page"] { color: var(--sai-accion-fuerte); }
+  .dp-movil span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ═══ CUENTA REGRESIVA ════════════════════════════════════════════════════ */
+/* El negro puro sale del lenguaje: la tarjeta usa la tinta del sistema, que es
+   la misma que escribe en toda la app. Un negro que no es de nadie era un
+   accidente, no una decisión. */
+.dp-cuenta {
+  background: var(--sai-texto); color: var(--sai-papel);
+  border-radius: var(--sai-r-tarjeta); padding: var(--sai-e5);
+}
+.dp-cuenta .dp-eyebrow { color: rgba(255, 255, 255, 0.66); }  /* 8.0 sobre tinta */
+.dp-cuenta .dp-dato { color: var(--sai-papel); }
+.dp-cuenta .dp-cuerpo-s { color: rgba(255, 255, 255, 0.78); }
+
+/* ═══ KIT ═════════════════════════════════════════════════════════════════ */
+.dp-kit { padding: var(--sai-e7) var(--sai-e6); max-width: 1100px; margin: 0 auto; }
+.dp-kit section { margin-bottom: var(--sai-e8); }
+.dp-kit h2 { margin: 0 0 var(--sai-e5); }
+.dp-fila { display: flex; flex-wrap: wrap; gap: var(--sai-e3); align-items: center; }
+.dp-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--sai-e3); }
+.dp-muestra { border-radius: var(--sai-r-control); overflow: hidden; box-shadow: var(--sai-sombra-0); }
+.dp-muestra-color { height: 64px; background: var(--muestra); }
+.dp-muestra-pie { padding: var(--sai-e3); background: var(--sai-papel); }
+.dp-arriba { margin-top: var(--sai-e3); }
+.dp-sep { height: 1px; background: var(--sai-filo); border: 0; margin: var(--sai-e6) 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dp *, .dp *::before, .dp *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}
