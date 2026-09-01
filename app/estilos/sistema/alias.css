@@ -1,0 +1,131 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ALIAS TEMPORALES · los nombres viejos apuntando a los nuevos.
+   ───────────────────────────────────────────────────────────────────────────
+   46 archivos de pantalla y los 40 del paquete consumen los nombres de v3.6.
+   Renombrarlos todos de golpe es exactamente el cambio grande que no se puede
+   verificar, así que aquí se traducen y las pantallas se van migrando por
+   fases sin que nada quede a medias.
+
+   ESTE ARCHIVO SE BORRA EN LA FASE 5, cuando `grep` confirme cero usos. Hasta
+   entonces cada bloque dice qué lo mantiene vivo.
+
+   Regla para código nuevo: NO uses nada de este archivo. Si estás escribiendo
+   un componente hoy, usa los nombres de `tokens.css`.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+
+  /* ── Las familias, por su nombre viejo ────────────────────────────────────
+     El nombre de v3.6 decía el COLOR; el nuevo dice el OFICIO. Es el cambio
+     que hace que un token no se pueda usar mal por accidente: «azul-600» no
+     te dice si sirve para un enlace o para un borde decorativo, «senal-600»
+     sí. La correspondencia es uno a uno:
+
+       azul      → señal        (era «señal principal»)
+       menta     → verificado   (era «verificado, en rango»)
+       lavanda   → inferido     (era «inferido por el modelo»)
+       terracota → atención     (era «atención, nunca rojo»)
+       fuego     → acción       (era «el acento de marca»)          */
+
+  --sai-color-azul-050: var(--sai-color-senal-050);
+  --sai-color-azul-600: var(--sai-color-senal-600);
+  --sai-color-azul-900: var(--sai-color-senal-900);
+
+  --sai-color-menta-050: var(--sai-color-verificado-050);
+  --sai-color-menta-600: var(--sai-color-verificado-600);
+  --sai-color-menta-900: var(--sai-color-verificado-900);
+
+  --sai-color-lavanda-050: var(--sai-color-inferido-050);
+  --sai-color-lavanda-600: var(--sai-color-inferido-600);
+  --sai-color-lavanda-900: var(--sai-color-inferido-900);
+
+  --sai-color-terracota-050: var(--sai-color-atencion-050);
+  --sai-color-terracota-600: var(--sai-color-atencion-600);
+  --sai-color-terracota-900: var(--sai-color-atencion-900);
+
+  --sai-color-fuego-050: var(--sai-color-accion-050);
+  --sai-color-fuego-600: var(--sai-color-accion-600);
+  --sai-color-fuego-900: var(--sai-color-accion-900);
+
+  /* ── Los cortes intermedios ───────────────────────────────────────────────
+     El 100 y el 300 eran tintes decorativos sin oficio definido. Se resuelven
+     al 050 (relleno) y al 600 (trazo), que son los dos que sí significan algo.
+     Consecuencia buscada: `landing.tsx` pintaba sus enlaces en `azul-100` —un
+     tinte clarísimo— y ahora quedan en el corte que sí pasa AA como texto. */
+
+  --sai-color-azul-100: var(--sai-color-senal-600);
+  --sai-color-azul-300: var(--sai-color-senal-600);
+  --sai-color-menta-100: var(--sai-color-verificado-050);
+  --sai-color-menta-300: var(--sai-color-verificado-600);
+  --sai-color-lavanda-100: var(--sai-color-inferido-050);
+  --sai-color-lavanda-300: var(--sai-color-inferido-600);
+  --sai-color-terracota-100: var(--sai-color-atencion-050);
+  --sai-color-fuego-300: var(--sai-color-accion-600);
+
+  /* Terracota traía dos nombres propios fuera de escala. */
+  --sai-color-terracota-fondo: var(--sai-color-atencion-050);
+  --sai-color-terracota-tinta: var(--sai-color-atencion-900);
+
+  /* ── El cuarto gris, colapsado sobre el tercero ───────────────────────────
+     `apagado-claro` y `apagado` estaban a un paso de distancia y nadie sabía
+     cuál tocaba. Ahora son el mismo token: el tono tenue. */
+  --sai-color-apagado-claro: var(--sai-color-apagado);
+
+  /* ── El relleno de la acción ──────────────────────────────────────────────
+     Se llamaba «degradado» y nunca fue un degradado: es un color plano. */
+  --sai-degradado-accion: var(--sai-color-accion-relleno);
+  --sai-color-sobre-fuego: var(--sai-color-accion-texto);
+
+  /* ── Radios ──────────────────────────────────────────────────────────────
+     De seis a cuatro. `xs` (10) y `campo-lista` (20) desaparecen: lo que se
+     toca usa `campo`, lo anidado usa `tile`. */
+  --sai-radio-xs: var(--sai-radio-campo);
+  --sai-radio-fila: var(--sai-radio-tile);
+  --sai-radio-campo-lista: var(--sai-radio-tile);
+
+  /* La atmósfera (`--sai-acento-luz` / `--sai-acento-nucleo`) NO se declara
+     aquí: la owns el bloque del selector de acento en `ajustes.css`, que es
+     quien la cambia según `data-acento`. Declararla en dos sitios sería
+     repetir el error que este archivo existe para deshacer. */
+
+  /* ── Tipografía ──────────────────────────────────────────────────────────
+     El único que cambia de sitio: `display-l` ya no es el 88 de v3.6. */
+  --sai-tipo-display-xl: var(--sai-tipo-display-l);
+  --sai-tipo-interletra-display: var(--sai-tipo-interletra-display-l);
+
+  /* ── Espaciado ───────────────────────────────────────────────────────────
+     CONSERVAN SU VALOR DE v3.6, a propósito. `--sai-espacio-4` se usa 58 veces
+     y vale 20 px: reasignarlo a 16 apretaría la app entera de golpe y en la
+     dirección contraria a la aprobada. Aquí no se toca ni un píxel; las
+     pantallas migran a `--sai-esp-*` en las fases 2 y 3, con captura por
+     componente. Los parches «b» sí se resuelven ya, porque su valor no
+     cambia: 3b siempre fue 16 y 4b siempre fue 24. */
+  --sai-espacio-1: 4px;
+  --sai-espacio-2: 8px;
+  --sai-espacio-3: 12px;
+  --sai-espacio-3b: var(--sai-esp-16);
+  --sai-espacio-4: 20px;
+  --sai-espacio-4b: var(--sai-esp-24);
+  --sai-espacio-5: 32px;
+  --sai-espacio-6: 44px;
+  --sai-espacio-7: 56px;
+  --sai-espacio-8: 72px;
+  --sai-espacio-9: 96px;
+  --sai-espacio-10: 120px;
+
+  --sai-espacio-columna: var(--sai-ancho-contenido);
+  --sai-espacio-lateral: var(--sai-ancho-panel);
+  --sai-espacio-barra-inferior: var(--sai-alto-barra-movil);
+  --sai-espacio-tactil: var(--sai-tactil);
+  --sai-espacio-canaleta: 40px;
+  --sai-espacio-canaleta-compacta: var(--sai-esp-24);
+  --sai-hueco-inferior: 0px;
+
+  /* ── Sombras ─────────────────────────────────────────────────────────────
+     Había cinco niveles y un resplandor. La 4 y la 3 hacían lo mismo. */
+  --sai-sombra-4: var(--sai-sombra-3);
+  --sai-sombra-resplandor: var(--sai-sombra-2);
+
+  /* ── Tiempo ──────────────────────────────────────────────────────────────— */
+  --sai-tiempo-atmosfera: var(--sai-tiempo-profundidad);
+}

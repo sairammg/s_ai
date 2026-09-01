@@ -23,9 +23,9 @@
   --sai-texto-suave: #3c444d;  /*  9.88 papel ·  8.41 relleno */
   --sai-texto-tenue: #586069;  /*  6.38 papel ·  5.43 relleno */
 
-  --sai-accion-050: #eaf3ec;
-  --sai-accion: #3a7350;         /* 5.60 papel · 4.77 relleno — texto Y trazo */
-  --sai-accion-fuerte: #2a5539;  /* 8.55 papel · 7.54 sobre accion-050 */
+  --sai-accion-050: #e2f4cf;
+  --sai-accion: #51702e;         /* 5.64 papel · 4.80 relleno — texto Y trazo */
+  --sai-accion-fuerte: #3c571d;  /* 8.22 papel · 7.06 sobre accion-050 */
   --sai-accion-relleno: #d2f0a3; /* SOLO relleno. 1.25 sobre papel */
   --sai-accion-relleno-alta: #c7ec92;
   --sai-accion-texto: #14181d;   /* 14.20 sobre la lima */
@@ -50,7 +50,7 @@
   --sai-sombra-0: inset 0 0 0 1px var(--sai-filo);
   --sai-sombra-1: 0 1px 2px rgba(20, 24, 29, 0.06);
   --sai-sombra-2: 0 8px 24px -8px rgba(20, 24, 29, 0.12);
-  --sai-sombra-foco: 0 0 0 3px rgba(58, 115, 80, 0.35);
+  --sai-sombra-foco: 0 0 0 3px rgba(66, 105, 154, 0.42);
 
   /* ── Motion · los que ya eran token ────────────────────────────────────── */
   --sai-curva: cubic-bezier(0.22, 1, 0.36, 1);

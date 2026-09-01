@@ -216,8 +216,8 @@ const COLORES = [
   ["--sai-texto", "#14181D", "17.82 sobre papel"],
   ["--sai-texto-suave", "#3C444D", "9.88 sobre papel"],
   ["--sai-texto-tenue", "#586069", "6.38 sobre papel"],
-  ["--sai-accion", "#3A7350", "5.60 · texto y trazo"],
-  ["--sai-accion-fuerte", "#2A5539", "8.55 sobre papel"],
+  ["--sai-accion", "#51702E", "5.64 · texto y trazo"],
+  ["--sai-accion-fuerte", "#3C571D", "8.22 sobre papel"],
   ["--sai-accion-relleno", "#D2F0A3", "solo relleno · 1.25"],
   ["--sai-atencion", "#A93F29", "6.12 sobre papel"],
 ];

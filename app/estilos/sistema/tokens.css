@@ -1,0 +1,249 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   s.ai lab · LA CAPA DE TOKENS. Fase 1, dirección «Clínica».
+   ───────────────────────────────────────────────────────────────────────────
+   Un archivo. Un valor, un nombre, un sitio donde se declara.
+
+   Lo que había antes eran TRES sistemas apilados por sobrescritura —v3.6,
+   SOAN y ZUNO— y los tokens del núcleo se redefinían seis veces cada uno.
+   Nadie podía saber qué valor ganaba sin ejecutar la cascada entera. Aquí se
+   declaran una vez, y el modo nocturno los vuelve a declarar UNA vez más, que
+   es la única duplicación con sentido.
+
+   TODO RATIO DE ESTE ARCHIVO ESTÁ CALCULADO, NO ESTIMADO. Si mueves un valor,
+   recalcula su comentario: un ratio escrito a mano envejece sin avisar y el
+   siguiente que lo lea va a confiar en él.
+
+   La guía de uso está en `docs/diseno/03-tokens.md`.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+
+  /* ══ COLOR ═══════════════════════════════════════════════════════════════
+     Neutros fríos. Blanco de verdad para el contenido; el marco un paso por
+     debajo. La separación la hace el filo y el aire, nunca una sombra. */
+
+  --sai-color-papel: #ffffff;            /* fondo de tarjeta y hoja */
+  --sai-color-superficie: #f4f5f7;       /* marco de la app, pozos */
+  --sai-color-superficie-alta: #fafbfc;  /* menús, tile dentro de tarjeta */
+  --sai-color-relleno: #eaedf1;          /* relleno de control y de fila */
+  --sai-color-filo: #e9ecf0;             /* separador de 1px */
+  --sai-color-borde: #dce0e5;            /* filo de control */
+  --sai-color-filo-fila: #eef0f3;        /* separador dentro de una lista */
+
+  /* ── Los TRES tonos de texto ──────────────────────────────────────────────
+     Tres, no cuatro. Con cuatro grises la jerarquía se negocia en cada
+     pantalla, y así estaba: el apagado se usaba MÁS que la tinta (52 nodos
+     contra 43), o sea que casi todo se leía como secundario. Con tres, la
+     regla se puede enunciar y se puede cumplir.
+
+     tinta  → títulos, cifras, lo que el alumno vino a leer
+     medio  → prosa y descripciones
+     tenue  → metadatos, eyebrows, y nada más           */
+
+  --sai-color-tinta: #14181d;        /* 17.82 papel · 16.34 superficie · 15.18 relleno */
+  --sai-color-texto-medio: #3c444d;  /*  9.88 papel ·  9.05 superficie ·  8.41 relleno */
+  --sai-color-apagado: #586069;      /*  6.38 papel ·  5.85 superficie ·  5.43 relleno */
+
+  /* ── LAS CINCO FAMILIAS ───────────────────────────────────────────────────
+     El color NO decora: significa. Cada familia dice una cosa y solo una.
+
+       acción      lo que avanza — el CTA y su familia
+       señal       enlaces, foco, referencias
+       verificado  correcto, en rango, comprobado contra el banco
+       inferido    lo dijo el modelo, no el banco
+       atención    hay que mirarlo — nunca alarma, nunca rojo puro
+
+     ZUNO había aplanado tres de las cinco sobre la misma escala, porque la
+     plantilla comprada solo traía un acento. Con eso el código de color dejaba
+     de decir nada, y de ese código cuelga el muro de calidad del contenido:
+     distinguir lo verificado de lo que infirió la IA.
+
+     LAS CINCO PESAN LO MISMO, A PROPÓSITO. Los cinco cortes 600 están a
+     L* 43.7 y los cinco 900 a L* 33.5. Como el contraste sobre un fondo fijo
+     solo depende de la luminancia, igualar el contraste iguala el L*: antes
+     una familia susurraba y otra gritaba sin que nadie lo hubiera decidido.
+     Ahora lo único que las separa es el TONO, que es lo único que debe
+     significar algo.
+
+     Y siguen distinguiéndose de sobra: el par más cercano —acción y
+     verificado— queda a dE 29.8 en CIELAB.
+
+     CADA CORTE TIENE SU OFICIO:
+       050 → relleno lavado. L* 94.0 los cinco, así que las cinco se despegan
+             del papel exactamente lo mismo. NUNCA lleva texto propio encima.
+       600 → trazo, icono Y texto. Mínimo 4.80 sobre las cuatro superficies
+             claras, o sea que cumple como objeto gráfico (3.0) y como texto
+             (4.5) sin excepciones. Éste es el cambio respecto de v3.6, donde
+             el 600 era solo trazo y medio paquete lo usaba como texto igual.
+       900 → texto sobre su propio tinte. 7.06 sobre su 050.               */
+
+  /* acción · sale del matiz de la lima (h 88): es su familia oscura.
+     Primero probé un verde h 152 y quedaba a dE 7.1 de «verificado» — el mismo
+     error que v3.6 ya había documentado y corregido. Derivándolo de la lima
+     sube a dE 29.8 y además se lee como lo que es: el trazo del botón. */
+  --sai-color-accion-050: #e2f4cf;
+  --sai-color-accion-600: #51702e;   /* 5.64 papel · 5.17 superficie · 4.80 relleno */
+  --sai-color-accion-900: #3c571d;   /* 8.22 papel · 7.06 sobre su 050 */
+
+  --sai-color-senal-050: #e6eff9;
+  --sai-color-senal-600: #42699a;    /* 5.64 papel · 5.17 superficie · 4.80 relleno */
+  --sai-color-senal-900: #2c507d;    /* 8.22 papel · 7.06 sobre su 050 */
+
+  --sai-color-verificado-050: #d2f5ec;
+  --sai-color-verificado-600: #2c7361; /* 5.64 papel · 5.17 superficie · 4.80 relleno */
+  --sai-color-verificado-900: #1b5849; /* 8.22 papel · 7.06 sobre su 050 */
+
+  --sai-color-inferido-050: #f3ebf8;
+  --sai-color-inferido-600: #80559e;  /* 5.64 papel · 5.17 superficie · 4.80 relleno */
+  --sai-color-inferido-900: #673c85;  /* 8.22 papel · 7.06 sobre su 050 */
+
+  --sai-color-atencion-050: #fbeae5;
+  --sai-color-atencion-600: #ab492b;  /* 5.64 papel · 5.17 superficie · 4.80 relleno */
+  --sai-color-atencion-900: #88341a;  /* 8.22 papel · 7.06 sobre su 050 */
+
+  /* ── EL RELLENO DE LA ACCIÓN ──────────────────────────────────────────────
+     La lima da 1.25:1 contra papel. Eso no es una preferencia estética: es una
+     restricción física. NO PUEDE ser trazo, ni texto, ni señal. Solo rellena,
+     y solo con tinta encima (14.20).
+
+     El trabajo de trazo y de texto lo hace `accion-600`, que sí llega. Así el
+     acento por fin es una familia completa en vez de un color suelto sin
+     escala ni estados, que es lo que era.
+
+     Comprobado que no pisa a nadie: dE 35.0 contra `verificado-050`, o sea que
+     la lima no se confunde con «respuesta correcta». */
+  --sai-color-accion-relleno: #d2f0a3;
+  --sai-color-accion-relleno-alta: #c7ec92;  /* hover */
+  --sai-color-accion-texto: #14181d;         /* 14.20 sobre la lima */
+
+  --sai-color-velo: rgba(20, 24, 29, 0.28);  /* el fondo de los modales */
+  --sai-color-banda: #14181d;                /* la banda oscura, p.ej. la cuenta regresiva */
+  --sai-color-sobre-banda: #ffffff;          /* 17.82 sobre la banda */
+
+  /* ══ TIPOGRAFÍA ══════════════════════════════════════════════════════════
+     Una escala, sin decimales, sin sufijos. 12 px es el SUELO: hoy el tamaño
+     dominante era 13 y había 20–33 nodos por zona por debajo de 12.
+
+     Suisse Intl se queda: ya está licenciada, self-hosted y en el registro
+     correcto. No tiene el ajuste óptico de SF Pro —no cierra sola al crecer—,
+     así que la interletra se cierra a mano según el tamaño. */
+
+  --sai-tipo-familia: "Suisse Intl", -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --sai-tipo-familia-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --sai-tipo-display-l: 56px;   --sai-tipo-display-l-interlinea: 1.05;
+  --sai-tipo-display-m: 40px;   --sai-tipo-display-m-interlinea: 1.10;
+  --sai-tipo-titulo: 24px;      --sai-tipo-titulo-interlinea: 1.25;
+  --sai-tipo-titulo-s: 20px;    --sai-tipo-titulo-s-interlinea: 1.30;
+  --sai-tipo-cuerpo-l: 20px;    --sai-tipo-cuerpo-l-interlinea: 1.50;
+  --sai-tipo-cuerpo: 16px;      --sai-tipo-cuerpo-interlinea: 1.50;
+  --sai-tipo-cuerpo-s: 14px;    --sai-tipo-cuerpo-s-interlinea: 1.45;
+  --sai-tipo-eyebrow: 12px;     --sai-tipo-eyebrow-interlinea: 1.20;
+  --sai-tipo-dato: 40px;        --sai-tipo-dato-interlinea: 1;
+
+  --sai-tipo-peso-display: 400;
+  --sai-tipo-peso-dato: 300;
+  --sai-tipo-peso-cuerpo: 400;
+  --sai-tipo-peso-titulo: 500;
+
+  --sai-tipo-interletra-display-l: -0.03em;
+  --sai-tipo-interletra-display-m: -0.025em;
+  --sai-tipo-interletra-titulo: -0.015em;
+  --sai-tipo-interletra-cuerpo: 0em;
+  --sai-tipo-interletra-dato: -0.02em;
+  --sai-tipo-interletra-eyebrow: 0.08em;
+
+  --sai-tipo-cifras: tabular-nums lining-nums;
+  --sai-tipo-medida: 58ch;              /* la medida de lectura */
+  --sai-tipo-unidad-separacion: 4px;
+
+  /* ══ ESPACIADO ═══════════════════════════════════════════════════════════
+     UNA escala, base 4, sin los parches «3b» y «4b» de antes. Los sufijos «b»
+     delataban que la escala no cubría los casos reales: le faltaba el 16.
+
+     ── POR QUÉ LOS NOMBRES DICEN EL TAMAÑO ──────────────────────────────────
+     Mi primera versión renumeró la escala y dejó `--sai-espacio-4` en 16 px
+     cuando valía 20. Ese token se usa 58 veces: la app entera se habría
+     apretado un 20 % de golpe, sin que ninguna captura lo explicara y en la
+     dirección contraria a la que se aprobó, que pide MÁS aire, no menos.
+
+     El problema no era el valor, era el nombre: un número de orden no dice
+     cuánto mide, así que cambiar la escala cambia en silencio todo lo que la
+     usa. Con el tamaño en el nombre eso no puede pasar — `--sai-esp-24` mide
+     24 hoy y medirá 24 siempre, y si algún día no mide 24, el nombre miente
+     de una forma que se ve leyendo.
+
+     Los `--sai-espacio-N` de v3.6 siguen vivos en `alias.css` con sus valores
+     de siempre, así que en esta fase nada se mueve un píxel. Las pantallas
+     migran a estos nombres en las fases 2 y 3, una por una y con captura. */
+
+  --sai-esp-4: 4px;
+  --sai-esp-8: 8px;
+  --sai-esp-12: 12px;
+  --sai-esp-16: 16px;
+  --sai-esp-24: 24px;
+  --sai-esp-32: 32px;
+  --sai-esp-48: 48px;
+  --sai-esp-64: 64px;
+  --sai-esp-96: 96px;
+
+  /* ── Medidas del armazón ─────────────────────────────────────────────────
+     Éstas NO son espaciado: son anchos de una pieza concreta, y por eso
+     llevan el nombre de la pieza. Conservan su valor de v3.6. */
+  --sai-ancho-contenido: 1440px;   /* el máximo del área de trabajo */
+  --sai-ancho-panel: 260px;        /* la columna lateral */
+  --sai-ancho-riel: 72px;          /* el riel colapsado */
+  --sai-ancho-riel-abierto: 200px; /* el riel con etiquetas, desde 1280 */
+  --sai-alto-barra-movil: 56px;    /* la barra del teléfono */
+  --sai-tactil: 44px;              /* el mínimo que pide un dedo */
+
+  /* ══ RADIOS ══════════════════════════════════════════════════════════════
+     Cuatro. Había seis declarados y solo tres en uso real.
+     Se lee de fuera hacia adentro: la hoja más redonda, lo que se toca menos.
+     Se conserva la convención que pidió Sairam —campo y botón con esquinas
+     suaves, como Instagram y WhatsApp— porque es una decisión tomada. */
+
+  --sai-radio-hoja: 28px;      /* modales y hojas */
+  --sai-radio-card: 20px;      /* la tarjeta */
+  --sai-radio-tile: 16px;      /* el tile y la fila anidada */
+  --sai-radio-campo: 12px;     /* lo que se escribe y lo que se pulsa */
+  --sai-radio-pildora: 999px;  /* chips y segmentado */
+
+  /* ══ SOMBRAS ═════════════════════════════════════════════════════════════
+     Tres y el foco. Nada de sombras dramáticas: la profundidad la da el filo.
+     `sombra-0` es la de por defecto — un filo interior, no una sombra. */
+
+  --sai-sombra-0: inset 0 0 0 1px var(--sai-color-filo);
+  --sai-sombra-1: 0 1px 2px rgba(20, 24, 29, 0.06);
+  --sai-sombra-2: 0 8px 24px -8px rgba(20, 24, 29, 0.12);
+  --sai-sombra-3: 0 24px 56px -24px rgba(20, 24, 29, 0.22);
+  /* El anillo de foco es SÓLIDO y no un translúcido: la 1.4.11 pide 3:1 para
+     el indicador, y un borde al 55 % sobre un campo blanco no llega. */
+  --sai-sombra-foco: 0 0 0 3px rgba(66, 105, 154, 0.42);
+
+  /* ══ MOTION ══════════════════════════════════════════════════════════════
+     Se conservan las curvas y los tiempos que ya eran token: funcionaban y
+     cambiarlos no aporta nada. */
+
+  --sai-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --sai-curva-muelle: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sai-tiempo-presion: 90ms;
+  --sai-tiempo-hover: 140ms;
+  --sai-tiempo-entrada: 240ms;
+  --sai-tiempo-profundidad: 360ms;
+
+  /* ══ BREAKPOINTS ═════════════════════════════════════════════════════════
+     TRES, no los cinco de antes (480, 640, 720, 900/901, 1024). CSS no deja
+     usar una variable dentro de una media query, así que estos tokens son la
+     REFERENCIA ÚNICA y los números literales de las media queries tienen que
+     coincidir con ellos. Si cambias uno, busca su literal:
+
+       @media (max-width: 639px)   · teléfono
+       @media (min-width: 960px)   · tableta y escritorio: entra la lateral
+       @media (min-width: 1280px)  · el riel se abre con etiquetas          */
+
+  --sai-corte-movil: 640px;
+  --sai-corte-medio: 960px;
+  --sai-corte-ancho: 1280px;
+}

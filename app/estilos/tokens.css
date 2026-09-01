@@ -1,22 +1,19 @@
-/* s.ai · sistema de diseño V3.6 — punto de entrada de tokens.
-   Los valores ya no viven aquí: son los archivos de `sai/`, copiados del
-   paquete de entrega sin tocar un solo número. Este archivo solo los ordena
-   y resuelve las dos cosas que dependen de cómo servimos la app.
+/* s.ai lab · punto de entrada de la capa de tokens.
+   Un solo sitio donde se declara cada valor, y en este orden:
 
-   Orden del paquete: color · luz · tipo · espacio · radio · sombra · tiempo ·
-   nocturno · base. `fonts.css` no se importa: sus rutas son relativas a la
-   carpeta del sistema y jala Inter desde Google. Las declaramos abajo contra
-   /assets/fonts, que es donde el Dockerfile las deja. */
+     tokens      los valores del sistema, dirección «Clínica»
+     nocturno    los mismos nombres con los valores de la noche
+     alias       los nombres de v3.6 apuntando a los nuevos (se borra en Fase 5)
+     tipografia  las clases .sai-display / .sai-cuerpo / .sai-eyebrow…
 
-@import "./sai/color.css";
-@import "./sai/luz.css";
-@import "./sai/tipo.css";
-@import "./sai/espacio.css";
-@import "./sai/radio.css";
-@import "./sai/sombra.css";
-@import "./sai/tiempo.css";
-@import "./sai/nocturno.css";
-@import "./sai/base.css";
+   Lo que había aquí antes importaba `sai/*` y encima se le apilaban SOAN y
+   ZUNO desde `ajustes.css`, así que cada token del núcleo se declaraba seis
+   veces. Ahora se declara una, y la noche lo redeclara una más. */
+
+@import "./sistema/tokens.css";
+@import "./sistema/nocturno.css";
+@import "./sistema/alias.css";
+@import "./sistema/tipografia.css";
 
 /* Suisse Intl · Swiss Typefaces, licencia comercial. Cuatro cortes.
    woff2 primero (un tercio del peso), ttf como respaldo. */

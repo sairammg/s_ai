@@ -1,0 +1,147 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TIPOGRAFÍA · los estilos, para que ninguna pantalla vuelva a escribir un
+   `font-size` a mano.
+   ───────────────────────────────────────────────────────────────────────────
+   Ocho estilos. Cada uno trae tamaño, peso, interlínea, interletra y color,
+   porque a esta escala el tracking es parte del estilo y no un ajuste suelto.
+
+   Se usan ASÍ:                              y no así:
+     <p class="sai-cuerpo">                    style={{ fontSize: 15 }}
+     <span class="sai-eyebrow">                style={{ fontSize: '11px' }}
+
+   NADA POR DEBAJO DE 12 px. Antes el tamaño dominante era 13 y había entre 20
+   y 33 nodos por zona por debajo de 12: eso no es densidad, es texto que un
+   alumno con prisa no lee. El cuerpo sube a 16, que es lo que de verdad
+   cambia la sensación de la app.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-display-l,
+.sai-display,
+.sai-titulo,
+.sai-titulo-s,
+.sai-cuerpo-l,
+.sai-cuerpo,
+.sai-cuerpo-s,
+.sai-eyebrow,
+.sai-dato {
+  font-family: var(--sai-tipo-familia);
+  margin: 0;
+}
+
+/* El titular de una campaña o de un dato enorme. Uno por pantalla, como mucho. */
+.sai-display-l {
+  font-size: var(--sai-tipo-display-l);
+  line-height: var(--sai-tipo-display-l-interlinea);
+  letter-spacing: var(--sai-tipo-interletra-display-l);
+  font-weight: 300;
+  color: var(--sai-color-tinta);
+}
+
+/* El titular de sección. El que abre Temario, Práctica, Progreso… */
+.sai-display {
+  font-size: var(--sai-tipo-display-m);
+  line-height: var(--sai-tipo-display-m-interlinea);
+  letter-spacing: var(--sai-tipo-interletra-display-m);
+  font-weight: var(--sai-tipo-peso-display);
+  color: var(--sai-color-tinta);
+}
+
+/* El titular de un bloque dentro de la pantalla. */
+.sai-titulo {
+  font-size: var(--sai-tipo-titulo);
+  line-height: var(--sai-tipo-titulo-interlinea);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+
+/* El nombre de una fila o de una tarjeta. */
+.sai-titulo-s {
+  font-size: var(--sai-tipo-titulo-s);
+  line-height: var(--sai-tipo-titulo-s-interlinea);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+
+/* Prosa larga: la respuesta del tutor, una explicación. */
+.sai-cuerpo-l {
+  font-size: var(--sai-tipo-cuerpo-l);
+  line-height: var(--sai-tipo-cuerpo-l-interlinea);
+  font-weight: var(--sai-tipo-peso-cuerpo);
+  color: var(--sai-color-texto-medio);
+  max-width: var(--sai-tipo-medida);
+}
+
+/* El tamaño de lectura por defecto de la app. */
+.sai-cuerpo {
+  font-size: var(--sai-tipo-cuerpo);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  letter-spacing: var(--sai-tipo-interletra-cuerpo);
+  font-weight: var(--sai-tipo-peso-cuerpo);
+  color: var(--sai-color-texto-medio);
+}
+
+/* Metadatos, notas al pie, la segunda línea de una fila. */
+.sai-cuerpo-s {
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  font-weight: var(--sai-tipo-peso-cuerpo);
+  color: var(--sai-color-apagado);
+}
+
+/* El rótulo que va encima de un título o de una cifra.
+   Lleva tracking, pero NO baja de 12 px: una versalita a 11 con +0.11em de
+   interletra es decorativa, no legible. */
+.sai-eyebrow {
+  font-size: var(--sai-tipo-eyebrow);
+  line-height: var(--sai-tipo-eyebrow-interlinea);
+  letter-spacing: var(--sai-tipo-interletra-eyebrow);
+  font-weight: var(--sai-tipo-peso-titulo);
+  text-transform: uppercase;
+  color: var(--sai-color-apagado);
+}
+
+/* La cifra grande. Siempre con cifras tabulares: sin ellas, un número que
+   cambia de 9 a 10 mueve todo lo que tiene al lado. */
+.sai-dato {
+  font-size: var(--sai-tipo-dato);
+  line-height: var(--sai-tipo-dato-interlinea);
+  letter-spacing: var(--sai-tipo-interletra-dato);
+  font-weight: var(--sai-tipo-peso-dato);
+  font-variant-numeric: var(--sai-tipo-cifras);
+  color: var(--sai-color-tinta);
+}
+
+/* ── Modificadores de color ───────────────────────────────────────────────
+   El estilo dice el TAMAÑO; estos dicen el PESO EN LA JERARQUÍA. Se combinan:
+   `class="sai-cuerpo sai-tenue"`. */
+.sai-tinta { color: var(--sai-color-tinta); }
+.sai-medio { color: var(--sai-color-texto-medio); }
+.sai-tenue { color: var(--sai-color-apagado); }
+
+/* ── La fila de un dato ───────────────────────────────────────────────────
+   La cifra y lo que la acompaña comparten LÍNEA BASE. Con `align-items:
+   center` —que es lo que había— la píldora flota a media altura del número y
+   se lee como si estuviera pegada con cinta. */
+.sai-dato-fila {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sai-espacio-3);
+  flex-wrap: wrap;
+}
+.sai-dato-unidad {
+  font-size: var(--sai-tipo-titulo-s);
+  font-weight: var(--sai-tipo-peso-cuerpo);
+  color: var(--sai-color-apagado);
+}
+
+/* ── El teléfono ──────────────────────────────────────────────────────────
+   Los dos escalones de arriba bajan un paso: 56 y 40 px son titulares de
+   escritorio, y en 390 px se comen la pantalla entera antes de decir nada. */
+@media (max-width: 639px) {
+  .sai-display-l { font-size: 40px; }
+  .sai-display { font-size: 32px; }
+  .sai-titulo { font-size: 20px; }
+  .sai-dato { font-size: 32px; }
+}

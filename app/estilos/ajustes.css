@@ -10,10 +10,7 @@
    no se toca — la misma disciplina que ya usa el bloque de los radios. Con
    `:root:root` porque el paquete lo declara en `:root` y a igual especificidad
    ganaría el que se cargue después. */
-:root:root { --sai-tipo-interletra-dato: -.04em; }
 
-@import "./soan.css";   /* SOAN · re-skin. Borrar esta línea vuelve a v3.6. */
-@import "./zuno.css";   /* ZUNO · la paleta de la plantilla. Borrarla vuelve a SOAN. */
 /**
  * Desviaciones deliberadas de v3.6.
  *
@@ -95,12 +92,8 @@
  *
  * Para volver al sistema puro, borra este bloque.
  */
-.sai-eyebrow {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  font-weight: var(--sai-tipo-peso-dato);   /* 300 */
-  letter-spacing: .1em;                     /* el .16em original apretaba menos y pesaba más */
-  color: var(--sai-color-apagado);
-}
+/* `.sai-eyebrow` vive ahora en `sistema/tipografia.css`, con la familia del
+   sistema y a 12px: a 11 con +0.1em era decorativo, no legible. */
 
 /**
  * Por qué los dos grises apagados cambiaron de valor.
@@ -176,15 +169,8 @@
    Si un componente necesita un radio, sale de esta lista. Un `borderRadius: 14`
    escrito a mano es exactamente lo que hace que una pantalla se vea «casi»
    alineada sin que nadie sepa decir por qué. */
-:root {
-  --sai-radio-xs: 10px;
-  --sai-radio-pildora: 12px;
-  --sai-radio-fila: 16px;
-  --sai-radio-campo-lista: 20px;
-  --sai-radio-tile: 24px;
-  --sai-radio-card: 28px;
-  --sai-radio-campo: 28px;
-}
+/* Los radios se declaran ahora en `sistema/tokens.css`. Ver la nota del
+   informe de la Fase 1 sobre por qué la píldora vuelve a 999. */
 
 /**
  * El botón de texto CALLADO.
@@ -269,8 +255,6 @@
  * De noche sube a .38 porque el fondo ya es oscuro y .22 sobre casi negro no
  * se distingue: el velo tiene que seguir separando la hoja del fondo.
  */
-:root { --sai-color-velo: rgba(23,19,15,.22); }
-[data-modo="nocturno"] { --sai-color-velo: rgba(0,0,0,.38); }
 
 /**
  * EL PANEL LATERAL SE QUEDA QUIETO.
@@ -376,9 +360,6 @@
    noche. Si algún día el fuego sí se invirtiera, este token tendría que
    invertirse con él — por eso vive junto al bloque del acento y no perdido
    entre los tokens del paquete. */
-:root {
-  --sai-color-sobre-fuego: #17130F;
-}
 
 /* ── El acento, que pinta la luz y NADA MÁS ───────────────────────────────
    El alumno elige de qué color es el resplandor desde Cuenta → Apariencia.
