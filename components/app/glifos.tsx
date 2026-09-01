@@ -109,15 +109,27 @@ export function GlifoTutor(p: GlifoProps) {
   );
 }
 
-/** Juegos. Un dado: dice «juego» sin necesitar rótulo, que es lo que se le pide
- *  a un icono de riel donde los nombres no caben. */
-export function GlifoJuegos({ size = 18 }: GlifoProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
-      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="8.5" cy="8.5" r="1.35" fill="currentColor" />
-      <circle cx="15.5" cy="15.5" r="1.35" fill="currentColor" />
-      <circle cx="12" cy="12" r="1.35" fill="currentColor" />
-    </svg>
+/**
+ * Juegos. Un dado: dice «juego» sin rótulo, que es lo que se le pide a un icono
+ * de riel donde los nombres no caben.
+ *
+ * Lo dibujé la primera vez con su propio `<svg>`, trazo 1.6 y sin remates
+ * redondos — o sea saltándome las tres reglas que declara la cabecera de este
+ * archivo. Al lado de sus siete vecinos pesaba más y se notaba.
+ *
+ * Ahora pasa por `envoltura` como los demás: caja de 24, trazo 1.35, uniones
+ * redondas y el mismo trato de `label` y `size`. Los puntos SÍ se rellenan, y
+ * eso no es una excepción: `GlifoApariencia` ya rellena su media luna. Un punto
+ * de un milímetro dibujado a trazo sería un anillo ilegible.
+ */
+export function GlifoJuegos(p: GlifoProps) {
+  return envoltura(
+    <>
+      <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.4" />
+      <circle cx="8.6" cy="8.6" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="15.4" cy="15.4" r="1.3" fill="currentColor" stroke="none" />
+    </>,
+    p
   );
 }
