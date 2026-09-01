@@ -130,6 +130,43 @@ cuenta sin saldo antes de desplegar.
 - [`fase-2/tutor-1440.jpg`](../capturas/fase-2/tutor-1440.jpg)
 - [`fase-2/cuenta-botones-1440.jpg`](../capturas/fase-2/cuenta-botones-1440.jpg)
 
+### La rueda · los tres bugs más visibles
+
+**1. Las tarjetas de atrás se leían encima de la de delante.**
+Se pintaban enteras al 40 % de opacidad, y a ese nivel el título de la trasera
+sigue siendo legible: caía justo sobre el de la de delante. En una captura se
+leían cuatro títulos superpuestos —«Generalidades y farmacocinética», «Sangre y
+hemostasia», «Medicamentos en el embarazo» y «Sistema autónomo»— con sus cifras
+y sus botones asomando.
+
+La pista de profundidad ya la daban la posición, la escala y el giro. El texto
+no aportaba nada a eso y sí le quitaba legibilidad a lo único que hay que leer.
+**Las de atrás pasan a ser una silueta**: la forma de la tarjeta y nada más. Al
+no competir con nada, su opacidad puede subir de 0.40 a 0.55 — una silueta al
+55 % se lee como una carta detrás; al 40 se leía como una mancha.
+
+*Verificado:* **17 siluetas de 18 tarjetas**. Solo la activa lleva texto.
+
+**2. Las fichas se cortaban a media palabra contra el borde del panel.**
+El eje de la rueda queda fuera del panel a la izquierda —eso es correcto y es
+lo que la hace parecer redonda—, pero el `overflow: hidden` las cortaba con un
+canto vertical perfecto. Una ficha partida en seco no se lee como «se está
+yendo»: se lee como un fallo de dibujado.
+
+Ahora una máscara las desvanece en los cuatro bordes. **La máscara va en la
+pista, no en el panel**: puesta en el panel desvanecía también su fondo y la
+banda oscura se deshilachaba como una mancha — lo probé y se veía peor que el
+bug original.
+
+**3. «El panel negro no respeta el radio de la tarjeta»: NO se reproduce.**
+Medido en el navegador, `.sai-car` tiene `border-radius: 20px` y
+`overflow: hidden`, y la rueda está a ras de su esquina. Ampliando la esquina
+al 200 % se ve redondeada y limpia. Era una lectura equivocada de la captura de
+producción, no un bug. Queda corregido en el diagnóstico.
+
+*Lo que sigue funcionando, comprobado:* la rueda gira con la rueda del ratón
+(7 → 10), los mandos avanzan (10 → 11) y el título de la tarjeta acompaña.
+
 ---
 
 ## Lo que falta de esta fase
@@ -141,8 +178,9 @@ cuenta sin saldo antes de desplegar.
 | Eyebrow + TituloSeccion | pendiente |
 | Dato (cifra + unidad, línea base) | pendiente |
 | Riel de navegación | pendiente |
+| **Barra superior** | pendiente · **entre 640 y 900 px los rótulos se encabalgan**: «Teoría 18 en el temario 9 días · 13 h» se pintan unos sobre otros. Detectado a 768 px al verificar la rueda |
 | Calendario (uno solo, con variante compacta) | pendiente |
-| **Rueda + PilaTarjetas** (`ruleta.tsx`, 1378 líneas) | pendiente · los tres bugs más visibles |
+| **Rueda + PilaTarjetas** (`ruleta.tsx`) | **hecho** · silueta y máscara. Falta el swipe táctil documentado |
 | Radar «Por tema» | pendiente · etiquetas truncadas |
 
 Quedan además 35 componentes del paquete sin migrar, con sus decimales

@@ -773,7 +773,7 @@ export function Ruleta({
                   // basura pegada al borde.
                   x: activa ? 0 : estrecho ? 0 : antes ? -100 : despues ? 100 : 0,
                   scale: activa ? 1 : estrecho ? 0.94 : antes || despues ? 0.85 : 0.7,
-                  opacity: activa ? 1 : estrecho ? 0 : antes || despues ? 0.4 : 0,
+                  opacity: activa ? 1 : estrecho ? 0 : antes || despues ? 0.55 : 0,
                   rotate: estrecho ? 0 : antes ? -3 : despues ? 3 : 0,
                   zIndex: activa ? 20 : antes || despues ? 10 : 0,
                   pointerEvents: activa ? "auto" : "none",
@@ -892,6 +892,29 @@ function TarjetaOpcion({
   aviso?: string;
   viva: boolean;
 }) {
+  /*
+   * ── LAS TARJETAS DE ATRÁS SON UNA SILUETA, NO UN TEXTO A MEDIO GAS ──────
+   *
+   * Se pintaban enteras al 40 % de opacidad. A ese nivel el título de la
+   * tarjeta trasera SIGUE SIENDO LEGIBLE, así que caía justo encima del
+   * título de la de delante y los dos se leían mezclados: «Generalidades y
+   * farmacocinética» encima de «Sangre y hemostasia», con sus cifras y sus
+   * botones asomando. Parecía un error de dibujado aunque estuviera hecho a
+   * propósito.
+   *
+   * La pista de profundidad la dan la POSICIÓN, la ESCALA y el GIRO, que ya
+   * estaban. El texto no aportaba nada a eso y sí quitaba legibilidad a lo
+   * único que el alumno tiene que leer. Así que las de atrás se quedan en la
+   * forma de la tarjeta y nada más.
+   *
+   * Al no haber texto que compita, la opacidad puede SUBIR: una silueta al
+   * 55 % se lee como una carta detrás, mientras que al 40 se leía como una
+   * mancha. El ajuste va en el `animate` de la baraja.
+   */
+  if (!viva) {
+    return <div className="sai-car-cara" data-silueta="si" aria-hidden="true" />;
+  }
+
   return (
     <div className="sai-car-cara">
       {(opcion.rotulo || opcion.marca) && (
@@ -1002,6 +1025,7 @@ const HOJA = `
   background: var(--sai-color-banda);
   min-height: 420px;
   padding: var(--sai-espacio-5);
+
 }
 
 /* ══ LOS TRES PASOS, SOLO EN EL TELÉFONO ═════════════════════════════════
@@ -1146,6 +1170,31 @@ const HOJA = `
   display: grid;
   place-items: center start;
   padding-inline: var(--sai-espacio-5);
+
+  /* ── LAS FICHAS SE DISUELVEN, NO SE CORTAN ──────────────────────────────
+     El eje de la rueda queda FUERA del panel, a la izquierda, así que una
+     ficha que se retira hacia el eje tiene que salir por ese borde. Eso es
+     correcto: es lo que hace que la rueda se lea como redonda.
+
+     Lo que estaba mal era CÓMO salía. El «overflow: hidden» del panel la
+     cortaba con un canto vertical perfecto, a media palabra. Una ficha
+     partida en seco no se lee como «se está yendo»: se lee como un fallo de
+     dibujado, y era el primer defecto que saltaba a la vista de toda la app.
+
+     LA MÁSCARA VA AQUÍ Y NO EN EL PANEL. Puesta en «.sai-car-rueda»
+     desvanecía también su FONDO, y la banda oscura se deshilachaba por los
+     cuatro lados como una mancha. La pista no tiene fondo propio: solo
+     contiene las fichas, que es exactamente lo que hay que desvanecer.
+
+     Tramos asimétricos a propósito: 16 % por la izquierda —por donde se van
+     de verdad— y 6 % por la derecha, que solo suaviza una ficha muy larga. */
+  --sai-car-velo:
+    linear-gradient(to right, transparent 0%, #000 16%, #000 94%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: var(--sai-car-velo);
+  mask-image: var(--sai-car-velo);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 /* ── La ficha ───────────────────────────────────────────────────────────── */
