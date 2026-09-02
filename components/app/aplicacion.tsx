@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Marco, type Zona } from "@/components/app/marco";
+import { Marco, RUTA_DE_ZONA, zonaDesdeRuta, type Zona } from "@/components/app/marco";
 import { Temario, type DestinoPractica } from "@/components/app/temario";
 import { Practica } from "@/components/app/practica";
 import { Casos } from "@/components/app/casos";
@@ -47,8 +47,8 @@ import type { Materia } from "@/lib/temario";
 const MODOS = ["Escribir", "Opción múltiple"] as const;
 type Modo = (typeof MODOS)[number];
 
-export function Aplicacion() {
-  const [zona, setZona] = React.useState<Zona>("Temario");
+export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) {
+  const [zona, setZona] = React.useState<Zona>(zonaInicial);
   const [materia, setMateria] = React.useState<Materia>("teoria");
   const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
   const [modo, setModo] = React.useState<Modo>("Escribir");
@@ -164,6 +164,40 @@ export function Aplicacion() {
     return { general, foco: filas[0]?.tema ?? null };
   }, [muro]);
 
+  /**
+   * Escribe la dirección de una zona sin tocar nada más.
+   *
+   * Existe aparte de `irA` porque hay dos entradas que NO pueden pasar por
+   * `irA`: abrir un tema desde el temario y entrar al Farmadle desde la barra.
+   * Las dos acaban de poner el destino o el modo, y `irA` los limpiaría —es su
+   * trabajo: llevar a la PORTADA de la zona—. Necesitan cambiar de zona
+   * conservando lo que traen, y aun así dejar su huella en el historial.
+   */
+  const empujarRuta = React.useCallback((z: Zona) => {
+    if (typeof window === "undefined") return;
+    if (window.location.pathname === `/app/${RUTA_DE_ZONA[z]}`) return;
+    window.history.pushState(null, "", `/app/${RUTA_DE_ZONA[z]}`);
+  }, []);
+
+  /*
+   * EL BOTÓN ATRÁS.
+   *
+   * `irA` escribe la dirección con `pushState`; esto escucha cuando el
+   * navegador la deshace. Va con `pushState` y no con el enrutador de Next a
+   * propósito: `router.push` desmontaría el árbol y con él los quince estados
+   * que esta pantalla comparte entre zonas —el tema elegido, el modo, el juego
+   * abierto—. Aquí la dirección cambia y el árbol se queda donde está, que es
+   * exactamente lo que hace falta.
+   */
+  React.useEffect(() => {
+    const atras = () => {
+      const ruta = window.location.pathname.split("/")[2];
+      setZona(zonaDesdeRuta(ruta));
+    };
+    window.addEventListener("popstate", atras);
+    return () => window.removeEventListener("popstate", atras);
+  }, []);
+
   function irA(z: Zona) {
     /*
      * TOCAR «PRÁCTICA» ESTANDO YA EN PRÁCTICA VUELVE A LA RULETA.
@@ -178,6 +212,18 @@ export function Aplicacion() {
      */
     const volviendo = z === zona;
     setZona(z);
+
+    /*
+     * La dirección acompaña a la zona. `pushState` y no `replaceState`: cada
+     * zona deja su huella, así que atrás devuelve a la anterior en vez de
+     * sacar de la app.
+     *
+     * Volver a tocar el destino donde ya estás NO empuja nada: si lo hiciera,
+     * tocar «Práctica» tres veces para salir de un modo dejaría tres entradas
+     * idénticas en el historial y habría que pulsar atrás tres veces para
+     * salir de la misma pantalla.
+     */
+    if (!volviendo) empujarRuta(z);
     // El día pedido se olvida al salir: sin esto, volver al Calendario más
     // tarde reabriría el formulario en un día que el alumno tocó hace media
     // hora y ya no recuerda.
@@ -243,6 +289,7 @@ export function Aplicacion() {
           if (d.modo) setModo(d.modo === "escribir" ? "Escribir" : "Opción múltiple");
           setDestino(d);
           setZona("Práctica");
+          empujarRuta("Práctica");
         }}
       />
     );
@@ -423,6 +470,7 @@ export function Aplicacion() {
         setDestino(null);
         setLibre("farmadle");
         setZona("Práctica");
+        empujarRuta("Práctica");
       }}
     >
       {cuerpo}

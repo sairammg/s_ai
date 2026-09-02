@@ -6,6 +6,7 @@ import { GlifoJuegos, GlifoCalendario, GlifoPractica, GlifoProgreso } from "@/co
 import { BarraEstudio } from "@/components/app/barra";
 import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
+import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, type Zona } from "@/lib/zonas";
 
 /**
  * El marco del producto, siguiendo `ui_kits/producto/AppShell.jsx`: papel plano,
@@ -36,35 +37,14 @@ import { TEMARIO, type Materia } from "@/lib/temario";
 /* «Juegos» entra entre Práctica y Tutor, y el sitio no es casual: el riel se
    lee como un recorrido —qué estudiar, cómo practicarlo, cómo jugarlo, a quién
    preguntarle— y meterlo al final lo habría dejado como un apéndice. */
-export const ZONAS = ["Temario", "Práctica", "Juegos", "Tutor", "Flashcards", "Calendario", "Progreso"] as const;
-
-/**
- * LOS CUATRO QUE VAN EN LA BARRA DEL TELÉFONO, Y POR QUÉ SON CUATRO.
- *
- * La barra llevaba las siete zonas más Cuenta. Ocho celdas en un teléfono de
- * 390 salen a 48 px cada una, y ahí no cabe «Flashcards» ni «Calendario» ni
- * «Progreso»: el rótulo del activo —que es el único que se pinta— se recortaba
- * con puntos suspensivos. «Progre…» en una barra de navegación no se lee como
- * densidad, se lee como algo roto. Está medido en las capturas de la Fase 0.
- *
- * Cuatro destinos más «Más» dan cinco celdas de 78 px, donde el rótulo entero
- * cabe con holgura.
- *
- * Los que se quedan son los que se tocan a diario la semana antes del parcial.
- * Juegos, Flashcards y Calendario no desaparecen: viven detrás de «Más», que
- * abre la misma lista. Es exactamente lo que el comentario de más abajo temía
- * —«esconder cualquiera detrás de un menú lo vuelve invisible»— y sigue siendo
- * verdad; lo que cambió es que la alternativa era enseñarlos con el nombre
- * cortado, que no es enseñarlos.
- */
-export const ZONAS_MOVIL = ["Temario", "Práctica", "Tutor", "Progreso"] as const;
-export type Zona = (typeof ZONAS)[number] | "Cuenta";
+/* Las zonas, su tipo y sus direcciones viven en `lib/zonas.ts`: la página de
+   `/app` es un componente de SERVIDOR y necesita traducir el segmento de la
+   URL antes de pintar, mientras que este archivo es de cliente. Se reexportan
+   para no cambiar los imports de las pantallas que ya los traen de aquí. */
+export { ZONAS, ZONAS_MOVIL, RUTA_DE_ZONA, zonaDesdeRuta } from "@/lib/zonas";
+export type { Zona } from "@/lib/zonas";
 
 /** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
-
-/** Lo que vive detrás de «Más» en el teléfono. Cuenta va al final: no es un
- *  destino de estudio, es donde se sale. */
-const MAS = ["Juegos", "Flashcards", "Calendario", "Cuenta"] as const satisfies readonly Zona[];
 
 function GlifoMas() {
   return (
@@ -162,7 +142,7 @@ export function Marco({
       */}
       <aside className="sai-riel">
         <nav className="sai-riel-zonas" aria-label="Secciones">
-          {ZONAS.map((z) => (
+          {LISTA_ZONAS.map((z) => (
             <button
               key={z}
               type="button"
@@ -317,12 +297,12 @@ export function Marco({
             es como se paga esto.
           */}
           <details className="sai-movil-mas">
-            <summary className="sai-movil-destino" data-puesta={MAS.includes(zona as never) ? "si" : undefined}>
+            <summary className="sai-movil-destino" data-puesta={ZONAS_MAS.includes(zona as never) ? "si" : undefined}>
               <GlifoMas />
               <span>Más</span>
             </summary>
             <div className="sai-movil-menu" role="menu">
-              {MAS.map((z) => (
+              {ZONAS_MAS.map((z) => (
                 <button
                   key={z}
                   type="button"
