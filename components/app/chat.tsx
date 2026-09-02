@@ -418,17 +418,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             onClick={() => (escribiendo ? detener() : void mandar())}
             disabled={!escribiendo && !borrador.trim()}
             aria-label={escribiendo ? "Detener" : "Preguntar"}
-            style={{
-              // 44 px es el mínimo que pide un dedo, y este es el botón más
-              // pulsado del tutor, justo al lado del teclado. El glifo se queda
-              // en 17: crece el área, no el dibujo.
-              flex: "0 0 auto", width: 44, height: 44, borderRadius: "var(--sai-radio-pildora)", border: "none",
-              cursor: escribiendo || borrador.trim() ? "pointer" : "default",
-              background: "var(--sai-color-tinta)",
-              opacity: escribiendo || borrador.trim() ? 1 : 0.28,
-              transition: "opacity var(--sai-tiempo-hover) var(--sai-curva)",
-              display: "grid", placeItems: "center",
-            }}
+            className="sai-chat-enviar"
           >
             {escribiendo ? (
               <span
@@ -439,8 +429,11 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
                 }}
               />
             ) : (
+              /* `currentColor`: la flecha sigue al color del botón, así que
+                 al apagarse pasa sola al gris legible en vez de quedarse
+                 blanca sobre un relleno claro. */
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
-                   stroke="var(--sai-color-papel)" strokeWidth="2"
+                   stroke="currentColor" strokeWidth="2"
                    strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </svg>

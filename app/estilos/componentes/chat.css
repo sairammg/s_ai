@@ -33,3 +33,40 @@
   gap: var(--sai-esp-8);
   justify-content: center;
 }
+
+/* ── El botón que pregunta ────────────────────────────────────────────────
+   ES LA ACCIÓN PRIMARIA DEL TUTOR, así que va en lima. Iba en tinta —el mismo
+   oscuro del texto— y al lado de un campo blanco se leía como un adorno, no
+   como el botón que manda la pregunta. El Tutor era una de las cuatro zonas
+   sin una sola acción primaria a la vista.
+
+   44 px es el mínimo que pide un dedo, y éste es el botón más pulsado de la
+   pantalla, justo encima del teclado. El glifo se queda en 17: crece el área,
+   no el dibujo.
+
+   APAGADO CON RELLENO, NO CON OPACIDAD. Estaba a `opacity: .28`, que además de
+   atenuar el botón atenúa la FLECHA que lleva dentro y la deja por debajo de
+   cualquier mínimo de contraste. Un control apagado tiene que seguir siendo
+   legible: lo que dice que no se puede pulsar es el color plano, no la
+   transparencia. */
+.sai-chat-enviar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  border: 0;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);       /* 14.20 sobre la lima */
+  cursor: pointer;
+  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-chat-enviar:disabled {
+  background: var(--sai-color-relleno);
+  color: var(--sai-color-apagado);            /* 5.43 sobre relleno */
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-chat-enviar:not(:disabled):hover { background: var(--sai-color-accion-relleno-alta); }
+}

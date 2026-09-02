@@ -238,6 +238,19 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
         contesta «¿y ahora qué?»: cuántos temas están por debajo del 50 %.
       */}
       <TituloSeccion
+        /*
+          LA ACCIÓN DE PROGRESO ES IR A PRACTICAR.
+
+          Esta pantalla existe para contestar «¿y ahora qué?», y hasta ahora
+          contestaba con números y ninguna puerta: solo había un botón cuando
+          NO había datos. Con datos, el alumno leía que tres temas están por
+          debajo del 50 % y tenía que volver al riel por su cuenta.
+        */
+        accion={
+          <Button variant="primaria" size="medio" onClick={onPracticar}>
+            {rojos > 0 ? "Practicar lo más flojo" : "Ir al temario"}
+          </Button>
+        }
         rotulo="Progreso"
         titulo={general !== null ? `${general} % de dominio` : "Tu dominio"}
         contexto={

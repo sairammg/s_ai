@@ -261,13 +261,25 @@
   transition: background var(--sai-tiempo-hover) var(--sai-curva);
 }
 
-/* LA ACTIVA VA EN LIMA, con la tinta oscura de la plantilla: la lima da
-   1.25:1 contra blanco, así que solo rellena y solo aguanta texto oscuro.
-   Medido: 10.96:1. */
+/* ── LA FICHA ELEGIDA VA EN BLANCO, NO EN LIMA ────────────────────────────
+   Iba rellena de lima, igual que el botón que arranca la práctica. Medido en
+   la pantalla: en Temario, en Práctica y en Flashcards había DOS elementos
+   lima a la vez —la ficha del tema elegido y el botón «Escribir el fármaco»—
+   y el ojo no puede saber cuál es la acción.
+
+   La lima significa UNA cosa en este sistema: lo que avanza. Si también marca
+   «esto es lo que tienes seleccionado», deja de significar nada y la pantalla
+   se queda sin acción evidente. Es la regla que el propio sistema declara —una
+   acción primaria por pantalla— rota por un color repetido.
+
+   La elegida pasa a blanco sobre la banda oscura: se lee como «ésta está
+   encendida» sin tocar el acento. Texto en tinta, 17.82:1 — más contraste que
+   el que tenía con la lima. */
 .sai-car-ficha[data-activa="si"] {
-  background: var(--sai-degradado-accion);
-  border-color: var(--sai-degradado-accion);
-  color: var(--sai-color-sobre-fuego);
+  background: var(--sai-color-sobre-banda);
+  border-color: var(--sai-color-sobre-banda);
+  color: var(--sai-color-tinta);
+  font-weight: var(--sai-tipo-peso-titulo);
 }
 .sai-car-ficha[data-activa="si"] .sai-car-punto { background: currentColor; }
 

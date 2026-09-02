@@ -206,23 +206,33 @@
   .sai-agenda-quitar:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
 }
 
-/* ── Añadir ─────────────────────────────────────────────────────────────── */
+/* ── Añadir ───────────────────────────────────────────────────────────────
+   ES LA ÚNICA ACCIÓN DE ESTA PANTALLA, así que va en lima.
+
+   Estaba dibujado como un enlace de texto gris, y en una pantalla donde todo
+   lo demás es de lectura —el mes, la racha, lo que viene— eso lo dejaba
+   invisible: el Calendario era una de las cuatro zonas sin una sola acción a
+   la vista. Un calendario en el que no se ve cómo apuntar algo es un
+   calendario de solo lectura por accidente. */
 .sai-agenda-anadir {
-  margin-top: var(--sai-espacio-3);
-  min-height: var(--sai-espacio-tactil);
-  padding: 0 var(--sai-espacio-3);
-  margin-left: calc(var(--sai-espacio-3) * -1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-esp-8);
+  margin-top: var(--sai-esp-16);
+  min-height: var(--sai-tactil);
+  padding: 0 var(--sai-esp-24);
   border: 0;
-  border-radius: var(--sai-radio-fila);
-  background: transparent;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);        /* 14.20 sobre la lima */
   cursor: pointer;
   font-family: var(--sai-tipo-familia);
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-texto-medio);
-  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+  font-weight: var(--sai-tipo-peso-titulo);
+  transition: background var(--sai-tiempo-hover) var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-anadir:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
+  .sai-agenda-anadir:hover { background: var(--sai-color-accion-relleno-alta); }
 }
 
 .sai-agenda-forma {
