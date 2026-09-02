@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { TituloSeccion } from "@/components/app/titular";
 import { Ruleta } from "@/components/app/ruleta";
 
 /**
@@ -41,26 +42,11 @@ const FICHAS: Ficha[] = [
 export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => void }) {
   return (
     <>
-      <header style={{ marginBottom: 20 }}>
-        <div className="sai-eyebrow">practicar</div>
-        <h1
-          style={{
-            margin: "8px 0 0",
-            fontFamily: "var(--sai-tipo-familia)",
-            fontSize: "var(--sai-tipo-display-m)",
-            fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-            letterSpacing: "var(--sai-tipo-interletra-display-m)",
-            lineHeight: "var(--sai-tipo-display-m-interlinea)",
-            color: "var(--sai-color-tinta)",
-          }}
-        >
-          Cómo quieres practicar
-        </h1>
-        <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
-          Gira la rueda o arrastra para elegir. Cinco formas de resolver el
-          mismo banco.
-        </p>
-      </header>
+      <TituloSeccion
+        rotulo="Practicar"
+        titulo="Cómo quieres practicar"
+        contexto="Gira la rueda o arrastra para elegir. Cinco formas de resolver el mismo banco."
+      />
 
       {/*
         LA MISMA RULETA QUE EL TEMARIO Y FLASHCARDS.

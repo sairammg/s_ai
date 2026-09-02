@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { TituloSeccion } from "@/components/app/titular";
 
 /**
  * EL PANEL DE JUEGOS.
@@ -62,14 +63,11 @@ export function Juegos({ onElegir }: { onElegir: (j: Juego) => void }) {
     <>
       <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
-      <header className="sai-jue-cabeza">
-        <div className="sai-eyebrow">juegos</div>
-        <h1 className="sai-jue-titulo">Practicar sin que lo parezca</h1>
-        <p className="sai-jue-sub">
-          Lo mismo que hay en Práctica, contado como juego. Cuenta para lo que
-          sabes igual que todo lo demás.
-        </p>
-      </header>
+      <TituloSeccion
+        rotulo="Juegos"
+        titulo="Practicar sin que lo parezca"
+        contexto="Lo mismo que hay en Práctica, contado como juego. Cuenta para lo que sabes igual que todo lo demás."
+      />
 
       <ul className="sai-jue-lista">
         {FICHAS.map((f) => (

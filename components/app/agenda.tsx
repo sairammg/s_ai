@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { TituloSeccion } from "@/components/app/titular";
 import {
   FECHA_PARCIAL,
   claveDia,
@@ -260,18 +261,18 @@ export function Agenda({
     <div className="sai-agenda">
       <style dangerouslySetInnerHTML={{ __html: HOJA_MES + HOJA }} />
 
-      <header className="sai-agenda-cabecera">
-        <div className="sai-eyebrow">tu registro</div>
-        <h1 className="sai-agenda-titulo">Calendario</h1>
-        <p className="sai-agenda-entrada">
-          {faltan > 0
+      <TituloSeccion
+        rotulo="Tu registro"
+        titulo="Calendario"
+        contexto={
+          (faltan > 0
             ? `Faltan ${faltan} ${faltan === 1 ? "día" : "días"} para el parcial.`
-            : "El parcial es hoy."}
-          {seguidos > 0
+            : "El parcial es hoy.") +
+          (seguidos > 0
             ? ` Llevas ${seguidos} ${seguidos === 1 ? "día seguido" : "días seguidos"}.`
-            : " Todavía no arrancas tu racha."}
-        </p>
-      </header>
+            : " Todavía no arrancas tu racha.")
+        }
+      />
 
       {/*
         DOS COLUMNAS: el mes a la izquierda, lo que viene a la derecha.

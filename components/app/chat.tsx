@@ -325,6 +325,20 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         línea: para un lector de pantalla, esta zona no tenía título. Era una
         de las tres sin `h1` en toda la app.
       */}
+      {/*
+        EL ENCABEZADO EXISTE SIEMPRE, AUNQUE NO SE VEA.
+
+        El titular de abajo solo se pinta con el hilo vacío, y eso es correcto:
+        con una conversación en marcha, un titular de 40 px empuja hacia abajo
+        justo lo que el alumno está leyendo.
+
+        Pero entonces la pantalla se quedaba SIN `h1` en cuanto había un
+        mensaje, y una página sin encabezado es una página que un lector de
+        pantalla no sabe nombrar. Con el hilo lleno el título sigue ahí, para
+        quien lo necesita, sin ocupar un píxel.
+      */}
+      {!vacio && <h1 className="sai-solo-lector">Tutor</h1>}
+
       {vacio && (
         <div className="sai-tutor-vacio">
           <TituloSeccion

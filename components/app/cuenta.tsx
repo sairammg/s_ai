@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { TituloSeccion } from "@/components/app/titular";
 import {
   Badge,
   Banner,
@@ -230,21 +231,12 @@ export function Cuenta({
     <div className="sai-cuenta">
       <style dangerouslySetInnerHTML={{ __html: HOJA_CUENTA }} />
 
-      <header>
-        <div className="sai-eyebrow">cuenta y ajustes</div>
-        <h1
-          style={{
-            margin: "8px 0 0",
-            fontFamily: "var(--sai-tipo-familia)",
-            fontSize: "var(--sai-tipo-display-m)",
-            fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-            letterSpacing: "var(--sai-tipo-interletra-display-m)",
-            color: "var(--sai-color-tinta)",
-          }}
-        >
-          {yo.email ?? "Sin sesión"}
-        </h1>
-      </header>
+      {/* El correo es el título de esta pantalla: es lo que identifica de quién
+          es la cuenta que se está mirando. El rótulo dice de qué va. */}
+      <TituloSeccion
+        rotulo="Cuenta y ajustes"
+        titulo={yo.email ?? "Sin sesión"}
+      />
 
       {/* Sesión primero: es lo que la gente viene a buscar aquí. */}
       <Seccion
