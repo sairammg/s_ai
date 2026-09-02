@@ -133,8 +133,15 @@ Quedan tres, y las tres con motivo:
 2. **axe no está en CI.** Se corre a mano sirviendo `axe-core` desde el propio
    dominio. Automatizarlo necesita sembrar una sesión en un navegador sin
    cabeza, que es la única pieza que quedó pendiente de todo el rediseño.
-3. **Las páginas públicas no entraron en el rediseño.** `components/inicio/`
-   —la portada y los documentos legales— conserva las **dos últimas etiquetas
-   `<style>` del cuerpo** y escribe con utilidades de Tailwind. La app no las
-   tiene. Es el siguiente trabajo natural, y ahora es el único que queda de
-   este tipo.
+3. **Las páginas públicas conservan su CSS dentro del componente.**
+   `components/inicio/` —la portada y los legales— tiene **383 líneas de CSS en
+   las dos últimas etiquetas `<style>` del cuerpo**, que es lo que prohíbe la
+   regla 2 del `CLAUDE.md`: además de viajar en el bundle de JavaScript, el
+   orden entre ellas depende de por dónde entró el alumno.
+
+   El trabajo es más chico de lo que parece, y conviene decirlo con el número
+   delante: **no** son pantallas del sistema viejo. Usan clases `sai-lp-*` con
+   **178 referencias a tokens**, cero utilidades de Tailwind y **solo dos
+   colores escritos a mano** —`#14201E` y `#F2F5F3`, los de la tira oscura—,
+   que además ya tienen su token hecho: `banda` y `sobre-banda`. Es una mudanza
+   de hoja, no un rediseño.
