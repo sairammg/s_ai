@@ -27,7 +27,12 @@ export default {
       /* ── EL VOCABULARIO BUENO ───────────────────────────────────────────
          Las cinco familias por su OFICIO, que es como se llaman en la capa de
          tokens desde la Fase 1. `bg-senal-600` dice para qué sirve;
-         `bg-azul-600` solo decía de qué color era. */
+         `bg-azul-600` solo decía de qué color era.
+
+         Las cuatro familias con nombre de color —`azul`, `menta`, `lavanda`,
+         `terracota`— ya no están. Eran lo último del vocabulario de v3.6 y
+         solo las usaban las 23 clases de `components/ui/`, que se fue con la
+         migración de `/entrar`. */
       senal:      { 50: "var(--sai-color-senal-050)",      600: "var(--sai-color-senal-600)",      900: "var(--sai-color-senal-900)" },
       verificado: { 50: "var(--sai-color-verificado-050)", 600: "var(--sai-color-verificado-600)", 900: "var(--sai-color-verificado-900)" },
       inferido:   { 50: "var(--sai-color-inferido-050)",   600: "var(--sai-color-inferido-600)",   900: "var(--sai-color-inferido-900)" },
@@ -35,39 +40,6 @@ export default {
       accion:     { 50: "var(--sai-color-accion-050)",     600: "var(--sai-color-accion-600)",     900: "var(--sai-color-accion-900)",
                     relleno: "var(--sai-color-accion-relleno)", texto: "var(--sai-color-accion-texto)" },
 
-      /* ── LO QUE QUEDA DE v3.6, Y HASTA CUÁNDO ───────────────────────────
-         Estas cuatro familias con nombre de color son las últimas del
-         vocabulario viejo. Sus VALORES ya apuntan a los tokens nuevos, así que
-         no hay dos verdades: lo que queda es el nombre.
-
-         Siguen vivas porque las usan 23 clases de `components/ui/`, que es el
-         sistema anterior y solo lo monta la pantalla de entrada — fuera del
-         alcance de este rediseño. El `CLAUDE.md` ya dice que esa carpeta se
-         elimina cuando el login se migre al sistema de diseño; estas cuatro se
-         van con ella.
-
-         NO LAS USES EN CÓDIGO NUEVO. Para eso están las cinco de arriba. */
-      azul: {
-        50: "var(--sai-color-senal-050)", 100: "var(--sai-color-senal-600)",
-        300: "var(--sai-color-senal-600)", 600: "var(--sai-color-senal-600)",
-        900: "var(--sai-color-senal-900)",
-      },
-      menta: {
-        50: "var(--sai-color-verificado-050)", 100: "var(--sai-color-verificado-050)",
-        300: "var(--sai-color-verificado-600)", 600: "var(--sai-color-verificado-600)",
-        900: "var(--sai-color-verificado-900)",
-      },
-      lavanda: {
-        50: "var(--sai-color-inferido-050)", 100: "var(--sai-color-inferido-050)",
-        300: "var(--sai-color-inferido-600)", 600: "var(--sai-color-inferido-600)",
-        900: "var(--sai-color-inferido-900)",
-      },
-      terracota: {
-        50: "var(--sai-color-atencion-050)", 100: "var(--sai-color-atencion-050)",
-        fondo: "var(--sai-color-atencion-050)",
-        600: "var(--sai-color-atencion-600)", 900: "var(--sai-color-atencion-900)",
-        tinta: "var(--sai-color-atencion-900)",
-      },
     },
     spacing: {
       0: "0px",

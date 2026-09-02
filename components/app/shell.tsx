@@ -1,17 +1,17 @@
 "use client";
 
-import * as React from "react";
-import { cn } from "@/lib/cn";
-import { Menisco } from "@/components/ui/menisco";
-import { Home, GraduationCap, Layers, Palette, FlaskConical } from "lucide-react";
+/**
+ * Solo `useModo`. El componente `Shell` que daba nombre a este archivo —un
+ * riel lateral de 260 px con su propia navegación de cinco entradas— llevaba
+ * tiempo sin que lo importara nadie: la app la monta `aplicacion.tsx` con
+ * `marco.tsx`. Se fue en la migración de `/entrar` porque era el último sitio
+ * de la app que montaba `components/ui/`, y mantener vivo un armazón muerto
+ * solo para poder borrarlo más tarde no compensaba.
+ *
+ * El archivo conserva el nombre para no mover dos importaciones por gusto.
+ */
 
-const NAV = [
-  { id: "inicio", nombre: "Inicio", icono: Home },
-  { id: "practicar", nombre: "Practicar", icono: GraduationCap },
-  { id: "flashcards", nombre: "Flashcards", icono: Layers },
-  { id: "lab", nombre: "Lab", icono: FlaskConical },
-  { id: "apariencia", nombre: "Apariencia", icono: Palette },
-];
+import * as React from "react";
 
 export function useModo() {
   const [modo, setModo] = React.useState<"claro" | "nocturno">("claro");
@@ -41,62 +41,4 @@ export function useModo() {
   }, [modo, leido]);
 
   return { modo, setModo };
-}
-
-export function Shell({
-  vista, onVista, children,
-}: { vista: string; onVista: (v: string) => void; children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen bg-superficie">
-      {/* Riel lateral en escritorio */}
-      <aside className="fixed left-0 top-0 hidden h-screen w-[260px] flex-col border-r border-filo bg-papel p-5 lg:flex">
-        <span className="mb-8 flex items-center gap-3">
-          <Menisco nivel={65} className="h-6 w-6 text-lavanda-600" />
-          <span className="text-titulo font-titulo text-tinta">s.ai lab</span>
-        </span>
-        <nav className="flex flex-col gap-1">
-          {NAV.map(({ id, nombre, icono: I }) => (
-            <button
-              key={id}
-              onClick={() => onVista(id)}
-              className={cn(
-                "flex min-h-tactil items-center gap-3 rounded-lista px-4 text-cuerpo",
-                "transition-colors duration-hover ease-sai",
-                vista === id
-                  ? "bg-relleno font-titulo text-tinta"
-                  : "text-apagado hover:text-tinta"
-              )}
-            >
-              <I className="h-[18px] w-[18px]" />
-              {nombre}
-            </button>
-          ))}
-        </nav>
-      </aside>
-
-      <main className="lg:pl-[260px]">
-        <div className="mx-auto max-w-columna px-5 py-8 pb-[calc(var(--sai-tactil)+var(--sai-esp-48))] lg:pb-8">
-          {children}
-        </div>
-      </main>
-
-      {/* Barra inferior en móvil */}
-      <nav className="fixed bottom-0 left-0 right-0 flex border-t border-filo bg-papel lg:hidden">
-        {NAV.slice(0, 4).map(({ id, nombre, icono: I }) => (
-          <button
-            key={id}
-            onClick={() => onVista(id)}
-            className={cn(
-              "flex flex-1 flex-col items-center gap-1 py-3 text-cuerpo-s",
-              "transition-colors duration-hover ease-sai",
-              vista === id ? "text-tinta" : "text-apagado"
-            )}
-          >
-            <I className="h-5 w-5" />
-            {nombre}
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
 }

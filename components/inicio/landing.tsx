@@ -5,9 +5,9 @@ import { restanteParaParcial, tramosDeCuenta, type Restante } from "@/lib/agenda
 import Link from "next/link";
 import { Apartar } from "@/components/inicio/apartar";
 import { ASESINOS, CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, TEMAS, masDe } from "@/lib/banco";
+import { LevelSymbol } from "@/components/sai";
 import { Planes } from "@/components/app/planes";
 import { PLANES, precioLargo } from "@/lib/planes";
-import { Menisco } from "@/components/ui/menisco";
 
 /**
  * La portada de s.ai lab, con la maqueta de la plantilla que compró Sairam.
@@ -256,7 +256,7 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
       <nav className="sai-lp-nav" aria-label="Portada">
         <div className="sai-lp-nav-caja">
           <span className="sai-lp-marca">
-            <span className="sai-lp-isotipo" aria-hidden><Menisco nivel={65} /></span>
+            <span className="sai-lp-isotipo" aria-hidden><LevelSymbol level={65} size={18} /></span>
             s.ai lab
           </span>
           <a className="sai-lp-nav-enlace sai-tocable" href="#que-hace">Qué hace</a>
