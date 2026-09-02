@@ -1,7 +1,7 @@
 # Informe · Fase 3 — Pantallas
 
-Rama `diseno/fase-0`. **En curso**: hecho lo transversal y la limpieza de
-estilos; quedan los estados de vacío/cargando/error y la acción primaria única.
+Rama `diseno/fase-0`. **Fase terminada** salvo la unificación del calendario,
+que queda propuesta y explicada al final.
 
 ---
 
@@ -164,13 +164,104 @@ En la Fase 0 lo medido era: 13 px dominante (85 nodos), 11 px (29 nodos), más
 
 ---
 
-## Lo que falta de la Fase 3
+## 6 · Cinco pantallas dejaban de decir la verdad
 
-- **Estados de vacío, cargando y error** diseñados en cada pantalla. Hoy los
-  hay sueltos —`EmptyState` se usa 11 veces, `Skeleton` 18— pero no están
-  pensados zona por zona.
-- **Una acción primaria evidente y una sola** por pantalla. Ahora mismo varias
-  zonas tienen dos o tres botones compitiendo con el mismo peso.
-- **El calendario sigue siendo dos componentes** (`agenda.tsx` y `mes.tsx`).
-  Unificarlos toca la lógica de racha y de días; queda propuesto y sin hacer.
-- Capturas antes/después por sección a los tres tamaños.
+Al auditar los estados salió algo que no es de estilo. Cinco pantallas pedían
+el banco al servidor y, si la petición fallaba, caían en su estado de **vacío**:
+
+| Pantalla | El `catch` caía en | Lo que le decía al alumno |
+|---|---|---|
+| `casos` | `sin-casos` | «este tema no tiene casos» |
+| `dxdle` | `sin-casos` | «no hay casos» |
+| `flashcards` | `vacio` | «no hay tarjetas» |
+| `repaso` | `config` | configura tu repaso, con el banco vacío |
+| `contrarreloj` | `listo` | **listo para jugar, con cero preguntas** |
+
+A un alumno con el wifi caído la app le decía que el tema que eligió no tiene
+contenido. Eso no es un estado feo: **es una mentira**, y encima lo manda a
+hacer lo contrario de lo que necesita — «prueba otro tema» cuando lo que toca
+es reintentar, o volver a entrar si lo que venció fue la sesión.
+
+Y era peor de lo que parecía: las cinco usaban
+`.then(r => r.ok ? r.json() : null)`, así que **un 401 ni siquiera llegaba al
+`catch`** — se convertía en `null` y caía en el vacío por la puerta de al lado.
+
+`practica.tsx` ya lo tenía resuelto: distinguía «sesion» de «red» y ofrecía la
+acción correcta en cada caso. Esto no inventa nada, generaliza lo que una de
+las seis ya hacía bien, en `components/app/fallo.tsx`.
+
+**Distinguir sesión de red importa** porque son dos problemas distintos con dos
+salidas distintas. Si venció la sesión, reintentar no arregla nada. Si falló la
+red, mandarlo al login lo saca de la app y le hace perder lo que estaba
+haciendo.
+
+*Verificado interceptando `fetch` en el navegador:* con 401 las cinco dicen «Tu
+sesión se venció / Entrar de nuevo»; con 500, «No se pudo cargar… / Reintentar».
+
+---
+
+## 7 · Una sola acción primaria por pantalla
+
+### Tres zonas tenían dos limas
+
+En Temario, Práctica y Flashcards la **ficha elegida de la rueda** se rellenaba
+de lima, igual que el botón que arranca la práctica. El ojo no podía saber cuál
+era la acción.
+
+La lima significa una cosa en este sistema: **lo que avanza**. Usada también
+para «esto es lo que tienes seleccionado» deja de significar nada, y la
+pantalla se queda sin acción evidente aunque tenga dos botones de colores.
+
+La ficha elegida pasa a **blanco sobre la banda oscura**: se lee como «ésta
+está encendida» sin tocar el acento, y con más contraste que antes — 17.82
+contra los 10.96 que daba sobre la lima.
+
+### Cuatro zonas no tenían ninguna
+
+| Zona | Qué pasaba | Ahora |
+|---|---|---|
+| Tutor | El botón de preguntar iba en **tinta**, el mismo oscuro del texto: junto a un campo blanco se leía como un adorno | Lima |
+| Calendario | «+ Añadir un evento» era un enlace de texto gris en una pantalla donde todo lo demás es de lectura. Un calendario donde no se ve cómo apuntar algo es un calendario de solo lectura por accidente | Botón lima |
+| Progreso | Existe para contestar «¿y ahora qué?» y contestaba con números y ninguna puerta: solo había botón cuando **no** había datos | «Practicar lo más flojo» en el titular |
+| Juegos · Cuenta | — | **Se quedan sin acción primaria a propósito**: uno es un menú de cuatro entradas y el otro son ajustes |
+
+**El estado apagado del botón del Tutor también estaba mal.** Iba a
+`opacity: .28`, que además de atenuar el botón atenúa la **flecha que lleva
+dentro** y la deja por debajo de cualquier mínimo de contraste. Ahora se apaga
+con relleno y gris legible: lo que dice que no se puede pulsar es el color
+plano, no la transparencia.
+
+*Verificado en las 8 zonas, a 1440, 768 y 390:* ninguna tiene dos.
+
+---
+
+## Verificación final de la fase
+
+| Comprobación | Resultado |
+|---|---|
+| `tsc --noEmit` · `lint` · `build` | pasan · **0 errores** · compila |
+| Etiquetas `<style>` en la app | **0** |
+| Valores literales de diseño en línea | **0** |
+| Tamaños de letra en toda la app | **5** (12/14/16/24/40) |
+| Nodos bajo 12 px | **0** |
+| Zonas sin `h1` | **0** |
+| Zonas con dos acciones primarias | **0** |
+| Pantallas que mienten al fallar la red | **0** |
+| Desborde horizontal a 390 / 768 / 1440 | **0** |
+| Rutas propias, atrás y adelante | funcionan |
+
+---
+
+## Lo que queda, y por qué no se hizo
+
+**El calendario sigue siendo dos componentes** — `agenda.tsx` (957 líneas) y
+`mes.tsx`. El encargo pide unificarlos en uno con variante compacta.
+
+No se hizo porque unificar esos dos toca la lógica de racha y de días —qué
+cuenta como día practicado, cómo se cierra una racha, qué hace el histórico
+importado con `dia` nulo—, y eso es lógica de negocio, no de estilos. La regla
+de trabajo dice parar y avisar antes de tocarla.
+
+Lo que sí se resolvió es el problema que el diagnóstico señalaba: **el
+calendario duplicado ya no existe**, y el mes ocupa el ancho completo en su
+zona. La unificación queda como deuda con nombre y motivo.
