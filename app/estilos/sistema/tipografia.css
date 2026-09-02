@@ -169,3 +169,19 @@
   margin-left: -0.04em;
 }
 .sai-eyebrow sub { vertical-align: -0.15em; }
+
+/* ── El énfasis dentro de un párrafo ──────────────────────────────────────
+   `<strong>` y `<b>` piden 700 por omisión del navegador, y este sistema tiene
+   tres pesos: 300, 400 y 500. Pedir un cuarto obligaba a cargar el corte Bold
+   —189 KB, el archivo más pesado de la app— para las cinco palabras
+   enfatizadas que hay en toda la interfaz. Y ese corte además solo existía en
+   `.ttf`, sin `woff2`, o sea al triple de peso del resto.
+
+   El énfasis pasa a `titulo` (500), que es el escalón que el sistema sí tiene
+   y que en Suisse Intl se distingue con claridad del regular. Con eso el corte
+   Bold deja de hacer falta y su `@font-face` desaparece.
+
+   El elemento no cambia: `<strong>` sigue siendo `<strong>`, así que un lector
+   de pantalla lo sigue anunciando como énfasis. Lo que cambia es cuánto pesa
+   la tinta, no lo que significa. */
+:where(strong, b) { font-weight: var(--sai-tipo-peso-titulo); }

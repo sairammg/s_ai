@@ -20,4 +20,10 @@
 @font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Light.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Light.ttf") format("truetype");font-weight:300;font-style:normal;font-display:swap}
 @font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Regular.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Medium.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+/* El corte Bold (700) se retiró en la Fase 4. No lo pedía ninguna regla del
+   sistema —la escala tiene 300, 400 y 500— y solo lo invocaban los `<strong>`
+   y `<b>` por omisión del navegador. Cargaba 189 KB, era el archivo más pesado
+   de la app, y encima solo existía en `.ttf`: sin `woff2`, al triple de peso
+   que sus hermanos. Ahora el énfasis usa el 500, que ya está cargado.
+   El archivo sigue en `public/assets/fonts` por si vuelve a hacer falta; se
+   propone borrarlo en la Fase 5. */

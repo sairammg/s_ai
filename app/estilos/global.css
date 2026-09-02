@@ -594,3 +594,38 @@
 .sai-movil-cuenta {
   border-left: 1px solid var(--sai-color-filo) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL SUELO DE «prefers-reduced-motion»
+   ───────────────────────────────────────────────────────────────────────────
+   Veinticuatro archivos ya traen su bloque de movimiento reducido, y varios
+   hacen cosas más finas que apagar: la copia con flecha del botón principal se
+   ESCONDE en vez de quedarse quieta, porque sin movimiento sobra. Esos siguen
+   mandando y esta regla no los estorba.
+
+   Lo que añade es el suelo. Con 36 animaciones y 68 transiciones repartidas en
+   treinta y tantos archivos, garantizar a mano que ninguna se escapa es una
+   promesa que se rompe en el siguiente componente que alguien escriba. Esto lo
+   cierra por construcción: lo que se olvide queda cubierto igual.
+
+   Va AL FINAL del archivo a propósito: tiene que ganar a todo lo anterior.
+
+   `1ms` y no `0s`: una transición de cero no dispara `transitionend`, y hay
+   código que espera ese evento para limpiar estado. Con 1 ms el evento llega,
+   el movimiento no se ve, y nada se queda a medias.
+
+   `scroll-behavior: auto` también: un desplazamiento suave es movimiento igual
+   que una animación, y es de los que más marean.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

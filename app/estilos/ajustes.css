@@ -549,6 +549,18 @@
   text-overflow: ellipsis;
 }
 
+/* Y sobre el PROPIO valor cuando el texto va suelto dentro, sin envoltorio.
+   La red de arriba solo alcanzaba a los hijos, y «18 en el temario» es texto
+   directo: a 1024 px se salía 5 px de su caja. Se excluye el tramo que lleva
+   el conmutador dentro, porque ahí `overflow: hidden` recortaría su anillo de
+   foco. */
+.sai-barra-tramo:not(:has(.sai-barra-switch)) > .sai-barra-valor {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ── El atajo al juego del día ─────────────────────────────────────────────
    Va SOBRIO —blanco con filo— y no en lima, aunque sea el que quiero que
    toquen. La lima ya es el «Iniciar» del pomodoro, que está justo al lado: dos
@@ -643,8 +655,13 @@
  * «18 en el temario» lo dice la pantalla de Temario, y el nombre largo de la
  * materia lo dice el conmutador que tiene al lado.
  */
-@media (max-width: 959px) {
+@media (max-width: 1099px) {
+  /* «18 en el temario» se va ANTES que el resto: medido a 1024 px, pedía 121
+     y tenía 116. Y no se pierde nada — el titular de Temario ya dice «18
+     temas, 7 sin practicar», con más información y en el sitio donde importa. */
   .sai-barra-opcional { display: none; }
+}
+@media (max-width: 959px) {
   .sai-barra-ancha { display: none; }
 }
 
