@@ -54,7 +54,7 @@ function Tramo({ valor, unidad, grande }: { valor: number; unidad: string; grand
           fontSize: grande ? "var(--sai-tipo-display-m)" : "var(--sai-tipo-titulo)",
           fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
           letterSpacing: "var(--sai-tipo-interletra-dato)",
-          lineHeight: 1,
+          lineHeight: "var(--sai-tipo-dato-interlinea)",
           fontVariantNumeric: "tabular-nums",
           color: "var(--sai-color-tinta)",
         }}

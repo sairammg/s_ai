@@ -392,10 +392,10 @@ export function Repaso({
             armazón dé más ancho. Una viñeta clínica a 100 caracteres por
             línea obliga a rastrear con el dedo para no perder el renglón. */}
         <Card level={0} padding={28} style={{ maxWidth: 780, marginBottom: 20 }}>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-tinta)" }}>
             {actual.caso.vineta}
           </p>
-          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo)", fontWeight: "var(--sai-tipo-peso-titulo)", color: "var(--sai-color-tinta)" }}>
             {actual.tipo === "opcion"
               ? actual.caso.incisos[0].q
               : actual.caso.q || "¿Qué fármaco corresponde?"}

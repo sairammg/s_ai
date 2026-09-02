@@ -181,7 +181,7 @@ export function Arco({
             fontSize: "var(--sai-tipo-display-l)",
             fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
             letterSpacing: "var(--sai-tipo-interletra-dato)",
-            lineHeight: 1,
+            lineHeight: "var(--sai-tipo-dato-interlinea)",
             fontVariantNumeric: "tabular-nums",
             color: "var(--sai-color-tinta)",
           }}
@@ -195,7 +195,7 @@ export function Arco({
               marginTop: 8,
               maxWidth: tamano - 60,
               fontSize: "var(--sai-tipo-cuerpo-s)",
-              lineHeight: 1.4,
+              lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)",
               color: "var(--sai-color-apagado)",
             }}
           >

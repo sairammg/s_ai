@@ -115,9 +115,9 @@ function Marca({
         // La pista hereda este color: llena, el dibujo va en papel; apagada, el
         // dibujo tiene que ser visible sobre papel o no se vería nada.
         color: encendida ? "var(--sai-color-papel)" : "var(--sai-color-apagado)",
-        fontSize: 11,
+        fontSize: "var(--sai-tipo-eyebrow)",
         fontWeight: "var(--sai-tipo-peso-titulo)" as unknown as number,
-        lineHeight: 1,
+        lineHeight: "var(--sai-tipo-dato-interlinea)",
         fontVariantNumeric: "var(--sai-tipo-cifras)",
         transition:
           "border-color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva)",
@@ -142,7 +142,7 @@ function Marca({
       ) : (
         <span
           className="sai-sel-pista"
-          style={{ width: 8, height: 8, borderRadius: 999, background: "currentColor" }}
+          style={{ width: 8, height: 8, borderRadius: "var(--sai-radio-pildora)", background: "currentColor" }}
         />
       )}
     </span>
@@ -220,7 +220,7 @@ export function Fila({
           style={{
             display: "block",
             fontSize: "var(--sai-tipo-cuerpo)",
-            lineHeight: 1.4,
+            lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)",
             color: "var(--sai-color-tinta)",
           }}
         >
@@ -232,7 +232,7 @@ export function Fila({
               display: "block",
               marginTop: 4,
               fontSize: "var(--sai-tipo-cuerpo-s)",
-              lineHeight: 1.4,
+              lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)",
               color: "var(--sai-color-apagado)",
             }}
           >

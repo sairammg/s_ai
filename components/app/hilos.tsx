@@ -73,7 +73,7 @@ export function Hilos() {
 
   if (!hilos.length) {
     return (
-      <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.6, color: "var(--sai-color-apagado)" }}>
+      <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
         Todavía no le has pedido nada a la IA. Cuando falles un reactivo, el botón
         «explícamelo de otra forma» abre la conversación — y se guarda aquí.
       </p>
@@ -98,7 +98,7 @@ export function Hilos() {
                 background: "none", border: "none", padding: 0, cursor: "pointer",
               }}
             >
-              <span style={{ display: "block", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
+              <span style={{ display: "block", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-tinta)" }}>
                 {h.pregunta.length > 120 ? `${h.pregunta.slice(0, 120)}…` : h.pregunta}
               </span>
               <span style={{ display: "block", marginTop: 4, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
@@ -115,7 +115,7 @@ export function Hilos() {
                     style={{
                       margin: i ? "12px 0 0" : 0,
                       fontSize: "var(--sai-tipo-cuerpo-s)",
-                      lineHeight: 1.6,
+                      lineHeight: "var(--sai-tipo-cuerpo-interlinea)",
                       whiteSpace: "pre-wrap",
                       color: t.rol === "alumno" ? "var(--sai-color-texto-medio)" : "var(--sai-color-tinta)",
                       paddingLeft: t.rol === "alumno" ? 12 : 0,

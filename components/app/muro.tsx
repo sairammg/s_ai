@@ -166,7 +166,7 @@ export function Muro({
                 style={{
                   marginTop: 4,
                   fontSize: "var(--sai-tipo-cuerpo-s)",
-                  lineHeight: 1.4,
+                  lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)",
                   color: "var(--sai-color-apagado)",
                 }}
               >
@@ -176,7 +176,7 @@ export function Muro({
           ))}
         </div>
 
-        <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
           Con desglose por concepto y un plan ordenado por lo que más pesa en el
           parcial, no por el orden del temario.
         </p>
@@ -190,7 +190,7 @@ export function Muro({
               fontSize: "var(--sai-tipo-display-l)",
               fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
               letterSpacing: "var(--sai-tipo-interletra-dato)",
-              lineHeight: 1.06,
+              lineHeight: "var(--sai-tipo-display-l-interlinea)",
               color: "var(--sai-color-tinta)",
               fontVariantNumeric: "tabular-nums",
             }}

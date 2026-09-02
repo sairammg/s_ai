@@ -35,7 +35,7 @@ function conFormato(linea: string, clave: string): React.ReactNode[] {
   linea.split(/\*\*(.+?)\*\*/gs).forEach((trozo, i) => {
     if (!trozo) return;
     if (i % 2) {
-      nodos.push(<strong key={`${clave}-n${i}`} style={{ fontWeight: 500 }}>{trozo}</strong>);
+      nodos.push(<strong key={`${clave}-n${i}`} style={{ fontWeight: "var(--sai-tipo-peso-titulo)" }}>{trozo}</strong>);
       return;
     }
     // Lo que no era negrita todavía puede traer cursivas: «lo que *quedó*».
@@ -61,7 +61,7 @@ function Parrafo({ texto, indice }: { texto: string; indice: number }) {
       style={{
         margin: indice ? "10px 0 0" : 0,
         fontSize: "var(--sai-tipo-cuerpo)",
-        lineHeight: 1.62,
+        lineHeight: "var(--sai-tipo-cuerpo-interlinea)",
         color: "var(--sai-color-tinta)",
       }}
     >
@@ -220,7 +220,7 @@ export function Explicame({
               paddingLeft: 12,
               borderLeft: "2px solid var(--sai-color-filo)",
               fontSize: "var(--sai-tipo-cuerpo)",
-              lineHeight: 1.62,
+              lineHeight: "var(--sai-tipo-cuerpo-interlinea)",
               color: "var(--sai-color-texto-medio)",
             }}
           >
@@ -267,7 +267,7 @@ export function Explicame({
         </div>
       )}
 
-      <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado-claro)" }}>
+      <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado-claro)" }}>
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
         tu clase, gana tu clase.
         {rescatado && " Esta ya la tenías guardada: releerla no cuesta."}

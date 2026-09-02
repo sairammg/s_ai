@@ -125,7 +125,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
             <div key={p.titulo} style={{ display: "flex", gap: 12 }}>
               <span style={{ color: "var(--sai-color-apagado)", marginTop: 4 }}>{p.glifo}</span>
               <span>
-                <b style={{ display: "block", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+                <b style={{ display: "block", fontWeight: "var(--sai-tipo-peso-titulo)", color: "var(--sai-color-tinta)" }}>
                   {p.titulo}
                 </b>
                 <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)" }}>{p.texto}</span>
@@ -141,7 +141,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
             background: "var(--sai-color-relleno)",
           }}
         >
-          <b style={{ display: "block", fontWeight: 500, color: "var(--sai-color-tinta)", marginBottom: 8 }}>
+          <b style={{ display: "block", fontWeight: "var(--sai-tipo-peso-titulo)", color: "var(--sai-color-tinta)", marginBottom: 8 }}>
             Los seis niveles
           </b>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
@@ -149,16 +149,16 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
               <LevelSymbol key={n} level={n as 0} size={22} />
             ))}
           </div>
-          <span style={{ fontSize: 13 }}>
+          <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)" }}>
             El disco se llena conforme dominas el tema. Vacío es sin practicar;
             lleno es que lo resuelves bien y seguido.
           </span>
         </div>
 
-        <p style={{ margin: "20px 0 0", fontSize: 13 }}>
+        <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)" }}>
           Con el plan gratis recibes unos reactivos por tema y cinco por ronda.
           El banco completo son {PREGUNTAS} preguntas y {masDe(CASOS_CLINICOS)} casos
-          clínicos, y se desbloquea con un código desde <b style={{ fontWeight: 500 }}>Cuenta</b>.
+          clínicos, y se desbloquea con un código desde <b style={{ fontWeight: "var(--sai-tipo-peso-titulo)" }}>Cuenta</b>.
         </p>
       </Modal>
       </div>

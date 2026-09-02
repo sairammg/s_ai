@@ -204,7 +204,7 @@ export function ConfigurarAsistente({
         {titulo}
       </h2>
       {detalle && (
-        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
           {detalle}
         </p>
       )}
@@ -279,7 +279,7 @@ export function ConfigurarAsistente({
       borderLeft: "2px solid var(--sai-color-lavanda-600)",
     }}>
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>así te va a contestar</div>
-      <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
+      <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
         {ejemplo(estilo, largo, nombre, tutor)}
       </p>
     </div>
@@ -318,7 +318,7 @@ export function ConfigurarAsistente({
               key={i}
               className="sai-perfil-tramo"
               style={{
-                width: 20, height: 4, borderRadius: 999,
+                width: 20, height: 4, borderRadius: "var(--sai-radio-pildora)",
                 background: i < paso
                   ? "var(--sai-color-tinta)"
                   : "color-mix(in srgb, var(--sai-color-tinta) 32%, transparent)",
@@ -377,7 +377,7 @@ export function ConfigurarAsistente({
                     />
                   ))}
                 </div>
-                <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+                <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
                   Pinta el resplandor del fondo y nada más. Los colores que significan
                   algo —correcto, atención, lo que infirió la IA— no se mueven.
                 </p>

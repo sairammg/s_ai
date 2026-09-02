@@ -106,7 +106,7 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
             alignItems: "center",
             gap: 4,
             padding: 4,
-            borderRadius: 999,
+            borderRadius: "var(--sai-radio-pildora)",
             border: "1px solid var(--sai-color-filo)",
           }}
         >

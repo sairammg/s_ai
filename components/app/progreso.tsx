@@ -376,7 +376,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
         {mapa && (
           <>
-            <p style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-cuerpo-l)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+            <p style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-cuerpo-l)", fontWeight: "var(--sai-tipo-peso-titulo)", color: "var(--sai-color-tinta)" }}>
               {mapa.titular}
             </p>
             {fuente === "fallback" && (

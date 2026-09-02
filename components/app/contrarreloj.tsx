@@ -182,21 +182,21 @@ export function Contrarreloj({
       <>
         <Card level={0} padding={28} style={{ maxWidth: 620 }}>
           <div className="sai-eyebrow" style={{ marginBottom: 12 }}>contrarreloj</div>
-          <h2 style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-display-m)", fontWeight: 400, letterSpacing: "var(--sai-tipo-interletra-display-m)", color: "var(--sai-color-tinta)" }}>
+          <h2 style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-display-m)", fontWeight: "var(--sai-tipo-peso-cuerpo)", letterSpacing: "var(--sai-tipo-interletra-display-m)", color: "var(--sai-color-tinta)" }}>
             Noventa segundos
           </h2>
-          <p style={{ margin: "0 0 8px", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: 1.6, color: "var(--sai-color-texto-medio)" }}>
+          <p style={{ margin: "0 0 8px", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
             Los que puedas, sin pensarle. No hay explicación entre reactivos: lo
             que falles lo revisas al final, junto.
           </p>
-          <p style={{ margin: "0 0 20px", fontSize: 13, lineHeight: 1.6, color: "var(--sai-color-apagado)" }}>
+          <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
             Salen los temas que traes más débiles, y los asesinos con más
             frecuencia. En el parcial no hay tiempo de razonar cada reactivo
             desde cero: esto entrena tenerlo a la mano.
           </p>
           {record > 0 && (
-            <p style={{ margin: "0 0 20px", fontSize: 13, color: "var(--sai-color-apagado)" }}>
-              Tu récord: <strong style={{ fontWeight: 500, color: "var(--sai-color-tinta)" }}>{record}</strong> aciertos.
+            <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+              Tu récord: <strong style={{ fontWeight: "var(--sai-tipo-peso-titulo)", color: "var(--sai-color-tinta)" }}>{record}</strong> aciertos.
             </p>
           )}
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -204,7 +204,7 @@ export function Contrarreloj({
             <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onSalir}>Salir</Button>
           </div>
           {!banco.length && (
-            <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--sai-color-apagado)" }}>
+            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
               No hay reactivos de opción múltiple disponibles.
             </p>
           )}
@@ -252,7 +252,7 @@ export function Contrarreloj({
                     borderBottom: k === fallos.length - 1 ? "none" : "1px solid var(--sai-color-filo-fila)",
                   }}
                 >
-                  <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
+                  <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-tinta)" }}>
                     {f.q}
                   </p>
                   <p style={{ margin: "4px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-texto-medio)" }}>
@@ -295,7 +295,7 @@ export function Contrarreloj({
             fontSize: "var(--sai-tipo-display-l)",
             fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
             letterSpacing: "var(--sai-tipo-interletra-dato)",
-            lineHeight: 1,
+            lineHeight: "var(--sai-tipo-dato-interlinea)",
             fontVariantNumeric: "tabular-nums",
             minWidth: 92,
             color: restante <= 10 ? "var(--sai-color-terracota-900)" : "var(--sai-color-tinta)",
@@ -306,11 +306,11 @@ export function Contrarreloj({
         </span>
         <span
           aria-hidden
-          style={{ flex: 1, height: 4, borderRadius: 999, background: "var(--sai-color-relleno)" }}
+          style={{ flex: 1, height: 4, borderRadius: "var(--sai-radio-pildora)", background: "var(--sai-color-relleno)" }}
         >
           <span
             style={{
-              display: "block", height: "100%", borderRadius: 999,
+              display: "block", height: "100%", borderRadius: "var(--sai-radio-pildora)",
               width: `${(restante / SEGUNDOS) * 100}%`,
               background: restante <= 10 ? "var(--sai-color-terracota-600)" : "var(--sai-color-tinta)",
               transition: "width 1s linear, background var(--sai-tiempo-hover) var(--sai-curva)",
@@ -322,7 +322,7 @@ export function Contrarreloj({
           data-sube={racha > 0 ? "si" : "no"}
           key={racha}
           style={{
-            fontSize: 13, color: racha >= 3 ? "var(--sai-color-menta-900)" : "var(--sai-color-apagado)",
+            fontSize: "var(--sai-tipo-cuerpo-s)", color: racha >= 3 ? "var(--sai-color-menta-900)" : "var(--sai-color-apagado)",
             fontVariantNumeric: "tabular-nums", minWidth: 62, textAlign: "right",
           }}
         >
@@ -335,10 +335,10 @@ export function Contrarreloj({
       <div className="sai-cr-tarjeta" data-fallo={fallo ? "si" : "no"} style={{ maxWidth: 620 }}>
       <Card level={0} padding={28}>
         <div className="sai-cr-reactivo" key={i}>
-          <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
+          <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
             {t.vineta}
           </p>
-          <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: 1.5, color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-tinta)" }}>
             {t.q}
           </p>
           {/* Sin etiquetas de estado: la pantalla avanza en cuatro décimas y

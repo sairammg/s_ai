@@ -119,10 +119,10 @@ function Pildora({ texto, onClick }: { texto: string; onClick: () => void }) {
       type="button"
       onClick={onClick}
       style={{
-        padding: "8px 12px", borderRadius: 999, cursor: "pointer", textAlign: "left",
+        padding: "8px 12px", borderRadius: "var(--sai-radio-pildora)", cursor: "pointer", textAlign: "left",
         background: "var(--sai-color-papel)",
         border: "1px solid var(--sai-color-filo)",
-        fontSize: 13, lineHeight: 1.4, color: "var(--sai-color-texto-medio)",
+        fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)", color: "var(--sai-color-texto-medio)",
         animation: "sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both",
       }}
     >
@@ -328,7 +328,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           </div>
         )}
         {aviso && (
-          <p style={{ margin: "20px 0 0", fontSize: 13, color: "var(--sai-color-terracota-900)" }}>{aviso}</p>
+          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>{aviso}</p>
         )}
         <div ref={fin} />
       </div>
@@ -406,7 +406,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             }}
             style={{
               flex: 1, resize: "none", border: "none", outline: "none", background: "transparent",
-              padding: "8px 0", fontFamily: "inherit", fontSize: 15, lineHeight: 1.5,
+              padding: "8px 0", fontFamily: "inherit", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)",
               color: "var(--sai-color-tinta)", maxHeight: 132,
             }}
           />
@@ -422,7 +422,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
               // 44 px es el mínimo que pide un dedo, y este es el botón más
               // pulsado del tutor, justo al lado del teclado. El glifo se queda
               // en 17: crece el área, no el dibujo.
-              flex: "0 0 auto", width: 44, height: 44, borderRadius: 999, border: "none",
+              flex: "0 0 auto", width: 44, height: 44, borderRadius: "var(--sai-radio-pildora)", border: "none",
               cursor: escribiendo || borrador.trim() ? "pointer" : "default",
               background: "var(--sai-color-tinta)",
               opacity: escribiendo || borrador.trim() ? 1 : 0.28,
@@ -433,7 +433,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             {escribiendo ? (
               <span
                 style={{
-                  width: 12, height: 12, borderRadius: 999,
+                  width: 12, height: 12, borderRadius: "var(--sai-radio-pildora)",
                   background: "var(--sai-color-papel)",
                   animation: "sai-palabra var(--sai-tiempo-hover) var(--sai-curva) both",
                 }}

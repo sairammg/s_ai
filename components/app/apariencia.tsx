@@ -122,7 +122,7 @@ export function MuestraAcento({
       className="sai-muestra-acento"
       style={{
         // 44 es la medida táctil del sistema (`--sai-espacio-tactil`).
-        width: 44, height: 44, borderRadius: 999, padding: 0, cursor: "pointer",
+        width: 44, height: 44, borderRadius: "var(--sai-radio-pildora)", padding: 0, cursor: "pointer",
         display: "grid", placeItems: "center",
         background: "var(--sai-color-papel)",
         border: `1px solid ${activo ? "var(--sai-color-tinta)" : "var(--sai-color-filo)"}`,
@@ -131,7 +131,7 @@ export function MuestraAcento({
     >
       <span
         style={{
-          display: "block", width: 22, height: 22, borderRadius: 999,
+          display: "block", width: 22, height: 22, borderRadius: "var(--sai-radio-pildora)",
           background: acento.muestra,
           boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--sai-color-tinta) 14%, transparent)",
         }}
