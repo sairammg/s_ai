@@ -1,20 +1,39 @@
 import React from 'react';
 
-// Sin botón de buscar. El conteo vive dentro del campo y se actualiza a 180ms;
-// si queda en cero, el vacío se dice debajo, no dentro.
-export function SearchField({ value = '', placeholder = 'Buscar', count, onChange, height = 52, style, ...rest }) {
+/**
+ * Buscador. Sin botón de buscar: el resultado se filtra mientras se escribe.
+ *
+ * El conteo vive DENTRO del campo. Si queda en cero, el vacío se dice debajo y
+ * no aquí — un «0» dentro del campo se lee como parte de lo que escribiste.
+ *
+ * Fase 2: estilos a `componentes/campo.css`. La lupa estaba dibujada con dos
+ * `<span>` y una sombra interior —un círculo y un palito girado 45°— porque no
+ * había forma de meter un SVG sin tocar el paquete. Ahora es un SVG de verdad,
+ * que además hereda `currentColor` y sigue al modo nocturno.
+ */
+export function SearchField({
+  value = '', placeholder = 'Buscar', count, onChange, height, className = '', style, ...rest
+}) {
   return (
-    <div style={{
-      height, borderRadius: 'var(--sai-radio-campo)', background: 'var(--sai-color-relleno)',
-      display: 'flex', alignItems: 'center', gap: 12, padding: '0 20px', ...style
-    }}>
-      <span aria-hidden="true" style={{ width: 15, height: 15, borderRadius: 999, boxShadow: 'inset 0 0 0 1.5px var(--sai-color-apagado-claro)', position: 'relative', flex: 'none' }}>
-        <span style={{ position: 'absolute', right: -5, bottom: -4, width: 7, height: 1.5, background: 'var(--sai-color-apagado-claro)', borderRadius: 2, transform: 'rotate(45deg)' }} />
+    <div
+      className={`sai-campo-caja ${className}`.trim()}
+      style={height ? { '--sai-campo-alto': `${height}px`, ...style } : style}
+    >
+      <span className="sai-campo-lupa" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+          <circle cx="9" cy="9" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M14 14l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
       </span>
-      <input value={value} placeholder={placeholder} onChange={onChange} readOnly={!onChange}
-        style={{ border: 0, background: 'transparent', outline: 'none', width: '100%', minWidth: 0, padding: 0,
-          fontFamily: 'var(--sai-tipo-familia)', fontSize: 15, color: 'var(--sai-color-texto-medio)' }} {...rest} />
-      {count != null ? <span style={{ marginLeft: 'auto', paddingLeft: 12, fontSize: 12.5, color: 'var(--sai-color-apagado)', fontVariantNumeric: 'tabular-nums', flex: 'none' }}>{count}</span> : null}
+      <input
+        type="search"
+        value={value}
+        placeholder={placeholder}
+        onChange={onChange}
+        readOnly={!onChange}
+        {...rest}
+      />
+      {count != null ? <span className="sai-campo-cuenta">{count}</span> : null}
     </div>
   );
 }

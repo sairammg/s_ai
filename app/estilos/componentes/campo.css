@@ -1,0 +1,161 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CAMPOS · texto, área, búsqueda y contador
+   ───────────────────────────────────────────────────────────────────────────
+   Los cuatro compartían tres defectos:
+
+   · EL FOCO VIVÍA EN ESTADO DE REACT. Cada campo gastaba un `useState` y un
+     par de `onFocus`/`onBlur` para pintar un anillo que CSS sabe pintar solo
+     con `:focus-within`. Además el estado de React no cubre el foco que llega
+     por autocompletado o por script, así que había casos en que el anillo no
+     aparecía.
+   · EL ANILLO DE ERROR ERA `#E8CDBE`, escrito a mano en los cuatro archivos.
+     Un rosa palo fuera de toda familia: en nocturno se quedaba clarísimo sobre
+     fondo oscuro, y ningún token lo alcanzaba. Ahora es el 600 de `atencion`.
+   · EL TEXTO IBA A 15 px y la ayuda a 12.5. Ahora `cuerpo` (16) y
+     `cuerpo-s` (14).
+
+   El texto del campo va en TINTA y no en `texto-medio`: lo que el alumno acaba
+   de escribir es el contenido principal de ese campo, no un metadato.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-campo-bloque { display: block; }
+
+.sai-campo-rotulo {
+  display: block;
+  margin-bottom: var(--sai-esp-8);
+  font-size: var(--sai-tipo-eyebrow);
+  letter-spacing: var(--sai-tipo-interletra-eyebrow);
+  text-transform: uppercase;
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-apagado);
+}
+.sai-campo-rotulo small {
+  margin-left: var(--sai-esp-4);
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: var(--sai-tipo-peso-cuerpo);
+}
+
+/* ── La caja ─────────────────────────────────────────────────────────────
+   Relleno gris en reposo, papel al enfocar: es lo que la hace leerse como un
+   hueco donde se escribe y no como un bloque más apilado. */
+.sai-campo-caja {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-esp-12);
+  box-sizing: border-box;
+  min-height: var(--sai-campo-alto, 52px);
+  padding: 0 var(--sai-esp-24);
+  border-radius: var(--sai-radio-campo);
+  background: var(--sai-color-relleno);
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    box-shadow var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-campo-caja:focus-within {
+  background: var(--sai-color-papel);
+  box-shadow: var(--sai-sombra-foco);
+}
+.sai-campo-caja[data-error="si"] {
+  background: var(--sai-color-papel);
+  box-shadow: inset 0 0 0 1px var(--sai-color-atencion-600);
+}
+.sai-campo-caja[data-error="si"]:focus-within {
+  box-shadow: inset 0 0 0 1px var(--sai-color-atencion-600), var(--sai-sombra-foco);
+}
+
+/* El área larga crece: no centra su contenido ni fija el alto. */
+.sai-campo-caja[data-largo="si"] {
+  display: block;
+  min-height: 96px;
+  padding: var(--sai-esp-16) var(--sai-esp-24);
+}
+
+.sai-campo-caja input,
+.sai-campo-caja textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  letter-spacing: var(--sai-tipo-interletra-cuerpo);
+  color: var(--sai-color-tinta);
+}
+.sai-campo-caja input::placeholder,
+.sai-campo-caja textarea::placeholder { color: var(--sai-color-apagado); }
+
+/* ── La ayuda y el error ─────────────────────────────────────────────────
+   La ayuda SIEMPRE está visible: una ayuda que solo aparece al fallar llega
+   tarde. El error la sustituye, no se apila con ella. */
+.sai-campo-ayuda {
+  margin-top: var(--sai-esp-8);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+.sai-campo-error {
+  display: flex;
+  gap: var(--sai-esp-8);
+  align-items: baseline;
+  margin-top: var(--sai-esp-8);
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: 1.5;
+  color: var(--sai-color-atencion-900);
+}
+.sai-campo-error::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--sai-radio-pildora);
+  background: currentColor;
+  transform: translateY(-1px);
+}
+
+/* ── El contador del buscador ────────────────────────────────────────────
+   Vive DENTRO del campo. Si queda en cero, el vacío se dice debajo y no aquí:
+   un «0» dentro del campo se lee como parte de lo que escribiste. */
+.sai-campo-cuenta {
+  flex: none;
+  margin-left: auto;
+  padding-left: var(--sai-esp-12);
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-variant-numeric: var(--sai-tipo-cifras);
+  color: var(--sai-color-apagado);
+}
+
+.sai-campo-lupa { flex: none; color: var(--sai-color-apagado); display: flex; }
+
+/* ── El contador de pasos ────────────────────────────────────────────────
+   Para cantidades chicas y discretas: hasta 20. El valor se puede editar a
+   mano — los botones no son el único camino. */
+.sai-contador {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-esp-8);
+  box-sizing: border-box;
+  max-width: 260px;
+  height: 60px;
+  padding: 0 var(--sai-esp-8);
+  border-radius: var(--sai-radio-campo);
+  background: var(--sai-color-relleno);
+}
+.sai-contador-valor {
+  flex: 1;
+  text-align: center;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-titulo-s);
+  font-variant-numeric: var(--sai-tipo-cifras);
+  color: var(--sai-color-tinta);
+}
+.sai-contador-unidad {
+  margin-left: var(--sai-esp-4);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}

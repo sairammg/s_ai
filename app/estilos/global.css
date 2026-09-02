@@ -16,6 +16,9 @@
 @import "./componentes/chat.css";
 @import "./componentes/radar.css";
 @import "./componentes/barra-progreso.css";
+@import "./componentes/estados.css";
+@import "./componentes/campo.css";
+@import "./componentes/hoja-tabla.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

@@ -1,0 +1,118 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   HOJA MODAL Y TABLA
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── La hoja ──────────────────────────────────────────────────────────────
+   Una por pantalla. El título nombra lo que va a pasar y los botones también:
+   «Borrar mi avance», nunca «Aceptar». El foco entra en la acción segura.
+
+   El velo iba en `rgba(14,17,19,.22)` escrito a mano, y la sombra en un
+   `rgba` propio de 96 px. Ahora salen de `--sai-color-velo` y `sombra-3`, que
+   en nocturno se invierten solos: antes el velo se quedaba clarísimo sobre un
+   fondo ya oscuro y no velaba nada. */
+.sai-hoja-velo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: var(--sai-esp-24);
+  background: var(--sai-color-velo);
+}
+
+.sai-hoja {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--sai-hoja-ancho, 460px);
+  padding: var(--sai-esp-32);
+  border-radius: var(--sai-radio-hoja);
+  background: var(--sai-color-papel);
+  box-shadow: var(--sai-sombra-0), var(--sai-sombra-3);
+  font-family: var(--sai-tipo-familia);
+}
+.sai-hoja-titulo {
+  font-size: var(--sai-tipo-titulo-s);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-hoja-cuerpo {
+  margin-top: var(--sai-esp-8);
+  font-size: var(--sai-tipo-cuerpo);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  color: var(--sai-color-texto-medio);
+}
+.sai-hoja-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sai-esp-8);
+  margin-top: var(--sai-esp-24);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 639px) {
+  .sai-hoja { padding: var(--sai-esp-24); }
+  /* En el teléfono los botones de una hoja se apilan y ocupan el ancho: dos
+     acciones lado a lado en 350 px acaban midiendo 160 cada una, y la de la
+     izquierda —que suele ser la de salir— se toca sin querer. */
+  .sai-hoja-pie { flex-direction: column-reverse; }
+  .sai-hoja-pie > * { width: 100%; }
+}
+
+/* ── La tabla ─────────────────────────────────────────────────────────────
+   Identidad · magnitud · magnitud derivada · estado. Siempre en ese orden.
+   Sin reglas verticales y sin zebra: la fila se separa con un filo y aire.
+
+   La fila seleccionada iba en `#F2F5FB` escrito a mano — el mismo hexadecimal
+   que el `CLAUDE.md` señala en `Sidebar.jsx` como «un bloque blanco ilegible
+   en nocturno». Ahora es el 050 de `senal`. Y las celdas iban a 14.5 px. */
+.sai-tabla { font-family: var(--sai-tipo-familia); }
+
+.sai-tabla-cabecera,
+.sai-tabla-fila {
+  display: grid;
+  grid-template-columns: var(--sai-tabla-columnas, 1fr);
+  gap: 0 var(--sai-esp-24);
+  align-items: center;
+}
+
+.sai-tabla-cabecera {
+  padding-bottom: var(--sai-esp-12);
+  border-bottom: 1px solid var(--sai-color-borde);
+  font-size: var(--sai-tipo-eyebrow);
+  letter-spacing: var(--sai-tipo-interletra-eyebrow);
+  font-weight: var(--sai-tipo-peso-titulo);
+  text-transform: uppercase;
+  color: var(--sai-color-apagado);
+}
+.sai-tabla-cabecera [data-ordenada="si"] { color: var(--sai-color-tinta); }
+
+.sai-tabla-fila {
+  padding: var(--sai-esp-16) 0;
+  border-bottom: 1px solid var(--sai-color-filo-fila);
+  font-size: var(--sai-tipo-cuerpo-s);
+}
+.sai-tabla-fila:last-child { border-bottom: 0; }
+.sai-tabla[data-densa="si"] .sai-tabla-fila { padding: var(--sai-esp-12) 0; }
+.sai-tabla-fila[data-puesta="si"] { background: var(--sai-color-senal-050); }
+.sai-tabla[data-elegible="si"] .sai-tabla-fila { cursor: pointer; }
+
+.sai-tabla-celda[data-alineada="right"] {
+  text-align: right;
+  justify-self: end;
+  font-variant-numeric: var(--sai-tipo-cifras);
+}
+
+.sai-tabla-marca {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--sai-radio-campo);
+  background: var(--sai-color-papel);
+  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+}
+.sai-tabla-fila[data-puesta="si"] .sai-tabla-marca {
+  background: var(--sai-color-tinta);
+  box-shadow: none;
+}
