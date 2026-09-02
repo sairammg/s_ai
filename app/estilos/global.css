@@ -1,6 +1,5 @@
 @import "./tokens.css";
 @import "./ajustes.css";
-@import "./lienzo.css";
 
 /* ── La capa de componentes ───────────────────────────────────────────────
    Un archivo por componente compartido. Va DESPUÉS de `ajustes.css` a
@@ -45,6 +44,7 @@
 @import "./pantallas/contrarreloj.css";
 @import "./pantallas/cuenta.css";
 @import "./pantallas/dxdle.css";
+@import "./pantallas/entrar.css";
 @import "./pantallas/farmadle.css";
 @import "./pantallas/flashcards.css";
 @import "./pantallas/juego-pistas.css";

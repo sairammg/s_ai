@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Aviso } from "@/components/ui/aviso";
-import { Boton } from "@/components/ui/boton";
-import { Campo } from "@/components/ui/campo";
-import { Menisco } from "@/components/ui/menisco";
+import { Banner, Button, TextField, Wordmark } from "@/components/sai";
 
 /**
  * Poner contraseña nueva. Se llega aquí desde el correo de recuperación, que
@@ -51,51 +48,66 @@ export default function Recuperar() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-superficie px-4 py-8">
-      <div className="w-full max-w-[420px]">
-        <span className="mx-auto mb-5 block h-8 w-8 text-lavanda-600">
-          <Menisco nivel={65} className="h-full w-full" />
-        </span>
+    /* El mismo armazón que `/entrar`, y no por gusto: se llega aquí DESDE el
+       login, y hasta ahora esta pantalla era la única del acceso que se había
+       quedado con Tailwind crudo —fondo, centrado y anchos escritos a mano—,
+       así que el salto desde el correo cambiaba de idioma a media tarea. */
+    <main className="sai-entrar">
+      <div className="sai-entrar-columna">
+        <header className="sai-entrar-cabecera">
+          <h1 className="sai-entrar-marca">
+            <Wordmark size={44} style={{ fontSize: "inherit" }} />
+          </h1>
+          <p className="sai-entrar-entrada">Pon tu contraseña nueva.</p>
+        </header>
 
-        <h1 className="text-center text-titulo font-titulo text-tinta">
-          Pon tu contraseña
-        </h1>
+        <div className="sai-entrar-caja">
+          {fallo && <Banner tone="aviso">{fallo}</Banner>}
 
-        {fallo && <Aviso className="mt-7">{fallo}</Aviso>}
+          {estado === "sin-sesion" ? (
+            <div className="sai-entrar-grupo">
+              <Banner tone="aviso">
+                Este enlace ya no es válido. Pide otro desde el login.
+              </Banner>
+              <Button
+                ancho="completo"
+                revelar
+                onClick={() => { window.location.href = "/"; }}
+              >
+                Volver al login
+              </Button>
+            </div>
+          ) : estado === "revisando" ? (
+            /* Hueco de la altura de un control mientras se comprueba la
+               sesión: sin él la caja da un salto al resolverse. */
+            <div className="sai-entrar-espera" />
+          ) : (
+            <form onSubmit={guardar}>
+              <TextField
+                id="clave-nueva"
+                label="Contraseña nueva"
+                type="password"
+                required
+                minLength={MINIMO}
+                value={clave}
+                onChange={(e) => setClave(e.target.value)}
+                placeholder="••••••••"
+                autoComplete="new-password"
+                help={`Mínimo ${MINIMO} caracteres.`}
+              />
+              <Button
+                type="submit"
+                ancho="completo"
+                revelar
+                disabled={estado === "guardando"}
+              >
+                {estado === "guardando" ? "Guardando…" : "Guardar y entrar"}
+              </Button>
+            </form>
+          )}
 
-        {estado === "sin-sesion" ? (
-          <>
-            <Aviso className="mt-7">
-              Este enlace ya no es válido. Pide otro desde el login.
-            </Aviso>
-            <Boton
-              className="mt-4"
-              ancho="completo"
-              onClick={() => { window.location.href = "/"; }}
-            >
-              Volver al login
-            </Boton>
-          </>
-        ) : estado === "revisando" ? (
-          <div className="mt-7 min-h-tactil" />
-        ) : (
-          <form onSubmit={guardar} className="mt-7 grid gap-4">
-            <Campo
-              etiqueta="Contraseña nueva"
-              type="password"
-              required
-              minLength={MINIMO}
-              value={clave}
-              onChange={(e) => setClave(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="new-password"
-              pista={`Mínimo ${MINIMO} caracteres.`}
-            />
-            <Boton type="submit" ancho="completo" disabled={estado === "guardando"}>
-              {estado === "guardando" ? "Guardando…" : "Guardar y entrar"}
-            </Boton>
-          </form>
-        )}
+          <p className="sai-entrar-pie">farmacología · uanl</p>
+        </div>
       </div>
     </main>
   );

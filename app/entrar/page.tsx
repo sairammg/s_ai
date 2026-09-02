@@ -2,11 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Aviso } from "@/components/ui/aviso";
-import { Boton } from "@/components/ui/boton";
-import { Campo } from "@/components/ui/campo";
-import { Menisco } from "@/components/ui/menisco";
-import { Rotulo } from "@/components/ui/rotulo";
+import { Banner, Button, TextField, Wordmark } from "@/components/sai";
 import { sitio } from "@/lib/sitio";
 
 /** Traduce el código que manda Supabase en la URL a algo que el alumno entienda. */
@@ -373,62 +369,64 @@ export default function Entrar() {
 
 
   return (
-    /* Esta ruta ES el destino de «Entrar», así que ya no lleva ancla ni
+    /* Esta ruta ES el destino de «Entrar», así que no lleva ancla ni
        desplazamiento: se llega aquí, no se baja hasta aquí. */
-    <main className="sai-lienzo px-4">
-      <div className="w-full max-w-[440px]">
-        {/* El titular a dos tonos, que es lo que hace que la referencia se lea
-            como producto y no como formulario. El menisco baja de tamaño y se
-            pone al lado: era el único elemento de marca y competía con él. */}
-        <header className="sai-lienzo-cabecera">
-          {/* El isotipo va en tinta, no en lavanda: era la única nota fría de
-              una pantalla cálida y se peleaba con la esfera. */}
-          <span className="sai-lienzo-isotipo mb-3 block h-7 w-7">
-            <Menisco nivel={65} className="h-full w-full" />
-          </span>
-          <h1 className="sai-lienzo-marca">s_ai</h1>
-          <p className="sai-lienzo-entrada">
+    <main className="sai-entrar">
+      <div className="sai-entrar-columna">
+        {/* El lockup entero, con el símbolo en el punto de «s.ai». Antes eran
+            dos piezas —un isotipo suelto encima y un `<h1>` que decía «s_ai»—
+            y competían: el símbolo era el único elemento de marca y se peleaba
+            con el titular, que además usaba un nombre que no aparece en ningún
+            otro sitio de la app. */}
+        <header className="sai-entrar-cabecera">
+          <h1 className="sai-entrar-marca">
+            <Wordmark size={44} style={{ fontSize: "inherit" }} />
+          </h1>
+          <p className="sai-entrar-entrada">
             Diagnostica lo que traes débil, practica con casos clínicos y
             pregúntale al tutor lo que no te cuadre.
           </p>
         </header>
 
-        <div className="sai-lienzo-caja">
+        <div className="sai-entrar-caja">
 
-        {fallo && <Aviso className="mt-7">{fallo}</Aviso>}
-        {salio && <Aviso tono="bien" className="mt-7">Cerraste sesión.</Aviso>}
+        {fallo && <Banner tone="aviso">{fallo}</Banner>}
+        {salio && <Banner tone="info">Cerraste sesión.</Banner>}
 
         {cuenta ? (
-          <div className="mt-7 grid gap-3">
-            <p className="text-center text-cuerpo-s text-apagado">
-              Ya iniciaste sesión como{" "}
-              <b className="font-titulo text-tinta">{cuenta}</b>.
+          <div className="sai-entrar-grupo">
+            <p className="sai-cuerpo-s sai-tenue sai-entrar-sesion">
+              Ya iniciaste sesión como <strong>{cuenta}</strong>.
             </p>
-            <Boton ancho="completo" onClick={() => { window.location.href = "/app"; }}>
+            <Button
+              ancho="completo"
+              revelar
+              onClick={() => { window.location.href = "/app"; }}
+            >
               Entrar a la app
-            </Boton>
-            <Boton
-              variante="sobrio"
+            </Button>
+            <Button
+              variant="secundaria"
               ancho="completo"
               onClick={() => { window.location.href = "/auth/salir"; }}
             >
               Salir y usar otro correo
-            </Boton>
+            </Button>
           </div>
         ) : estado === "poner-clave" ? (
           /* El correo ya quedó confirmado con el código, así que aquí no se
              vuelve a validar nada: solo se elige contraseña. Es opcional a
              propósito — obligarla convierte un alta de dos pasos en una de
              tres y el código por sí solo ya sirve para entrar siempre. */
-          <form onSubmit={guardarClave} className="mt-7 grid gap-4">
-            <Aviso tono="bien">
+          <form onSubmit={guardarClave}>
+            <Banner tone="info">
               Listo, ya estás dentro. ¿Quieres una contraseña para la próxima?
               Así entras sin esperar el correo.
-            </Aviso>
+            </Banner>
 
-            <Campo
+            <TextField
               id="clave-nueva"
-              etiqueta="Contraseña"
+              label="Contraseña"
               type="password"
               minLength={MINIMO}
               required
@@ -437,24 +435,29 @@ export default function Entrar() {
               onChange={(e) => setClave(e.target.value)}
               placeholder="••••••••"
               autoComplete="new-password"
-              pista={`Mínimo ${MINIMO} caracteres. Tu correo seguirá funcionando igual.`}
+              help={`Mínimo ${MINIMO} caracteres. Tu correo seguirá funcionando igual.`}
             />
 
-            <Boton type="submit" ancho="completo" disabled={guardando || clave.length < MINIMO}>
+            <Button
+              type="submit"
+              ancho="completo"
+              revelar
+              disabled={guardando || clave.length < MINIMO}
+            >
               {guardando ? "Guardando…" : "Guardar y entrar"}
-            </Boton>
+            </Button>
 
-            <div className="flex justify-center">
-              <Boton variante="fantasma" disabled={guardando} onClick={saltarClave}>
+            <div className="sai-entrar-salidas">
+              <Button variant="texto" size="medio" disabled={guardando} onClick={saltarClave}>
                 Ahora no, entrar directo
-              </Boton>
+              </Button>
             </div>
           </form>
         ) : estado === "codigo-enviado" || estado === "trabajando" && codigo ? (
           /* Paso del código. Ocupa la pantalla completa: pedir seis dígitos y
              al mismo tiempo mostrar el formulario de contraseña sería ruido. */
-          <form onSubmit={verificarCodigo} className="mt-7 grid gap-4">
-            <Aviso tono="bien">
+          <form onSubmit={verificarCodigo}>
+            <Banner tone="info">
               {proposito === "recuperar"
                 ? "Para poner contraseña nueva te mandé un código de seis dígitos a "
                 : yaTeniaCuenta
@@ -462,11 +465,12 @@ export default function Entrar() {
                 : modo === "crear"
                 ? "Cuenta creada. Para confirmar tu correo te mandé un código de seis dígitos a "
                 : "Te mandé un código de seis dígitos a "}
-              <b className="font-titulo">{email}</b>. Escríbelo aquí.
-            </Aviso>
+              <strong>{email}</strong>. Escríbelo aquí.
+            </Banner>
 
-            <Campo
-              etiqueta="Código"
+            <TextField
+              label="Código"
+              className="sai-entrar-codigo"
               // `one-time-code` es lo que hace que iOS lo ofrezca solo desde
               // el correo, sin salir de la app.
               autoComplete="one-time-code"
@@ -478,69 +482,74 @@ export default function Entrar() {
               value={codigo}
               onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
               placeholder="000000"
-              className="sai-tipo-propia text-center text-display-m font-dato tracking-[.32em]"
             />
 
-            <Boton type="submit" ancho="completo" disabled={trabajando || codigo.length < 6}>
+            <Button
+              type="submit"
+              ancho="completo"
+              revelar
+              disabled={trabajando || codigo.length < 6}
+            >
               {trabajando
                 ? (proposito === "recuperar" ? "Comprobando…" : "Entrando…")
                 : (proposito === "recuperar" ? "Continuar" : "Entrar")}
-            </Boton>
+            </Button>
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <Boton
-                variante="fantasma"
+            <div className="sai-entrar-salidas">
+              <Button
+                variant="texto" size="medio"
                 disabled={espera > 0 || trabajando}
                 onClick={proposito === "recuperar" ? recuperar : mandarCodigo}
               >
                 {espera > 0 ? `Reenviar en ${espera}s` : "Reenviar código"}
-              </Boton>
-              <Boton
-                variante="fantasma"
+              </Button>
+              <Button
+                variant="texto" size="medio"
                 onClick={() => {
                   setEstado("idle"); setCodigo(""); setFallo(null);
                   setProposito("entrar"); setYaTeniaCuenta(false);
                 }}
               >
                 Usar contraseña
-              </Boton>
+              </Button>
             </div>
           </form>
         ) : (
-          <>
-            {/* Sobre una pista común: medían igual, pero solo una tenía caja
-                y la fila se leía cargada a la izquierda. */}
-            <div className="sai-lienzo-conmutador mt-7">
-              <Boton
-                variante={modo === "entrar" ? "sobrio" : "fantasma"}
+          <div className="sai-entrar-grupo">
+            {/* Elegir entre dos, no la acción de la pantalla: por eso van en
+                `medio` y no compiten con el botón de enviar de abajo. */}
+            <div className="sai-entrar-conmutador">
+              <Button
+                variant={modo === "entrar" ? "seleccionada" : "texto"}
+                size="medio"
                 ancho="completo"
                 onClick={() => { setModo("entrar"); setFallo(null); setConClave(true); }}
               >
                 Entrar
-              </Boton>
-              <Boton
-                variante={modo === "crear" ? "sobrio" : "fantasma"}
+              </Button>
+              <Button
+                variant={modo === "crear" ? "seleccionada" : "texto"}
+                size="medio"
                 ancho="completo"
                 onClick={() => { setModo("crear"); setFallo(null); setConClave(false); }}
               >
                 Crear cuenta
-              </Boton>
+              </Button>
             </div>
 
             <form
               onSubmit={conClave ? enviar : (e) => { e.preventDefault(); mandarCodigo(); }}
-              className="mt-5 grid gap-4"
             >
-              <Campo
+              <TextField
                 id="correo"
-                etiqueta="Correo"
+                label="Correo"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="tu@correo.com"
                 autoComplete="email"
-                pista={
+                help={
                   conClave
                     ? undefined
                     : modo === "crear"
@@ -549,9 +558,9 @@ export default function Entrar() {
                 }
               />
               {conClave && (
-                <Campo
+                <TextField
                   id="clave"
-                  etiqueta="Contraseña"
+                  label="Contraseña"
                   type="password"
                   required
                   minLength={MINIMO}
@@ -559,50 +568,48 @@ export default function Entrar() {
                   onChange={(e) => setClave(e.target.value)}
                   placeholder="••••••••"
                   autoComplete={modo === "entrar" ? "current-password" : "new-password"}
-                  pista={modo === "crear" ? `Mínimo ${MINIMO} caracteres.` : undefined}
+                  help={modo === "crear" ? `Mínimo ${MINIMO} caracteres.` : undefined}
                 />
               )}
-              <Boton type="submit" ancho="completo" disabled={trabajando}>
+              <Button type="submit" ancho="completo" revelar disabled={trabajando}>
                 {trabajando
                   ? "Un momento…"
                   : modo === "entrar"
                     ? "Entrar"
                     : "Crear mi cuenta"}
-              </Boton>
+              </Button>
             </form>
 
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <div className="sai-entrar-salidas">
               {conClave ? (
                 <>
-                  <Boton
-                    variante="fantasma"
+                  <Button
+                    variant="texto" size="medio"
                     disabled={trabajando}
                     onClick={() => { setConClave(false); setClave(""); setFallo(null); }}
                   >
                     Mejor mándame un código
-                  </Boton>
+                  </Button>
                   {modo === "entrar" && (
-                    <Boton variante="fantasma" disabled={trabajando} onClick={recuperar}>
+                    <Button variant="texto" size="medio" disabled={trabajando} onClick={recuperar}>
                       Olvidé mi contraseña
-                    </Boton>
+                    </Button>
                   )}
                 </>
               ) : modo === "entrar" ? (
-                <Boton
-                  variante="fantasma"
+                <Button
+                  variant="texto" size="medio"
                   disabled={trabajando}
                   onClick={() => { setConClave(true); setFallo(null); }}
                 >
                   Tengo contraseña
-                </Boton>
+                </Button>
               ) : null}
             </div>
-          </>
+          </div>
         )}
 
-        <Rotulo className="mt-5 text-center text-apagado-claro">
-          farmacología · uanl
-        </Rotulo>
+        <p className="sai-entrar-pie">farmacología · uanl</p>
         </div>
       </div>
     </main>
