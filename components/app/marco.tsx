@@ -237,14 +237,20 @@ export function Marco({
         </div>
       </main>
 
-      {/* EL PIE VA DENTRO DEL CUERPO.
-          Quedó como hijo directo del armazón, o sea hermano FLEX del riel: en
-          una fila, un tercer hijo se lleva su parte del ancho. Robaba ~360 px
-          —el contenido caía de 1431 a 1069— y su texto flotaba suelto a la
-          derecha, fuera de toda tarjeta. Dos síntomas, un solo fallo. */}
-      <footer className="sai-pie">
-        Tu nivel sale de lo que resuelves, no de un porcentaje inventado.
-      </footer>
+      {/*
+        EL PIE SE FUE, Y SU FRASE SE MUDÓ A PROGRESO.
+
+        Decía «Tu nivel sale de lo que resuelves, no de un porcentaje
+        inventado» en las OCHO zonas, todo el rato. Es una buena frase —es la
+        promesa del producto— pero repetida en Temario, en el Tutor y en el
+        Calendario deja de leerse a la tercera pantalla, y mientras tanto se
+        llevaba una franja de alto fijo en un teléfono donde el alto es lo
+        escaso.
+
+        Ahora vive en Progreso, debajo del dominio, que es el único sitio donde
+        contesta algo: ahí es donde el alumno ve un número y se pregunta de
+        dónde salió.
+      */}
       </div>
 
       {/* La barra del paquete dibuja cada destino como un `div` con `onClick`:

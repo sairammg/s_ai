@@ -10,6 +10,7 @@ import { LIMITE_GRATIS } from "@/lib/practica";
 import { AVISO_PROGRESO, dominio, leerProgreso, registrarRepaso, type Progreso } from "@/lib/progreso";
 import { TEMARIO, PARCIALES, type Materia, type Topico } from "@/lib/temario";
 import { Ruleta } from "@/components/app/ruleta";
+import { TituloSeccion } from "@/components/app/titular";
 import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
@@ -333,25 +334,15 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
       <>
         <style dangerouslySetInnerHTML={{ __html: CSS_MOVIMIENTO }} />
 
-        <header style={{ marginBottom: 20 }}>
-          <div className="sai-eyebrow">active recall</div>
-          <h1
-            style={{
-              margin: "8px 0 0",
-              fontFamily: "var(--sai-tipo-familia)",
-              fontSize: "var(--sai-tipo-display-m)",
-              fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-              letterSpacing: "var(--sai-tipo-interletra-display-m)",
-              color: "var(--sai-color-tinta)",
-            }}
-          >
-            Flashcards
-          </h1>
-          <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
-            Gira la rueda o arrastra para elegir tema. Primero contesta de
-            memoria; después voltea.
-          </p>
-        </header>
+        {/* El titular sale del componente común. Estaba escrito a mano con
+            seis declaraciones en línea —tamaño, peso, interletra, color— que
+            repetían lo que ya dice `.sai-display`, y con un sangrado propio
+            que no coincidía con el de las otras zonas. */}
+        <TituloSeccion
+          rotulo="Active recall"
+          titulo="Flashcards"
+          contexto="Gira la rueda o arrastra para elegir tema. Primero contesta de memoria; después voltea."
+        />
 
         <Ruleta
           opciones={topicos.map((t) => ({

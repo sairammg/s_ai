@@ -13,6 +13,7 @@ import {
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
 import { AVISO_PROGRESO, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
 import { Arco } from "@/components/app/arco";
+import { TituloSeccion } from "@/components/app/titular";
 import { TEMARIO } from "@/lib/temario";
 import { BotonVivo } from "@/components/app/boton-vivo";
 
@@ -378,6 +379,23 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
         SECUENCIA: cuánto llevas, dónde flojeas, qué hacer. Se lee de arriba
         abajo, que es como se lee una página.
       */}
+      {/*
+        PROGRESO ERA UNA DE LAS TRES ZONAS SIN ENCABEZADO.
+        Abría directamente con el arco: para un lector de pantalla no tenía
+        título, y para cualquiera no decía qué estaba mirando ni con qué
+        criterio. El titular lo dice, y la línea de contexto trae el dato que
+        contesta «¿y ahora qué?»: cuántos temas están por debajo del 50 %.
+      */}
+      <TituloSeccion
+        rotulo="Progreso"
+        titulo={general !== null ? `${general} % de dominio` : "Tu dominio"}
+        contexto={
+          rojos > 0
+            ? `${rojos} ${rojos === 1 ? "tema está" : "temas están"} por debajo del 50 %. Son los que conviene atacar primero.`
+            : "Ningún tema por debajo del 50 %. Ahora toca subir los que traes a medias."
+        }
+      />
+
       <div className="sai-bento">
 
         {/* 1 · Cuánto llevas. El arco manda y las tres cifras lo acompañan
@@ -388,6 +406,21 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
           <div style={{ display: "grid", placeItems: "center", marginTop: 20 }}>
             <Arco valor={general} etiqueta="de lo que has resuelto" />
           </div>
+
+          {/*
+            LA PROMESA, DEBAJO DEL NÚMERO QUE LA NECESITA.
+
+            Esta frase vivía en el pie del armazón y se pintaba en las ocho
+            zonas, todo el rato. Repetida en Temario, en el Tutor y en el
+            Calendario deja de leerse a la tercera pantalla, y se llevaba una
+            franja de alto fijo en un teléfono donde el alto es lo escaso.
+
+            Aquí sí contesta algo: es justo debajo del 58 % donde el alumno se
+            pregunta de dónde salió ese número.
+          */}
+          <p className="sai-cuerpo-s sai-tenue sai-promesa">
+            Tu nivel sale de lo que resuelves, no de un porcentaje inventado.
+          </p>
 
           <div className="sai-cifras">
             <Cifra

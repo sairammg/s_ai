@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/sai";
 import { Pensando } from "@/components/app/pensando";
+import { TituloSeccion } from "@/components/app/titular";
 
 /**
  * El tutor: conversación libre con la IA.
@@ -318,14 +319,20 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         }
       ` }} />
 
+      {/*
+        EL TUTOR NO TENÍA ENCABEZADO.
+        Abría con un rótulo suelto en un `div` y un párrafo a 15 px escrito en
+        línea: para un lector de pantalla, esta zona no tenía título. Era una
+        de las tres sin `h1` en toda la app.
+      */}
       {vacio && (
-        <div style={{ padding: "44px 0 0", textAlign: "center" }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tutor</div>
-          <p style={{ margin: "0 auto", maxWidth: 380, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-texto-medio)" }}>
-            Pregúntale lo que sea de Farmacología. Sabe qué temas traes débiles y
-            cómo pediste que te expliquen.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginTop: 20 }}>
+        <div className="sai-tutor-vacio">
+          <TituloSeccion
+            rotulo="Tutor"
+            titulo="Pregúntale lo que sea"
+            contexto="Sabe qué temas traes débiles y cómo pediste que te expliquen."
+          />
+          <div className="sai-tutor-sugerencias">
             {["¿Por qué la dicloxacilina no sirve para MRSA?",
               "Explícame volumen de distribución con un ejemplo",
               "¿Qué es lo que más cae de autónomo?"].map((t) => (

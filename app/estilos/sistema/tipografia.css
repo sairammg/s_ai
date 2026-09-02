@@ -162,5 +162,10 @@
   font-size: inherit;
   line-height: 0;
   vertical-align: 0.3em;
+  /* Sin la interletra del eyebrow. Con +0.08em heredado, «1ER» se abría hasta
+     leerse como tres cosas sueltas: «1 E R PARCIAL». El ordinal es una unidad
+     con su número. */
+  letter-spacing: normal;
+  margin-left: -0.04em;
 }
 .sai-eyebrow sub { vertical-align: -0.15em; }

@@ -17,3 +17,19 @@
   pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--sai-color-papel) 78%);
 }
+
+/* ── El tutor con el hilo vacío ───────────────────────────────────────────
+   El titular y las sugerencias, centrados. Iban con relleno y centrado en
+   línea, y las sugerencias con un `gap` escrito a mano. */
+.sai-tutor-vacio { padding-top: var(--sai-esp-32); }
+/* El titular del tutor se centra: es la única zona donde el contenido vive en
+   el eje de la pantalla y no pegado al margen, porque debajo va un campo que
+   también está centrado. Alineado a la izquierda quedaría colgando. */
+.sai-tutor-vacio .sai-titular { flex-direction: column; align-items: center; text-align: center; }
+.sai-tutor-vacio .sai-titular-texto { align-items: center; }
+.sai-tutor-sugerencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sai-esp-8);
+  justify-content: center;
+}

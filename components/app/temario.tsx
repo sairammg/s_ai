@@ -6,6 +6,7 @@ import { TEMARIO, PARCIALES, porParcial, type Materia, type Topico } from "@/lib
 import { AVISO_PROGRESO, dominio, leerProgreso, type Progreso } from "@/lib/progreso";
 import { primeroPorPrioridad } from "@/lib/dominio";
 import { Ruleta } from "@/components/app/ruleta";
+import { TituloSeccion } from "@/components/app/titular";
 
 /** Lo que la pantalla pide cuando el alumno toca un tema. */
 export type DestinoPractica = {
@@ -194,6 +195,11 @@ export function Temario({
     [seccion, progreso, disponibles, asesinos]
   );
 
+  /* Cuántos temas no tienen ni un intento. Es el dato que el titular
+     necesita, y sale del mismo progreso que ya alimenta las tarjetas: no hay
+     una segunda fuente que pueda desincronizarse. */
+  const sinPracticar = seccion.topicos.filter((t) => dominio(progreso, t.temas) === null).length;
+
   return (
     <>
       {estado === "sin-sesion" && (
@@ -210,6 +216,30 @@ export function Temario({
       )}
 
       {/*
+        EL TITULAR.
+        Temario era una de las tres zonas que abrían SIN nada: el alumno
+        entraba y lo primero que veía era un buscador. El titular dice dónde
+        estás y, en la línea de contexto, por dónde empezar — que es la
+        pregunta que trae quien abre la app tres días antes del parcial.
+
+        La cifra no está de adorno: sale del progreso real. Si dice «7 sin
+        practicar» es porque hay siete, y si dice cero, lo dice.
+      */}
+      <TituloSeccion
+        rotulo="Temario"
+        titulo={
+          sinPracticar > 0
+            ? `${seccion.topicos.length} temas, ${sinPracticar} sin practicar`
+            : `${seccion.topicos.length} temas, todos empezados`
+        }
+        contexto={
+          sinPracticar > 0
+            ? "Empieza por los que pesan ×1.6: son los que más caen en el parcial."
+            : "Ya tocaste todos. Ahora conviene volver sobre los que traes más bajos."
+        }
+      />
+
+      {/*
         EL BUSCADOR Y EL CARRUSEL.
         Los temas se eligen con tarjetas: rueda de nombres a la izquierda,
         tarjeta del tema a la derecha con sus dos modos encima. El buscador se
@@ -217,7 +247,7 @@ export function Temario({
         quien busca «opioides» no quiere girar una rueda hasta dar con él.
       */}
       <div className="sai-temario">
-        <div style={{ marginBottom: 20 }}>
+        <div className="sai-temario-buscador">
           <SearchField
             placeholder="Buscar un tema"
             value={busqueda}
