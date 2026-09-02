@@ -11,58 +11,64 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .dp {
-  /* ── Color ─────────────────────────────────────────────────────────────── */
-  --sai-papel: #ffffff;
-  --sai-superficie: #f4f5f7;
-  --sai-superficie-alta: #fafbfc;
-  --sai-relleno: #eaedf1;
-  --sai-filo: #e9ecf0;
-  --sai-borde: #dce0e5;
+  /* ── EL KIT YA NO DUPLICA LOS TOKENS ──────────────────────────────────────
+     Aquí vivía una copia completa de la paleta —37 declaraciones— porque en la
+     Fase 0 esto era un prototipo aislado y no podía tocar producción: los
+     tokens iban colgados de `.dp` para SOMBREAR a los globales solo aquí
+     dentro.
 
-  --sai-texto: #14181d;        /* 17.82 papel · 15.18 relleno */
-  --sai-texto-suave: #3c444d;  /*  9.88 papel ·  8.41 relleno */
-  --sai-texto-tenue: #586069;  /*  6.38 papel ·  5.43 relleno */
+     Desde la Fase 1 esos globales SON estos valores, así que la copia dejó de
+     aislar nada y pasó a ser justo la enfermedad que este rediseño quitó: dos
+     sitios declarando lo mismo, y el kit enseñando su propia verdad en vez de
+     la del sistema.
 
-  --sai-accion-050: #e2f4cf;
-  --sai-accion: #51702e;         /* 5.64 papel · 4.80 relleno — texto Y trazo */
-  --sai-accion-fuerte: #3c571d;  /* 8.22 papel · 7.06 sobre accion-050 */
-  --sai-accion-relleno: #d2f0a3; /* SOLO relleno. 1.25 sobre papel */
-  --sai-accion-relleno-alta: #c7ec92;
-  --sai-accion-texto: #14181d;   /* 14.20 sobre la lima */
-  --sai-atencion: #a93f29;       /* 6.12 papel */
+     Al quitarla el kit hereda la capa real, y con ella el MODO NOCTURNO — que
+     no tenía. Un kit de componentes que solo se puede mirar de día no sirve
+     para revisar los componentes de una app que tiene modo noche.
 
-  /* ── Tipografía ────────────────────────────────────────────────────────── */
-  --sai-familia: "Suisse Intl", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    system-ui, sans-serif;
+     Se conservan solo los alias locales `--sai-e*`, que son los nombres cortos
+     que usan las clases `.dp-*` de esta página. */
+  --sai-e1: var(--sai-esp-4);
+  --sai-e2: var(--sai-esp-8);
+  --sai-e3: var(--sai-esp-12);
+  --sai-e4: var(--sai-esp-16);
+  --sai-e5: var(--sai-esp-24);
+  --sai-e6: var(--sai-esp-32);
+  --sai-e7: var(--sai-esp-48);
+  --sai-e8: var(--sai-esp-64);
+  --sai-e9: var(--sai-esp-96);
 
-  /* ── Espaciado · una escala, sin sufijos «b» ───────────────────────────── */
-  --sai-e1: 4px;   --sai-e2: 8px;   --sai-e3: 12px;
-  --sai-e4: 16px;  --sai-e5: 24px;  --sai-e6: 32px;
-  --sai-e7: 48px;  --sai-e8: 64px;  --sai-e9: 96px;
-
-  /* ── Radios · cuatro ───────────────────────────────────────────────────── */
-  --sai-r-control: 12px;
-  --sai-r-tarjeta: 20px;
-  --sai-r-hoja: 28px;
-  --sai-r-pildora: 999px;
-
-  /* ── Sombras · tres, y el foco ─────────────────────────────────────────── */
-  --sai-sombra-0: inset 0 0 0 1px var(--sai-filo);
-  --sai-sombra-1: 0 1px 2px rgba(20, 24, 29, 0.06);
-  --sai-sombra-2: 0 8px 24px -8px rgba(20, 24, 29, 0.12);
-  --sai-sombra-foco: 0 0 0 3px rgba(66, 105, 154, 0.42);
-
-  /* ── Motion · los que ya eran token ────────────────────────────────────── */
-  --sai-curva: cubic-bezier(0.22, 1, 0.36, 1);
-  --sai-t-hover: 140ms;
-  --sai-t-presion: 90ms;
+  --sai-accion: var(--sai-color-accion-600);
+  --sai-accion-050: var(--sai-color-accion-050);
+  --sai-accion-fuerte: var(--sai-color-accion-900);
+  --sai-accion-relleno: var(--sai-color-accion-relleno);
+  --sai-accion-relleno-alta: var(--sai-color-accion-relleno-alta);
+  --sai-accion-texto: var(--sai-color-accion-texto);
+  --sai-atencion: var(--sai-color-atencion-600);
+  --sai-papel: var(--sai-color-papel);
+  --sai-superficie: var(--sai-color-superficie);
+  --sai-superficie-alta: var(--sai-color-superficie-alta);
+  --sai-relleno: var(--sai-color-relleno);
+  --sai-filo: var(--sai-color-filo);
+  --sai-borde: var(--sai-color-borde);
+  --sai-texto: var(--sai-color-tinta);
+  --sai-texto-suave: var(--sai-color-texto-medio);
+  --sai-texto-tenue: var(--sai-color-apagado);
+  --sai-familia: var(--sai-tipo-familia);
+  --sai-r-control: var(--sai-radio-campo);
+  --sai-r-tarjeta: var(--sai-radio-card);
+  --sai-r-hoja: var(--sai-radio-hoja);
+  --sai-r-pildora: var(--sai-radio-pildora);
+  --sai-sombra-0: inset 0 0 0 1px var(--sai-color-filo);
+  --sai-t-hover: var(--sai-tiempo-hover);
+  --sai-t-presion: var(--sai-tiempo-presion);
 
   font-family: var(--sai-familia);
   color: var(--sai-texto-suave);
   background: var(--sai-superficie);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-  font-size: 16px;
+  font-size: var(--sai-tipo-cuerpo);
 }
 
 .dp *,
@@ -384,13 +390,21 @@
 /* El negro puro sale del lenguaje: la tarjeta usa la tinta del sistema, que es
    la misma que escribe en toda la app. Un negro que no es de nadie era un
    accidente, no una decisión. */
+/* USA LA PAREJA `banda` / `sobre-banda`, NO `texto` / `papel`.
+   Con texto/papel esto era una tarjeta BLANCA CON TEXTO BLANCO en nocturno:
+   los dos tokens se invierten con el modo, así que el fondo subía a claro y la
+   letra con él. `banda` y `sobre-banda` son la pareja que mantiene su relación
+   —fondo hondo, texto encima— en los dos modos. Es el mismo fallo que tenía la
+   ficha elegida de la rueda, y por la misma razón. */
 .dp-cuenta {
-  background: var(--sai-texto); color: var(--sai-papel);
-  border-radius: var(--sai-r-tarjeta); padding: var(--sai-e5);
+  background: var(--sai-color-banda);
+  color: var(--sai-color-sobre-banda);
+  border-radius: var(--sai-r-tarjeta);
+  padding: var(--sai-e5);
 }
-.dp-cuenta .dp-eyebrow { color: rgba(255, 255, 255, 0.66); }  /* 8.0 sobre tinta */
-.dp-cuenta .dp-dato { color: var(--sai-papel); }
-.dp-cuenta .dp-cuerpo-s { color: rgba(255, 255, 255, 0.78); }
+.dp-cuenta .dp-eyebrow,
+.dp-cuenta .dp-cuerpo-s { color: inherit; opacity: 0.76; }
+.dp-cuenta .dp-dato { color: inherit; }
 
 /* ═══ KIT ═════════════════════════════════════════════════════════════════ */
 .dp-kit { padding: var(--sai-e7) var(--sai-e6); max-width: 1100px; margin: 0 auto; }

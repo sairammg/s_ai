@@ -380,7 +380,17 @@
    al 900, que es el corte claro de la familia. Las otras cuatro no necesitan
    la excepción: sus 300 ya son pasteles claros en los dos modos. */
 :root {
-  --sai-acento-luz: var(--sai-color-accion-600);
+  /* DOS PARADAS DISTINTAS, y hay que decir por qué se aclara esto.
+     El degradado de arriba es `luz → nucleo 40% → transparente`: un tinte
+     claro que se hunde en un núcleo con más cuerpo. En la Fase 5, al renombrar
+     las familias, `fuego-300` y `fuego-600` acabaron los DOS en `accion-600` —
+     el 300 se mapeaba al 600 porque en el resto de la app era un tinte
+     decorativo sin oficio. Aquí sí lo tenía: con las dos paradas iguales el
+     degradado dejó de ser un degradado y el resplandor se convirtió en una
+     mancha plana, que en nocturno se leía como suciedad sobre el lienzo.
+     Las otras variantes de `data-acento` sí conservaban el par 050/600, que es
+     lo que delató el fallo. */
+  --sai-acento-luz: var(--sai-color-accion-050);
   --sai-acento-nucleo: var(--sai-color-accion-600);
 }
 [data-acento="terracota"] {
@@ -388,15 +398,21 @@
   --sai-acento-nucleo: var(--sai-color-atencion-600);
 }
 [data-acento="menta"] {
-  --sai-acento-luz: var(--sai-color-verificado-600);
+  /* El par 050/600, como las otras. Las tres se habían aplanado en el
+     renombrado de la Fase 5 y el resplandor dejaba de ser un degradado. */
+  --sai-acento-luz: var(--sai-color-verificado-050);
   --sai-acento-nucleo: var(--sai-color-verificado-600);
 }
 [data-acento="azul"] {
-  --sai-acento-luz: var(--sai-color-senal-600);
+  /* El par 050/600, como las otras. Las tres se habían aplanado en el
+     renombrado de la Fase 5 y el resplandor dejaba de ser un degradado. */
+  --sai-acento-luz: var(--sai-color-senal-050);
   --sai-acento-nucleo: var(--sai-color-senal-600);
 }
 [data-acento="lavanda"] {
-  --sai-acento-luz: var(--sai-color-inferido-600);
+  /* El par 050/600, como las otras. Las tres se habían aplanado en el
+     renombrado de la Fase 5 y el resplandor dejaba de ser un degradado. */
+  --sai-acento-luz: var(--sai-color-inferido-050);
   --sai-acento-nucleo: var(--sai-color-inferido-600);
 }
 [data-modo="nocturno"][data-acento="terracota"] {

@@ -74,8 +74,28 @@
   --sai-color-accion-texto: #14181d;   /* 14.20 sobre la lima, en los dos modos */
 
   --sai-color-velo: rgba(0, 0, 0, 0.55);
-  --sai-color-banda: #23272d;          /* la banda deja de ser un agujero negro */
-  --sai-color-sobre-banda: #f2f4f6;    /* 13.61 sobre la banda */
+
+  /* ── LA BANDA, Y POR QUÉ NO PUEDE FUNCIONAR IGUAL QUE DE DÍA ─────────────
+     La banda es el panel de la rueda y el fondo de la cuenta regresiva. De día
+     hace su trabajo sola: casi negro sobre papel blanco son 17.82:1, y se lee
+     como una superficie distinta desde el otro lado de la habitación.
+
+     De noche eso NO SE PUEDE REPRODUCIR, y no por elegir mal el valor. Medido
+     contra el papel nocturno (#16191E), el mejor caso posible —negro puro— da
+     1.19:1. Todos los candidatos entre #000 y #0D0F12 caen entre 1.09 y 1.19.
+     Cuando todo el lienzo ya está a oscuras, no queda recorrido de luminancia
+     para que una superficie se despegue de otra.
+
+     Así que la banda baja a #0A0C0F —más honda que el papel, o sea la MISMA
+     dirección que de día: el panel es un pozo, no un bloque flotando— y lo que
+     de verdad la separa es un FILO, no el relleno. Es exactamente lo que dice
+     el encabezado de este archivo: de noche la profundidad la da el filo de
+     luz. El filo va en `pantallas/ruleta.css` y en la tarjeta de tono tinta.
+
+     Estaba en #23272D, que además era MÁS CLARO que el papel: el panel flotaba
+     por encima de la tarjeta en vez de hundirse en ella, al revés que de día. */
+  --sai-color-banda: #0a0c0f;
+  --sai-color-sobre-banda: #f2f4f6;    /* 17.76 sobre la banda */
 
   /* ── Sombras ─────────────────────────────────────────────────────────────
      No existen. Un filo de luz da todo el grosor que hace falta; una sombra

@@ -278,7 +278,17 @@
 .sai-car-ficha[data-activa="si"] {
   background: var(--sai-color-sobre-banda);
   border-color: var(--sai-color-sobre-banda);
-  color: var(--sai-color-tinta);
+  /* EL TEXTO VA EN `banda`, NO EN `tinta`.
+     Con `tinta` esto era blanco sobre blanco EN NOCTURNO: la tinta se invierte
+     con el modo —de #14181D a #F2F4F6— pero el relleno de la ficha es
+     `sobre-banda`, que TAMBIÉN es claro de noche. Los dos subían juntos y el
+     nombre del tema elegido desaparecía. Medido: ratio 1.00.
+
+     `banda` y `sobre-banda` son una pareja: uno es el fondo oscuro y el otro
+     lo que va encima. Una ficha rellena de `sobre-banda` es esa pareja al
+     revés, así que su texto es `banda` — oscuro en los dos modos, que es lo
+     que hace falta sobre un relleno claro en los dos modos. */
+  color: var(--sai-color-banda);
   font-weight: var(--sai-tipo-peso-titulo);
 }
 .sai-car-ficha[data-activa="si"] .sai-car-punto { background: currentColor; }
@@ -459,3 +469,18 @@
   .sai-car-boton:active { transform: none; }
 }
 
+
+/* ── EL FILO DE LA RUEDA, SOLO DE NOCHE ───────────────────────────────────
+   De día el panel se despega de la tarjeta con el relleno: casi negro sobre
+   blanco son 17.82:1 y no hace falta nada más.
+
+   De noche no hay recorrido de luminancia — el mejor caso posible contra el
+   papel nocturno da 1.19:1— así que lo que separa la superficie es un filo de
+   luz. Sin él, el panel de la rueda se leía como «una zona un poco distinta»
+   en vez de como un panel, y las fichas parecían flotar sobre la tarjeta.
+
+   Va aquí y no en el token porque es la única superficie que lo necesita: la
+   cuenta regresiva es pequeña y su contenido ya la delimita. */
+[data-modo="nocturno"] .sai-car-rueda {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
