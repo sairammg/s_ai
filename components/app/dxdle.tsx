@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { Button, EmptyState, Skeleton } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { JuegoPistas, coincide, type Resultado } from "@/components/app/juego-pistas";
@@ -33,10 +34,14 @@ import { registrarIntento } from "@/lib/progreso";
  * Reconocer una gota es semiología; el dominio de esta app mide farmacología.
  */
 
-type Fase = "cargando" | "sin-casos" | "jugando";
+type Fase = "cargando" | "sin-casos" | "jugando" | "fallo";
 
 export function Dxdle({ onSalir }: { onSalir: () => void }) {
   const [fase, setFase] = React.useState<Fase>("cargando");
+  /* Qué falló: la sesión o la red. Son dos problemas distintos con dos
+     salidas distintas, y ofrecer el botón equivocado cuesta el doble justo
+     cuando el alumno ya está molesto. */
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [caso, setCaso] = React.useState<CasoDx | null>(null);
   /** Todas las enfermedades del banco: el desplegable sale de aquí. */
   const [nombres, setNombres] = React.useState<string[]>([]);
@@ -50,7 +55,12 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      /* `comprobarRespuesta` en vez de `r.ok ? r.json() : null`: así un 401
+         o un 500 LANZAN, y el `catch` de abajo puede distinguir de qué se trata.
+         Devolviendo `null` en silencio, un fallo de red acababa pintando el
+         estado de vacío — o sea diciéndole al alumno que no hay contenido. */
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((datos) => {
         if (!vivo) return;
         const banco: CasoDx[] = datos?.contenido?.CASOS_DX ?? [];
@@ -60,9 +70,11 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
         setCaso(hoy);
         setFase("jugando");
       })
-      .catch(() => { if (vivo) setFase("sin-casos"); });
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
     return () => { vivo = false; };
   }, []);
+
+  if (fase === "fallo") return <EstadoFallo motivo={motivo} que="el juego" />;
 
   if (fase === "cargando") {
     return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import {
   Badge,
   Button,
@@ -40,7 +41,7 @@ type Reactivo =
   | { tipo: "opcion"; tema: string; asesino?: boolean; caso: CasoMultiple }
   | { tipo: "escribir"; tema: string; asesino?: boolean; caso: Caso };
 
-type Fase = "cargando" | "config" | "jugando" | "fin";
+type Fase = "cargando" | "config" | "jugando" | "fin" | "fallo";
 type Fallo = { tema: string; q: string; correcta: string };
 
 export function Repaso({
@@ -54,6 +55,10 @@ export function Repaso({
   onMuro?: () => void;
 }) {
   const [fase, setFase] = React.useState<Fase>("cargando");
+  /* Qué falló: la sesión o la red. Son dos problemas distintos con dos
+     salidas distintas, y ofrecer el botón equivocado cuesta el doble justo
+     cuando el alumno ya está molesto. */
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [multiples, setMultiples] = React.useState<CasoMultiple[]>([]);
   const [escritos, setEscritos] = React.useState<Caso[]>([]);
   const [deep, setDeep] = React.useState(false);
@@ -82,7 +87,12 @@ export function Repaso({
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      /* `comprobarRespuesta` en vez de `r.ok ? r.json() : null`: así un 401
+         o un 500 LANZAN, y el `catch` de abajo puede distinguir de qué se trata.
+         Devolviendo `null` en silencio, un fallo de red acababa pintando el
+         estado de vacío — o sea diciéndole al alumno que no hay contenido. */
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((datos) => {
         if (!vivo) return;
         setMultiples(datos?.contenido?.CASOS_TEORIA ?? []);
@@ -90,7 +100,7 @@ export function Repaso({
         setDeep(!!datos?.deep);
         setFase("config");
       })
-      .catch(() => { if (vivo) setFase("config"); });
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
     return () => { vivo = false; };
   }, []);
 
@@ -200,6 +210,8 @@ export function Repaso({
     setFase("fin");
     if (!deep) onMuro?.();
   }
+
+  if (fase === "fallo") return <EstadoFallo motivo={motivo} que="el banco de repaso" />;
 
   if (fase === "cargando") {
     return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;

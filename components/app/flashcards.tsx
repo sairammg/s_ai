@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import {
   Button,
   EmptyState,
@@ -45,7 +46,7 @@ type Tarjeta = {
  * invertida la cerraría a media hoja. La convención del repo son las angulares.
  */
 
-type Estado = "cargando" | "listo" | "vacio";
+type Estado = "cargando" | "listo" | "vacio" | "fallo";
 
 /**
  * Movimiento de la pantalla. Va en una etiqueta <style> en línea, igual que en
@@ -84,6 +85,10 @@ type Estado = "cargando" | "listo" | "vacio";
 export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   const [progreso, setProgreso] = React.useState<Progreso>({});
   const [estado, setEstado] = React.useState<Estado>("cargando");
+  /* Qué falló: la sesión o la red. Son dos problemas distintos con dos
+     salidas distintas, y ofrecer el botón equivocado cuesta el doble justo
+     cuando el alumno ya está molesto. */
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [banco, setBanco] = React.useState<Tarjeta[]>([]);
   const [deep, setDeep] = React.useState(false);
   // El mazo se identifica por TÓPICO y no por un tema suelto: un tópico
@@ -107,7 +112,12 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      /* `comprobarRespuesta` en vez de `r.ok ? r.json() : null`: así un 401
+         o un 500 LANZAN, y el `catch` de abajo puede distinguir de qué se trata.
+         Devolviendo `null` en silencio, un fallo de red acababa pintando el
+         estado de vacío — o sea diciéndole al alumno que no hay contenido. */
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((datos) => {
         if (!vivo) return;
         const cartas: Tarjeta[] = datos?.contenido?.FLASHCARDS ?? [];
@@ -115,7 +125,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
         setDeep(!!datos?.deep);
         setEstado(cartas.length ? "listo" : "vacio");
       })
-      .catch(() => { if (vivo) setEstado("vacio"); });
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setEstado("fallo"); });
     return () => { vivo = false; };
   }, []);
 
@@ -151,6 +161,8 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
     setI(i - 1);
     setVolteada(false);
   }
+
+  if (estado === "fallo") return <EstadoFallo motivo={motivo} que="tu mazo" />;
 
   if (estado === "cargando") {
     return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;

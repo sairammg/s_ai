@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { Button, Card, EmptyState, NumericValue } from "@/components/sai";
 import type { CasoMultiple } from "@/components/app/casos";
 import { Opciones } from "@/components/app/opcion";
@@ -31,7 +32,7 @@ const SEGUNDOS = 90;
 const RESPIRO = 420;
 const CLAVE_RECORD = "sai-contrarreloj-record";
 
-type Fase = "cargando" | "listo" | "jugando" | "fin";
+type Fase = "cargando" | "listo" | "jugando" | "fin" | "fallo";
 type Fallo = { tema: string; q: string; correcta: string };
 
 /** Un reactivo ya barajado: la correcta no siempre es la A. */
@@ -70,6 +71,10 @@ export function Contrarreloj({
   onMuro?: () => void;
 }) {
   const [fase, setFase] = React.useState<Fase>("cargando");
+  /* Qué falló: la sesión o la red. Son dos problemas distintos con dos
+     salidas distintas, y ofrecer el botón equivocado cuesta el doble justo
+     cuando el alumno ya está molesto. */
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [banco, setBanco] = React.useState<CasoMultiple[]>([]);
   const [deep, setDeep] = React.useState(false);
 
@@ -89,14 +94,19 @@ export function Contrarreloj({
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      /* `comprobarRespuesta` en vez de `r.ok ? r.json() : null`: así un 401
+         o un 500 LANZAN, y el `catch` de abajo puede distinguir de qué se trata.
+         Devolviendo `null` en silencio, un fallo de red acababa pintando el
+         estado de vacío — o sea diciéndole al alumno que no hay contenido. */
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((d) => {
         if (!vivo) return;
         setBanco(d?.contenido?.CASOS_TEORIA ?? []);
         setDeep(!!d?.deep);
         setFase("listo");
       })
-      .catch(() => { if (vivo) setFase("listo"); });
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
     return () => { vivo = false; };
   }, []);
 
@@ -171,6 +181,8 @@ export function Contrarreloj({
       setI((n) => (n + 1 < mazo.length ? n + 1 : n));
     }, RESPIRO);
   }
+
+  if (fase === "fallo") return <EstadoFallo motivo={motivo} que="el contrarreloj" />;
 
   if (fase === "cargando") {
     return <p style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>Cargando…</p>;

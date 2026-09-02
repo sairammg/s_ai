@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { Button, EmptyState, FeedbackState, Skeleton } from "@/components/sai";
 import { barajar, limitarGratis } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
@@ -30,7 +31,7 @@ export type CasoMultiple = {
   incisos: Inciso[];
 };
 
-type Fase = "cargando" | "sin-casos" | "jugando" | "fin";
+type Fase = "cargando" | "sin-casos" | "jugando" | "fin" | "fallo";
 
 export function Casos({
   banco,
@@ -47,6 +48,10 @@ export function Casos({
   onMuro?: () => void;
 }) {
   const [fase, setFase] = React.useState<Fase>("cargando");
+  /* Qué falló: la sesión o la red. Son dos problemas distintos con dos
+     salidas distintas, y ofrecer el botón equivocado cuesta el doble justo
+     cuando el alumno ya está molesto. */
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [ronda, setRonda] = React.useState<CasoMultiple[]>([]);
   const [recortada, setRecortada] = React.useState(false);
   const [ci, setCi] = React.useState(0);
@@ -57,7 +62,12 @@ export function Casos({
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      /* `comprobarRespuesta` en vez de `r.ok ? r.json() : null`: así un 401
+         o un 500 LANZAN, y el `catch` de abajo puede distinguir de qué se trata.
+         Devolviendo `null` en silencio, un fallo de red acababa pintando el
+         estado de vacío — o sea diciéndole al alumno que no hay contenido. */
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((datos) => {
         if (!vivo) return;
         const todos: CasoMultiple[] = datos?.contenido?.[banco] ?? [];
@@ -70,7 +80,7 @@ export function Casos({
         setIi(0);
         setFase("jugando");
       })
-      .catch(() => { if (vivo) setFase("sin-casos"); });
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
     return () => { vivo = false; };
   }, [banco, temas]);
 
@@ -101,6 +111,8 @@ export function Casos({
     if (ci < ronda.length - 1) { setCi(ci + 1); setIi(0); return; }
     setFase("fin");
   }
+
+  if (fase === "fallo") return <EstadoFallo motivo={motivo} que="este tema" />;
 
   if (fase === "cargando") {
     return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
