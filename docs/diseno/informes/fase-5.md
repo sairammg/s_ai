@@ -97,7 +97,7 @@ pantalla que casualmente usa cada uno.
 | Criterio | Estado |
 |---|---|
 | Cero `style=` inline con valores literales | ✅ solo variables CSS |
-| Cero etiquetas `<style>` en el cuerpo | ✅ 0 en la app |
+| Cero etiquetas `<style>` en el cuerpo | ✅ 0 en la app · quedan 2 en `components/inicio/` |
 | Un solo sitio de tokens, sin duplicados, documentado | ✅ `sistema/`, 89 tokens |
 | Todas las secciones con los mismos componentes y titular | ✅ las 8 |
 | Ningún texto por debajo de 12 px | ✅ 5 tamaños en toda la app |
@@ -116,7 +116,7 @@ pantalla que casualmente usa cada uno.
 |---|---|---|
 | Sistemas de diseño apilados | 3 | **1** |
 | Veces que se declara `--sai-color-tinta` | 6 | **2** (día y noche) |
-| Etiquetas `<style>` en el cuerpo | 30 | **0** |
+| Etiquetas `<style>` en el cuerpo | 30 | **0 en la app · 2 en la portada** |
 | Valores literales de diseño en línea | 59 | **0** |
 | Tamaños de letra distintos | 6, con decimales | **5** |
 | Nodos de texto bajo 12 px | 20–33 por zona | **0** |
@@ -160,6 +160,12 @@ duplicado— sí está resuelto.
 monta `/entrar`, que estaba fuera del alcance. Ahí viven **28 de los 55**
 `!important` que quedan, enganchados a selectores tan frágiles como
 `button[class*="bg-[image"]`. Migrar el login es el siguiente trabajo natural.
+
+> **CERRADA.** Se hizo justo después; está en [`entrar.md`](entrar.md). Dos
+> correcciones a lo de arriba, comprobadas al mirar el código: los `!important`
+> del repo eran **43 declaraciones reales**, no 55 —la cifra vieja contaba
+> también las menciones dentro de comentarios—, y de ésas `lienzo.css` tenía
+> las 28 que sí decía. Quedan 15.
 
 **3 · axe no está en CI.** Se corrió a mano en las ocho zonas sirviendo
 `axe-core` desde el propio dominio. Automatizarlo necesita sembrar una sesión

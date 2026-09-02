@@ -51,9 +51,8 @@ app/estilos/
   componentes/            un archivo por componente compartido
   pantallas/              un archivo por pantalla
   ajustes.css             el armazón: barra, riel, columnas
-  lienzo.css              solo /entrar — fuera del alcance del rediseño
 
-components/sai/           los 22 componentes base
+components/sai/           los 22 componentes base — LOS ÚNICOS
 components/app/           las pantallas
 lib/zonas.ts              las zonas y sus rutas (sirve a cliente y servidor)
 ```
@@ -74,6 +73,7 @@ concreto.
 | [`informes/fase-3.md`](informes/fase-3.md) | Pantallas, rutas y estados |
 | [`informes/fase-4.md`](informes/fase-4.md) | Responsive, accesibilidad y rendimiento |
 | [`informes/fase-5.md`](informes/fase-5.md) | Limpieza y entrega |
+| [`informes/entrar.md`](informes/entrar.md) | La migración del acceso |
 
 Y el material de partida:
 
@@ -120,16 +120,21 @@ sin cabeza. Es la única pieza que quedó pendiente de todo el rediseño.
 
 ## Deuda con nombre
 
-Tres cosas quedaron sin hacer, y las tres con motivo:
+Las deudas 2 y 3 —`components/ui/` con `lienzo.css`, y las cuatro familias de
+Tailwind con nombre de color— **se cerraron** al migrar el acceso. Está contado
+en [`informes/entrar.md`](informes/entrar.md).
+
+Quedan tres, y las tres con motivo:
 
 1. **El calendario son dos componentes** (`agenda.tsx` y `mes.tsx`). Unificarlos
    toca la lógica de racha y de días —qué cuenta como día practicado, qué hace
    el histórico importado con `dia` nulo—, y eso es lógica de negocio, no de
    estilos.
-2. **`components/ui/` y `lienzo.css`** siguen con el sistema anterior. Solo los
-   monta `/entrar`, que estaba fuera del alcance. Ahí viven 28 de los 54
-   `!important` que quedan.
-3. **Las cuatro familias de Tailwind con nombre de color** (`azul`, `menta`,
-   `lavanda`, `terracota`) siguen declaradas. Sus valores ya apuntan a los
-   tokens nuevos, así que no hay dos verdades; lo que queda es el nombre, y solo
-   lo usan esas 23 clases de `components/ui/`. Se van con esa carpeta.
+2. **axe no está en CI.** Se corre a mano sirviendo `axe-core` desde el propio
+   dominio. Automatizarlo necesita sembrar una sesión en un navegador sin
+   cabeza, que es la única pieza que quedó pendiente de todo el rediseño.
+3. **Las páginas públicas no entraron en el rediseño.** `components/inicio/`
+   —la portada y los documentos legales— conserva las **dos últimas etiquetas
+   `<style>` del cuerpo** y escribe con utilidades de Tailwind. La app no las
+   tiene. Es el siguiente trabajo natural, y ahora es el único que queda de
+   este tipo.

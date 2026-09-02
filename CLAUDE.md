@@ -173,11 +173,23 @@ de viajar en el bundle de JavaScript, **el orden entre ellas dependía de en qu�
 pantalla hubiera entrado el alumno primero**, así que quién ganaba un empate
 cambiaba entre sesiones.
 
+Quedan **dos**, las dos en `components/inicio/` —`landing.tsx` y
+`documento.tsx`—, que son las páginas públicas y no entraron en el rediseño. La
+app no tiene ninguna. Si mueves esas dos hojas, este párrafo se borra.
+
 **3 · Nada de `!important`.**
 Si crees que lo necesitas, tu regla está en la capa equivocada. Llegó a haber
 41, y una escalera de especificidad donde `ajustes.css` usaba `:root:root` para
 ganarle al paquete y `zuno.css` usaba `:root:root:root` para ganarle a
 `ajustes.css`.
+
+Quedan **15 declaraciones**. Eran 43 antes de migrar el login: `lienzo.css`
+tenía 28 ella sola, y todos existían por la misma razón —`components/ui/`
+escribía sus colores en clases de Tailwind, así que la única forma de
+alcanzarlos desde fuera era ganar en especificidad. Uno de los selectores era,
+literal, `button[class*="bg-[image"]`. Al montar el login sobre componentes que
+visten con tokens no quedó nada que pisar. **Es el patrón: si necesitas
+`!important`, el problema está en cómo se estiló lo de abajo.**
 
 **4 · Nada por debajo de 12 px.**
 Eyebrows incluidos. Toda la app usa **cinco tamaños y ninguno más**: 12, 14, 16,
@@ -281,8 +293,10 @@ cuenta.tsx       plan, canje y salida
 muro.tsx         el modal de pago
 ```
 
-`components/ui/` es el sistema propio anterior; solo lo usa `/`. Cuando el
-login se migre al sistema de diseño, esa carpeta se elimina.
+`components/ui/` ya no existe. Era el sistema propio anterior y solo lo montaba
+el acceso; se fue cuando `/entrar` y `/auth/recuperar` pasaron al sistema de
+diseño. Con ella se fueron `lienzo.css` y las cuatro familias de Tailwind con
+nombre de color (`azul`, `menta`, `lavanda`, `terracota`).
 
 ### La lógica, separada de la vista
 
