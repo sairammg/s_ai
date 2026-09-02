@@ -46,95 +46,6 @@ import * as React from "react";
 
 /* ── La hoja ─────────────────────────────────────────────────────────────── */
 
-const HOJA = `
-/*
- * El gesto: opacidad y desplazamiento, en la curva del sistema.
- *
- * La distancia entra por «--mov-dist» y la dirección por «--mov-x» y
- * «--mov-y», que valen -1, 0 o 1. Así un solo keyframe sirve para las cuatro
- * direcciones y no hay que escribir cuatro copias que después se despeguen.
- */
-@keyframes sai-aparece {
-  from {
-    opacity: 0;
-    transform: translate3d(
-      calc(var(--mov-x) * var(--mov-dist)),
-      calc(var(--mov-y) * var(--mov-dist)),
-      0);
-  }
-  to { opacity: 1; transform: none; }
-}
-
-.sai-mov {
-  --mov-dist: 12px;
-  --mov-x: 0;
-  --mov-y: 1;
-  animation: sai-aparece var(--sai-tiempo-entrada) var(--sai-curva) both;
-  animation-delay: var(--mov-retraso, 0ms);
-}
-
-/*
- * Lo que espera al desplazamiento.
- *
- * Arranca VISIBLE y es el JavaScript el que lo esconde, no al revés. Si el
- * script no corre —una extensión, un error de red, un navegador viejo— el
- * alumno ve el contenido igual. Al revés, un «opacity: 0» de arranque deja la
- * página en blanco cuando algo falla, y eso ya no es una animación: es una
- * pantalla rota.
- */
-.sai-mov-espera { animation: none; opacity: 0; }
-.sai-mov-espera.sai-mov-entra { animation: sai-aparece var(--sai-tiempo-entrada) var(--sai-curva) both; }
-
-/*
- * La altura animada. Aquí SOLO vive la transición: el alto se escribe directo
- * en el atributo de estilo del elemento.
- *
- * Estaba como «height: var(--mov-alto)» con la medida en una variable, que es
- * lo que parece más limpio. No funciona: medido en el navegador, las dos
- * transiciones se quedaban en «running» con «currentTime» clavado en 0 cuadro
- * tras cuadro — o sea que se recreaban en cada uno y nunca avanzaban. El alto
- * calculado se quedaba en 0px con la variable ya en 61px, y la caja no abría.
- *
- * Transicionar una propiedad que se resuelve a través de var() es terreno
- * movedizo. El alto va directo y la variable desaparece.
- */
-.sai-mov-alto {
-  overflow: hidden;
-  transition:
-    height var(--sai-tiempo-profundidad) var(--sai-curva),
-    opacity var(--sai-tiempo-entrada) var(--sai-curva);
-}
-.sai-mov-alto[data-abierto=no] { opacity: 0; }
-
-/*
- * El contenedor que se acomoda al alto de su contenido.
- *
- * «overflow: clip» con margen en vez de «hidden»: mientras el alto cambia hay
- * que recortar lo que sobra, pero «hidden» recorta TAMBIÉN el anillo de foco,
- * que el sistema dibuja por fuera del elemento — y quien navega con teclado se
- * quedaría sin saber dónde está parado en el último control de la caja. Los 8px
- * de margen dejan pasar el anillo y siguen recortando el contenido.
- *
- * El «hidden» va antes como respaldo: un navegador que no conozca «clip» se
- * queda con él y recorta de más, que es peor que esto pero mucho mejor que ver
- * el contenido desbordando la card.
- */
-.sai-mov-acomoda {
-  overflow: hidden;
-  overflow: clip;
-  overflow-clip-margin: 8px;
-  transition: height var(--sai-tiempo-profundidad) var(--sai-curva);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Se apaga el gesto entero y queda el estado final. No se acelera. */
-  .sai-mov,
-  .sai-mov-espera,
-  .sai-mov-espera.sai-mov-entra { animation: none; opacity: 1; transform: none; }
-  .sai-mov-alto,
-  .sai-mov-acomoda { transition: none; }
-}
-`;
 
 /**
  * La hoja se monta UNA vez por árbol.
@@ -169,7 +80,6 @@ const YaPuesta = React.createContext(false);
 export function ProveedorMovimiento({ children }: { children: React.ReactNode }) {
   return (
     <YaPuesta.Provider value={true}>
-      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
       {children}
     </YaPuesta.Provider>
   );
@@ -180,7 +90,6 @@ function Estilos({ children }: { children: React.ReactNode }) {
   if (puesta) return <>{children}</>;
   return (
     <YaPuesta.Provider value={true}>
-      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
       {children}
     </YaPuesta.Provider>
   );

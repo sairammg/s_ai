@@ -16,7 +16,7 @@ import { Hilos } from "@/components/app/hilos";
 import { Interruptor } from "@/components/app/controles";
 import { createClient } from "@/lib/supabase/client";
 import { useModo } from "@/components/app/shell";
-import { useAcento, ACENTOS, MuestraAcento, EstilosAcento } from "@/components/app/apariencia";
+import { useAcento, ACENTOS, MuestraAcento } from "@/components/app/apariencia";
 import { borrarProgreso, leerDias, leerProgreso } from "@/lib/progreso";
 import {
   diasParaParcial,
@@ -83,43 +83,6 @@ function Seccion({
  * Sin comillas invertidas: esto es una plantilla literal y una comilla
  * invertida la cerraría a media hoja. La convención son las angulares.
  */
-const HOJA_CUENTA = `
-.sai-cuenta { max-width: var(--sai-tipo-medida); margin-inline: auto; }
-
-.sai-ajuste {
-  padding-top: var(--sai-espacio-5);
-  margin-top: var(--sai-espacio-5);
-  border-top: 1px solid var(--sai-color-filo);
-}
-
-.sai-ajuste-titulo {
-  margin: 0;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  line-height: var(--sai-tipo-titulo-interlinea);
-  color: var(--sai-color-tinta);
-}
-
-/* La frase de debajo NO se capa a 58ch por su cuenta: la capa el contenedor,
-   una vez, como en el resto de la app. Capada por párrafo y en «ch» —que se
-   mide sobre la letra de cada uno— cada descripción quedaba con un ancho
-   distinto y el borde derecho de la columna se rompía. */
-.sai-cuenta .sai-ajuste-desc {
-  max-width: none;
-  margin: var(--sai-espacio-2) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
-}
-
-.sai-ajuste-cuerpo { margin-top: var(--sai-espacio-4); }
-
-/* La sangría de 32 px existía para alinear el contenido con el título, que
-   empezaba después del glifo. Sin glifo no hay nada de lo que colgar. */
-.sai-cuenta .sai-sangria-seccion { margin-left: 0; padding-left: 0; }
-`;
 
 export function Cuenta({
   onMuro,
@@ -229,7 +192,6 @@ export function Cuenta({
 
   return (
     <div className="sai-cuenta">
-      <style dangerouslySetInnerHTML={{ __html: HOJA_CUENTA }} />
 
       {/* El correo es el título de esta pantalla: es lo que identifica de quién
           es la cuenta que se está mirando. El rótulo dice de qué va. */}
@@ -395,7 +357,6 @@ export function Cuenta({
           </p>
         </div>
 
-        <EstilosAcento />
       </Seccion>
 
       <Seccion

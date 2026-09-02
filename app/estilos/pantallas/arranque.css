@@ -1,0 +1,127 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ARRANQUE
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `arranque.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+.sai-arranque {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  padding: 44px 20px;
+  box-sizing: border-box;
+  background: var(--sai-color-superficie);
+}
+
+/* ── Los puntos ─────────────────────────────────────────────────────────── */
+.sai-arranque-puntos { display: flex; gap: 8px; }
+.sai-arranque-puntos span {
+  width: 6px; height: 6px; border-radius: 999px;
+  background: var(--sai-color-filo);
+  transition: background var(--sai-tiempo-entrada) var(--sai-curva);
+}
+.sai-arranque-puntos span[data-puesto="si"] { background: var(--sai-color-tinta); }
+
+/* ── La caja ────────────────────────────────────────────────────────────── */
+.sai-arranque-caja { width: 100%; max-width: 620px; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .sai-arranque-caja { animation: sai-arranque-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
+}
+@keyframes sai-arranque-entra {
+  from { opacity: 0; transform: translateY(8px) }
+  to   { opacity: 1; transform: none }
+}
+
+.sai-arranque-pregunta {
+  margin: 0 0 44px;
+  font-family: var(--sai-tipo-familia);
+  font-size: clamp(30px, 5vw, 44px);
+  /* Peso 500 e interlínea NEGATIVA, como el resto de titulares: el renglón
+     mide menos que la letra y la frase se lee como un bloque. */
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--sai-color-tinta);
+  text-wrap: balance;
+}
+
+/* ── Las opciones ───────────────────────────────────────────────────────── */
+/* Auto-ajuste y no un número fijo de columnas: hay preguntas de dos opciones y
+   una de tres, y con «repeat(2, …)» la de tres partía en dos filas desiguales. */
+.sai-arranque-opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+.sai-arranque-opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Alto mínimo generoso: son la única cosa que hay que tocar en la pantalla,
+     y el encargo era que no se viera saturada. */
+  min-height: 132px;
+  padding: 24px 20px;
+  border: 0;
+  border-radius: var(--sai-radio-card);
+  background: var(--sai-color-papel);
+  box-shadow: 0 0 0 1px var(--sai-color-filo);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sai-tipo-familia);
+  transition:
+    transform var(--sai-tiempo-hover) var(--sai-curva),
+    box-shadow var(--sai-tiempo-hover) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-arranque-opcion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 2px var(--sai-color-azul-600), var(--sai-sombra-2);
+  }
+}
+.sai-arranque-opcion:active { transform: translateY(0) scale(.995); }
+
+.sai-arranque-titulo {
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-arranque-pie {
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado);
+}
+
+.sai-arranque-atras {
+  margin-top: 32px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-arranque-atras:hover { color: var(--sai-color-tinta); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-arranque-caja, .sai-arranque-opcion, .sai-arranque-puntos span { animation: none; transition: none; }
+  .sai-arranque-opcion:hover, .sai-arranque-opcion:active { transform: none; }
+}
+

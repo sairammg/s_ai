@@ -1,0 +1,280 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   BOTON VIVO
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `boton-vivo.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+.sai-vivo {
+  --vivo: 0;
+  /* Lo que recorre la etiqueta. En el original eran 48px sobre un botón de
+     128 fijos; aquí el botón se ajusta al texto, así que el recorrido es un
+     valor propio y no una fracción del ancho.
+
+     Los 28 son el valor por omisión, para el grande. Cada tamaño lo
+     sobrescribe desde el JSX: 28 · 24 · 20. Antes los tres deslizaban 28, y
+     sobre un botón «chico» de 38 de alto con 104 de ancho mínimo eso es
+     proporcionalmente el doble de viaje que sobre uno grande — el mismo
+     efecto se sentía brusco en el chico y suave en el grande. El recorrido
+     tiene que escalar con el botón o no es el mismo gesto. */
+  --vivo-desliz: 28px;
+  /* Dónde descansa el punto: dentro del aire de la izquierda, nunca encima de
+     la etiqueta. En el original caía al 20%/40% y se le montaba al texto. */
+  --vivo-punto: 8px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: inline-grid;
+  grid-template-columns: auto;
+  place-items: center;
+  border: 1px solid;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+  font-family: var(--sai-tipo-familia);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-cuerpo);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  border-color: color-mix(in srgb,
+    var(--sai-color-tinta) calc(var(--vivo) * 100%),
+    var(--sai-color-borde));
+  transition:
+    border-color var(--sai-tiempo-entrada) var(--sai-curva),
+    transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+
+/* Las dos etiquetas comparten celda de rejilla, así que el botón mide lo que
+   mide la más ancha —la que trae flecha— y no cambia de tamaño al encenderse.
+   Esa es la razón de la rejilla: sin ella el texto se recortaría a media
+   transición o el botón daría un brinco de ancho. */
+.sai-vivo-capa {
+  grid-area: 1 / 1;
+  z-index: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    transform var(--sai-tiempo-entrada) var(--sai-curva),
+    opacity var(--sai-tiempo-entrada) var(--sai-curva);
+}
+
+.sai-vivo-reposo {
+  transform: translateX(calc(var(--vivo) * var(--vivo-desliz)));
+  opacity: calc(1 - var(--vivo));
+}
+
+.sai-vivo-entra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  /* NO es «tinta»: «tinta» se invierte con el modo y este fondo no. El fuego
+     es naranja claro en los dos, así que de noche la etiqueta quedaba crema
+     sobre naranja — 2.06:1, ilegible, en el botón que cobra. La explicación
+     completa está en «ajustes.css», bloque «La tinta que va ENCIMA del fuego». */
+  color: var(--sai-color-sobre-fuego);
+  transform: translateX(calc((1 - var(--vivo)) * var(--vivo-desliz)));
+  opacity: var(--vivo);
+}
+
+/* El punto que se vuelve el fondo. Crece un poco de más para que sus esquinas
+   redondas salgan del recuadro y el relleno quede parejo; lo que sobra lo
+   recorta el «overflow» del botón. */
+.sai-vivo-fondo {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  /* El relleno es el fuego, no la tinta. Es el único momento cromático pleno
+     del sistema y le toca a la acción principal — el mismo que usa el botón de
+     la pantalla de entrada, para que dos botones con el mismo efecto no se
+     llenen de colores distintos. La etiqueta que entra va en tinta, que sobre
+     fuego da 7.2:1.
+     Ahora va en DEGRADADO y no en plano: es lo que hace que el botón de la
+     referencia se lea como el objeto más vivo de la pantalla. Medido con la
+     etiqueta encima: 10.23:1 en el extremo oscuro y 6.54:1 en el claro; manda
+     el peor y pasa AA de sobra. */
+  background: var(--sai-degradado-accion);
+  left: calc((1 - var(--vivo)) * var(--vivo-punto));
+  top: calc((1 - var(--vivo)) * (50% - 4px));
+  width: calc(8px + var(--vivo) * (100% - 8px));
+  height: calc(8px + var(--vivo) * (100% - 8px));
+  border-radius: calc(999px + var(--vivo) * (var(--sai-radio-pildora) - 999px));
+  transform: scale(calc(1 + var(--vivo) * 0.7));
+  transition:
+    left var(--sai-tiempo-entrada) var(--sai-curva),
+    top var(--sai-tiempo-entrada) var(--sai-curva),
+    width var(--sai-tiempo-entrada) var(--sai-curva),
+    height var(--sai-tiempo-entrada) var(--sai-curva),
+    border-radius var(--sai-tiempo-entrada) var(--sai-curva),
+    transform var(--sai-tiempo-entrada) var(--sai-curva);
+}
+
+/**
+ * Qué enciende el efecto.
+ *
+ * En un celular no hay cursor: si esto colgara solo de «:hover», el alumno
+ * jamás vería ni la flecha ni el relleno. Por eso también lo prenden el foco
+ * de teclado y la presión del dedo, y el «:hover» queda detrás de una consulta
+ * de medio — sin ella, en táctil el estado se queda pegado después de tocar,
+ * porque el navegador finge un hover que nadie retira hasta el siguiente toque.
+ */
+/* Los selectores de atributo van SIN comillas. Dentro de una hoja en
+   plantilla, React serializa las comillas dobles como &quot; en el servidor y
+   las deja crudas en el cliente: dos hojas distintas, hidratación rota, la
+   raíz entera repintada en el navegador. Compila y se ve bien, y por eso es
+   de las que se quedan. «si» es un identificador CSS válido y no las
+   necesita. */
+.sai-vivo:focus-visible:not(:disabled),
+.sai-vivo:active:not(:disabled),
+.sai-vivo[data-encendido=si]:not(:disabled) { --vivo: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-vivo:hover:not(:disabled) { --vivo: 1; }
+}
+
+/* El anillo de foco es el único del sistema y ya lo pinta «global.css» sobre
+   cualquier «button»; aquí solo se quita el contorno del navegador para que no
+   se encimen dos. El anillo no lo recorta el «overflow»: se dibuja fuera. */
+.sai-vivo:focus-visible { outline: none; }
+
+.sai-vivo:active:not(:disabled) { transform: scale(.98); }
+
+.sai-vivo:disabled {
+  cursor: default;
+  background: var(--sai-color-relleno);
+  border-color: transparent;
+  color: var(--sai-color-apagado-claro);
+}
+.sai-vivo:disabled .sai-vivo-fondo { display: none; }
+
+/**
+ * Ocupado ≠ apagado.
+ *
+ * Mientras guarda, el botón SÍ lleva el atributo «disabled» —es la única forma
+ * de que no acepte un segundo clic ni con el teclado—, pero no debe verse
+ * apagado: un
+ * botón gris dice «no se puede», y aquí lo que pasa es «se está haciendo».
+ * Son dos cosas distintas y el gris las confunde.
+ *
+ * Así que el ocupado se dibuja encendido, con el relleno puesto, y estas
+ * reglas le ganan a la piel de apagado por venir después con la misma
+ * especificidad más un atributo.
+ */
+.sai-vivo[data-ocupado=si] { --vivo: 1; cursor: progress; }
+.sai-vivo[data-ocupado=si]:disabled {
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+}
+.sai-vivo[data-ocupado=si]:disabled .sai-vivo-fondo { display: block; }
+
+/**
+ * Variante «tinta».
+ *
+ * Se tiñe de negro en vez de fuego, y sin punto de reposo: el relleno nace de
+ * la izquierda al activarse en lugar de estar ahí esperando. Se quita con la
+ * escala, no con la opacidad — un relleno a media opacidad deja ver el papel
+ * por debajo y se lee turbio; a escala 0 simplemente no está.
+ *
+ * Aquí NO hace falta la tinta que no se invierte: el relleno es «tinta» y la
+ * etiqueta es «papel», y esos dos se intercambian juntos con el modo. De día
+ * es negro sobre el que va papel; de noche, crema sobre el que va papel
+ * oscuro. 17.76:1 y 16.76:1. El problema del fuego era justo que él no se
+ * invertía y su etiqueta sí.
+ *
+ * El peso 700 existe en el sistema —«fonts.css» declara el corte Bold— pero no
+ * tiene token propio en «tipo.css», que solo nombra 300, 400 y 500. Se escribe
+ * el número y queda anotado: si algún día se agrega «--sai-tipo-peso-negra»,
+ * este es el sitio que hay que cambiar.
+ */
+/*
+ * El filo en reposo.
+ *
+ * El botón base lleva «borde», que sobre papel da 1.52:1 de día y 1.28:1 de
+ * noche. En un botón que solo se llena al pasar el cursor, ese filo ES el
+ * botón durante todo el reposo — y a 1.5:1 se lee como un rectángulo tenue, no
+ * como la acción principal. Al lado, el «Atrás» de texto se veía tres veces
+ * más. La 1.4.11 pide 3:1 para el contorno que identifica un control, así que
+ * además de verse mal, no llegaba.
+ *
+ * Una mezcla de tinta al 55% con el papel sube a 4.05:1 de día y 5.66:1 de
+ * noche. Se escribe con color-mix sobre los dos tokens y no con un gris
+ * elegido a mano: tinta y papel se intercambian solos con el modo, así que la
+ * mezcla se invierte sola y nocturno no queda pendiente.
+ *
+ * Solo la variante «tinta». El botón que cobra («muro.tsx») es «fuego» y no se
+ * toca: su filo es una decisión aparte y ya está aprobada.
+ */
+.sai-vivo-tinta {
+  /* En reposo, 55% (4.03:1 de día · 5.66:1 de noche). Encendido, tinta plena,
+     así que el filo llega al relleno en la misma curva y no se ve un contorno
+     más claro alrededor del negro. */
+  border-color: color-mix(in srgb,
+    var(--sai-color-tinta) calc(55% + var(--vivo) * 45%),
+    var(--sai-color-papel));
+}
+
+.sai-vivo-tinta .sai-vivo-fondo {
+  background: var(--sai-color-tinta);
+  transform: scale(calc(var(--vivo) * 1.7));
+}
+.sai-vivo-tinta .sai-vivo-entra {
+  color: var(--sai-color-papel);
+  /*
+   * EL PESO NO CAMBIA.
+   *
+   * Aquí había un 700 mientras la etiqueta en reposo iba en 500. Las dos capas
+   * se cruzan en la misma celda durante 220 ms, así que a media transición se
+   * veían las dos: la palabra ENGORDABA al pasar el cursor y adelgazaba al
+   * salir. En un botón cuyo chiste es que el gesto se lea como uno solo, un
+   * cambio de grosor a la mitad es justo lo que lo parte en dos.
+   *
+   * El 700 estaba puesto por la irradiación —el texto claro sobre fondo oscuro
+   * se ve más delgado que el mismo texto en negativo—, que es un efecto real
+   * pero se corrige sin tocar la métrica: el suavizado en escala de grises
+   * adelgaza el trazo un pelo y devuelve el peso aparente sin mover ni un
+   * píxel de ancho. Cambia cómo se pinta, no cuánto mide.
+   */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* El aro de ocupado. Va aquí y no en línea porque una animación con
+   fotogramas no cabe en el atributo «style». */
+@keyframes sai-vivo-gira { to { transform: rotate(360deg) } }
+.sai-vivo-aro {
+  transform-origin: 50% 50%;
+  animation: sai-vivo-gira .9s linear infinite;
+}
+
+/**
+ * Sin movimiento.
+ *
+ * Los tokens de tiempo ya se van a 0ms solos, pero eso deja los saltos: la
+ * etiqueta aparecería 28px a la derecha de golpe. Con el recorrido en cero las
+ * dos capas se relevan en su sitio y el botón se lee igual de bien; el punto
+ * pasa a relleno completo sin crecer. Cambia el estado, no hay movimiento.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .sai-vivo { --vivo-desliz: 0px; }
+  .sai-vivo,
+  .sai-vivo .sai-vivo-capa,
+  .sai-vivo .sai-vivo-fondo { transition: none; }
+  .sai-vivo:active:not(:disabled) { transform: none; }
+  /* El aro deja de girar y se queda como un anillo partido: el estado sigue
+     siendo legible sin que nada se mueva. */
+  .sai-vivo-aro { animation: none; }
+}
+

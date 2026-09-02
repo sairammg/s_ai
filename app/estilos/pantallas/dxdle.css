@@ -1,0 +1,70 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DXDLE
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `dxdle.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA_DX ──────────────────────────────────────────────── */
+/* ── El veredicto ───────────────────────────────────────────────────────── */
+.sai-dx-veredicto {
+  margin: var(--sai-espacio-6) 0 0;
+  padding-top: var(--sai-espacio-5);
+  border-top: 1px solid var(--sai-color-filo);
+  font-size: var(--sai-tipo-cuerpo-l);
+  color: var(--sai-color-apagado);
+}
+.sai-dx-veredicto b { font-weight: var(--sai-tipo-peso-titulo); color: var(--sai-color-tinta); }
+
+/* ── El tratamiento ─────────────────────────────────────────────────────── */
+.sai-dx-tto { margin: 0 0 var(--sai-espacio-4); padding: 0; list-style: none; display: grid; gap: var(--sai-espacio-2); }
+.sai-dx-casilla {
+  min-height: var(--sai-espacio-tactil);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sai-espacio-4);
+  border-radius: var(--sai-radio-fila);
+  background: var(--sai-color-papel);
+  font-size: var(--sai-tipo-cuerpo);
+  color: var(--sai-color-apagado);
+}
+.sai-dx-casilla[data-hecho="si"] {
+  background: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+}
+/* El renglón por decir: se ve que falta uno, no cuál. Es una raya y no unos
+   puntos suspensivos porque los puntos insinúan largo y una raya no dice nada
+   del nombre que va debajo. */
+.sai-dx-oculto {
+  display: block;
+  width: 96px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--sai-color-filo);
+}
+
+
+.sai-dx-trampa {
+  margin: var(--sai-espacio-5) 0 0;
+  padding: var(--sai-espacio-3) var(--sai-espacio-4);
+  border-radius: var(--sai-radio-fila);
+  background: var(--sai-color-terracota-fondo);
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-terracota-tinta);
+}
+.sai-dx-trampa b { font-weight: var(--sai-tipo-peso-titulo); }
+
+.sai-dx-manana {
+  margin: var(--sai-espacio-4) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado-claro);
+}
+

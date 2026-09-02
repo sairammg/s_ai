@@ -283,7 +283,6 @@ export function Grupo({
       style={{ display: "grid", gap: 8, ...style }}
     >
       {children}
-      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
     </div>
   );
 }
@@ -299,24 +298,3 @@ export function Grupo({
  * servidor y no en el cliente, y eso rompe la hidratación en silencio. La
  * explicación larga está en «boton-vivo.tsx».
  */
-const HOJA = `
-.sai-sel-pista { opacity: 0; transition: opacity var(--sai-tiempo-hover) var(--sai-curva); }
-.sai-sel-fila[aria-checked=true] .sai-sel-pista,
-.sai-sel-fila[aria-pressed=true] .sai-sel-pista { opacity: 1; }
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-sel-fila:hover:not(:disabled) { border-color: var(--sai-color-borde); }
-  .sai-sel-fila:hover:not(:disabled) .sai-sel-marca { border-color: var(--sai-color-apagado); }
-  .sai-sel-fila:hover:not(:disabled) .sai-sel-pista { opacity: .45; }
-  .sai-sel-fila[aria-checked=true]:hover .sai-sel-pista,
-  .sai-sel-fila[aria-pressed=true]:hover .sai-sel-pista { opacity: 1; }
-}
-
-/* En táctil no hay cursor: la respuesta al dedo es la presión. */
-.sai-sel-fila:active:not(:disabled) { transform: scale(.995); }
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-sel-fila, .sai-sel-marca, .sai-sel-pista { transition: none; }
-  .sai-sel-fila:active:not(:disabled) { transform: none; }
-}
-`;

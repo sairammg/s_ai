@@ -1,0 +1,392 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AGENDA
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `agenda.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+/* No va a la medida de LECTURA: aquí no se lee, se consulta una rejilla. 1000
+   es donde el mes cabe cómodo con la columna de al lado sin que el ojo tenga
+   que cruzar media pantalla entre una y otra. */
+.sai-agenda {
+  max-width: 1000px;
+  margin-inline: auto;
+  font-family: var(--sai-tipo-familia);
+}
+
+.sai-agenda-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: var(--sai-espacio-7);
+  align-items: start;
+}
+.sai-agenda-columna, .sai-agenda-lado { min-width: 0; }
+
+/* En la columna lateral el primer bloque NO lleva filo arriba: ahí no separa
+   dos bloques, va pegado al borde superior y se lee como un subrayado suelto.
+   El de abajo sí, que es el que de verdad separa. */
+.sai-agenda-lado > .sai-agenda-bloque:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sai-agenda-cabecera { margin-bottom: var(--sai-espacio-5); }
+.sai-agenda-titulo {
+  margin: var(--sai-espacio-2) 0 0;
+  font-size: var(--sai-tipo-display-m);
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--sai-color-tinta);
+}
+.sai-agenda .sai-agenda-entrada {
+  max-width: none;
+  margin: var(--sai-espacio-3) 0 0;
+  font-size: var(--sai-tipo-cuerpo);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  color: var(--sai-color-apagado);
+}
+
+/* ── El mes ─────────────────────────────────────────────────────────────── */
+.sai-agenda-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sai-espacio-3);
+  margin-bottom: var(--sai-espacio-4);
+}
+.sai-agenda-mes-nombre {
+  margin: 0;
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-agenda-mandos { display: flex; gap: var(--sai-espacio-1); }
+/* 44×44 y no 18×20: son los únicos controles de la pantalla y el mínimo
+   táctil es 44. */
+.sai-agenda-mando {
+  display: grid;
+  place-items: center;
+  width: var(--sai-espacio-tactil);
+  height: var(--sai-espacio-tactil);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--sai-color-texto-medio);
+  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-mando:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
+}
+.sai-agenda-mando:active { background: var(--sai-color-relleno); }
+
+/* La rejilla del mes se mudó a «mes.tsx»: la comparten esta pantalla y
+   el panel lateral, y dos copias de un calendario se separan en cuanto
+   alguien ajusta una. */
+
+/* ── El pie ─────────────────────────────────────────────────────────────── */
+.sai-agenda .sai-agenda-cuenta {
+  max-width: none;
+  margin: var(--sai-espacio-5) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+
+.sai-agenda-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sai-espacio-4);
+  margin-top: var(--sai-espacio-2);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado-claro);
+}
+.sai-agenda-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.sai-agenda-muestra { width: 10px; height: 10px; border-radius: 999px; }
+.sai-agenda-muestra[data-tipo="hoy"] { background: var(--sai-color-tinta); }
+.sai-agenda-muestra[data-tipo="punto"] { width: 5px; height: 5px; background: var(--sai-color-azul-600); }
+
+/* ── Los bloques de abajo ───────────────────────────────────────────────── */
+/* Separados por un filo y no metidos en tarjetas: es la misma gramática que
+   Cuenta y que el panel. */
+.sai-agenda-bloque {
+  margin-top: var(--sai-espacio-6);
+  padding-top: var(--sai-espacio-5);
+  border-top: 1px solid var(--sai-color-filo);
+}
+.sai-agenda-sub {
+  margin: 0 0 var(--sai-espacio-4);
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  letter-spacing: var(--sai-tipo-interletra-titulo);
+  color: var(--sai-color-tinta);
+}
+
+/* ── Lo que viene ───────────────────────────────────────────────────────── */
+.sai-agenda-eventos { margin: 0; padding: 0; list-style: none; }
+/* La fecha en su columna y el nombre en la suya: alineadas, la vista baja por
+   los nombres sin tropezar con fechas de distinto largo. */
+/* El evento va APILADO —fecha encima, nombre debajo— y no en dos columnas.
+   En la columna lateral hay 320 px: con la fecha ocupando 13ch al lado, al
+   nombre le quedaban 200 y «El parcial de Farmacología» se partía en tres
+   renglones. Apilado es además como lo escribe cualquier lista de eventos. */
+.sai-agenda-evento {
+  display: grid;
+  gap: 2px;
+  padding: var(--sai-espacio-3) 0;
+}
+.sai-agenda-evento + .sai-agenda-evento { border-top: 1px solid var(--sai-color-filo); }
+.sai-agenda-evento-fecha {
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-apagado);
+}
+/* La pastilla de color va a la IZQUIERDA del nombre, con el mismo tono que el
+   aro de su día en la rejilla: es lo que une la lista con el mes. */
+.sai-agenda-evento-nombre {
+  position: relative;
+  padding-left: var(--sai-espacio-3);
+  font-size: var(--sai-tipo-cuerpo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-agenda-evento-nombre::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .25em;
+  width: 3px;
+  height: 1em;
+  border-radius: 999px;
+}
+.sai-agenda-evento[data-tipo="meta"] .sai-agenda-evento-nombre::before { background: var(--sai-color-azul-600); }
+.sai-agenda-evento[data-tipo="parcial"] .sai-agenda-evento-nombre::before { background: var(--sai-color-terracota-600); }
+/* Los del alumno en apagado: los dos calculados son fechas del curso y los
+   suyos son suyos. Distinguirlos por color y no por rótulo evita una etiqueta
+   «mío» en cada renglón de una columna de 320 px. */
+.sai-agenda-evento[data-tipo="mio"] .sai-agenda-evento-nombre::before { background: var(--sai-color-apagado); }
+
+/* El aspa aparece con el cursor y siempre en táctil, donde no hay cursor que
+   la revele. Ocupa su sitio desde el principio: si apareciera al pasar por
+   encima, el nombre se movería justo cuando vas a leerlo. */
+.sai-agenda-evento { position: relative; padding-right: var(--sai-espacio-6); }
+.sai-agenda-quitar {
+  position: absolute;
+  top: var(--sai-espacio-2);
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--sai-espacio-tactil);
+  height: var(--sai-espacio-tactil);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--sai-color-apagado-claro);
+  opacity: 1;
+  transition: color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva);
+}
+/* EL ASPA YA NO SE ESCONDE TRAS EL CURSOR.
+   Estaba en «opacity: 0» hasta pasar por encima, que es lo elegante y lo que
+   hace que nadie sepa que se puede borrar: Sairam pidió «que se puedan
+   eliminar eventos» cuando el botón llevaba ahí desde el principio. Un control
+   que existe pero no se ve, para el que lo usa no existe. Se queda apagado y
+   visible, y se enciende al acercarse. */
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-quitar:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
+}
+
+/* ── Añadir ─────────────────────────────────────────────────────────────── */
+.sai-agenda-anadir {
+  margin-top: var(--sai-espacio-3);
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-3);
+  margin-left: calc(var(--sai-espacio-3) * -1);
+  border: 0;
+  border-radius: var(--sai-radio-fila);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-texto-medio);
+  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-anadir:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
+}
+
+.sai-agenda-forma {
+  display: grid;
+  gap: var(--sai-espacio-3);
+  margin-top: var(--sai-espacio-4);
+  padding-top: var(--sai-espacio-4);
+  border-top: 1px solid var(--sai-color-filo);
+}
+.sai-agenda-campo { display: grid; gap: 6px; }
+
+/* El día elegido, en texto. No es un control: se cambia tocando el mes. */
+.sai-agenda-elegido { display: grid; gap: 2px; }
+.sai-agenda-elegido strong {
+  font-size: var(--sai-tipo-cuerpo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-agenda-pista {
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado-claro);
+}
+.sai-agenda-etiqueta {
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+.sai-agenda-forma input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-3);
+  border: 1px solid var(--sai-color-filo);
+  border-radius: var(--sai-radio-fila);
+  background: var(--sai-color-superficie);
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo);
+  color: var(--sai-color-tinta);
+}
+/* El foco lleva el acento SÓLIDO: la 1.4.11 pide 3:1 para el indicador y un
+   borde translúcido sobre campo blanco no llega. */
+.sai-agenda-forma input:focus-visible {
+  border-color: var(--sai-color-azul-600);
+  box-shadow: var(--sai-sombra-foco);
+  outline: none;
+}
+
+.sai-agenda-forma-pie { display: flex; gap: var(--sai-espacio-2); }
+.sai-agenda-guardar {
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-4);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  background: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+}
+.sai-agenda-guardar:disabled { opacity: .5; cursor: default; }
+.sai-agenda-cancelar {
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-texto-medio);
+}
+/* El nombre editable es un botón, pero tiene que leerse como el texto que era:
+   sin fondo, sin borde, alineado a la izquierda y con el mismo tipo. Lo único
+   que lo delata es el cursor y el subrayado al acercarse. */
+.sai-agenda-editar {
+  display: block;
+  width: 100%;
+  padding: 0 0 0 var(--sai-espacio-3);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-editar:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* Borrar va en TEXTO y no en píldora: es la salida destructiva de un
+   formulario cuya acción principal es guardar. Con la misma forma que
+   «Guardar» competirían, y aquí el error caro es borrar sin querer. */
+.sai-agenda-borrar {
+  min-height: var(--sai-espacio-tactil);
+  margin-left: auto;
+  padding: 0 var(--sai-espacio-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-terracota-900);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-agenda-borrar:hover { background: var(--sai-color-terracota-fondo); }
+}
+
+.sai-agenda-evento-pie {
+  padding-left: var(--sai-espacio-3);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+}
+
+/* ── El reparto ─────────────────────────────────────────────────────────── */
+.sai-agenda-barra {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin-bottom: var(--sai-espacio-4);
+}
+.sai-agenda-tramo { border-radius: 999px; min-width: 3px; }
+.sai-agenda-tramo[data-tramo="temario"] { background: var(--sai-color-tinta); }
+/* El repaso en relleno y no en acento: el acento ya es el hito de acabar el
+   temario, y usarlo aquí para otra cosa lo gasta. */
+.sai-agenda-tramo[data-tramo="repaso"] { background: var(--sai-color-relleno); box-shadow: inset 0 0 0 1px var(--sai-color-filo); }
+
+.sai-agenda-reparto { display: flex; gap: var(--sai-espacio-6); }
+.sai-agenda-parte { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.sai-agenda-parte-num {
+  font-size: var(--sai-tipo-dato);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-tinta);
+}
+.sai-agenda-parte-pie {
+  flex-basis: 100%;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado-claro);
+}
+
+.sai-agenda .sai-agenda-nota {
+  max-width: none;
+  margin: var(--sai-espacio-4) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado);
+}
+
+/* Por debajo de 900 no caben dos columnas sin dejar el mes en 300 px: se
+   apilan, y el primer bloque del lado recupera su filo porque ahí sí separa. */
+@media (max-width: 900px) {
+  .sai-agenda-cuerpo { grid-template-columns: 1fr; gap: 0; }
+  .sai-agenda-lado > .sai-agenda-bloque:first-child {
+    margin-top: var(--sai-espacio-6);
+    padding-top: var(--sai-espacio-5);
+    border-top: 1px solid var(--sai-color-filo);
+  }
+}
+
+@media (max-width: 480px) {
+  .sai-agenda-num { width: 34px; height: 34px; }
+  .sai-agenda-dia, .sai-agenda-hueco { height: 46px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-agenda-mando, .sai-agenda-num { transition: none; }
+}
+

@@ -21,6 +21,47 @@
 @import "./componentes/hoja-tabla.css";
 @import "./componentes/controles.css";
 @import "./componentes/riel.css";
+
+/* ── La capa de pantallas ─────────────────────────────────────────────────
+   Una hoja por pantalla, migradas en la Fase 3 desde las 30 etiquetas <style>
+   que se inyectaban al montar cada componente.
+
+   Eso traía tres problemas: el CSS viajaba en el bundle de JavaScript en vez
+   de en una hoja que el navegador pueda cachear aparte; el orden entre unas y
+   otras dependía de en qué pantalla hubiera entrado el alumno primero —o sea
+   que quién ganaba un empate cambiaba entre sesiones—; y una consulta de medio
+   no podía alcanzarlas desde fuera.
+
+   Van DESPUÉS de `componentes/` a propósito: una pantalla puede ajustar un
+   componente, no al revés. Cuando `ajustes.css` quede vacío, este orden pasa a
+   `@layer` y deja de depender de la posición. */
+@import "./pantallas/agenda.css";
+@import "./pantallas/apariencia.css";
+@import "./pantallas/arranque.css";
+@import "./pantallas/bienvenida.css";
+@import "./pantallas/boton-vivo.css";
+@import "./pantallas/cambiar-materia.css";
+@import "./pantallas/chat.css";
+@import "./pantallas/contrarreloj.css";
+@import "./pantallas/cuenta.css";
+@import "./pantallas/dxdle.css";
+@import "./pantallas/farmadle.css";
+@import "./pantallas/flashcards.css";
+@import "./pantallas/juego-pistas.css";
+@import "./pantallas/juegos.css";
+@import "./pantallas/memorama.css";
+@import "./pantallas/mes.css";
+@import "./pantallas/movimiento.css";
+@import "./pantallas/panel.css";
+@import "./pantallas/pensando.css";
+@import "./pantallas/perfil-ia.css";
+@import "./pantallas/planes.css";
+@import "./pantallas/progreso.css";
+@import "./pantallas/reactivo.css";
+@import "./pantallas/recorrido.css";
+@import "./pantallas/ruleta.css";
+@import "./pantallas/seleccion.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

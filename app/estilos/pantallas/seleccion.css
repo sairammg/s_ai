@@ -1,0 +1,35 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SELECCION
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `seleccion.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+.sai-sel-pista { opacity: 0; transition: opacity var(--sai-tiempo-hover) var(--sai-curva); }
+.sai-sel-fila[aria-checked=true] .sai-sel-pista,
+.sai-sel-fila[aria-pressed=true] .sai-sel-pista { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-sel-fila:hover:not(:disabled) { border-color: var(--sai-color-borde); }
+  .sai-sel-fila:hover:not(:disabled) .sai-sel-marca { border-color: var(--sai-color-apagado); }
+  .sai-sel-fila:hover:not(:disabled) .sai-sel-pista { opacity: .45; }
+  .sai-sel-fila[aria-checked=true]:hover .sai-sel-pista,
+  .sai-sel-fila[aria-pressed=true]:hover .sai-sel-pista { opacity: 1; }
+}
+
+/* En táctil no hay cursor: la respuesta al dedo es la presión. */
+.sai-sel-fila:active:not(:disabled) { transform: scale(.995); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-sel-fila, .sai-sel-marca, .sai-sel-pista { transition: none; }
+  .sai-sel-fila:active:not(:disabled) { transform: none; }
+}
+

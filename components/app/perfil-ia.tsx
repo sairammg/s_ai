@@ -6,7 +6,7 @@ import { BotonVivo } from "@/components/app/boton-vivo";
 import { Acomoda, Aparece, ProveedorMovimiento } from "@/components/app/movimiento";
 import { Fila, Grupo } from "@/components/app/seleccion";
 import { useModo } from "@/components/app/shell";
-import { useAcento, ACENTOS, MuestraAcento, EstilosAcento } from "@/components/app/apariencia";
+import { useAcento, ACENTOS, MuestraAcento } from "@/components/app/apariencia";
 
 /**
  * «Déjalo a tu manera»: la configuración que contesta el alumno al entrar.
@@ -377,7 +377,6 @@ export function ConfigurarAsistente({
                     />
                   ))}
                 </div>
-                <EstilosAcento />
                 <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
                   Pinta el resplandor del fondo y nada más. Los colores que significan
                   algo —correcto, atención, lo que infirió la IA— no se mueven.
@@ -535,40 +534,6 @@ export function ConfigurarAsistente({
         )}
       </div>
 
-      <style dangerouslySetInnerHTML={{ __html: `
-
-        /* La pista apagada: existe siempre, se enciende al seleccionar. */
-
-        /**
-         * El efecto de cursor: un ENSAYO de lo que va a pasar.
-         *
-         * Antes era un resplandor que seguía al puntero por dentro de la
-         * opción. Se veía bonito y no decía nada — decoración que además
-         * obligaba a escuchar cada píxel que se movía el ratón.
-         *
-         * Ahora, al pasar por encima, la opción enseña su marca a media tinta:
-         * el punto si es de una sola, la palomita si son varias. Es el mismo
-         * dibujo que va a quedarse al hacer clic, así que el hover no adorna,
-         * ENSEÑA — y de paso resuelve por segunda vía la pregunta de «¿puedo
-         * elegir más de una?», ahora antes incluso de tocar.
-         *
-         * El filo se afila a la vez, que es el gesto que ya usan las filas del
-         * temario y las opciones de un reactivo. Misma casa, mismo idioma.
-         */
-        @media (hover: hover) and (pointer: fine) {
-          /* Ya seleccionada, el hover no la atenúa: se queda entera. */
-        }
-
-        /* El toque responde en táctil, que es donde no hay cursor que dé señal. */
-
-        /* Es la primera pantalla que ve un alumno nuevo: cada paso entra
-           animado, la barra de avance crece y cada opción transiciona. Sin
-           esto, quien pidió menos movimiento en su sistema recibía justo lo
-           contrario en su primer minuto con la app. */
-        @media (prefers-reduced-motion: reduce) {
-          .sai-perfil-paso { animation: none !important }
-        }
-      ` }} />
     </main>
     </ProveedorMovimiento>
   );

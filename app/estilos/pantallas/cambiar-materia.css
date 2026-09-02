@@ -1,0 +1,98 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CAMBIAR MATERIA
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `cambiar-materia.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+.sai-cambio {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: var(--sai-espacio-4);
+  font-family: var(--sai-tipo-familia);
+}
+.sai-cambio-tapa {
+  position: absolute;
+  inset: 0;
+  background: var(--sai-color-velo);
+}
+.sai-cambio-caja {
+  position: relative;
+  width: min(420px, 100%);
+  background: var(--sai-color-papel);
+  border-radius: var(--sai-radio-card);
+  box-shadow: var(--sai-sombra-3);
+  padding: var(--sai-espacio-5);
+  box-sizing: border-box;
+}
+.sai-cambio-titulo {
+  margin: 0;
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+  text-wrap: balance;
+}
+.sai-cambio-texto {
+  margin: var(--sai-espacio-3) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  color: var(--sai-color-texto-medio);
+}
+.sai-cambio-texto strong { color: var(--sai-color-tinta); font-weight: var(--sai-tipo-peso-titulo); }
+
+/* Terracota y no rojo: v3.6 no tiene rojo, y esto es atención, no alarma — el
+   avance no se ha perdido, solo no ha subido todavía. */
+.sai-cambio-aviso {
+  margin: var(--sai-espacio-3) 0 0;
+  padding: 12px 14px;
+  border-radius: var(--sai-radio-fila);
+  background: var(--sai-color-terracota-050);
+  border: 1px solid var(--sai-color-terracota-600);
+  color: var(--sai-color-terracota-900);
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+}
+
+.sai-cambio-botones {
+  margin-top: var(--sai-espacio-5);
+  display: flex;
+  gap: var(--sai-espacio-3);
+}
+.sai-cambio-no,
+.sai-cambio-si {
+  flex: 1;
+  min-height: var(--sai-espacio-tactil);
+  border-radius: var(--sai-radio-pildora);
+  font-family: inherit;
+  font-size: var(--sai-tipo-cuerpo);
+  cursor: pointer;
+}
+/* «No» primero y sobrio; «Sí» a la derecha y en lima. El orden importa: la
+   salida cómoda queda donde cae el pulgar que dudó. */
+.sai-cambio-no {
+  border: 1px solid var(--sai-color-borde);
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+}
+/* La lima solo rellena —da 1.25:1 contra blanco— con la tinta oscura encima,
+   medida a 10.96:1. */
+.sai-cambio-si {
+  border: 0;
+  background: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+}
+.sai-cambio-no:disabled, .sai-cambio-si:disabled { opacity: .6; cursor: default; }
+.sai-cambio-no:focus-visible,
+.sai-cambio-si:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
+

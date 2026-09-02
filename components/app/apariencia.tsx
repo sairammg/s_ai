@@ -140,19 +140,12 @@ export function MuestraAcento({
   );
 }
 
-/** Los estilos del grupo. Se pinta una vez por pantalla que lo use. */
-export function EstilosAcento() {
-  return (
-    <style dangerouslySetInnerHTML={{ __html: `
-      @media (hover: hover) and (pointer: fine) {
-        .sai-muestra-acento:hover { border-color: var(--sai-color-borde) }
-      }
-      /* En el teléfono no hay cursor: el toque es la única señal que queda. */
-      .sai-muestra-acento:active { transform: scale(.96) }
-      @media (prefers-reduced-motion: reduce) {
-        .sai-muestra-acento { transition: none !important }
-        .sai-muestra-acento:active { transform: none }
-      }
-    ` }} />
-  );
-}
+/*
+ * `EstilosAcento` se eliminó en la Fase 3.
+ *
+ * Era un componente cuyo único trabajo era inyectar una etiqueta <style> con
+ * los estilos del grupo de muestras, y había que acordarse de ponerlo en cada
+ * pantalla que usara `MuestraAcento` — si se olvidaba, las muestras salían sin
+ * estilo. Ahora ese CSS vive en `app/estilos/pantallas/apariencia.css` y está
+ * siempre, sin que nadie tenga que acordarse de nada.
+ */

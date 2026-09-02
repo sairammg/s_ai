@@ -1,0 +1,130 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RECORRIDO
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `recorrido.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+.sai-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  font-family: var(--sai-tipo-familia);
+}
+
+/* La capa que bloquea. Va SEPARADA del foco porque el foco lleva una sombra de
+   9999px y, si capturara toques, el recorrido entero sería un botón. */
+.sai-tour-tapa { position: absolute; inset: 0; }
+
+/* EL AGUJERO. Un rectángulo transparente con una sombra enorme alrededor: lo
+   que se ve iluminado es el control de verdad, no una copia suya. */
+.sai-tour-foco {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(6, 12, 11, .66);
+  outline: 2px solid var(--sai-degradado-accion);
+  outline-offset: 2px;
+  pointer-events: none;
+  /*
+   * SIN TRANSICIÓN, Y NO POR GUSTO.
+   *
+   * La tenía sobre «top/left/width/height» y el foco se quedaba clavado en el
+   * paso anterior. Medido: estilo en línea «top: 162px», valor computado
+   * «top: 6px» — el del paso de antes. La tarjeta, que no llevaba transición,
+   * sí se colocaba bien, y eso es lo que señaló a la culpable.
+   *
+   * Aparte del fallo, animar esas cuatro propiedades obliga al navegador a
+   * recalcular el maquetado en cada cuadro, y aquí encima de una sombra de
+   * 9999 px. Un foco que salta de un control al siguiente es lo que hace este
+   * patrón en todas partes: lo que tiene que quedar claro es DÓNDE está, no
+   * cómo llegó.
+   */
+}
+
+.sai-tour-tarjeta {
+  position: fixed;
+  background: var(--sai-color-papel);
+  border-radius: var(--sai-radio-card);
+  box-shadow: var(--sai-sombra-3);
+  padding: var(--sai-espacio-4);
+  box-sizing: border-box;
+  outline: none;
+}
+
+.sai-tour-cuenta {
+  font-size: var(--sai-tipo-eyebrow);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--sai-color-apagado-claro);
+  font-variant-numeric: tabular-nums;
+}
+.sai-tour-titulo {
+  margin: 6px 0 0;
+  font-size: var(--sai-tipo-titulo);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+.sai-tour-texto {
+  margin: 8px 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-interlinea);
+  color: var(--sai-color-texto-medio);
+}
+
+.sai-tour-botones {
+  margin-top: var(--sai-espacio-4);
+  display: flex;
+  align-items: center;
+  gap: var(--sai-espacio-3);
+}
+.sai-tour-saltar {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* La lima solo rellena —contra blanco da 1.25:1— y encima va la tinta oscura
+   del sistema, medida a 10.96:1. */
+.sai-tour-seguir {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 var(--sai-espacio-4);
+  border: 0;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+  font-family: inherit;
+  font-size: var(--sai-tipo-cuerpo);
+  cursor: pointer;
+}
+.sai-tour-detalle {
+  margin-top: var(--sai-espacio-3);
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--sai-color-borde);
+  border-radius: var(--sai-radio-pildora);
+  background: transparent;
+  color: var(--sai-color-tinta);
+  font-family: inherit;
+  font-size: var(--sai-tipo-cuerpo-s);
+  cursor: pointer;
+}
+
+/* El foco de teclado se ve, que aquí se navega con Enter y las flechas. */
+.sai-tour-seguir:focus-visible,
+.sai-tour-saltar:focus-visible,
+.sai-tour-detalle:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
+

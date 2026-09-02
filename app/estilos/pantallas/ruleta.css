@@ -1,0 +1,449 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RULETA
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `ruleta.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+/* ══ EL ARMAZÓN ══════════════════════════════════════════════════════════ */
+.sai-car {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  border-radius: var(--sai-radio-card);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--sai-color-filo);
+  font-family: var(--sai-tipo-familia);
+  /* El «touch-action» se fue A LA RUEDA. Aquí bloqueaba el desplazamiento
+     vertical de TODA la caja —cabecera, tarjeta y botones incluidos—, y en el
+     paso 2, donde ni siquiera hay rueda, dejaba la página sin poder bajar. */
+}
+.sai-car[data-arrastrando="si"] .sai-car-rueda { cursor: grabbing; }
+/* Mientras se arrastra no se selecciona texto: en el escritorio, arrastrar
+   sobre los nombres de los temas los iba pintando de azul. */
+.sai-car[data-arrastrando="si"] * { user-select: none; }
+
+/* ══ LA RUEDA ════════════════════════════════════════════════════════════
+   El verde de la banda del pie de Zuno, no el azul del original. Va en su
+   propio token porque «azul-900» SE INVIERTE en nocturno y la banda dejaría
+   de ser la banda. */
+.sai-car-rueda {
+  position: relative;
+  overflow: hidden;
+  /* EL NAVEGADOR NO SE QUEDA CON EL GESTO. Sin esto, en el teléfono el dedo
+     desplaza la página y el arrastre nunca llega: el navegador decide antes
+     que nosotros y ya no suelta. «pan-x» deja pasar el barrido horizontal,
+     que es el de «atrás». Solo aquí: fuera de la rueda, desplazar es
+     desplazar. */
+  touch-action: pan-x;
+  cursor: grab;
+  background: var(--sai-color-banda);
+  min-height: 420px;
+  padding: var(--sai-espacio-5);
+
+}
+
+/* ══ LOS TRES PASOS, SOLO EN EL TELÉFONO ═════════════════════════════════
+   En escritorio no se dibuja nada de esto —el componente ni lo renderiza— y
+   la rueda convive con la tarjeta como hasta ahora.
+
+   Lo que hace el reparto es «display», no opacidad ni alto cero: una tarjeta
+   escondida con opacidad sigue ocupando sitio y sigue siendo tabulable, y el
+   alumno acabaría llegando con el teclado a botones que no ve.
+
+   Y va con «display» y no con motion a propósito: motion escribe transform y
+   opacity EN LÍNEA, y una consulta de medio no puede con un estilo en línea.
+   Esa lección ya la pagó esta app con las tarjetas vecinas de la rueda. */
+/* 860 y no 900: es EXACTAMENTE el corte de «useEstrecho», que es quien decide
+   si hay pasos. Con dos números distintos, entre 861 y 900 la hoja recortaría
+   una rueda que el componente sigue dibujando entera. */
+@media (max-width: 860px) {
+  .sai-car[data-paso="1"] .sai-car-baraja { display: none; }
+  .sai-car[data-paso="2"] .sai-car-rueda,
+  .sai-car[data-paso="2"] .sai-car-mandos { display: none; }
+  .sai-car[data-paso="3"] .sai-car-rueda,
+  .sai-car[data-paso="3"] .sai-car-mandos,
+  .sai-car[data-paso="3"] .sai-car-baraja { display: none; }
+
+  /* La caja baja de 420 a 300. En una pantalla de 800 px útiles, 420 eran más
+     de la mitad dedicada a una superficie que se mueve debajo de lo que hay
+     que leer. Con 300 caben cinco fichas, que es cuanto se puede mirar de
+     golpe. */
+  .sai-car-rueda { min-height: 300px; }
+}
+
+/* CON RELLENO PROPIO. La caja tiene esquina de 28 px y «overflow: hidden», así
+   que un texto pegado al borde pierde su primera letra dentro de la curva: en
+   el teléfono de Sairam se leía «ASO 1 DE 3». No se ve midiendo cajas —la
+   medida daba x=24, correcta— solo mirando. */
+.sai-car-paso-cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: var(--sai-espacio-4) var(--sai-espacio-4) var(--sai-espacio-3);
+}
+.sai-car-paso-que {
+  font-size: var(--sai-tipo-cuerpo);
+  color: var(--sai-color-tinta);
+}
+
+.sai-car-paso-pie {
+  display: flex;
+  gap: var(--sai-espacio-3);
+  padding: var(--sai-espacio-4);
+}
+.sai-car-paso-boton {
+  flex: 1;
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-4);
+  border: 1px solid var(--sai-color-borde);
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo);
+  cursor: pointer;
+}
+/* La lima solo RELLENA: contra blanco da 1.25:1, así que nunca es trazo ni
+   texto. Encima va la tinta oscura del sistema, medida a 10.96:1. */
+.sai-car-paso-boton-fuerte {
+  border-color: transparent;
+  background: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+}
+.sai-car-paso-boton:disabled { opacity: .55; cursor: default; }
+.sai-car-paso-boton:focus-visible {
+  outline: none;
+  box-shadow: var(--sai-sombra-foco);
+}
+
+/* ── «¿Estás listo?» ──────────────────────────────────────────────────── */
+.sai-car-listo {
+  text-align: center;
+  padding: var(--sai-espacio-6) var(--sai-espacio-4);
+}
+.sai-car-listo-titulo {
+  margin: 8px 0 0;
+  font-size: var(--sai-tipo-display-m);
+  font-weight: var(--sai-tipo-peso-display);
+  color: var(--sai-color-tinta);
+}
+.sai-car-listo-que {
+  margin: 8px 0 0;
+  font-size: var(--sai-tipo-cuerpo);
+  color: var(--sai-color-texto-medio);
+}
+/* La cifra manda en la pantalla porque es lo único que está pasando. Tabular
+   para que el 3, el 2 y el 1 no muevan nada al sucederse. */
+.sai-car-cuenta-atras {
+  margin: var(--sai-espacio-5) 0;
+  font-size: clamp(72px, 26vw, 128px);
+  font-weight: var(--sai-tipo-peso-dato);
+  letter-spacing: var(--sai-tipo-interletra-dato);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-tinta);
+}
+
+.sai-car-velo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--sai-espacio-8);
+  pointer-events: none;
+  z-index: 2;
+}
+.sai-car-velo-arriba { top: 0; background: linear-gradient(to bottom, var(--sai-color-banda), transparent); }
+.sai-car-velo-abajo  { bottom: 0; background: linear-gradient(to top, var(--sai-color-banda), transparent); }
+
+/* EL ARO. Un círculo del diámetro de la rueda, con el eje fuera del panel por
+   la izquierda: solo entra su canto derecho, que es justo por donde pasan las
+   fichas. El filo es el mismo 40 % de blanco que ellas. */
+.sai-car-aro {
+  position: absolute;
+  top: 50%;
+  left: var(--sai-espacio-5);
+  width: calc(var(--sai-car-radio) * 2);
+  height: calc(var(--sai-car-radio) * 2);
+  margin-top: calc(var(--sai-car-radio) * -1);
+  margin-left: calc(var(--sai-car-radio) * -1);
+  border-radius: 999px;
+  /* 25 % y no 22: la banda pasó de verde oscuro a negro y el aro habría perdido
+     presencia. Con 25 da 2.03 sobre negro, que es lo mismo que daba con 22
+     sobre el verde (1.99). Es adorno —va «aria-hidden»— así que no tiene
+     mínimo que cumplir; lo que se conserva es que se vea igual que antes. */
+  border: 1px dashed color-mix(in srgb, var(--sai-color-sobre-banda) 25%, transparent);
+  pointer-events: none;
+}
+
+/* La pista ancla a la IZQUIERDA y al centro vertical: ahí está el punto de la
+   rueda que toca el panel, y desde ahí las fichas se van hacia el eje. */
+.sai-car-pista {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center start;
+  padding-inline: var(--sai-espacio-5);
+
+  /* ── LAS FICHAS SE DISUELVEN, NO SE CORTAN ──────────────────────────────
+     El eje de la rueda queda FUERA del panel, a la izquierda, así que una
+     ficha que se retira hacia el eje tiene que salir por ese borde. Eso es
+     correcto: es lo que hace que la rueda se lea como redonda.
+
+     Lo que estaba mal era CÓMO salía. El «overflow: hidden» del panel la
+     cortaba con un canto vertical perfecto, a media palabra. Una ficha
+     partida en seco no se lee como «se está yendo»: se lee como un fallo de
+     dibujado, y era el primer defecto que saltaba a la vista de toda la app.
+
+     LA MÁSCARA VA AQUÍ Y NO EN EL PANEL. Puesta en «.sai-car-rueda»
+     desvanecía también su FONDO, y la banda oscura se deshilachaba por los
+     cuatro lados como una mancha. La pista no tiene fondo propio: solo
+     contiene las fichas, que es exactamente lo que hay que desvanecer.
+
+     Tramos asimétricos a propósito: 16 % por la izquierda —por donde se van
+     de verdad— y 6 % por la derecha, que solo suaviza una ficha muy larga. */
+  --sai-car-velo:
+    linear-gradient(to right, transparent 0%, #000 16%, #000 94%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: var(--sai-car-velo);
+  mask-image: var(--sai-car-velo);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* ── La ficha ───────────────────────────────────────────────────────────── */
+.sai-car-ficha {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sai-espacio-2);
+  /* Sin tope de ancho: una ficha que se retira hacia el eje sale del
+     panel por la izquierda, y recortarla ahí la partiría a media palabra.
+     El panel ya recorta con su «overflow: hidden». */
+  max-width: none;
+  height: var(--sai-espacio-tactil);
+  white-space: nowrap;
+  padding: 0 var(--sai-espacio-4);
+  border-radius: 999px;
+  /* 40 % y no 24: sobre la banda, el filo al 24 daba 2.12:1 y el mínimo de un
+     objeto gráfico es 3. Al 40 son 3.47. */
+  border: 1px solid color-mix(in srgb, var(--sai-color-sobre-banda) 40%, transparent);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: color-mix(in srgb, var(--sai-color-sobre-banda) 70%, transparent);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    border-color var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-car-ficha[data-fuera="si"] { pointer-events: none; }
+.sai-car-ficha-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* El punto: apagado es un aro, encendido es sólido. */
+.sai-car-punto {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+}
+
+/* LA ACTIVA VA EN LIMA, con la tinta oscura de la plantilla: la lima da
+   1.25:1 contra blanco, así que solo rellena y solo aguanta texto oscuro.
+   Medido: 10.96:1. */
+.sai-car-ficha[data-activa="si"] {
+  background: var(--sai-degradado-accion);
+  border-color: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+}
+.sai-car-ficha[data-activa="si"] .sai-car-punto { background: currentColor; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-car-ficha:not([data-activa="si"]):hover {
+    border-color: color-mix(in srgb, var(--sai-color-sobre-banda) 64%, transparent);
+    color: var(--sai-color-sobre-banda);
+  }
+}
+
+/* ══ LA BARAJA ═══════════════════════════════════════════════════════════ */
+.sai-car-baraja {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--sai-espacio-4);
+  padding: var(--sai-espacio-5);
+  background: var(--sai-color-papel);
+}
+
+.sai-car-escena {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+}
+
+.sai-car-tarjeta {
+  grid-area: 1 / 1;
+  width: min(420px, 100%);
+  box-sizing: border-box;
+  border-radius: var(--sai-radio-card);
+  background: var(--sai-color-superficie);
+  box-shadow: 0 0 0 1px var(--sai-color-filo), var(--sai-sombra-3);
+}
+
+/* ── La cara ────────────────────────────────────────────────────────────── */
+.sai-car-cara { padding: var(--sai-espacio-5); }
+.sai-car-cinta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sai-espacio-2);
+  margin-bottom: var(--sai-espacio-4);
+}
+/* El énfasis del asesino es TIPOGRÁFICO y no cromático: terracota es color de
+   estado y vive en el acuse de respuesta. Un tema que pesa x1.6 es una
+   prioridad, no un error del alumno. */
+.sai-car-asesino {
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-color-tinta);
+}
+
+.sai-car-titulo {
+  margin: 0;
+  font-size: var(--sai-tipo-display-m);
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--sai-color-tinta);
+  text-wrap: balance;
+}
+.sai-car-sub {
+  margin: var(--sai-espacio-3) 0 0;
+  font-size: var(--sai-tipo-cuerpo-s);
+  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  color: var(--sai-color-apagado);
+}
+
+.sai-car-cifras {
+  display: flex;
+  gap: var(--sai-espacio-6);
+  margin: var(--sai-espacio-5) 0;
+  padding: var(--sai-espacio-4) 0;
+  border-block: 1px solid var(--sai-color-filo);
+}
+.sai-car-cifra { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.sai-car-num {
+  font-size: var(--sai-tipo-dato);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-tinta);
+}
+.sai-car-uni { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+.sai-car-pie {
+  flex-basis: 100%;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-apagado-claro);
+}
+
+.sai-car-acciones { display: flex; flex-wrap: wrap; gap: var(--sai-espacio-2); }
+.sai-car-vacio { margin: 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+
+.sai-car-boton {
+  min-height: var(--sai-espacio-tactil);
+  padding: 0 var(--sai-espacio-4);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  background: var(--sai-degradado-accion);
+  color: var(--sai-color-sobre-fuego);
+  transition: transform var(--sai-tiempo-presion) var(--sai-curva);
+}
+.sai-car-boton-sobrio {
+  background: var(--sai-color-superficie);
+  color: var(--sai-color-tinta);
+  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+}
+@media (hover: hover) and (pointer: fine) { .sai-car-boton:hover { transform: translateY(-1px); } }
+.sai-car-boton:active { transform: translateY(0) scale(.995); }
+
+/* ── Los mandos ─────────────────────────────────────────────────────────── */
+.sai-car-mandos { display: flex; align-items: center; justify-content: center; gap: var(--sai-espacio-3); }
+.sai-car-mando {
+  display: grid;
+  place-items: center;
+  width: var(--sai-espacio-tactil);
+  height: var(--sai-espacio-tactil);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--sai-color-texto-medio);
+  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-car-mando:hover { background: var(--sai-color-superficie); color: var(--sai-color-tinta); }
+}
+.sai-car-cuenta {
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-color-apagado-claro);
+}
+
+/* La región viva no se ve, pero tiene que existir en el árbol para que el
+   lector de pantalla la vigile: por eso se recorta y no se apaga. */
+.sai-car-aviso {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Estrecho ───────────────────────────────────────────────────────────── */
+/* La rueda SIGUE SIENDO VERTICAL en el teléfono, y no pasa a una tira que se
+   desplaza de lado. Dos motivos: el gesto que pidió Sairam es el mismo en las
+   dos —el dedo hacia arriba y hacia abajo—, y una tira horizontal necesita su
+   propio desplazamiento nativo, que pelearía con el arrastre. Solo baja de
+   alto: 420 en un teléfono es media pantalla para elegir. */
+@media (max-width: 860px) {
+  /* «minmax(0, 1fr)» y NO «1fr» a secas. Es el mismo aviso que ya está escrito
+     en «global.css» para las columnas de la app, y aquí la regla de móvil se lo
+     había saltado mientras la de escritorio —minmax(0,4fr) minmax(0,6fr)— sí lo
+     respetaba.
+     «1fr» es «minmax(auto, 1fr)», y ese mínimo automático deja que un hijo
+     ancho ESTIRE la pista por encima del contenedor. Medido en un viewport de
+     390 px: la caja daba 342 y la baraja 375, o sea 33 px asomando por fuera,
+     que es lo que en el teléfono de Sairam recortaba la «P» de «PASO 2 DE 3».
+     La rueda no lo sufría porque su «overflow: hidden» ya le pone el mínimo a
+     cero; la baraja es «visible» y sí arrastraba su ancho mínimo. */
+  .sai-car { grid-template-columns: minmax(0, 1fr); }
+  .sai-car-rueda { min-height: 260px; padding: var(--sai-espacio-4); }
+  .sai-car-pista { padding-inline: var(--sai-espacio-4); }
+  .sai-car-velo { height: var(--sai-espacio-6); }
+  .sai-car-baraja { padding: var(--sai-espacio-4); }
+  .sai-car-escena { min-height: 0; }
+}
+
+/* Lo de motion lo apaga «MotionConfig reducedMotion=user» en el componente.
+   Aquí solo se apaga lo que es CSS y motion no toca. */
+@media (prefers-reduced-motion: reduce) {
+  .sai-car-ficha, .sai-car-boton, .sai-car-mando, .sai-car-punto { transition: none; }
+  .sai-car-boton:active { transform: none; }
+}
+
