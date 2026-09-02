@@ -19,6 +19,8 @@
 @import "./componentes/estados.css";
 @import "./componentes/campo.css";
 @import "./componentes/hoja-tabla.css";
+@import "./componentes/controles.css";
+@import "./componentes/riel.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

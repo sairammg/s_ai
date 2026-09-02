@@ -1,0 +1,165 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL RIEL · y su barra inferior en el teléfono
+   ───────────────────────────────────────────────────────────────────────────
+   Esta hoja se importa DESPUÉS de `ajustes.css`, así que gana. Cuando el riel
+   salga del todo de ese archivo —Fase 3— esto pasa a ser su único sitio.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Por debajo de 1280 el rótulo no existe. El elemento se pinta siempre —React
+   no sabe de anchos de ventana— y la hoja decide si se ve.
+
+   VA ANTES DEL `@media`, y no después. Las dos reglas tienen la misma
+   especificidad, así que gana la última que se declare: puesto debajo, este
+   `display: none` anulaba el `display: inline` del bloque de 1280 y el riel
+   nunca enseñaba los rótulos. Medido: cero rótulos visibles a 1340 px. */
+.sai-riel-etiqueta { display: none; }
+
+/* ── EL RIEL SE ABRE A PARTIR DE 1280 ─────────────────────────────────────
+   Ocho iconos sin rótulo. Los `aria-label` y los `title` están puestos y son
+   correctos, así que no es un problema de accesibilidad: es que un alumno
+   nuevo tiene que tocar para averiguar qué es cada uno, y lo hace la primera
+   semana, que es justo cuando decide si la app le sirve.
+
+   No se abre siempre porque a 1000 px el riel de 200 se come una quinta parte
+   del ancho útil. A 1280 sobra, y ahí sí. Debajo se queda el icono con su
+   `title`, como estaba. */
+@media (min-width: 1280px) {
+  .sai-riel {
+    width: var(--sai-ancho-riel-abierto);
+    align-items: stretch;
+    padding: var(--sai-esp-16) var(--sai-esp-12);
+  }
+  .sai-riel-zonas { gap: var(--sai-esp-4); }
+  .sai-riel-destino {
+    width: 100%;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--sai-esp-12);
+    padding: 0 var(--sai-esp-12);
+    border-radius: var(--sai-radio-campo);
+  }
+  .sai-riel-etiqueta {
+    display: inline;
+    font-family: var(--sai-tipo-familia);
+    font-size: var(--sai-tipo-cuerpo-s);
+    font-weight: var(--sai-tipo-peso-titulo);
+    white-space: nowrap;
+  }
+  /* Con rótulo, la zona puesta ya no necesita un círculo de tinta lleno: el
+     nombre escrito dice dónde estás. Un bloque negro de 200 px de ancho pesa
+     más que el contenido de la pantalla. */
+  .sai-riel-destino[data-puesta="si"] {
+    background: var(--sai-color-accion-050);
+    color: var(--sai-color-accion-900);
+  }
+}
+
+/* ── LA BARRA DEL TELÉFONO ────────────────────────────────────────────────
+   Se pintan CINCO destinos, no ocho.
+
+   Con ocho, cada celda mide 48 px en un teléfono de 390 y el rótulo del activo
+   —«Flashcards», «Calendario», «Progreso»— no cabe: se recortaba con puntos
+   suspensivos, que en una barra de cinco palabras se lee como un error.
+
+   Los tres que salen no desaparecen: viven en «Más», que es el quinto. Y los
+   que se quedan son los que se tocan a diario la semana antes del parcial. */
+.sai-movil-destino[data-secundario="si"] { display: none; }
+
+@media (max-width: 639px) {
+  .sai-movil { padding-inline: var(--sai-esp-8); }
+  .sai-movil-destino {
+    font-size: var(--sai-tipo-eyebrow);
+    gap: var(--sai-esp-4);
+  }
+  .sai-movil-destino span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ── La caja de la barra y el menú de «Más» ───────────────────────────────
+   La caja estaba escrita en línea en `marco.tsx`: alto, radio, fondo y sombra.
+   Un estilo en línea no se puede ajustar con una consulta de medio, que es
+   justo lo que hace falta aquí. */
+.sai-movil-caja {
+  display: flex;
+  align-items: stretch;
+  height: var(--sai-alto-barra-movil);
+  border-radius: var(--sai-radio-tile);
+  background: var(--sai-color-papel);
+  box-shadow: var(--sai-sombra-0), var(--sai-sombra-2);
+  font-family: var(--sai-tipo-familia);
+}
+
+.sai-movil-destino {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--sai-tactil);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sai-esp-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--sai-tipo-eyebrow);
+  color: var(--sai-color-apagado);
+  list-style: none;
+}
+.sai-movil-destino::-webkit-details-marker { display: none; }
+.sai-movil-destino[data-puesta="si"] { color: var(--sai-color-accion-900); }
+
+/* EL RÓTULO SE PINTA SIEMPRE, no solo bajo el activo.
+   Con ocho destinos no cabía y por eso solo se enseñaba el del activo — pero
+   entonces los otros siete quedaban sin nombre, que es el problema que la
+   barra venía a resolver. Con cinco caben los cinco. */
+.sai-movil-destino span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* «Más» abre hacia arriba, con `<details>`: sin JavaScript, cerrable con
+   Escape por el navegador y accesible por teclado de serie. */
+.sai-movil-mas { flex: 1; min-width: 0; position: relative; display: flex; }
+.sai-movil-menu {
+  position: absolute;
+  bottom: calc(100% + var(--sai-esp-8));
+  right: 0;
+  min-width: 200px;
+  padding: var(--sai-esp-8);
+  border-radius: var(--sai-radio-tile);
+  background: var(--sai-color-papel);
+  box-shadow: var(--sai-sombra-0), var(--sai-sombra-2);
+}
+.sai-movil-menu-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-esp-12);
+  width: 100%;
+  min-height: var(--sai-tactil);
+  padding: 0 var(--sai-esp-12);
+  border: 0;
+  border-radius: var(--sai-radio-campo);
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--sai-tipo-cuerpo-s);
+  color: var(--sai-color-texto-medio);
+  text-align: left;
+}
+.sai-movil-menu-fila[aria-current="page"] {
+  background: var(--sai-color-accion-050);
+  color: var(--sai-color-accion-900);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-movil-menu-fila:hover { background: var(--sai-color-relleno); }
+}

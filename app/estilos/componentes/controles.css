@@ -1,0 +1,195 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SEGMENTADO · FICHA · INTERRUPTOR
+   ───────────────────────────────────────────────────────────────────────────
+   Los tres nacieron como composición ENCIMA del paquete, porque el paquete los
+   dibujaba como `div` con `onClick`: sin foco, sin teclado y sin anunciarse
+   como controles. Esa composición era correcta y se conserva; lo que cambia es
+   que sus estilos bajan a esta hoja en vez de vivir en `style={{}}`.
+
+   Ahora que el paquete es nuestro, el comentario de «así se puede volver a
+   copiar cuando salga la V3.7» ya no aplica: no va a haber V3.7 que copiar.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Segmentado ──────────────────────────────────────────────────────────
+   Píldora dentro de pista: lo que se mueve es la píldora, dentro de un marco
+   que no cambia. Sin la pista, la fila se lee cargada hacia el lado encendido.
+
+   Va como grupo de botones con `aria-pressed` y NO con el patrón ARIA de
+   pestañas: ese patrón exige que cada panel exista con su `role="tabpanel"` y
+   su id, y aquí los paneles los monta otro componente. Declarar `role="tab"`
+   sin su panel le promete al lector de pantalla una relación que no existe. */
+.sai-segmentado {
+  display: inline-flex;
+  gap: var(--sai-esp-4);
+  padding: var(--sai-esp-4);
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-relleno);
+  font-family: var(--sai-tipo-familia);
+}
+.sai-segmentado button {
+  display: flex;
+  align-items: center;
+  min-height: var(--sai-tactil);
+  padding: 0 var(--sai-esp-16);
+  border: 0;
+  border-radius: var(--sai-radio-pildora);
+  background: transparent;
+  color: var(--sai-color-apagado);
+  font: inherit;
+  font-size: var(--sai-tipo-cuerpo-s);
+  font-weight: var(--sai-tipo-peso-titulo);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--sai-tiempo-hover) var(--sai-curva),
+    color var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-segmentado button[aria-pressed="true"] {
+  background: var(--sai-color-papel);
+  color: var(--sai-color-tinta);
+  box-shadow: var(--sai-sombra-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-segmentado button:not([aria-pressed="true"]):hover { color: var(--sai-color-tinta); }
+}
+
+/* Variante subrayada: para cuando el segmentado encabeza una pantalla entera y
+   una píldora pesaría demasiado. */
+.sai-segmentado[data-variante="subrayado"] {
+  display: flex;
+  gap: var(--sai-esp-32);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  border-bottom: 1px solid var(--sai-color-borde);
+}
+.sai-segmentado[data-variante="subrayado"] button {
+  min-height: var(--sai-tactil);
+  padding: 0 0 var(--sai-esp-12);
+  border-radius: 0;
+  font-size: var(--sai-tipo-cuerpo);
+}
+.sai-segmentado[data-variante="subrayado"] button[aria-pressed="true"] {
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--sai-color-tinta);
+}
+
+/* ── Ficha ────────────────────────────────────────────────────────────────
+   El chip que filtra. `aria-pressed` y no `aria-selected`: esto no vive dentro
+   de una lista de opciones, es un filtro que se prende y se apaga solo. */
+.sai-ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-esp-8);
+  min-height: var(--sai-tactil);
+  padding: var(--sai-esp-12) var(--sai-esp-16);
+  border: 0;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-relleno);
+  color: var(--sai-color-texto-medio);
+  font-family: var(--sai-tipo-familia);
+  font-size: var(--sai-tipo-cuerpo-s);
+  letter-spacing: -0.012em;
+  cursor: pointer;
+  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+}
+/* Selección única: tinta plena. */
+.sai-ficha[aria-pressed="true"]:not([data-multiple="si"]) {
+  background: var(--sai-color-tinta);
+  color: var(--sai-color-papel);
+}
+/* Selección múltiple: tinte y palomita. Cinco filtros puestos como cinco
+   bloques negros se leen como una pared, no como cinco elecciones. */
+.sai-ficha[aria-pressed="true"][data-multiple="si"] {
+  background: var(--sai-color-accion-050);
+  color: var(--sai-color-accion-900);
+  box-shadow: inset 0 0 0 1px var(--sai-color-accion-600);
+}
+.sai-ficha:disabled { opacity: 0.5; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .sai-ficha:not([aria-pressed="true"]):not(:disabled):hover { background: var(--sai-color-borde); }
+}
+
+/* ── Interruptor ──────────────────────────────────────────────────────────
+   `role="switch"` con `aria-checked` es lo que hace que un lector de pantalla
+   diga «activado / desactivado» en vez de leer un texto suelto. */
+.sai-interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-esp-12);
+  min-height: var(--sai-tactil);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sai-tipo-familia);
+}
+.sai-interruptor:disabled { opacity: 0.5; cursor: default; }
+
+.sai-interruptor-pista {
+  flex: none;
+  box-sizing: border-box;
+  width: 52px;
+  height: 32px;
+  padding: 4px;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-borde);
+  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-interruptor[aria-checked="true"] .sai-interruptor-pista { background: var(--sai-color-accion-600); }
+
+/* La perilla se mueve con `transform`, no con `justify-content`.
+   `justify-content` NO es animable: con él la transición solo animaba el color
+   y la bolita saltaba 20 px de un fotograma al siguiente. Venía así del
+   paquete. */
+.sai-interruptor-perilla {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--sai-radio-pildora);
+  background: var(--sai-color-papel);
+  transition: transform var(--sai-tiempo-hover) var(--sai-curva);
+}
+.sai-interruptor[aria-checked="true"] .sai-interruptor-perilla { transform: translateX(20px); }
+
+.sai-interruptor-texto { font-size: var(--sai-tipo-cuerpo); color: var(--sai-color-tinta); }
+.sai-interruptor-nota { color: var(--sai-color-apagado); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-interruptor-pista, .sai-interruptor-perilla, .sai-segmentado button, .sai-ficha { transition: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TITULAR DE SECCIÓN
+   ───────────────────────────────────────────────────────────────────────────
+   Rótulo, título y una línea de contexto. El mismo en las seis zonas: hoy
+   cuatro lo traen, dos no traen nada, y el sangrado del de Calendario está
+   20 px corrido respecto de los demás porque cada pantalla lo resolvió por su
+   cuenta.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-titular {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sai-esp-24);
+  flex-wrap: wrap;
+  margin-bottom: var(--sai-esp-32);
+}
+.sai-titular-texto { display: flex; flex-direction: column; gap: var(--sai-esp-8); min-width: 0; }
+/* Una línea de contexto, a la medida de lectura. Si necesita dos, el título no
+   está diciendo lo que debe. */
+.sai-titular-contexto { max-width: var(--sai-tipo-medida); }
+.sai-titular-accion { flex: none; }
+
+@media (max-width: 639px) {
+  .sai-titular { margin-bottom: var(--sai-esp-24); }
+  .sai-titular-accion { width: 100%; }
+  .sai-titular-accion > * { width: 100%; }
+}
+
+/* ── La cifra ─────────────────────────────────────────────────────────────
+   `.sai-dato-fila` y `.sai-dato-unidad` viven en `sistema/tipografia.css`,
+   que es donde vive la escala. Aquí solo el bloque que las envuelve. */
+.sai-dato-bloque { display: flex; flex-direction: column; gap: var(--sai-esp-4); min-width: 0; }

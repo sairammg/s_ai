@@ -37,9 +37,44 @@ import { TEMARIO, type Materia } from "@/lib/temario";
    lee como un recorrido —qué estudiar, cómo practicarlo, cómo jugarlo, a quién
    preguntarle— y meterlo al final lo habría dejado como un apéndice. */
 export const ZONAS = ["Temario", "Práctica", "Juegos", "Tutor", "Flashcards", "Calendario", "Progreso"] as const;
+
+/**
+ * LOS CUATRO QUE VAN EN LA BARRA DEL TELÉFONO, Y POR QUÉ SON CUATRO.
+ *
+ * La barra llevaba las siete zonas más Cuenta. Ocho celdas en un teléfono de
+ * 390 salen a 48 px cada una, y ahí no cabe «Flashcards» ni «Calendario» ni
+ * «Progreso»: el rótulo del activo —que es el único que se pinta— se recortaba
+ * con puntos suspensivos. «Progre…» en una barra de navegación no se lee como
+ * densidad, se lee como algo roto. Está medido en las capturas de la Fase 0.
+ *
+ * Cuatro destinos más «Más» dan cinco celdas de 78 px, donde el rótulo entero
+ * cabe con holgura.
+ *
+ * Los que se quedan son los que se tocan a diario la semana antes del parcial.
+ * Juegos, Flashcards y Calendario no desaparecen: viven detrás de «Más», que
+ * abre la misma lista. Es exactamente lo que el comentario de más abajo temía
+ * —«esconder cualquiera detrás de un menú lo vuelve invisible»— y sigue siendo
+ * verdad; lo que cambió es que la alternativa era enseñarlos con el nombre
+ * cortado, que no es enseñarlos.
+ */
+export const ZONAS_MOVIL = ["Temario", "Práctica", "Tutor", "Progreso"] as const;
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
 
 /** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
+
+/** Lo que vive detrás de «Más» en el teléfono. Cuenta va al final: no es un
+ *  destino de estudio, es donde se sale. */
+const MAS = ["Juegos", "Flashcards", "Calendario", "Cuenta"] as const satisfies readonly Zona[];
+
+function GlifoMas() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="4" cy="10" r="1.6" fill="currentColor" />
+      <circle cx="10" cy="10" r="1.6" fill="currentColor" />
+      <circle cx="16" cy="10" r="1.6" fill="currentColor" />
+    </svg>
+  );
+}
 
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   if (zona === "Temario") return <GlifoTemario size={size} />;
@@ -139,6 +174,13 @@ export function Marco({
               onClick={() => onZona(z)}
             >
               <GlifoZona zona={z} size={20} />
+              {/* El rótulo se pinta siempre y la hoja decide si se ve: a partir
+                  de 1280 el riel se abre y lo enseña. Por debajo se esconde y
+                  manda el `title`, como estaba. Ocho iconos sin nombre no son
+                  un problema de accesibilidad —los `aria-label` están puestos—
+                  sino de aprendizaje: un alumno nuevo tiene que tocar para
+                  averiguar qué es cada uno, y lo hace la primera semana. */}
+              <span className="sai-riel-etiqueta">{z}</span>
             </button>
           ))}
         </nav>
@@ -156,6 +198,7 @@ export function Marco({
           onClick={() => onZona("Cuenta")}
         >
           <GlifoCuenta size={20} />
+          <span className="sai-riel-etiqueta">Cuenta</span>
         </button>
       </aside>
 
@@ -228,19 +271,20 @@ export function Marco({
           `apagado-claro` a `apagado` y el área de toque llega a los 44 px que
           pide el dedo — el original medía 56 de alto pero repartía el ancho
           entre cinco. */}
+      {/*
+        LA BARRA DEL TELÉFONO.
+
+        La del paquete dibujaba cada destino como un `div` con `onClick`: sin
+        `tabindex`, sin `role` y sin respuesta a Enter. Es el ÚNICO navegador de
+        la app en el teléfono, así que quien usa lector de pantalla o teclado no
+        podía cambiar de zona. Se compone con botones de verdad.
+
+        Cuatro destinos más «Más». Con las ocho zonas cada celda medía 48 px y
+        el rótulo del activo se cortaba a media palabra.
+      */}
       <nav className="sai-movil" aria-label="Secciones">
-        <div
-          style={{
-            height: "var(--sai-espacio-barra-inferior)",
-            borderRadius: "var(--sai-radio-tile)",
-            background: "var(--sai-color-papel)",
-            boxShadow: "var(--sai-sombra-0)",
-            display: "flex",
-            alignItems: "stretch",
-            fontFamily: "var(--sai-tipo-familia)",
-          }}
-        >
-          {ZONAS.map((z) => {
+        <div className="sai-movil-caja">
+          {ZONAS_MOVIL.map((z) => {
             const activa = zona === z;
             return (
               <button
@@ -249,115 +293,44 @@ export function Marco({
                 className="sai-movil-destino"
                 onClick={() => onZona(z)}
                 aria-current={activa ? "page" : undefined}
-                aria-label={z}
-                title={z}
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  minHeight: 44,
-                  border: 0,
-                  background: "none",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 4,
-                  padding: 0,
-                  fontFamily: "inherit",
-                  fontSize: "var(--sai-tipo-eyebrow)",
-                  color: activa ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
-                }}
+                data-puesta={activa ? "si" : undefined}
               >
-                {/*
-                  ICONO SIEMPRE, NOMBRE SOLO EN EL ACTIVO.
-
-                  Con cinco destinos cabía el nombre escrito bajo cada uno. Con
-                  seis, cada botón mide 62 px en un teléfono de 375 y ni
-                  «Flashcards» ni «Calendario» entran: se cortaban o se
-                  encimaban. Y quitar los seis nombres deja una fila de iconos
-                  sin etiqueta, que es justo lo que ya nos costó una vez con
-                  Cuenta.
-
-                  El nombre del activo es el único que hace falta: dice dónde
-                  estás. De los otros cinco, el icono más el `aria-label`
-                  bastan — y el que quiera comprobarlo lo toca, que es lo que
-                  iba a hacer de todas formas.
-                */}
                 <GlifoZona zona={z} size={20} />
-                <span
-                  style={{
-                    maxWidth: "100%",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    // El hueco se reserva siempre aunque el texto no esté: sin
-                    // esto, la fila entera cambia de alto al moverse de zona.
-                    visibility: activa ? "visible" : "hidden",
-                  }}
-                >
-                  {z}
-                </span>
+                <span>{z}</span>
               </button>
             );
           })}
 
           {/*
-            CUENTA TAMBIÉN EN EL TELÉFONO, Y NO ES UN EXTRA.
+            «MÁS»: Juegos, Flashcards, Calendario y Cuenta.
 
-            Estaba SOLO en el riel, y el riel no existe bajo 900 px. O sea que
-            desde un teléfono no había forma de llegar a Cuenta: ni ver el plan,
-            ni cerrar sesión, ni configurar cómo explica la IA — ni CANJEAR EL
-            CÓDIGO, que es como se paga esto. El alumno recibe su código por
-            WhatsApp, en el teléfono, y no tenía dónde meterlo.
-
-            Salió señalando botones para el recorrido guiado: el paso de Cuenta
-            se saltaba en móvil porque su control no existía. El recorrido no lo
-            causó, lo destapó.
-
-            Va separado de las seis zonas por lo mismo que en el riel: no es un
-            destino de estudio, es donde se sale. Aquí esa distinción no se
-            puede dibujar con un hueco —la fila reparte el ancho a partes
-            iguales— así que la lleva el filo de la izquierda.
+            Cuenta iba aparte y separada por un filo porque no es un destino de
+            estudio, es donde se sale. Aquí sigue siendo lo último de la lista,
+            que dice lo mismo sin gastar una celda — y sin ella, canjear el
+            código por WhatsApp seguiría sin tener puerta en el teléfono, que
+            es como se paga esto.
           */}
-          <button
-            type="button"
-            className="sai-movil-destino sai-movil-cuenta"
-            onClick={() => onZona("Cuenta")}
-            aria-current={zona === "Cuenta" ? "page" : undefined}
-            aria-label="Cuenta y ajustes"
-            title="Cuenta y ajustes"
-            style={{
-              flex: 1,
-              minWidth: 0,
-              minHeight: 44,
-              border: 0,
-              background: "none",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 4,
-              padding: 0,
-              fontFamily: "inherit",
-              fontSize: "var(--sai-tipo-eyebrow)",
-              color: zona === "Cuenta" ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
-            }}
-          >
-            <GlifoCuenta size={20} />
-            <span
-              style={{
-                maxWidth: "100%",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                visibility: zona === "Cuenta" ? "visible" : "hidden",
-              }}
-            >
-              Cuenta
-            </span>
-          </button>
+          <details className="sai-movil-mas">
+            <summary className="sai-movil-destino" data-puesta={MAS.includes(zona as never) ? "si" : undefined}>
+              <GlifoMas />
+              <span>Más</span>
+            </summary>
+            <div className="sai-movil-menu" role="menu">
+              {MAS.map((z) => (
+                <button
+                  key={z}
+                  type="button"
+                  role="menuitem"
+                  className="sai-movil-menu-fila"
+                  onClick={() => onZona(z)}
+                  aria-current={zona === z ? "page" : undefined}
+                >
+                  <GlifoZona zona={z} size={20} />
+                  {z === "Cuenta" ? "Cuenta y ajustes" : z}
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
       </nav>
     </div>
