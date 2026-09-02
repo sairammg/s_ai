@@ -129,7 +129,7 @@
   transition: box-shadow var(--sai-tiempo-hover) var(--sai-curva),
     background var(--sai-tiempo-hover) var(--sai-curva);
 }
-.sai-campo::placeholder { color: var(--sai-color-apagado-claro); }
+.sai-campo::placeholder { color: var(--sai-color-apagado); }
 .sai-campo:focus,
 .sai-campo:focus-visible {
   outline: none;
@@ -164,8 +164,8 @@
    después lo que lo acompaña. Lo que cambia es dónde se ve, no dónde se lee. */
 .sai-columnas {
   display: grid;
-  grid-template-columns: var(--sai-espacio-lateral) minmax(0, 1fr);
-  gap: var(--sai-espacio-4);
+  grid-template-columns: var(--sai-ancho-panel) minmax(0, 1fr);
+  gap: var(--sai-esp-24);
   align-items: start;
 }
 
@@ -194,9 +194,9 @@
 .sai-lienzo-main {
   flex: 1;
   width: 100%;
-  max-width: var(--sai-espacio-columna);
+  max-width: var(--sai-ancho-contenido);
   margin: 0 auto;
-  padding: var(--sai-espacio-5) var(--sai-espacio-4) var(--sai-espacio-9);
+  padding: var(--sai-esp-32) var(--sai-esp-24) var(--sai-esp-96);
   box-sizing: border-box;
 }
 
@@ -204,7 +204,7 @@
 .sai-lateral {
   background: var(--sai-color-papel);
   border-radius: var(--sai-radio-card);
-  padding: var(--sai-espacio-5);
+  padding: var(--sai-esp-32);
   box-sizing: border-box;
 }
 
@@ -218,15 +218,15 @@
    el margen de página baja a 12 y el relleno de la tarjeta a 20, y el ancho
    útil vuelve a 311. */
 @media (max-width: 640px) {
-  .sai-lienzo-main { padding-inline: var(--sai-espacio-3); }
+  .sai-lienzo-main { padding-inline: var(--sai-esp-12); }
   .sai-contenido,
-  .sai-lateral { padding: var(--sai-espacio-4); }
+  .sai-lateral { padding: var(--sai-esp-24); }
 }
 
 @media (max-width: 480px) {
   .sai-contenido,
   .sai-lateral {
-    padding: var(--sai-espacio-3);
+    padding: var(--sai-esp-12);
     /* Casi a sangre: a este ancho, una esquina de 28 px se come el sitio del
        texto de la primera y la última línea. */
     border-radius: var(--sai-radio-tile);
@@ -243,10 +243,10 @@
 .sai-pie {
   flex: none;
   border-top: 1px solid var(--sai-color-borde);
-  padding: var(--sai-espacio-4) var(--sai-espacio-4) 72px;
+  padding: var(--sai-esp-24) var(--sai-esp-24) 72px;
   text-align: center;
   font-size: var(--sai-tipo-eyebrow);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 .sai-zonas { display: flex; }
@@ -259,7 +259,7 @@
   .sai-columnas { grid-template-columns: 1fr; }
   /* Apilado, el `order` la pondría ENCIMA del contenido: entre la barra y lo
      que el alumno vino a hacer. Se devuelve al final. */
-  .sai-columnas > .sai-lateral { order: 2; margin-top: var(--sai-espacio-4); }
+  .sai-columnas > .sai-lateral { order: 2; margin-top: var(--sai-esp-24); }
   .sai-columnas > .sai-contenido { order: 1; }
   .sai-zonas { display: none; }
   /* La barra inferior es `fixed`: lo que se pegue abajo tiene que reservarle
@@ -268,7 +268,7 @@
      visible. */
   :root {
     --sai-hueco-inferior: calc(
-      var(--sai-espacio-barra-inferior) + 8px + env(safe-area-inset-bottom, 0px)
+      var(--sai-alto-barra-movil) + 8px + env(safe-area-inset-bottom, 0px)
     );
   }
 
@@ -560,7 +560,7 @@
     /* Los 96 px de abajo eran aire para rebasar el final del documento. Ya no
        hay documento que rebasar: el contenido termina donde termina la
        ventana, y ese aire sería un hueco muerto permanente. */
-    padding-bottom: var(--sai-espacio-4);
+    padding-bottom: var(--sai-esp-24);
   }
 
   /* `stretch` y no `start`: las dos columnas tienen que llegar al fondo para
@@ -584,7 +584,7 @@
      una franja fija. Los 72 px de abajo reservaban el sitio de la barra móvil,
      que a este ancho ni existe: sostenerlos aquí sería gastar el 14 % del alto
      de la ventana en aire bajo una sola línea. */
-  .sai-pie { padding: var(--sai-espacio-3) var(--sai-espacio-4); }
+  .sai-pie { padding: var(--sai-esp-12) var(--sai-esp-24); }
 }
 
 /* El filo que separa Cuenta de las seis zonas en la barra del teléfono. En el

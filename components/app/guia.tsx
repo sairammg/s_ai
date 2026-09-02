@@ -137,7 +137,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
         <div
           style={{
             padding: "12px 20px",
-            borderRadius: "var(--sai-radio-fila)",
+            borderRadius: "var(--sai-radio-tile)",
             background: "var(--sai-color-relleno)",
           }}
         >

@@ -8,7 +8,7 @@ export function Checkbox({ checked = false, indeterminate = false, disabled = fa
     <label style={{ display: 'flex', alignItems: 'center', gap: 14, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.38 : 1, minHeight: size >= 22 ? 44 : 32, ...style }}
       onClick={() => !disabled && onChange && onChange(!checked)} {...rest}>
       <span style={{
-        width: size, height: size, borderRadius: 'var(--sai-radio-xs)', flex: 'none', boxSizing: 'border-box',
+        width: size, height: size, borderRadius: 'var(--sai-radio-campo)', flex: 'none', boxSizing: 'border-box',
         background: on ? 'var(--sai-color-tinta)' : 'var(--sai-color-relleno)',
         boxShadow: on ? 'none' : 'inset 0 0 0 1px var(--sai-color-borde)',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -18,7 +18,7 @@ export function Checkbox({ checked = false, indeterminate = false, disabled = fa
       </span>
       <span style={{ fontFamily: 'var(--sai-tipo-familia)', fontSize: 14, color: 'var(--sai-color-tinta)', display: 'flex', width: '100%', alignItems: 'center' }}>
         {label}
-        {count != null ? <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--sai-color-apagado-claro)', fontVariantNumeric: 'tabular-nums' }}>{count}</span> : null}
+        {count != null ? <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--sai-color-apagado)', fontVariantNumeric: 'tabular-nums' }}>{count}</span> : null}
       </span>
     </label>
   );

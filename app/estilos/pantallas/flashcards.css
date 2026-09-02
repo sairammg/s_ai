@@ -83,7 +83,7 @@
   font-size: var(--sai-tipo-cuerpo-s);
   color: var(--sai-color-apagado);
 }
-.sai-carta-asesino { color: var(--sai-color-terracota-900); font-weight: var(--sai-tipo-peso-titulo); }
+.sai-carta-asesino { color: var(--sai-color-atencion-900); font-weight: var(--sai-tipo-peso-titulo); }
 
 /* La pregunta manda: aquí no hay viñeta que leer antes, la pregunta ES el
    texto. Por eso sube a titulo y no se queda en cuerpo. */
@@ -118,11 +118,11 @@
 .sai-carta-trampa {
   margin: 20px 0 0;
   padding: 12px 20px;
-  border-radius: var(--sai-radio-fila);
-  background: var(--sai-color-terracota-fondo);
+  border-radius: var(--sai-radio-tile);
+  background: var(--sai-color-atencion-050);
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-terracota-tinta);
+  color: var(--sai-color-atencion-900);
 }
 .sai-carta-trampa b { font-weight: var(--sai-tipo-peso-titulo); }
 
@@ -137,7 +137,7 @@
   margin: 32px 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 @media (max-width: 640px) {

@@ -6,14 +6,14 @@ import React from 'react';
 export function BottomNav({ items = [], value, onChange, style, ...rest }) {
   return (
     <nav style={{
-      height: 'var(--sai-espacio-barra-inferior)', borderRadius: 'var(--sai-radio-tile)',
+      height: 'var(--sai-alto-barra-movil)', borderRadius: 'var(--sai-radio-tile)',
       background: 'var(--sai-color-papel)', boxShadow: 'var(--sai-sombra-0)',
       display: 'flex', alignItems: 'center', fontFamily: 'var(--sai-tipo-familia)', ...style
     }} {...rest}>
       {items.map((it) => (
         <div key={it} onClick={() => onChange && onChange(it)} style={{
           flex: 1, textAlign: 'center', fontSize: 11.5, cursor: 'pointer',
-          color: it === value ? 'var(--sai-color-tinta)' : 'var(--sai-color-apagado-claro)'
+          color: it === value ? 'var(--sai-color-tinta)' : 'var(--sai-color-apagado)'
         }}>
           {it}
           {it === value ? <div style={{ width: 16, height: 2, background: 'var(--sai-color-tinta)', borderRadius: 2, margin: '6px auto 0' }} /> : null}

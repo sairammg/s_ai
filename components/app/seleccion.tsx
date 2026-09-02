@@ -61,9 +61,9 @@ import * as React from "react";
 export type Senal = "elegida" | "correcta" | "fallada" | "ninguna";
 
 const COLOR: Record<Exclude<Senal, "ninguna">, string> = {
-  elegida: "var(--sai-color-azul-600)",
-  correcta: "var(--sai-color-menta-600)",
-  fallada: "var(--sai-color-terracota-600)",
+  elegida: "var(--sai-color-senal-600)",
+  correcta: "var(--sai-color-verificado-600)",
+  fallada: "var(--sai-color-atencion-600)",
 };
 
 /* ── Medidas ─────────────────────────────────────────────────────────────── */
@@ -109,7 +109,7 @@ function Marca({
         // Redonda si es una sola; cuadrada si son varias o si lleva letra.
         // La letra necesita el cuadro: dentro de un círculo de 22 una «B» con
         // su acento queda apretada contra la curva.
-        borderRadius: forma === "una" ? 999 : "var(--sai-radio-xs)",
+        borderRadius: forma === "una" ? 999 : "var(--sai-radio-campo)",
         border: `1.5px solid ${encendida ? color : "var(--sai-color-borde)"}`,
         background: encendida ? color : "transparent",
         // La pista hereda este color: llena, el dibujo va en papel; apagada, el
@@ -204,7 +204,7 @@ export function Fila({
         cursor: desactivada ? "default" : "pointer",
         padding: RELLENO,
         minHeight: ALTO,
-        borderRadius: "var(--sai-radio-fila)",
+        borderRadius: "var(--sai-radio-tile)",
         // El fondo SIEMPRE es papel. El color vive en el filo y en la marca.
         background: "var(--sai-color-papel)",
         border: `1px solid ${encendida ? color : "var(--sai-color-filo)"}`,

@@ -9,7 +9,7 @@ export function ConfidenceMeter({ level = 'alta', reason, inline = false, style,
   const n = NIVELES[level] ?? 3;
   const barras = (
     <div style={{ display: 'flex', gap: 3 }}>
-      {[0, 1, 2].map((i) => <span key={i} style={{ width: 16, height: 4, borderRadius: 999, background: i < n ? 'var(--sai-color-azul-600)' : 'var(--sai-color-borde)' }} />)}
+      {[0, 1, 2].map((i) => <span key={i} style={{ width: 16, height: 4, borderRadius: 999, background: i < n ? 'var(--sai-color-senal-600)' : 'var(--sai-color-borde)' }} />)}
     </div>
   );
   if (inline) return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontFamily: 'var(--sai-tipo-familia)', fontSize: 13, ...style }} {...rest}>{barras}{level}</span>;

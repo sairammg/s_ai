@@ -240,7 +240,7 @@ export function Muro({
               </FeedbackState>
             )}
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
+          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
             Pago manual por transferencia. El código llega por WhatsApp.
           </p>
         </div>

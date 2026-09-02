@@ -30,7 +30,7 @@
   position: fixed;
   border-radius: 16px;
   box-shadow: 0 0 0 9999px rgba(6, 12, 11, .66);
-  outline: 2px solid var(--sai-degradado-accion);
+  outline: 2px solid var(--sai-color-accion-relleno);
   outline-offset: 2px;
   pointer-events: none;
   /*
@@ -54,7 +54,7 @@
   background: var(--sai-color-papel);
   border-radius: var(--sai-radio-card);
   box-shadow: var(--sai-sombra-3);
-  padding: var(--sai-espacio-4);
+  padding: var(--sai-esp-24);
   box-sizing: border-box;
   outline: none;
 }
@@ -63,7 +63,7 @@
   font-size: var(--sai-tipo-eyebrow);
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
   font-variant-numeric: tabular-nums;
 }
 .sai-tour-titulo {
@@ -80,10 +80,10 @@
 }
 
 .sai-tour-botones {
-  margin-top: var(--sai-espacio-4);
+  margin-top: var(--sai-esp-24);
   display: flex;
   align-items: center;
-  gap: var(--sai-espacio-3);
+  gap: var(--sai-esp-12);
 }
 .sai-tour-saltar {
   border: 0;
@@ -101,17 +101,17 @@
 .sai-tour-seguir {
   margin-left: auto;
   min-height: 40px;
-  padding: 0 var(--sai-espacio-4);
+  padding: 0 var(--sai-esp-24);
   border: 0;
   border-radius: var(--sai-radio-pildora);
-  background: var(--sai-degradado-accion);
-  color: var(--sai-color-sobre-fuego);
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);
   font-family: inherit;
   font-size: var(--sai-tipo-cuerpo);
   cursor: pointer;
 }
 .sai-tour-detalle {
-  margin-top: var(--sai-espacio-3);
+  margin-top: var(--sai-esp-12);
   width: 100%;
   min-height: 40px;
   border: 1px solid var(--sai-color-borde);

@@ -29,7 +29,7 @@
   flex-direction: column;
   /* Aire de la plantilla: 44 dentro, no 20. Es la diferencia entre una ficha y
      una tarjeta. */
-  padding: var(--sai-espacio-6);
+  padding: var(--sai-esp-48);
   border-radius: var(--sai-radio-card);
   background: var(--sai-color-papel);
   /* Sobre el fondo blanco el relleno gris solo aporta dE 2.42: el filo pone
@@ -43,9 +43,9 @@
 .sai-cifras {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: var(--sai-espacio-4);
-  margin-top: var(--sai-espacio-5);
-  padding-top: var(--sai-espacio-5);
+  gap: var(--sai-esp-24);
+  margin-top: var(--sai-esp-32);
+  padding-top: var(--sai-esp-32);
   border-top: 1px solid var(--sai-color-filo);
 }
 .sai-tile-cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -75,17 +75,17 @@
   text-transform: uppercase; white-space: nowrap;
 }
 .sai-chip[data-tono=neutro]   { background: var(--sai-color-relleno);       color: var(--sai-color-texto-medio); }
-.sai-chip[data-tono=bien]     { background: var(--sai-color-menta-050);     color: var(--sai-color-menta-900); }
-.sai-chip[data-tono=atencion] { background: var(--sai-color-terracota-050); color: var(--sai-color-terracota-900); }
+.sai-chip[data-tono=bien]     { background: var(--sai-color-verificado-050);     color: var(--sai-color-verificado-900); }
+.sai-chip[data-tono=atencion] { background: var(--sai-color-atencion-050); color: var(--sai-color-atencion-900); }
 
 .sai-bento-vacio { margin: 12px 0 0; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-s-interlinea); color: var(--sai-color-apagado); }
 
 /* ── La lista de temas ──────────────────────────────────────────────────── */
-.sai-tema-fila { padding-block: var(--sai-espacio-3); }
+.sai-tema-fila { padding-block: var(--sai-esp-12); }
 .sai-tema-fila + .sai-tema-fila { border-top: 1px solid var(--sai-color-filo); }
 
 @media (max-width: 640px) {
-  .sai-tile { padding: var(--sai-espacio-4); }
+  .sai-tile { padding: var(--sai-esp-24); }
 }
 
 /* ── El camino de hoy ───────────────────────────────────────────────────── */
@@ -114,11 +114,11 @@
    (Y sí, las comillas aquí son angulares: esto es una plantilla literal y una
    comilla invertida la cerraría a media hoja.) */
 .sai-camino-barra { border-radius: 999px; background: var(--sai-color-accion-600); }
-.sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-color-terracota-600); }
+.sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-color-atencion-600); }
 
 .sai-camino-cuerpo {
   padding: 12px 20px;
-  border-radius: var(--sai-radio-fila);
+  border-radius: var(--sai-radio-tile);
   background: var(--sai-color-relleno);
   min-width: 0;
 }

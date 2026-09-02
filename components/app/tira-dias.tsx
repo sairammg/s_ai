@@ -57,7 +57,7 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
               <div
                 style={{
                   fontSize: "var(--sai-tipo-eyebrow)",
-                  color: "var(--sai-color-apagado-claro)",
+                  color: "var(--sai-color-apagado)",
                   marginBottom: 4,
                 }}
               >
@@ -74,18 +74,18 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
                   display: "grid",
                   placeItems: "center",
                   height: 34,
-                  borderRadius: "var(--sai-radio-xs)",
+                  borderRadius: "var(--sai-radio-campo)",
                   // El día con práctica se rellena; el de hoy se marca con un
                   // filo. Así «hoy» y «practicado» son señales distintas y un
                   // día puede ser las dos cosas sin que una tape a la otra.
-                  background: hubo ? "var(--sai-color-fuego-050)" : "transparent",
+                  background: hubo ? "var(--sai-color-accion-050)" : "transparent",
                   boxShadow: esHoy ? "inset 0 0 0 1.5px var(--sai-color-tinta)" : "none",
                   fontSize: "var(--sai-tipo-cuerpo-s)",
                   fontVariantNumeric: "tabular-nums",
                   color: futuro
-                    ? "var(--sai-color-apagado-claro)"
+                    ? "var(--sai-color-apagado)"
                     : hubo
-                      ? "var(--sai-color-fuego-900)"
+                      ? "var(--sai-color-accion-900)"
                       : "var(--sai-color-apagado)",
                   opacity: futuro ? 0.5 : 1,
                 }}

@@ -164,8 +164,8 @@ export function Pomodoro() {
             // acciones que avanzan. Corriendo se apaga a relleno: detener no
             // es la acción que avanza, y un botón que grita mientras el
             // cronómetro corre compite con lo que el alumno está estudiando.
-            background: corriendo ? "var(--sai-color-relleno)" : "var(--sai-degradado-accion)",
-            color: corriendo ? "var(--sai-color-texto-medio)" : "var(--sai-color-sobre-fuego)",
+            background: corriendo ? "var(--sai-color-relleno)" : "var(--sai-color-accion-relleno)",
+            color: corriendo ? "var(--sai-color-texto-medio)" : "var(--sai-color-accion-texto)",
             transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
           }}
         >

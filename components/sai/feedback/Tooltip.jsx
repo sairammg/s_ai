@@ -7,7 +7,7 @@ export function Tooltip({ side = 'right', children, style, ...rest }) {
     top: { top: -4, left: '50%', transform: 'translateX(-50%) rotate(45deg)' }, bottom: { bottom: -4, left: '50%', transform: 'translateX(-50%) rotate(45deg)' } }[side];
   return (
     <span role="tooltip" style={{
-      position: 'relative', display: 'inline-block', padding: '8px 12px', borderRadius: 'var(--sai-radio-xs)',
+      position: 'relative', display: 'inline-block', padding: '8px 12px', borderRadius: 'var(--sai-radio-campo)',
       background: 'rgba(14,17,19,.92)', color: 'var(--sai-color-papel)',
       fontFamily: 'var(--sai-tipo-familia)', fontSize: 12.5, letterSpacing: '-.008em', ...style
     }} {...rest}>

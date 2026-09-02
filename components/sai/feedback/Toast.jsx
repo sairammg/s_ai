@@ -2,7 +2,7 @@ import React from 'react';
 
 // Abajo al centro, 4s, uno a la vez. Confirma algo que ya pasó y que no bloquea.
 // Nunca dos encimados: el segundo reemplaza al primero.
-const PUNTOS = { ok: 'var(--sai-color-menta-600)', aviso: 'var(--sai-color-terracota-600)', neutro: 'var(--sai-color-apagado-claro)' };
+const PUNTOS = { ok: 'var(--sai-color-verificado-600)', aviso: 'var(--sai-color-atencion-600)', neutro: 'var(--sai-color-apagado)' };
 
 export function Toast({ tone = 'ok', action, onAction, children, style, ...rest }) {
   return (
@@ -14,7 +14,7 @@ export function Toast({ tone = 'ok', action, onAction, children, style, ...rest 
     }} {...rest}>
       <span style={{ width: 7, height: 7, borderRadius: 999, background: PUNTOS[tone], flex: 'none' }} />
       <div style={{ fontSize: 14, color: 'var(--sai-color-texto-medio)' }}>{children}</div>
-      {action ? <button onClick={onAction} style={{ marginLeft: 'auto', border: 0, background: 'transparent', padding: 0, font: 'inherit', fontSize: 13.5, color: 'var(--sai-color-azul-600)', cursor: 'pointer' }}>{action}</button> : null}
+      {action ? <button onClick={onAction} style={{ marginLeft: 'auto', border: 0, background: 'transparent', padding: 0, font: 'inherit', fontSize: 13.5, color: 'var(--sai-color-senal-600)', cursor: 'pointer' }}>{action}</button> : null}
     </div>
   );
 }

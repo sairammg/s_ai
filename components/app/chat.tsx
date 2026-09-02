@@ -318,7 +318,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           </div>
         )}
         {aviso && (
-          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>{aviso}</p>
+          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-atencion-900)" }}>{aviso}</p>
         )}
         <div ref={fin} />
       </div>
@@ -428,7 +428,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             )}
           </button>
         </div>
-        <p style={{ margin: "8px 4px 0", fontSize: "var(--sai-tipo-eyebrow)", color: "var(--sai-color-apagado-claro)" }}>
+        <p style={{ margin: "8px 4px 0", fontSize: "var(--sai-tipo-eyebrow)", color: "var(--sai-color-apagado)" }}>
           Generado con IA. Si algo no cuadra con tu clase, gana tu clase.
           {restantes != null && ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes}.`}
         </p>

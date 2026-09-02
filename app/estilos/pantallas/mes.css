@@ -16,16 +16,16 @@
 .sai-mes {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  row-gap: var(--sai-espacio-2);
-  margin-inline: calc(var(--sai-espacio-5) * -1);
+  row-gap: var(--sai-esp-8);
+  margin-inline: calc(var(--sai-esp-32) * -1);
 }
 
 .sai-mes-inicial {
   display: grid;
   place-items: center;
-  padding-bottom: var(--sai-espacio-3);
+  padding-bottom: var(--sai-esp-12);
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 .sai-mes-hueco { height: 52px; }
@@ -77,13 +77,13 @@ button.sai-mes-dia { cursor: pointer; }
 /* EL PARCIAL: un aro, no un relleno. Dos rellenos en el mismo mes compiten, y
    el parcial no es un día que hiciste: es uno que viene. */
 .sai-mes-dia[data-parcial="si"] .sai-mes-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600);
+  box-shadow: inset 0 0 0 1px var(--sai-color-atencion-600);
 }
 
 /* Acabar el temario: aro en el acento — es la fecha que pones tú, frente al
    terracota del examen, que no negocia nadie. */
 .sai-mes-dia[data-meta="si"] .sai-mes-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-azul-600);
+  box-shadow: inset 0 0 0 1px var(--sai-color-senal-600);
 }
 
 /* Un evento propio: aro apagado. Va DESPUÉS para que, si coincide con una
@@ -92,10 +92,10 @@ button.sai-mes-dia { cursor: pointer; }
   box-shadow: inset 0 0 0 1px var(--sai-color-borde);
 }
 .sai-mes-dia[data-meta="si"][data-mio="si"] .sai-mes-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-azul-600);
+  box-shadow: inset 0 0 0 1px var(--sai-color-senal-600);
 }
 .sai-mes-dia[data-parcial="si"][data-mio="si"] .sai-mes-num {
-  box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600);
+  box-shadow: inset 0 0 0 1px var(--sai-color-atencion-600);
 }
 
 /* El día que se está agendando gana a cualquier otro: mientras el formulario
@@ -116,10 +116,10 @@ button.sai-mes-dia { cursor: pointer; }
   border-radius: 999px;
   background: transparent;
 }
-.sai-mes-punto[data-visible="si"] { background: var(--sai-color-azul-600); }
+.sai-mes-punto[data-visible="si"] { background: var(--sai-color-senal-600); }
 /* Sobre el círculo relleno de hoy, el punto sube a papel para que se vea. */
 .sai-mes-dia[data-hoy="si"] .sai-mes-punto[data-visible="si"] {
-  background: var(--sai-color-azul-100);
+  background: var(--sai-color-senal-600);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -141,7 +141,7 @@ button.sai-mes-dia[data-hoy="si"]:active .sai-mes-num { background: var(--sai-co
   font-size: var(--sai-tipo-cuerpo-s);
 }
 .sai-mes[data-compacto="si"] .sai-mes-inicial {
-  padding-bottom: var(--sai-espacio-2);
+  padding-bottom: var(--sai-esp-8);
   font-size: var(--sai-tipo-eyebrow);
 }
 .sai-mes[data-compacto="si"] .sai-mes-punto { width: 4px; height: 4px; bottom: 1px; }

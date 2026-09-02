@@ -14,8 +14,8 @@
 
 /* ── HOJA_FD ──────────────────────────────────────────────── */
 .sai-dx-veredicto {
-  margin: var(--sai-espacio-6) 0 var(--sai-espacio-5);
-  padding-top: var(--sai-espacio-5);
+  margin: var(--sai-esp-48) 0 var(--sai-esp-32);
+  padding-top: var(--sai-esp-32);
   border-top: 1px solid var(--sai-color-filo);
   font-size: var(--sai-tipo-cuerpo-l);
   color: var(--sai-color-apagado);
@@ -28,8 +28,8 @@
 .sai-fd-fila {
   display: grid;
   grid-template-columns: 14ch minmax(0, 1fr);
-  gap: var(--sai-espacio-3);
-  padding: var(--sai-espacio-3) 0;
+  gap: var(--sai-esp-12);
+  padding: var(--sai-esp-12) 0;
   border-top: 1px solid var(--sai-color-filo);
 }
 .sai-fd-fila dt {
@@ -43,9 +43,9 @@
 }
 
 .sai-dx-manana {
-  margin: var(--sai-espacio-4) 0 0;
+  margin: var(--sai-esp-24) 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 @media (max-width: 480px) {

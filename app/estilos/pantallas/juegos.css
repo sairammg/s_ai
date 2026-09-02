@@ -13,7 +13,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── HOJA ──────────────────────────────────────────────── */
-.sai-jue-cabeza { margin-bottom: var(--sai-espacio-5); }
+.sai-jue-cabeza { margin-bottom: var(--sai-esp-32); }
 .sai-jue-titulo {
   margin: 6px 0 0;
   font-size: var(--sai-tipo-display-m);
@@ -40,7 +40,7 @@
      «minmax(0, …)» porque el mínimo por omisión de una pista es «auto» y un
      texto largo la estira fuera del panel — la trampa que ya costó una tarde. */
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  gap: var(--sai-espacio-4);
+  gap: var(--sai-esp-24);
 }
 
 .sai-jue-carta {
@@ -50,7 +50,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  padding: var(--sai-espacio-5);
+  padding: var(--sai-esp-32);
   border: 1px solid var(--sai-color-filo);
   border-radius: var(--sai-radio-card);
   background: var(--sai-color-papel);
@@ -78,8 +78,8 @@
    lo alinean aunque sus textos midan distinto. */
 .sai-jue-ir {
   margin-top: auto;
-  padding-top: var(--sai-espacio-3);
+  padding-top: var(--sai-esp-12);
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-azul-900);
+  color: var(--sai-color-senal-900);
 }
 

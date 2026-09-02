@@ -7,7 +7,7 @@ export function Breadcrumb({ items = [], style, ...rest }) {
       {items.map((it, i) => (
         <React.Fragment key={it}>
           {i > 0 ? <span style={{ color: '#C6CCCF' }}>/</span> : null}
-          <span style={{ color: i === items.length - 1 ? 'var(--sai-color-tinta)' : 'var(--sai-color-azul-600)', cursor: i === items.length - 1 ? 'default' : 'pointer' }}>{it}</span>
+          <span style={{ color: i === items.length - 1 ? 'var(--sai-color-tinta)' : 'var(--sai-color-senal-600)', cursor: i === items.length - 1 ? 'default' : 'pointer' }}>{it}</span>
         </React.Fragment>
       ))}
     </nav>

@@ -3,7 +3,6 @@
 
      tokens      los valores del sistema, dirección «Clínica»
      nocturno    los mismos nombres con los valores de la noche
-     alias       los nombres de v3.6 apuntando a los nuevos (se borra en Fase 5)
      tipografia  las clases .sai-display / .sai-cuerpo / .sai-eyebrow…
 
    Lo que había aquí antes importaba `sai/*` y encima se le apilaban SOAN y
@@ -12,7 +11,6 @@
 
 @import "./sistema/tokens.css";
 @import "./sistema/nocturno.css";
-@import "./sistema/alias.css";
 @import "./sistema/tipografia.css";
 
 /* Suisse Intl · Swiss Typefaces, licencia comercial. Cuatro cortes.

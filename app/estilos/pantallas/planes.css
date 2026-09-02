@@ -58,8 +58,8 @@
   /* Redonda arriba y recta abajo: se apoya en la tarjeta en vez de flotar
      encima. Es lo que la hace leer como pestaña y no como otra píldora. */
   border-radius: 999px 999px 0 0;
-  background: var(--sai-color-azul-050);
-  color: var(--sai-color-azul-900);
+  background: var(--sai-color-senal-050);
+  color: var(--sai-color-senal-900);
   font-family: var(--sai-tipo-familia);
   font-size: var(--sai-tipo-eyebrow);
   font-weight: var(--sai-tipo-peso-titulo);
@@ -80,11 +80,11 @@
 /* La que manda: sube un plano y cambia el filo por el acento. Dos señales que
    dicen lo mismo, que es lo que hace que se lea sin leerla. */
 .sai-plan[data-manda=si] .sai-plan-caja {
-  box-shadow: 0 0 0 2px var(--sai-color-azul-600), var(--sai-sombra-2);
+  box-shadow: 0 0 0 2px var(--sai-color-senal-600), var(--sai-sombra-2);
 }
 .sai-plan[data-manda=si] .sai-plan-pestana span {
-  background: var(--sai-color-azul-600);
-  color: var(--sai-color-sobre-fuego);
+  background: var(--sai-color-senal-600);
+  color: var(--sai-color-accion-texto);
 }
 
 .sai-plan-nombre {
@@ -127,7 +127,7 @@
 .sai-plan-pago {
   margin: 8px 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 .sai-plan-lista {
@@ -148,7 +148,7 @@
   display: flex;
   align-items: center;
   height: calc(var(--sai-tipo-cuerpo-s) * var(--sai-tipo-cuerpo-s-interlinea));
-  color: var(--sai-color-azul-600);
+  color: var(--sai-color-senal-600);
 }
 .sai-plan-lista li {
   display: flex;
@@ -161,7 +161,7 @@
 .sai-planes-pie {
   margin: 20px 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 .sai-planes-pie strong { color: var(--sai-color-texto-medio); font-weight: var(--sai-tipo-peso-titulo); }
 

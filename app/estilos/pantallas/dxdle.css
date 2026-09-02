@@ -15,8 +15,8 @@
 /* ── HOJA_DX ──────────────────────────────────────────────── */
 /* ── El veredicto ───────────────────────────────────────────────────────── */
 .sai-dx-veredicto {
-  margin: var(--sai-espacio-6) 0 0;
-  padding-top: var(--sai-espacio-5);
+  margin: var(--sai-esp-48) 0 0;
+  padding-top: var(--sai-esp-32);
   border-top: 1px solid var(--sai-color-filo);
   font-size: var(--sai-tipo-cuerpo-l);
   color: var(--sai-color-apagado);
@@ -24,20 +24,20 @@
 .sai-dx-veredicto b { font-weight: var(--sai-tipo-peso-titulo); color: var(--sai-color-tinta); }
 
 /* ── El tratamiento ─────────────────────────────────────────────────────── */
-.sai-dx-tto { margin: 0 0 var(--sai-espacio-4); padding: 0; list-style: none; display: grid; gap: var(--sai-espacio-2); }
+.sai-dx-tto { margin: 0 0 var(--sai-esp-24); padding: 0; list-style: none; display: grid; gap: var(--sai-esp-8); }
 .sai-dx-casilla {
-  min-height: var(--sai-espacio-tactil);
+  min-height: var(--sai-tactil);
   display: flex;
   align-items: center;
-  padding: 0 var(--sai-espacio-4);
-  border-radius: var(--sai-radio-fila);
+  padding: 0 var(--sai-esp-24);
+  border-radius: var(--sai-radio-tile);
   background: var(--sai-color-papel);
   font-size: var(--sai-tipo-cuerpo);
   color: var(--sai-color-apagado);
 }
 .sai-dx-casilla[data-hecho="si"] {
-  background: var(--sai-degradado-accion);
-  color: var(--sai-color-sobre-fuego);
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);
 }
 /* El renglón por decir: se ve que falta uno, no cuál. Es una raya y no unos
    puntos suspensivos porque los puntos insinúan largo y una raya no dice nada
@@ -52,19 +52,19 @@
 
 
 .sai-dx-trampa {
-  margin: var(--sai-espacio-5) 0 0;
-  padding: var(--sai-espacio-3) var(--sai-espacio-4);
-  border-radius: var(--sai-radio-fila);
-  background: var(--sai-color-terracota-fondo);
+  margin: var(--sai-esp-32) 0 0;
+  padding: var(--sai-esp-12) var(--sai-esp-24);
+  border-radius: var(--sai-radio-tile);
+  background: var(--sai-color-atencion-050);
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-terracota-tinta);
+  color: var(--sai-color-atencion-900);
 }
 .sai-dx-trampa b { font-weight: var(--sai-tipo-peso-titulo); }
 
 .sai-dx-manana {
-  margin: var(--sai-espacio-4) 0 0;
+  margin: var(--sai-esp-24) 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 

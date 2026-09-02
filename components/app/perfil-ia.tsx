@@ -276,7 +276,7 @@ export function ConfigurarAsistente({
     <div style={{
       marginTop: 20,
       paddingLeft: 20,
-      borderLeft: "2px solid var(--sai-color-lavanda-600)",
+      borderLeft: "2px solid var(--sai-color-inferido-600)",
     }}>
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>así te va a contestar</div>
       <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
@@ -482,7 +482,7 @@ export function ConfigurarAsistente({
                   onChange={(e) => setNotas(e.currentTarget.value)}
                 />
                 {aviso && (
-                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
+                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-atencion-900)" }}>
                     {aviso}
                   </p>
                 )}
@@ -528,7 +528,7 @@ export function ConfigurarAsistente({
         </Card>
 
         {paso < 6 && (
-          <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
+          <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
             Puedes cambiar todo esto después, en Cuenta.
           </p>
         )}

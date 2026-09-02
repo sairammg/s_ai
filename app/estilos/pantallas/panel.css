@@ -19,13 +19,13 @@
    calendario. Nada de tarjetas: en 260 px, cuatro cajas apiladas son cuatro
    marcos comiéndose el ancho que necesita el contenido. */
 .sai-panel-bloque + .sai-panel-bloque {
-  margin-top: var(--sai-espacio-5);
-  padding-top: var(--sai-espacio-5);
+  margin-top: var(--sai-esp-32);
+  padding-top: var(--sai-esp-32);
   border-top: 1px solid var(--sai-color-filo);
 }
 
 .sai-panel-mes-nombre {
-  margin-top: var(--sai-espacio-1);
+  margin-top: var(--sai-esp-4);
   font-size: var(--sai-tipo-titulo);
   font-weight: var(--sai-tipo-peso-titulo);
   letter-spacing: var(--sai-tipo-interletra-titulo);
@@ -38,8 +38,8 @@
    es fija en los dos modos —el mismo par de tokens que la ruleta— con su texto
    medido a 12.84:1. */
 .sai-panel-cuenta {
-  margin-top: var(--sai-espacio-4);
-  padding: var(--sai-espacio-4);
+  margin-top: var(--sai-esp-24);
+  padding: var(--sai-esp-24);
   border-radius: var(--sai-radio-card);
   background: var(--sai-color-banda);
 }
@@ -50,7 +50,7 @@
   color: color-mix(in srgb, var(--sai-color-sobre-banda) 70%, transparent);
 }
 .sai-panel-cuenta-cifra {
-  margin-top: var(--sai-espacio-2);
+  margin-top: var(--sai-esp-8);
   font-size: var(--sai-tipo-titulo);
   font-weight: var(--sai-tipo-peso-titulo);
   line-height: var(--sai-tipo-titulo-interlinea);
@@ -58,7 +58,7 @@
   color: var(--sai-color-sobre-banda);
 }
 .sai-panel-cuenta-pie {
-  margin-top: var(--sai-espacio-2);
+  margin-top: var(--sai-esp-8);
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-s-interlinea);
   color: color-mix(in srgb, var(--sai-color-sobre-banda) 70%, transparent);
@@ -68,23 +68,23 @@
 .sai-panel-leyenda {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-espacio-3);
-  margin-top: var(--sai-espacio-3);
+  gap: var(--sai-esp-12);
+  margin-top: var(--sai-esp-12);
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 .sai-panel-leyenda span { display: inline-flex; align-items: center; gap: 5px; }
 .sai-panel-muestra { width: 9px; height: 9px; border-radius: 999px; }
 .sai-panel-muestra[data-tipo="hoy"] { background: var(--sai-color-tinta); }
-.sai-panel-muestra[data-tipo="punto"] { width: 4px; height: 4px; background: var(--sai-color-azul-600); }
-.sai-panel-muestra[data-tipo="parcial"] { box-shadow: inset 0 0 0 1px var(--sai-color-terracota-600); }
+.sai-panel-muestra[data-tipo="punto"] { width: 4px; height: 4px; background: var(--sai-color-senal-600); }
+.sai-panel-muestra[data-tipo="parcial"] { box-shadow: inset 0 0 0 1px var(--sai-color-atencion-600); }
 
 /* ── Temas dominados ─────────────────────────────────────────────────────── */
 .sai-panel-titulo {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sai-espacio-2);
+  gap: var(--sai-esp-8);
 }
 .sai-panel-fraccion {
   font-size: var(--sai-tipo-cuerpo);
@@ -95,7 +95,7 @@
 
 .sai-panel-barra {
   height: 4px;
-  margin-top: var(--sai-espacio-3);
+  margin-top: var(--sai-esp-12);
   border-radius: 999px;
   background: var(--sai-color-relleno);
   overflow: hidden;
@@ -109,7 +109,7 @@
 
 /* ── La lista ────────────────────────────────────────────────────────────── */
 .sai-panel-temas {
-  margin: var(--sai-espacio-4) 0 0;
+  margin: var(--sai-esp-24) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -117,8 +117,8 @@
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--sai-espacio-2);
-  padding: var(--sai-espacio-2) 0;
+  gap: var(--sai-esp-8);
+  padding: var(--sai-esp-8) 0;
 }
 .sai-panel-tema + .sai-panel-tema { border-top: 1px solid var(--sai-color-filo); }
 
@@ -195,21 +195,21 @@
   text-decoration: line-through;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 .sai-panel-tema-dato {
   font-size: var(--sai-tipo-cuerpo-s);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 .sai-panel-nota {
-  margin: var(--sai-espacio-4) 0 0;
+  margin: var(--sai-esp-24) 0 0;
   max-width: none;
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 @media (prefers-reduced-motion: reduce) {

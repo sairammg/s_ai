@@ -474,7 +474,7 @@ export function Cuenta({
                 Agregar recordatorio a mi calendario
               </Button>
             </div>
-            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
+            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
               Se descarga un evento diario hasta el 11 de septiembre. Ábrelo y tu
               calendario lo agenda: suena aunque no tengas la app abierta.
             </p>

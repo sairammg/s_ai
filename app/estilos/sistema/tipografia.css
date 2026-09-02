@@ -127,7 +127,7 @@
 .sai-dato-fila {
   display: flex;
   align-items: baseline;
-  gap: var(--sai-espacio-3);
+  gap: var(--sai-esp-12);
   flex-wrap: wrap;
 }
 .sai-dato-unidad {

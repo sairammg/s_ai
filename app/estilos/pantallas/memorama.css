@@ -19,8 +19,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--sai-espacio-4);
-  margin-bottom: var(--sai-espacio-5);
+  gap: var(--sai-esp-24);
+  margin-bottom: var(--sai-esp-32);
 }
 .sai-mem-titulo {
   margin: 6px 0 0;
@@ -61,7 +61,7 @@
 .sai-mem-tablero {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sai-espacio-3);
+  gap: var(--sai-esp-12);
   max-width: 620px;
 }
 /* Apaisada en escritorio y vertical en el teléfono: con 4 columnas anchas, el
@@ -113,7 +113,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: var(--sai-espacio-3);
+  padding: var(--sai-esp-12);
   border-radius: var(--sai-radio-tile);
   box-sizing: border-box;
   backface-visibility: hidden;
@@ -134,9 +134,9 @@
 /* La pareja encontrada se queda en lima: es el único relleno cromático del
    sistema y aquí dice «esto ya está». Texto oscuro encima, 10.96:1. */
 .sai-mem-carta[data-hallada="si"] .sai-mem-frente {
-  background: var(--sai-degradado-accion);
+  background: var(--sai-color-accion-relleno);
   border-color: transparent;
-  color: var(--sai-color-sobre-fuego);
+  color: var(--sai-color-accion-texto);
 }
 .sai-mem-carta:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
 
@@ -153,10 +153,10 @@
 }
 
 .sai-mem-pie {
-  margin-top: var(--sai-espacio-4);
+  margin-top: var(--sai-esp-24);
   display: flex;
   align-items: center;
-  gap: var(--sai-espacio-4);
+  gap: var(--sai-esp-24);
 }
 .sai-mem-intentos {
   margin-right: auto;
@@ -178,7 +178,7 @@
 .sai-mem-suave:hover { color: var(--sai-color-tinta); }
 
 .sai-mem-final {
-  padding: var(--sai-espacio-7) var(--sai-espacio-5);
+  padding: var(--sai-esp-48) var(--sai-esp-32);
   border-radius: var(--sai-radio-card);
   background: var(--sai-color-superficie-alta);
   text-align: center;
@@ -196,14 +196,14 @@
 }
 .sai-mem-final-texto strong { color: var(--sai-color-tinta); }
 .sai-mem-final-botones {
-  margin-top: var(--sai-espacio-5);
+  margin-top: var(--sai-esp-32);
   display: flex;
-  gap: var(--sai-espacio-3);
+  gap: var(--sai-esp-12);
   justify-content: center;
 }
 .sai-mem-boton {
-  min-height: var(--sai-espacio-tactil);
-  padding: 0 var(--sai-espacio-5);
+  min-height: var(--sai-tactil);
+  padding: 0 var(--sai-esp-32);
   border: 1px solid var(--sai-color-borde);
   border-radius: var(--sai-radio-pildora);
   background: var(--sai-color-papel);
@@ -214,8 +214,8 @@
 }
 .sai-mem-boton-fuerte {
   border-color: transparent;
-  background: var(--sai-degradado-accion);
-  color: var(--sai-color-sobre-fuego);
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);
 }
 
 /* Quien pide menos movimiento no ve la vuelta: la carta cambia de cara y ya.

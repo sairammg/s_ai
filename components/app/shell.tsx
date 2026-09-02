@@ -75,7 +75,7 @@ export function Shell({
       </aside>
 
       <main className="lg:pl-[260px]">
-        <div className="mx-auto max-w-columna px-5 py-8 pb-[calc(var(--sai-espacio-tactil)+var(--sai-espacio-6))] lg:pb-8">
+        <div className="mx-auto max-w-columna px-5 py-8 pb-[calc(var(--sai-tactil)+var(--sai-esp-48))] lg:pb-8">
           {children}
         </div>
       </main>

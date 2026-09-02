@@ -5,13 +5,13 @@ import React from 'react';
 const ESTADOS = {
   reposo:    { background: 'var(--sai-color-relleno)', boxShadow: 'none', color: 'var(--sai-color-tinta)' },
   foco:      { background: 'var(--sai-color-papel)', boxShadow: 'var(--sai-sombra-foco)', color: 'var(--sai-color-tinta)' },
-  corregido: { background: 'var(--sai-color-terracota-fondo)', boxShadow: 'none', color: 'var(--sai-color-terracota-900)' }
+  corregido: { background: 'var(--sai-color-atencion-050)', boxShadow: 'none', color: 'var(--sai-color-atencion-900)' }
 };
 
 export function AnswerField({ label, value = '', unit, note, state = 'reposo', placeholder = '0.00', onChange, style, ...rest }) {
   return (
     <div style={style}>
-      {label ? <div style={{ fontSize: 'var(--sai-tipo-eyebrow)', letterSpacing: 'var(--sai-tipo-interletra-eyebrow)', textTransform: 'uppercase', color: 'var(--sai-color-apagado-claro)', marginBottom: 10 }}>{label}</div> : null}
+      {label ? <div style={{ fontSize: 'var(--sai-tipo-eyebrow)', letterSpacing: 'var(--sai-tipo-interletra-eyebrow)', textTransform: 'uppercase', color: 'var(--sai-color-apagado)', marginBottom: 10 }}>{label}</div> : null}
       <div style={{
         height: 60, borderRadius: 'var(--sai-radio-campo)', display: 'flex', alignItems: 'center',
         padding: '0 24px', fontSize: 16, fontVariantNumeric: 'tabular-nums lining-nums',
@@ -24,8 +24,8 @@ export function AnswerField({ label, value = '', unit, note, state = 'reposo', p
         {unit ? <span style={{ marginLeft: 'auto', paddingLeft: 12, fontSize: 13.5, color: state === 'corregido' ? 'inherit' : 'var(--sai-color-apagado)', flex: 'none' }}>{unit}</span> : null}
       </div>
       {note ? <div style={{ marginTop: 10, display: 'flex', gap: 10, alignItems: 'baseline' }}>
-        <span style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--sai-color-terracota-900)', flex: 'none', transform: 'translateY(-1px)' }} />
-        <div style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--sai-color-terracota-900)' }}>{note}</div>
+        <span style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--sai-color-atencion-900)', flex: 'none', transform: 'translateY(-1px)' }} />
+        <div style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--sai-color-atencion-900)' }}>{note}</div>
       </div> : null}
     </div>
   );

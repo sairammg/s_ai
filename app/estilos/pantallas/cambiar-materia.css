@@ -19,7 +19,7 @@
   z-index: 70;
   display: grid;
   place-items: center;
-  padding: var(--sai-espacio-4);
+  padding: var(--sai-esp-24);
   font-family: var(--sai-tipo-familia);
 }
 .sai-cambio-tapa {
@@ -33,7 +33,7 @@
   background: var(--sai-color-papel);
   border-radius: var(--sai-radio-card);
   box-shadow: var(--sai-sombra-3);
-  padding: var(--sai-espacio-5);
+  padding: var(--sai-esp-32);
   box-sizing: border-box;
 }
 .sai-cambio-titulo {
@@ -44,7 +44,7 @@
   text-wrap: balance;
 }
 .sai-cambio-texto {
-  margin: var(--sai-espacio-3) 0 0;
+  margin: var(--sai-esp-12) 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-interlinea);
   color: var(--sai-color-texto-medio);
@@ -54,25 +54,25 @@
 /* Terracota y no rojo: v3.6 no tiene rojo, y esto es atención, no alarma — el
    avance no se ha perdido, solo no ha subido todavía. */
 .sai-cambio-aviso {
-  margin: var(--sai-espacio-3) 0 0;
+  margin: var(--sai-esp-12) 0 0;
   padding: 12px 14px;
-  border-radius: var(--sai-radio-fila);
-  background: var(--sai-color-terracota-050);
-  border: 1px solid var(--sai-color-terracota-600);
-  color: var(--sai-color-terracota-900);
+  border-radius: var(--sai-radio-tile);
+  background: var(--sai-color-atencion-050);
+  border: 1px solid var(--sai-color-atencion-600);
+  color: var(--sai-color-atencion-900);
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-interlinea);
 }
 
 .sai-cambio-botones {
-  margin-top: var(--sai-espacio-5);
+  margin-top: var(--sai-esp-32);
   display: flex;
-  gap: var(--sai-espacio-3);
+  gap: var(--sai-esp-12);
 }
 .sai-cambio-no,
 .sai-cambio-si {
   flex: 1;
-  min-height: var(--sai-espacio-tactil);
+  min-height: var(--sai-tactil);
   border-radius: var(--sai-radio-pildora);
   font-family: inherit;
   font-size: var(--sai-tipo-cuerpo);
@@ -89,8 +89,8 @@
    medida a 10.96:1. */
 .sai-cambio-si {
   border: 0;
-  background: var(--sai-degradado-accion);
-  color: var(--sai-color-sobre-fuego);
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);
 }
 .sai-cambio-no:disabled, .sai-cambio-si:disabled { opacity: .6; cursor: default; }
 .sai-cambio-no:focus-visible,

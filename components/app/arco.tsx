@@ -123,7 +123,7 @@ export function Arco({
         <path
           d={arco(c, c, r, INICIO, INICIO + BARRIDO)}
           fill="none"
-          stroke="var(--sai-color-fuego-600)"
+          stroke="var(--sai-color-accion-600)"
           strokeWidth={12}
           strokeLinecap="round"
           strokeDasharray={largoTotal}
@@ -152,7 +152,7 @@ export function Arco({
           cy={polar(c, c, r, INICIO).y}
           r={7}
           fill="var(--sai-color-papel)"
-          stroke="var(--sai-color-fuego-600)"
+          stroke="var(--sai-color-accion-600)"
           strokeWidth={3}
           opacity={dibujado > 1 ? 1 : 0}
           style={{

@@ -483,10 +483,10 @@ const HOJA = `
 .sai-lp-tira-item strong { font-weight: var(--sai-tipo-peso-titulo); color: #F2F5F3; }
 .sai-lp-tira-suave { color: rgba(242, 245, 243, .62); }
 /* El punto de la lima, que es lo único de color en la tira. */
-.sai-lp-tira-punto { width: 5px; height: 5px; border-radius: 999px; background: var(--sai-degradado-accion); flex: none; }
+.sai-lp-tira-punto { width: 5px; height: 5px; border-radius: 999px; background: var(--sai-color-accion-relleno); flex: none; }
 
 .sai-lp {
-  max-width: var(--sai-espacio-columna);
+  max-width: var(--sai-ancho-contenido);
   margin: 0 auto;
   box-sizing: border-box;
   overflow-x: clip;
@@ -514,7 +514,7 @@ const HOJA = `
 .sai-lp-isotipo svg { width: 100%; height: 100%; display: block; }
 .sai-lp-nav-enlace { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; text-decoration: none; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-texto-medio); transition: color var(--sai-tiempo-hover) var(--sai-curva); }
 @media (hover: hover) and (pointer: fine) { .sai-lp-nav-enlace:hover { color: var(--sai-color-tinta); } }
-.sai-lp-nav-cta { min-height: 40px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-tipo-familia); font-size: var(--sai-tipo-cuerpo-s); background: var(--sai-degradado-accion); color: var(--sai-color-sobre-fuego); }
+.sai-lp-nav-cta { min-height: 40px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-tipo-familia); font-size: var(--sai-tipo-cuerpo-s); background: var(--sai-color-accion-relleno); color: var(--sai-color-accion-texto); }
 @media (max-width: 560px) { .sai-lp-nav-enlace { display: none; } }
 
 /* ── Revelaciones ───────────────────────────────────────────────────────── */
@@ -546,7 +546,7 @@ const HOJA = `
      angosto que el 8 y la píldora respiraría sola en mitad de la portada. */
   font-variant-numeric: tabular-nums;
 }
-.sai-lp-punto { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-color-menta-600); flex: none; }
+.sai-lp-punto { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-color-verificado-600); flex: none; }
 @media (prefers-reduced-motion: no-preference) { .sai-lp-punto { animation: sai-lp-late 2.4s ease-in-out infinite; } }
 @keyframes sai-lp-late { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
 
@@ -567,11 +567,11 @@ const HOJA = `
 .sai-lp-entrada { margin: 32px auto 0; max-width: 60ch; font-size: var(--sai-tipo-cuerpo-l); line-height: var(--sai-tipo-cuerpo-l-interlinea); color: var(--sai-color-texto-medio); text-align: center; }
 .sai-lp-entrada strong { color: var(--sai-color-tinta); font-weight: var(--sai-tipo-peso-titulo); }
 .sai-lp-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; }
-.sai-lp-pie { margin: 20px 0 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado-claro); text-align: center; }
+.sai-lp-pie { margin: 20px 0 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); text-align: center; }
 
 /* La lima es PLANA y lleva texto oscuro por obligación: contra blanco da
    1.25:1, así que no puede ser trazo ni texto. Solo relleno. */
-.sai-lp-boton { min-height: 52px; padding: 0 32px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-tipo-familia); font-size: var(--sai-tipo-cuerpo); background: var(--sai-degradado-accion); color: var(--sai-color-sobre-fuego); transition: transform var(--sai-tiempo-presion) var(--sai-curva); }
+.sai-lp-boton { min-height: 52px; padding: 0 32px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-tipo-familia); font-size: var(--sai-tipo-cuerpo); background: var(--sai-color-accion-relleno); color: var(--sai-color-accion-texto); transition: transform var(--sai-tiempo-presion) var(--sai-curva); }
 @media (hover: hover) and (pointer: fine) { .sai-lp-boton:hover { transform: translateY(-1px); } }
 .sai-lp-boton:active { transform: translateY(0) scale(.995); }
 .sai-lp-enlace { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 999px; color: var(--sai-color-tinta); text-decoration: none; font-size: var(--sai-tipo-cuerpo); box-shadow: 0 0 0 1px var(--sai-color-borde); }
@@ -584,7 +584,7 @@ const HOJA = `
   box-shadow: inset 0 0 0 1px var(--sai-color-filo);
   display: grid; place-items: center;
 }
-.sai-lp-imagen-nota { display: grid; gap: 4px; text-align: center; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado-claro); }
+.sai-lp-imagen-nota { display: grid; gap: 4px; text-align: center; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
 .sai-lp-imagen-nota span { font-size: var(--sai-tipo-eyebrow); }
 
 /* ── Los bloques de característica, CON MOVIMIENTO ──────────────────────── */
@@ -625,7 +625,7 @@ const HOJA = `
   margin-top: 2px;
   /* El color lo pinta el fondo y la forma la recorta la máscara. Es lo que
      permite que un SVG con el trazo fijo tome el color del sistema. */
-  background: var(--sai-color-apagado-claro);
+  background: var(--sai-color-apagado);
   -webkit-mask: var(--icono) center / contain no-repeat;
   mask: var(--icono) center / contain no-repeat;
   transition: transform var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva);
@@ -635,7 +635,7 @@ const HOJA = `
 .sai-lp-bloque-dato {
   align-self: center; white-space: nowrap;
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-azul-900); background: var(--sai-color-azul-050);
+  color: var(--sai-color-senal-900); background: var(--sai-color-senal-050);
   padding: 6px 12px; border-radius: 999px;
   transition: transform var(--sai-tiempo-hover) var(--sai-curva);
 }
@@ -674,13 +674,13 @@ const HOJA = `
 }
 /* El foco se VE. Es un formulario de venta: quien lo recorre con teclado tiene
    que saber en qué campo está sin adivinarlo. */
-.sai-lp-campo input:focus-visible { outline: none; border-color: var(--sai-color-azul-600); box-shadow: var(--sai-sombra-foco); }
-.sai-lp-pista { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado-claro); }
+.sai-lp-campo input:focus-visible { outline: none; border-color: var(--sai-color-senal-600); box-shadow: var(--sai-sombra-foco); }
+.sai-lp-pista { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
 
 .sai-lp-forma .sai-lp-boton { width: 100%; }
 .sai-lp-forma .sai-lp-boton:disabled { opacity: .65; cursor: default; transform: none; }
 
-.sai-lp-aviso { margin: 0; padding: 14px 16px; border-radius: var(--sai-radio-fila); font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-interlinea); }
+.sai-lp-aviso { margin: 0; padding: 14px 16px; border-radius: var(--sai-radio-tile); font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-interlinea); }
 /* El acuse va en el menta de «correcto» y el fallo en terracota, que es lo que
    el sistema usa para «atención». No hay rojo en v3.6, y un formulario que no
    se mandó es atención, no alarma. */
@@ -688,10 +688,10 @@ const HOJA = `
    un objeto gráfico necesita 3:1 y el texto 4.5:1. Escribí «terracota-300» de
    memoria y ese corte NO EXISTE —la familia tiene 050, 100, 600 y 900—, así
    que el filo se habría caído a «currentColor» sin que nada avisara. */
-.sai-lp-aviso-bien { max-width: 30rem; margin: 0 auto; background: var(--sai-color-menta-050); color: var(--sai-color-menta-900); border: 1px solid var(--sai-color-menta-600); }
-.sai-lp-aviso-mal { background: var(--sai-color-terracota-050); color: var(--sai-color-terracota-900); border: 1px solid var(--sai-color-terracota-600); }
+.sai-lp-aviso-bien { max-width: 30rem; margin: 0 auto; background: var(--sai-color-verificado-050); color: var(--sai-color-verificado-900); border: 1px solid var(--sai-color-verificado-600); }
+.sai-lp-aviso-mal { background: var(--sai-color-atencion-050); color: var(--sai-color-atencion-900); border: 1px solid var(--sai-color-atencion-600); }
 
-.sai-lp-legal { margin: 0; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-interlinea); color: var(--sai-color-apagado-claro); }
+.sai-lp-legal { margin: 0; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-interlinea); color: var(--sai-color-apagado); }
 /* SUBRAYADO EXPLÍCITO. Algo del reajuste global pone «text-decoration: none» a
    todos los enlaces, y aquí el color no salva la diferencia: medido, el enlace
    quedaba en rgb(90,97,105) sobre un párrafo en rgb(98,104,102) — el mismo gris
@@ -700,8 +700,8 @@ const HOJA = `
    darlo. */
 .sai-lp-legal a { color: var(--sai-color-apagado); text-decoration: underline; text-underline-offset: 3px; }
 
-.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-azul-100); }
-.sai-lp-banda-legal a { color: var(--sai-color-azul-100); text-decoration: none; }
+.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-senal-600); }
+.sai-lp-banda-legal a { color: var(--sai-color-senal-600); text-decoration: none; }
 .sai-lp-banda-legal a:hover { color: var(--sai-color-papel); text-decoration: underline; }
 
 @media (max-width: 640px) {
@@ -709,7 +709,7 @@ const HOJA = `
 }
 
 /* ── La banda de color ──────────────────────────────────────────────────── */
-.sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-color-azul-900); padding: 120px 32px 44px; margin-inline: -1px; }
+.sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-color-senal-900); padding: 120px 32px 44px; margin-inline: -1px; }
 /* La marca gigante, recortada por abajo. Es adorno, así que va con
    «aria-hidden» y el nombre legible vive en el bloque de al lado. */
 .sai-lp-banda-marca {
@@ -719,12 +719,12 @@ const HOJA = `
   font-size: clamp(96px, 22vw, 320px);
   font-weight: 500; letter-spacing: -.05em; line-height: 1;
   white-space: nowrap;
-  color: var(--sai-degradado-accion);
+  color: var(--sai-color-accion-relleno);
   pointer-events: none; user-select: none;
 }
 .sai-lp-banda-caja { position: relative; z-index: 1; text-align: center; }
 .sai-lp-banda-titulo { font-family: var(--sai-tipo-familia); font-size: var(--sai-tipo-titulo); font-weight: var(--sai-tipo-peso-titulo); color: var(--sai-color-papel); }
-.sai-lp-banda-texto { margin: 12px 0 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-azul-100); }
+.sai-lp-banda-texto { margin: 12px 0 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-senal-600); }
 
 /* Todo el movimiento se apaga junto. Una sola regla y no una por bloque: con
    ocho reglas separadas, la novena se olvida. */

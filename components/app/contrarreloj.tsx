@@ -248,7 +248,7 @@ export function Contrarreloj({
           </div>
 
           {aciertos >= record && aciertos > 0 && (
-            <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-menta-900)" }}>
+            <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-verificado-900)" }}>
               Récord nuevo.
             </p>
           )}
@@ -310,7 +310,7 @@ export function Contrarreloj({
             lineHeight: "var(--sai-tipo-dato-interlinea)",
             fontVariantNumeric: "tabular-nums",
             minWidth: 92,
-            color: restante <= 10 ? "var(--sai-color-terracota-900)" : "var(--sai-color-tinta)",
+            color: restante <= 10 ? "var(--sai-color-atencion-900)" : "var(--sai-color-tinta)",
             transition: "color var(--sai-tiempo-hover) var(--sai-curva)",
           }}
         >
@@ -324,7 +324,7 @@ export function Contrarreloj({
             style={{
               display: "block", height: "100%", borderRadius: "var(--sai-radio-pildora)",
               width: `${(restante / SEGUNDOS) * 100}%`,
-              background: restante <= 10 ? "var(--sai-color-terracota-600)" : "var(--sai-color-tinta)",
+              background: restante <= 10 ? "var(--sai-color-atencion-600)" : "var(--sai-color-tinta)",
               transition: "width 1s linear, background var(--sai-tiempo-hover) var(--sai-curva)",
             }}
           />
@@ -334,7 +334,7 @@ export function Contrarreloj({
           data-sube={racha > 0 ? "si" : "no"}
           key={racha}
           style={{
-            fontSize: "var(--sai-tipo-cuerpo-s)", color: racha >= 3 ? "var(--sai-color-menta-900)" : "var(--sai-color-apagado)",
+            fontSize: "var(--sai-tipo-cuerpo-s)", color: racha >= 3 ? "var(--sai-color-verificado-900)" : "var(--sai-color-apagado)",
             fontVariantNumeric: "tabular-nums", minWidth: 62, textAlign: "right",
           }}
         >

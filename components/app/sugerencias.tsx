@@ -60,7 +60,7 @@ export function Sugerencias({
             textAlign: "left",
             minHeight: 44,
             padding: 12,
-            borderRadius: "var(--sai-radio-xs)",
+            borderRadius: "var(--sai-radio-campo)",
             fontFamily: "var(--sai-tipo-familia)",
             fontSize: "var(--sai-tipo-cuerpo)",
             color: "var(--sai-color-tinta)",

@@ -108,7 +108,7 @@
 /* Vuelven a BLANCO dentro de la caja gris: es lo que los hace leerse como
    huecos donde se escribe, y no como un bloque más apilado. */
 .sai-lienzo input:not([type="checkbox"]):not([type="radio"]) {
-  border-radius: var(--sai-radio-fila) !important;
+  border-radius: var(--sai-radio-tile) !important;
   border: 1px solid var(--sai-color-filo) !important;
   background: var(--sai-color-superficie) !important;
   color: var(--sai-color-tinta) !important;
@@ -122,11 +122,11 @@
 /* El foco lleva el acento SÓLIDO y no un translúcido: la 1.4.11 pide 3:1 para
    el indicador, y un borde al 55 % sobre un campo blanco no llega. */
 .sai-lienzo input:focus-visible {
-  border-color: var(--sai-color-azul-600) !important;
+  border-color: var(--sai-color-senal-600) !important;
   box-shadow: var(--sai-sombra-foco) !important;
   outline: none !important;
 }
-.sai-lienzo input::placeholder { color: var(--sai-color-apagado-claro); }
+.sai-lienzo input::placeholder { color: var(--sai-color-apagado); }
 
 .sai-lienzo label {
   color: var(--sai-color-texto-medio);
@@ -141,8 +141,8 @@
    1.25:1 contra blanco, así que solo puede ser relleno, y encima solo aguanta
    texto oscuro. Medido con la tinta de la plantilla: 10.96:1. */
 .sai-lienzo button[class*="bg-[image"] {
-  background: var(--sai-degradado-accion) !important;
-  color: var(--sai-color-sobre-fuego) !important;
+  background: var(--sai-color-accion-relleno) !important;
+  color: var(--sai-color-accion-texto) !important;
   min-height: 52px !important;
   box-shadow: none;
   transition: transform var(--sai-tiempo-presion) var(--sai-curva);

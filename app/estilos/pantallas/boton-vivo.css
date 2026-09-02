@@ -85,7 +85,7 @@
      es naranja claro en los dos, así que de noche la etiqueta quedaba crema
      sobre naranja — 2.06:1, ilegible, en el botón que cobra. La explicación
      completa está en «ajustes.css», bloque «La tinta que va ENCIMA del fuego». */
-  color: var(--sai-color-sobre-fuego);
+  color: var(--sai-color-accion-texto);
   transform: translateX(calc((1 - var(--vivo)) * var(--vivo-desliz)));
   opacity: var(--vivo);
 }
@@ -106,7 +106,7 @@
      referencia se lea como el objeto más vivo de la pantalla. Medido con la
      etiqueta encima: 10.23:1 en el extremo oscuro y 6.54:1 en el claro; manda
      el peor y pasa AA de sobra. */
-  background: var(--sai-degradado-accion);
+  background: var(--sai-color-accion-relleno);
   left: calc((1 - var(--vivo)) * var(--vivo-punto));
   top: calc((1 - var(--vivo)) * (50% - 4px));
   width: calc(8px + var(--vivo) * (100% - 8px));
@@ -156,7 +156,7 @@
   cursor: default;
   background: var(--sai-color-relleno);
   border-color: transparent;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 .sai-vivo:disabled .sai-vivo-fondo { display: none; }
 

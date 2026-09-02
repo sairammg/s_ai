@@ -68,7 +68,7 @@
           margin-left: .06em;
           vertical-align: -.16em;
           border-radius: 0;
-          background: var(--sai-acento-nucleo, var(--sai-color-fuego-600));
+          background: var(--sai-acento-nucleo, var(--sai-color-accion-600));
           animation: sai-cursor 1s steps(1, end) infinite;
         }
 

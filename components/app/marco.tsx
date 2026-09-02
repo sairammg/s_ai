@@ -103,7 +103,7 @@ export function Marco({
     gap: 8,
     height: 34,
     padding: compacto ? "0 12px" : "0 14px",
-    borderRadius: "var(--sai-radio-xs)",
+    borderRadius: "var(--sai-radio-campo)",
     fontFamily: "var(--sai-tipo-familia)",
     fontSize: "var(--sai-tipo-cuerpo)",
     letterSpacing: "-.014em",

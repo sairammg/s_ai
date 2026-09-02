@@ -14,7 +14,7 @@ export function Pagination({ page = 1, total = 1, onChange, style, ...rest }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontFamily: 'var(--sai-tipo-familia)', ...style }} {...rest}>
       <div style={{ fontSize: 13, color: 'var(--sai-color-apagado)', fontVariantNumeric: 'tabular-nums', marginRight: 8 }}>{page} de {total}</div>
       <div onClick={() => page > 1 && onChange && onChange(page - 1)} style={circ(false)}>
-        <span style={{ width: 8, height: 8, borderLeft: '1.6px solid var(--sai-color-apagado-claro)', borderBottom: '1.6px solid var(--sai-color-apagado-claro)', transform: 'rotate(45deg)', marginLeft: 3 }} />
+        <span style={{ width: 8, height: 8, borderLeft: '1.6px solid var(--sai-color-apagado)', borderBottom: '1.6px solid var(--sai-color-apagado)', transform: 'rotate(45deg)', marginLeft: 3 }} />
       </div>
       <div style={{ display: 'flex', gap: 6 }}>
         {nums.map((n) => <div key={n} onClick={() => onChange && onChange(n)} style={circ(n === page)}>{n}</div>)}

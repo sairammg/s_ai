@@ -87,7 +87,7 @@
 @media (hover: hover) and (pointer: fine) {
   .sai-arranque-opcion:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 0 2px var(--sai-color-azul-600), var(--sai-sombra-2);
+    box-shadow: 0 0 0 2px var(--sai-color-senal-600), var(--sai-sombra-2);
   }
 }
 .sai-arranque-opcion:active { transform: translateY(0) scale(.995); }

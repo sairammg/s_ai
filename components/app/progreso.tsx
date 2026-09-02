@@ -393,7 +393,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
               {mapa.titular}
             </p>
             {fuente === "fallback" && (
-              <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
+              <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
                 Plan determinista: la IA no respondió y este se arma con tus números.
               </p>
             )}

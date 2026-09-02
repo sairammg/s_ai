@@ -83,7 +83,7 @@ export function Hilos() {
   return (
     <>
       {aviso && (
-        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>{aviso}</p>
+        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-atencion-900)" }}>{aviso}</p>
       )}
       {hilos.map((h) => {
         const activo = abierto === h.id;

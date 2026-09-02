@@ -17,7 +17,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  margin: var(--sai-espacio-4) 0 0;
+  margin: var(--sai-esp-24) 0 0;
   user-select: none;
 }
 
@@ -45,25 +45,25 @@
   0% {
     transform: rotate(90deg);
     box-shadow:
-      0 3px 6px 0 var(--sai-degradado-accion) inset,
-      0 6px 9px 0 var(--sai-color-azul-600) inset,
-      0 18px 24px 4px var(--sai-color-azul-900) inset,
+      0 3px 6px 0 var(--sai-color-accion-relleno) inset,
+      0 6px 9px 0 var(--sai-color-senal-600) inset,
+      0 18px 24px 4px var(--sai-color-senal-900) inset,
       0 0 0 1px var(--sai-color-filo);
   }
   50% {
     transform: rotate(270deg);
     box-shadow:
-      0 3px 6px 0 var(--sai-degradado-accion) inset,
-      0 6px 3px 0 var(--sai-color-azul-600) inset,
-      0 12px 24px 4px var(--sai-color-azul-900) inset,
+      0 3px 6px 0 var(--sai-color-accion-relleno) inset,
+      0 6px 3px 0 var(--sai-color-senal-600) inset,
+      0 12px 24px 4px var(--sai-color-senal-900) inset,
       0 0 0 1px var(--sai-color-filo);
   }
   100% {
     transform: rotate(450deg);
     box-shadow:
-      0 3px 6px 0 var(--sai-degradado-accion) inset,
-      0 6px 9px 0 var(--sai-color-azul-600) inset,
-      0 18px 24px 4px var(--sai-color-azul-900) inset,
+      0 3px 6px 0 var(--sai-color-accion-relleno) inset,
+      0 6px 9px 0 var(--sai-color-senal-600) inset,
+      0 18px 24px 4px var(--sai-color-senal-900) inset,
       0 0 0 1px var(--sai-color-filo);
   }
 }
@@ -104,9 +104,9 @@
   .sai-pensando-aro {
     animation: none;
     box-shadow:
-      0 3px 6px 0 var(--sai-degradado-accion) inset,
-      0 6px 9px 0 var(--sai-color-azul-600) inset,
-      0 18px 24px 4px var(--sai-color-azul-900) inset,
+      0 3px 6px 0 var(--sai-color-accion-relleno) inset,
+      0 6px 9px 0 var(--sai-color-senal-600) inset,
+      0 18px 24px 4px var(--sai-color-senal-900) inset,
       0 0 0 1px var(--sai-color-filo);
   }
   .sai-pensando-letra { animation: none; color: var(--sai-color-tinta); }

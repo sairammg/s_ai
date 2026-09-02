@@ -27,7 +27,7 @@ const boton = cva(
       variante: {
         principal: [
           "text-papel border-0",
-          "bg-[image:linear-gradient(var(--sai-color-tinta),var(--sai-color-tinta)),linear-gradient(100deg,var(--sai-color-azul-600)_0%,var(--sai-color-lavanda-600)_38%,var(--sai-color-menta-600)_78%,var(--sai-color-terracota-600)_100%)]",
+          "bg-[image:linear-gradient(var(--sai-color-tinta),var(--sai-color-tinta)),linear-gradient(100deg,var(--sai-color-senal-600)_0%,var(--sai-color-inferido-600)_38%,var(--sai-color-verificado-600)_78%,var(--sai-color-atencion-600)_100%)]",
           "bg-no-repeat [background-position:bottom_center,center] [background-size:100%_0%,100%_100%]",
           "active:[background-size:100%_100%,100%_100%]",
           "hover:[background-size:100%_100%,100%_100%]",

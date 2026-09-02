@@ -15,7 +15,7 @@ export function Slider({ value = 3, min = 1, max = 4, label, valueLabel, ticks =
         <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: pct + '%', borderRadius: 999, background: 'var(--sai-color-tinta)' }} />
         <div style={{ position: 'absolute', left: pct + '%', top: '50%', width: 26, height: 26, margin: '-13px 0 0 -13px', borderRadius: 999, background: 'var(--sai-color-papel)', boxShadow: '0 0 0 1px var(--sai-color-borde),0 4px 12px rgba(14,17,19,.08)' }} />
       </div>
-      {ticks ? <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, fontSize: 11.5, color: 'var(--sai-color-apagado-claro)', fontVariantNumeric: 'tabular-nums' }}>
+      {ticks ? <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, fontSize: 11.5, color: 'var(--sai-color-apagado)', fontVariantNumeric: 'tabular-nums' }}>
         {Array.from({ length: max - min + 1 }, (_, i) => <span key={i}>{min + i}</span>)}
       </div> : null}
     </div>

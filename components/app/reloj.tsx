@@ -142,7 +142,7 @@ function Cuenta({
           margin: "12px 0 0",
           fontSize: "var(--sai-tipo-cuerpo-s)",
           lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
-          color: "var(--sai-color-apagado-claro)",
+          color: "var(--sai-color-apagado)",
           fontVariantNumeric: "tabular-nums",
         }}
       >

@@ -53,7 +53,7 @@
   font-size: var(--sai-tipo-cuerpo-s);
   color: var(--sai-color-apagado);
 }
-.sai-caso-asesino { color: var(--sai-color-terracota-900); font-weight: var(--sai-tipo-peso-titulo); }
+.sai-caso-asesino { color: var(--sai-color-atencion-900); font-weight: var(--sai-tipo-peso-titulo); }
 
 /* La viñeta manda: es el texto que contiene la respuesta. Sube de cuerpo a
    cuerpo-l porque ya no compite con nada — se fueron la tarjeta, el distintivo
@@ -80,7 +80,7 @@
   margin: 32px 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 @media (max-width: 640px) {

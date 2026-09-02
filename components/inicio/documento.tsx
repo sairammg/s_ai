@@ -93,7 +93,7 @@ const HOJA = `
      el tono del texto — es que la línea tiene ciento veinte caracteres. */
   max-width: 68ch;
   margin: 0 auto;
-  padding: var(--sai-espacio-5) var(--sai-espacio-4) var(--sai-espacio-9);
+  padding: var(--sai-esp-32) var(--sai-esp-24) var(--sai-esp-96);
   color: var(--sai-color-tinta);
   font-family: var(--sai-tipo-familia);
 }
@@ -106,11 +106,11 @@ const HOJA = `
 }
 .sai-doc-volver:hover { color: var(--sai-color-tinta); }
 
-.sai-doc-cabeza { margin: var(--sai-espacio-5) 0 var(--sai-espacio-5); }
+.sai-doc-cabeza { margin: var(--sai-esp-32) 0 var(--sai-esp-32); }
 .sai-doc-rotulo {
   font-size: var(--sai-tipo-eyebrow);
   letter-spacing: .08em; text-transform: uppercase;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 .sai-doc-titulo {
   margin: 8px 0 0;
@@ -129,11 +129,11 @@ const HOJA = `
 .sai-doc-fecha {
   margin: 12px 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
   font-variant-numeric: tabular-nums;
 }
 
-.sai-doc-apartado { margin-top: var(--sai-espacio-6); }
+.sai-doc-apartado { margin-top: var(--sai-esp-48); }
 .sai-doc-apartado h2 {
   margin: 0 0 12px;
   font-size: var(--sai-tipo-titulo);
@@ -145,20 +145,20 @@ const HOJA = `
 .sai-doc-cuerpo li { margin-bottom: 8px; line-height: 1.65; color: var(--sai-color-texto-medio); }
 /* Subrayado explícito, por lo mismo que en la portada: el reajuste global los
    apaga y el color solo no basta. */
-.sai-doc-cuerpo a { color: var(--sai-color-azul-900); text-decoration: underline; text-underline-offset: 3px; }
+.sai-doc-cuerpo a { color: var(--sai-color-senal-900); text-decoration: underline; text-underline-offset: 3px; }
 
 .sai-doc-pie {
-  margin-top: var(--sai-espacio-8);
-  padding-top: var(--sai-espacio-4);
+  margin-top: var(--sai-esp-64);
+  padding-top: var(--sai-esp-24);
   border-top: 1px solid var(--sai-color-filo);
   display: flex; flex-wrap: wrap; gap: 10px;
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 .sai-doc-pie a { color: var(--sai-color-apagado); text-decoration: none; }
 .sai-doc-pie a:hover { color: var(--sai-color-tinta); text-decoration: underline; }
 
 @media (max-width: 640px) {
-  .sai-doc { padding-inline: var(--sai-espacio-3); }
+  .sai-doc { padding-inline: var(--sai-esp-12); }
 }
 `;

@@ -66,12 +66,12 @@
  * React serializa el color en línea como `rgb(...)`, así que se buscan las
  * dos formas, igual que arriba con el `#F2F5FB` del `Sidebar`.
  *
- * Para la V3.7: esa línea debe decir `var(--sai-color-menta-900)`.
+ * Para la V3.7: esa línea debe decir `var(--sai-color-verificado-900)`.
  */
 [data-modo="nocturno"] [style*="#123B31"],
 [data-modo="nocturno"] [style*="rgb(18, 59, 49)"] {
   /* menta-900 nocturno sobre menta-050 nocturno: 10.26:1. */
-  color: var(--sai-color-menta-900) !important;
+  color: var(--sai-color-verificado-900) !important;
 }
 
 /**
@@ -380,27 +380,27 @@
    al 900, que es el corte claro de la familia. Las otras cuatro no necesitan
    la excepción: sus 300 ya son pasteles claros en los dos modos. */
 :root {
-  --sai-acento-luz: var(--sai-color-fuego-300);
-  --sai-acento-nucleo: var(--sai-color-fuego-600);
+  --sai-acento-luz: var(--sai-color-accion-600);
+  --sai-acento-nucleo: var(--sai-color-accion-600);
 }
 [data-acento="terracota"] {
-  --sai-acento-luz: var(--sai-color-terracota-100);
-  --sai-acento-nucleo: var(--sai-color-terracota-600);
+  --sai-acento-luz: var(--sai-color-atencion-050);
+  --sai-acento-nucleo: var(--sai-color-atencion-600);
 }
 [data-acento="menta"] {
-  --sai-acento-luz: var(--sai-color-menta-300);
-  --sai-acento-nucleo: var(--sai-color-menta-600);
+  --sai-acento-luz: var(--sai-color-verificado-600);
+  --sai-acento-nucleo: var(--sai-color-verificado-600);
 }
 [data-acento="azul"] {
-  --sai-acento-luz: var(--sai-color-azul-300);
-  --sai-acento-nucleo: var(--sai-color-azul-600);
+  --sai-acento-luz: var(--sai-color-senal-600);
+  --sai-acento-nucleo: var(--sai-color-senal-600);
 }
 [data-acento="lavanda"] {
-  --sai-acento-luz: var(--sai-color-lavanda-300);
-  --sai-acento-nucleo: var(--sai-color-lavanda-600);
+  --sai-acento-luz: var(--sai-color-inferido-600);
+  --sai-acento-nucleo: var(--sai-color-inferido-600);
 }
 [data-modo="nocturno"][data-acento="terracota"] {
-  --sai-acento-luz: var(--sai-color-terracota-900);
+  --sai-acento-luz: var(--sai-color-atencion-900);
 }
 
 .sai-armazon {
@@ -500,7 +500,7 @@
    no existe: ahora sería una línea contra el canto de la ventana, dibujando la
    frontera de nada. */
 .sai-barra-caja {
-  max-width: var(--sai-espacio-columna);
+  max-width: var(--sai-ancho-contenido);
   margin: 0 auto;
   /* 14 y no 8. Con la fila del logotipo encima, los 8 bastaban —el aire lo
      ponía la fila—. Sin ella los rótulos quedan pegados al canto superior de
@@ -571,7 +571,7 @@
   /* 44 y no 36. Es el atajo al juego del día, el único control de la barra que
      un alumno pulsa a diario, y estaba por debajo de lo que pide un dedo. */
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-espacio-4);
+  padding: 0 var(--sai-esp-24);
   border: 0;
   border-radius: 999px;
   background: var(--sai-color-superficie);
@@ -809,7 +809,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  padding-right: var(--sai-espacio-4);
+  padding-right: var(--sai-esp-24);
   border-right: 1px solid var(--sai-color-filo);
   align-self: stretch;
 }
@@ -865,7 +865,7 @@
 
 .sai-tres {
   display: grid;
-  gap: var(--sai-espacio-5);
+  gap: var(--sai-esp-32);
   max-width: var(--sai-tipo-medida);
   margin-inline: auto;
 }
@@ -884,7 +884,7 @@
    Queda solo el relleno, que es lo que de verdad hacía falta: el aire que
    separa este contenido de la lista de al lado. Las cifras del tema ya traen
    su propio filo arriba y abajo, así que la estructura no se pierde. */
-.sai-detalle { padding: var(--sai-espacio-6); }
+.sai-detalle { padding: var(--sai-esp-48); }
 .sai-detalle-cinta { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .sai-detalle-titulo {
   margin: 0;
@@ -906,9 +906,9 @@
 .sai-detalle-cifras {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-espacio-6);
-  margin: var(--sai-espacio-5) 0;
-  padding: var(--sai-espacio-5) 0;
+  gap: var(--sai-esp-48);
+  margin: var(--sai-esp-32) 0;
+  padding: var(--sai-esp-32) 0;
   border-block: 1px solid var(--sai-color-filo);
 }
 .sai-detalle-num {

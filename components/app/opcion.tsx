@@ -96,8 +96,8 @@ export function Opciones({
                     gap: 8,
                     fontSize: "var(--sai-tipo-cuerpo-s)",
                     color: acertada
-                      ? "var(--sai-color-menta-900)"
-                      : "var(--sai-color-terracota-900)",
+                      ? "var(--sai-color-verificado-900)"
+                      : "var(--sai-color-atencion-900)",
                   }}
                 >
                   <Icon
@@ -105,8 +105,8 @@ export function Opciones({
                     size={16}
                     color={
                       acertada
-                        ? "var(--sai-color-menta-600)"
-                        : "var(--sai-color-terracota-600)"
+                        ? "var(--sai-color-verificado-600)"
+                        : "var(--sai-color-atencion-600)"
                     }
                   />
                   {acertada ? "correcta" : "tu elección"}

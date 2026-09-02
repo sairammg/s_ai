@@ -12,7 +12,7 @@ export function Popover({ title, action, onAction, children, width = 330, style,
       {title ? <div style={{ fontSize: 15, fontWeight: 500, letterSpacing: '-.016em' }}>{title}</div> : null}
       <div style={{ marginTop: title ? 8 : 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--sai-color-apagado)' }}>{children}</div>
       {action ? <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--sai-color-filo-fila)' }}>
-        <button onClick={onAction} style={{ border: 0, background: 'transparent', padding: 0, font: 'inherit', fontSize: 13, color: 'var(--sai-color-azul-600)', cursor: 'pointer' }}>{action}</button>
+        <button onClick={onAction} style={{ border: 0, background: 'transparent', padding: 0, font: 'inherit', fontSize: 13, color: 'var(--sai-color-senal-600)', cursor: 'pointer' }}>{action}</button>
       </div> : null}
     </div>
   );

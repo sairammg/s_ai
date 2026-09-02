@@ -947,7 +947,7 @@ function TarjetaOpcion({
 
           El PRIMERO va en lima y los demás sobrios: el sistema pide una acción
           principal, y quien usa el componente decide cuál poniéndola primero. */}
-      <div className="sai-car-acciones" style={cifras.length === 0 ? { marginTop: "var(--sai-espacio-5)" } : undefined}>
+      <div className="sai-car-acciones" style={cifras.length === 0 ? { marginTop: "var(--sai-esp-32)" } : undefined}>
         {acciones.length === 0 ? (
           <p className="sai-car-vacio">{aviso ?? "Esto todavía no tiene contenido."}</p>
         ) : (

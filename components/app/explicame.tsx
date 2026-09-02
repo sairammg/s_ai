@@ -239,7 +239,7 @@ export function Explicame({
       )}
 
       {aviso && (
-        <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
+        <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-atencion-900)" }}>
           {aviso}
         </p>
       )}
@@ -267,7 +267,7 @@ export function Explicame({
         </div>
       )}
 
-      <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado-claro)" }}>
+      <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
         tu clase, gana tu clase.
         {rescatado && " Esta ya la tenías guardada: releerla no cuesta."}

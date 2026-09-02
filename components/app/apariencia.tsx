@@ -37,11 +37,11 @@ import * as React from "react";
  * se leen como cinco estados.
  */
 export const ACENTOS = [
-  { v: "fuego", t: "Durazno", muestra: "var(--sai-color-fuego-600)" },
-  { v: "terracota", t: "Terracota", muestra: "var(--sai-color-terracota-600)" },
-  { v: "menta", t: "Menta", muestra: "var(--sai-color-menta-600)" },
-  { v: "azul", t: "Azul", muestra: "var(--sai-color-azul-600)" },
-  { v: "lavanda", t: "Lavanda", muestra: "var(--sai-color-lavanda-600)" },
+  { v: "fuego", t: "Durazno", muestra: "var(--sai-color-accion-600)" },
+  { v: "terracota", t: "Terracota", muestra: "var(--sai-color-atencion-600)" },
+  { v: "menta", t: "Menta", muestra: "var(--sai-color-verificado-600)" },
+  { v: "azul", t: "Azul", muestra: "var(--sai-color-senal-600)" },
+  { v: "lavanda", t: "Lavanda", muestra: "var(--sai-color-inferido-600)" },
 ] as const;
 
 export type Acento = (typeof ACENTOS)[number]["v"];

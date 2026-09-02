@@ -46,7 +46,7 @@
   cursor: grab;
   background: var(--sai-color-banda);
   min-height: 420px;
-  padding: var(--sai-espacio-5);
+  padding: var(--sai-esp-32);
 
 }
 
@@ -88,7 +88,7 @@
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  padding: var(--sai-espacio-4) var(--sai-espacio-4) var(--sai-espacio-3);
+  padding: var(--sai-esp-24) var(--sai-esp-24) var(--sai-esp-12);
 }
 .sai-car-paso-que {
   font-size: var(--sai-tipo-cuerpo);
@@ -97,13 +97,13 @@
 
 .sai-car-paso-pie {
   display: flex;
-  gap: var(--sai-espacio-3);
-  padding: var(--sai-espacio-4);
+  gap: var(--sai-esp-12);
+  padding: var(--sai-esp-24);
 }
 .sai-car-paso-boton {
   flex: 1;
-  min-height: var(--sai-espacio-tactil);
-  padding: 0 var(--sai-espacio-4);
+  min-height: var(--sai-tactil);
+  padding: 0 var(--sai-esp-24);
   border: 1px solid var(--sai-color-borde);
   border-radius: var(--sai-radio-pildora);
   background: var(--sai-color-papel);
@@ -116,8 +116,8 @@
    texto. Encima va la tinta oscura del sistema, medida a 10.96:1. */
 .sai-car-paso-boton-fuerte {
   border-color: transparent;
-  background: var(--sai-degradado-accion);
-  color: var(--sai-color-sobre-fuego);
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);
 }
 .sai-car-paso-boton:disabled { opacity: .55; cursor: default; }
 .sai-car-paso-boton:focus-visible {
@@ -128,7 +128,7 @@
 /* ── «¿Estás listo?» ──────────────────────────────────────────────────── */
 .sai-car-listo {
   text-align: center;
-  padding: var(--sai-espacio-6) var(--sai-espacio-4);
+  padding: var(--sai-esp-48) var(--sai-esp-24);
 }
 .sai-car-listo-titulo {
   margin: 8px 0 0;
@@ -144,7 +144,7 @@
 /* La cifra manda en la pantalla porque es lo único que está pasando. Tabular
    para que el 3, el 2 y el 1 no muevan nada al sucederse. */
 .sai-car-cuenta-atras {
-  margin: var(--sai-espacio-5) 0;
+  margin: var(--sai-esp-32) 0;
   font-size: clamp(72px, 26vw, 128px);
   font-weight: var(--sai-tipo-peso-dato);
   letter-spacing: var(--sai-tipo-interletra-dato);
@@ -157,7 +157,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: var(--sai-espacio-8);
+  height: var(--sai-esp-64);
   pointer-events: none;
   z-index: 2;
 }
@@ -170,7 +170,7 @@
 .sai-car-aro {
   position: absolute;
   top: 50%;
-  left: var(--sai-espacio-5);
+  left: var(--sai-esp-32);
   width: calc(var(--sai-car-radio) * 2);
   height: calc(var(--sai-car-radio) * 2);
   margin-top: calc(var(--sai-car-radio) * -1);
@@ -191,7 +191,7 @@
   inset: 0;
   display: grid;
   place-items: center start;
-  padding-inline: var(--sai-espacio-5);
+  padding-inline: var(--sai-esp-32);
 
   /* ── LAS FICHAS SE DISUELVEN, NO SE CORTAN ──────────────────────────────
      El eje de la rueda queda FUERA del panel, a la izquierda, así que una
@@ -224,14 +224,14 @@
   grid-area: 1 / 1;
   display: flex;
   align-items: center;
-  gap: var(--sai-espacio-2);
+  gap: var(--sai-esp-8);
   /* Sin tope de ancho: una ficha que se retira hacia el eje sale del
      panel por la izquierda, y recortarla ahí la partiría a media palabra.
      El panel ya recorta con su «overflow: hidden». */
   max-width: none;
-  height: var(--sai-espacio-tactil);
+  height: var(--sai-tactil);
   white-space: nowrap;
-  padding: 0 var(--sai-espacio-4);
+  padding: 0 var(--sai-esp-24);
   border-radius: 999px;
   /* 40 % y no 24: sobre la banda, el filo al 24 daba 2.12:1 y el mínimo de un
      objeto gráfico es 3. Al 40 son 3.47. */
@@ -294,8 +294,8 @@
 .sai-car-baraja {
   display: grid;
   grid-template-rows: 1fr auto;
-  gap: var(--sai-espacio-4);
-  padding: var(--sai-espacio-5);
+  gap: var(--sai-esp-24);
+  padding: var(--sai-esp-32);
   background: var(--sai-color-papel);
 }
 
@@ -316,13 +316,13 @@
 }
 
 /* ── La cara ────────────────────────────────────────────────────────────── */
-.sai-car-cara { padding: var(--sai-espacio-5); }
+.sai-car-cara { padding: var(--sai-esp-32); }
 .sai-car-cinta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sai-espacio-2);
-  margin-bottom: var(--sai-espacio-4);
+  gap: var(--sai-esp-8);
+  margin-bottom: var(--sai-esp-24);
 }
 /* El énfasis del asesino es TIPOGRÁFICO y no cromático: terracota es color de
    estado y vive en el acuse de respuesta. Un tema que pesa x1.6 es una
@@ -343,7 +343,7 @@
   text-wrap: balance;
 }
 .sai-car-sub {
-  margin: var(--sai-espacio-3) 0 0;
+  margin: var(--sai-esp-12) 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
   line-height: var(--sai-tipo-cuerpo-s-interlinea);
   color: var(--sai-color-apagado);
@@ -351,9 +351,9 @@
 
 .sai-car-cifras {
   display: flex;
-  gap: var(--sai-espacio-6);
-  margin: var(--sai-espacio-5) 0;
-  padding: var(--sai-espacio-4) 0;
+  gap: var(--sai-esp-48);
+  margin: var(--sai-esp-32) 0;
+  padding: var(--sai-esp-24) 0;
   border-block: 1px solid var(--sai-color-filo);
 }
 .sai-car-cifra { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
@@ -367,22 +367,22 @@
 .sai-car-pie {
   flex-basis: 100%;
   font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
-.sai-car-acciones { display: flex; flex-wrap: wrap; gap: var(--sai-espacio-2); }
+.sai-car-acciones { display: flex; flex-wrap: wrap; gap: var(--sai-esp-8); }
 .sai-car-vacio { margin: 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
 
 .sai-car-boton {
-  min-height: var(--sai-espacio-tactil);
-  padding: 0 var(--sai-espacio-4);
+  min-height: var(--sai-tactil);
+  padding: 0 var(--sai-esp-24);
   border: 0;
   border-radius: 999px;
   cursor: pointer;
   font-family: var(--sai-tipo-familia);
   font-size: var(--sai-tipo-cuerpo-s);
-  background: var(--sai-degradado-accion);
-  color: var(--sai-color-sobre-fuego);
+  background: var(--sai-color-accion-relleno);
+  color: var(--sai-color-accion-texto);
   transition: transform var(--sai-tiempo-presion) var(--sai-curva);
 }
 .sai-car-boton-sobrio {
@@ -394,12 +394,12 @@
 .sai-car-boton:active { transform: translateY(0) scale(.995); }
 
 /* ── Los mandos ─────────────────────────────────────────────────────────── */
-.sai-car-mandos { display: flex; align-items: center; justify-content: center; gap: var(--sai-espacio-3); }
+.sai-car-mandos { display: flex; align-items: center; justify-content: center; gap: var(--sai-esp-12); }
 .sai-car-mando {
   display: grid;
   place-items: center;
-  width: var(--sai-espacio-tactil);
-  height: var(--sai-espacio-tactil);
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -413,7 +413,7 @@
 .sai-car-cuenta {
   font-size: var(--sai-tipo-cuerpo-s);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 /* La región viva no se ve, pero tiene que existir en el árbol para que el
@@ -445,10 +445,10 @@
      La rueda no lo sufría porque su «overflow: hidden» ya le pone el mínimo a
      cero; la baraja es «visible» y sí arrastraba su ancho mínimo. */
   .sai-car { grid-template-columns: minmax(0, 1fr); }
-  .sai-car-rueda { min-height: 260px; padding: var(--sai-espacio-4); }
-  .sai-car-pista { padding-inline: var(--sai-espacio-4); }
-  .sai-car-velo { height: var(--sai-espacio-6); }
-  .sai-car-baraja { padding: var(--sai-espacio-4); }
+  .sai-car-rueda { min-height: 260px; padding: var(--sai-esp-24); }
+  .sai-car-pista { padding-inline: var(--sai-esp-24); }
+  .sai-car-velo { height: var(--sai-esp-48); }
+  .sai-car-baraja { padding: var(--sai-esp-24); }
   .sai-car-escena { min-height: 0; }
 }
 

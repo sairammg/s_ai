@@ -24,9 +24,9 @@
   margin-inline: auto;
 }
 
-.sai-dx-cabecera { margin-bottom: var(--sai-espacio-5); }
+.sai-dx-cabecera { margin-bottom: var(--sai-esp-32); }
 .sai-dx-titulo {
-  margin: var(--sai-espacio-2) 0 0;
+  margin: var(--sai-esp-8) 0 0;
   font-family: var(--sai-tipo-familia);
   font-size: var(--sai-tipo-display-m);
   font-weight: 500;
@@ -36,7 +36,7 @@
 }
 .sai-dx .sai-dx-entrada {
   max-width: none;
-  margin: var(--sai-espacio-3) 0 0;
+  margin: var(--sai-esp-12) 0 0;
   font-size: var(--sai-tipo-cuerpo);
   line-height: var(--sai-tipo-cuerpo-interlinea);
   color: var(--sai-color-apagado);
@@ -50,7 +50,7 @@
   border-radius: 999px;
   background: var(--sai-color-filo);
   overflow: hidden;
-  margin-bottom: var(--sai-espacio-6);
+  margin-bottom: var(--sai-esp-48);
 }
 .sai-dx-avance > span {
   display: block;
@@ -63,18 +63,18 @@
 .sai-dx .sai-dx-cuerpo p { max-width: none; }
 
 .sai-dx-tema {
-  margin: 0 0 var(--sai-espacio-4);
+  margin: 0 0 var(--sai-esp-24);
   font-size: var(--sai-tipo-cuerpo-s);
   color: var(--sai-color-apagado);
 }
-.sai-dx-quedan { color: var(--sai-color-apagado-claro); }
+.sai-dx-quedan { color: var(--sai-color-apagado); }
 
 /* ── Las pistas ─────────────────────────────────────────────────────────── */
-.sai-dx-pistas { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sai-espacio-3); }
+.sai-dx-pistas { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sai-esp-12); }
 .sai-dx-pista {
   display: grid;
-  grid-template-columns: var(--sai-espacio-4) minmax(0, 1fr);
-  gap: var(--sai-espacio-3);
+  grid-template-columns: var(--sai-esp-24) minmax(0, 1fr);
+  gap: var(--sai-esp-12);
   align-items: baseline;
   font-size: var(--sai-tipo-cuerpo-l);
   line-height: var(--sai-tipo-cuerpo-l-interlinea);
@@ -93,17 +93,17 @@
 .sai-dx-num {
   font-size: var(--sai-tipo-cuerpo-s);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado-claro);
+  color: var(--sai-color-apagado);
 }
 
 .sai-dx-campo { position: relative; }
 
 /* El campo, separado de la última pista. Pegado, el ojo lo lee como parte del
    texto del caso en vez de como el sitio donde se contesta. */
-.sai-dx .sai-dx-campo { margin-top: var(--sai-espacio-5); }
+.sai-dx .sai-dx-campo { margin-top: var(--sai-esp-32); }
 
 .sai-dx-pregunta {
-  margin: var(--sai-espacio-6) 0 var(--sai-espacio-4);
+  margin: var(--sai-esp-48) 0 var(--sai-esp-24);
   font-size: var(--sai-tipo-titulo);
   font-weight: var(--sai-tipo-peso-titulo);
   letter-spacing: var(--sai-tipo-interletra-titulo);
@@ -119,13 +119,13 @@
 .sai-dx-fallos {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-espacio-2);
-  margin: var(--sai-espacio-3) 0 0;
+  gap: var(--sai-esp-8);
+  margin: var(--sai-esp-12) 0 0;
   padding: 0;
   list-style: none;
 }
 .sai-dx-fallos li {
-  padding: 4px var(--sai-espacio-3);
+  padding: 4px var(--sai-esp-12);
   border-radius: 999px;
   background: var(--sai-color-papel);
   font-size: var(--sai-tipo-cuerpo-s);
@@ -145,12 +145,12 @@
 .sai-dx-acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-espacio-3);
-  margin-top: var(--sai-espacio-4);
+  gap: var(--sai-esp-12);
+  margin-top: var(--sai-esp-24);
 }
 
 .sai-dx-aviso {
-  margin: var(--sai-espacio-3) 0 0;
+  margin: var(--sai-esp-12) 0 0;
   font-size: var(--sai-tipo-cuerpo-s);
   color: var(--sai-color-apagado);
 }
