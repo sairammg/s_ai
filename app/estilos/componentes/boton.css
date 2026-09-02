@@ -131,3 +131,57 @@
   .sai-boton { transition: none; }
   .sai-boton:active:not(:disabled) { transform: none; }
 }
+
+/* ── Ancho completo ───────────────────────────────────────────────────────
+   Un botón que llena su columna. Lo pide cualquier formulario apilado, y en
+   `/entrar` son seis seguidos. Hasta la migración del login la única forma de
+   conseguirlo era una utilidad de Tailwind sobre el botón del sistema
+   anterior; ahora es una prop del componente. */
+.sai-boton[data-ancho="completo"] { width: 100%; }
+
+/* ── El relevo de etiqueta ────────────────────────────────────────────────
+   `Button` pinta la etiqueta DOS veces cuando lleva `revelar`: la de reposo y
+   una copia con flecha que entra al pasar el cursor. Las dos comparten celda
+   de rejilla, y eso es lo único que impide que caigan en flujo normal y el
+   botón diga «Entrar Entrar →».
+
+   La rejilla hace además que el botón mida lo que mide la etiqueta MÁS ancha
+   —la que trae flecha— y no cambie de tamaño al encenderse. */
+.sai-boton[data-relevo="si"] {
+  display: grid;
+  grid-template-columns: auto;
+  place-items: center;
+  overflow: hidden;
+}
+.sai-boton-quieta,
+.sai-boton-entra {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-esp-8);
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    transform var(--sai-tiempo-entrada) var(--sai-curva),
+    opacity var(--sai-tiempo-entrada) var(--sai-curva);
+}
+/* En reposo la copia espera fuera, a la derecha. */
+.sai-boton-entra { transform: translateX(var(--sai-esp-24)); opacity: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-boton[data-relevo="si"]:hover .sai-boton-quieta { transform: translateX(calc(var(--sai-esp-24) * -1)); opacity: 0; }
+  .sai-boton[data-relevo="si"]:hover .sai-boton-entra  { transform: none; opacity: 1; }
+}
+/* En táctil no hay cursor, así que el relevo se dispara al pulsar: sin esto el
+   efecto sencillamente no existe en un teléfono. Y con el teclado, porque si
+   solo respondiera al cursor quien navega con tabulador vería un botón muerto. */
+.sai-boton[data-relevo="si"]:active .sai-boton-quieta,
+.sai-boton[data-relevo="si"]:focus-visible .sai-boton-quieta { transform: translateX(calc(var(--sai-esp-24) * -1)); opacity: 0; }
+.sai-boton[data-relevo="si"]:active .sai-boton-entra,
+.sai-boton[data-relevo="si"]:focus-visible .sai-boton-entra  { transform: none; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-boton-quieta, .sai-boton-entra { transition: none; }
+  /* Sin movimiento la copia sobra: se queda solo la etiqueta en reposo. */
+  .sai-boton-entra { display: none; }
+}

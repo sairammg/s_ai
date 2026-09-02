@@ -16,9 +16,17 @@ import React from 'react';
  */
 export function TextField({
   label, help, error, value = '', placeholder, height, optional = false,
-  onChange, className = '', style, ...rest
+  onChange, className = '', style, id, ...rest
 }) {
-  const idAyuda = React.useId();
+  /* El `id` que llegue de fuera MANDA, y tiene que mandar en los tres sitios a
+     la vez: el input, el `htmlFor` del rótulo y el `aria-describedby`.
+     Antes se generaba siempre uno automático y `{...rest}` pisaba el del input
+     por detrás — así que un `<TextField id="correo">` dejaba el rótulo
+     apuntando a un elemento que ya no existía: etiqueta huérfana, campo sin
+     nombre accesible. Y `/entrar` lo necesita de verdad: lee el valor
+     autocompletado con `document.getElementById("correo")`. */
+  const auto = React.useId();
+  const idAyuda = id ?? auto;
   return (
     <div className={`sai-campo-bloque ${className}`.trim()} style={style}>
       {label ? (
