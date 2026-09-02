@@ -145,3 +145,22 @@
   .sai-titulo { font-size: 20px; }
   .sai-dato { font-size: 32px; }
 }
+
+/* ── El ordinal volado ────────────────────────────────────────────────────
+   «2º PARCIAL» se escribía con un `<sup>`, y el navegador encoge un `sup` al
+   75 % por omisión: dentro de un eyebrow de 12 px eso son NUEVE. Era el único
+   texto que quedaba por debajo del suelo en toda la app.
+
+   No se arregla quitando el ordinal —«2 parcial» no se lee igual— sino
+   quitándole el encogimiento. En español el ordinal no necesita ir volado
+   para entenderse: se sube un poco y se queda a su tamaño.
+
+   `line-height: 0` es lo que impide que el desplazamiento vertical infle el
+   alto de la línea y descuadre la fila entera. */
+.sai-eyebrow sup,
+.sai-eyebrow sub {
+  font-size: inherit;
+  line-height: 0;
+  vertical-align: 0.3em;
+}
+.sai-eyebrow sub { vertical-align: -0.15em; }

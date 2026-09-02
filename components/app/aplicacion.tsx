@@ -392,16 +392,30 @@ export function Aplicacion() {
         if (m === materia) return;
         setMateriaPedida(m);
       }}
+      /*
+       * EL PANEL NO SE PINTA EN CALENDARIO.
+       *
+       * El panel lleva un mini calendario del mes, y en la zona Calendario el
+       * mes ya está ahí, entero y con sus eventos. Se veían los dos, uno al
+       * lado del otro, con los mismos días y los mismos puntos: el alumno
+       * tiene que mirar dos veces para entender que es lo mismo, y el de la
+       * izquierda es el que NO se puede usar.
+       *
+       * Tampoco en Cuenta: ahí no se estudia, se administra, y una cuenta
+       * regresiva al lado de «cerrar sesión» no ayuda a nada.
+       */
       panel={
-        <Panel
-          materia={materia}
-          onDia={(clave) => {
-            // El panel no agenda: lleva al Calendario con el día puesto. Ahí
-            // está el formulario, y el mes entero para moverse si se equivocó.
-            setDiaPedido(clave);
-            irA("Calendario");
-          }}
-        />
+        zona === "Calendario" || zona === "Cuenta" ? undefined : (
+          <Panel
+            materia={materia}
+            onDia={(clave) => {
+              // El panel no agenda: lleva al Calendario con el día puesto. Ahí
+              // está el formulario, y el mes entero para moverse si se equivocó.
+              setDiaPedido(clave);
+              irA("Calendario");
+            }}
+          />
+        )
       }
       onFarmadle={() => {
         // Se entra desde donde estés y sin arrastrar destino: si venías de un

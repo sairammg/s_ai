@@ -220,7 +220,13 @@ export function Marco({
           en el teléfono estos 20 px de cada lado hay que recortarlos. Con la
           clase, la media query manda. */}
       <main className="sai-lienzo-main">
-        <div className="sai-columnas" data-zona={zona}>
+        {/* `data-con-panel` es lo que le dice a la hoja si hay dos pistas o una.
+            Sin él, una zona sin panel dejaba su contenido en la PISTA DEL
+            PANEL —260 px— y la pantalla entera se encajaba en una columna
+            estrecha. Es exactamente lo que advierte el comentario de
+            `.sai-columnas` en `global.css`, y volvió a pasar en cuanto una
+            zona dejó de traer panel. */}
+        <div className="sai-columnas" data-zona={zona} data-con-panel={panel ? "si" : undefined}>
         {/*
           DOS COLUMNAS: el contenido y la lateral.
 

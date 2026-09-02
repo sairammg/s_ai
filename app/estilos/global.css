@@ -106,6 +106,14 @@
   gap: var(--sai-espacio-4);
   align-items: start;
 }
+
+/* UNA SOLA PISTA CUANDO NO HAY PANEL.
+   Las dos pistas están escritas para «panel + contenido». Si la zona no trae
+   panel, el único hijo se coloca en la PRIMERA pista —la de 260 px— y la
+   pantalla entera se encaja en una columna estrecha, con los títulos montados
+   unos sobre otros. Es el mismo fallo que describe el comentario de arriba, y
+   volvió a aparecer en cuanto Calendario y Cuenta dejaron de traer panel. */
+.sai-columnas:not([data-con-panel]) { grid-template-columns: minmax(0, 1fr); }
 .sai-columnas > .sai-lateral { order: 1; }
 .sai-columnas > .sai-contenido { order: 2; }
 

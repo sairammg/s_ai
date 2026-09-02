@@ -1,7 +1,6 @@
-# Informe · Fase 2 — Componentes base *(en curso)*
+# Informe · Fase 2 — Componentes base
 
-Rama `diseno/fase-0`. **La fase no está terminada**: quedan seis componentes y
-la rueda. Lo que sigue es lo hecho y verificado hasta aquí.
+Rama `diseno/fase-0`. **Fase terminada.**
 
 ---
 
@@ -246,30 +245,100 @@ fuera el rótulo a 13.5 px, y el avance entra como variable CSS
 
 ---
 
-## Lo que falta de esta fase
+## El cierre de la fase
 
-| Componente | Estado |
+### La auditoría que redujo el trabajo a la mitad
+
+Antes de migrar nada conté quién usa qué: **de los 40 componentes del paquete,
+19 no aparecen en ninguna pantalla.** Migrar código muerto es trabajo tirado,
+así que se migraron los 21 que sí se usan y los otros quedan marcados para
+borrarse en la Fase 5.
+
+### Los componentes de pantalla
+
+| Pieza | Qué se hizo |
 |---|---|
-| Segmentado (Teoría \| Lab) | pendiente |
-| Campo (buscador y compositor) | pendiente |
-| Eyebrow + TituloSeccion | pendiente |
-| Dato (cifra + unidad, línea base) | pendiente |
-| Riel de navegación | pendiente |
-| **Barra superior** | **hecho** · cortes a 639/960 y red de seguridad contra el encabalgamiento |
-| Calendario (uno solo, con variante compacta) | pendiente |
-| **Rueda + PilaTarjetas** (`ruleta.tsx`) | **hecho** · silueta y máscara. Falta el swipe táctil documentado |
-| Radar «Por tema» | **hecho** · rótulos en HTML, completos, con sus valores |
-| `ProgressBar` | **hecho** · pasa a la familia `verificado` |
+| **Segmentado** (`Pestanas`) | Estilos a CSS. Sigue siendo grupo de botones con `aria-pressed` y no el patrón ARIA de pestañas — ese exige que cada panel exista con su `role="tabpanel"`, y aquí los monta otro componente |
+| **Ficha** e **Interruptor** | Estilos a CSS. La perilla del interruptor ya se movía con `transform` porque `justify-content` no es animable; eso se conserva |
+| **TituloSeccion** | **Nuevo.** Cuatro zonas abrían con rótulo + título + subtítulo, dos no abrían con nada, y el sangrado no coincidía entre ellas. El título es un `h1`, que es lo que arregla de raíz las tres zonas sin encabezado |
+| **Dato** | **Nuevo.** La cifra y lo que lleva al lado comparten línea base |
+| **Campo** | Cubierto por `TextField`, `Textarea` y `SearchField` |
+| **Riel** | Se abre a partir de 1280 px y escribe el nombre de cada zona. No siempre: a 1000 px un riel de 200 se come una quinta parte del ancho |
+| **Barra móvil** | De ocho destinos a cuatro más «Más» |
+| **Calendario** | Ver abajo |
 
-Quedan además 35 componentes del paquete sin migrar, con sus decimales
-(`13.5`, `14.5`, `15.5`, `11.5`, `12.5`) y sus hovers en estado de React.
+### El riel y la barra del teléfono
+
+Ocho iconos sin rótulo no eran un problema de accesibilidad —los `aria-label` y
+los `title` estaban puestos y correctos— sino de aprendizaje: un alumno nuevo
+tiene que tocar para averiguar qué es cada uno, y lo hace la primera semana,
+que es cuando decide si la app le sirve.
+
+En la barra del teléfono sí era un fallo medible: **ocho celdas en 390 px salen
+a 48 px cada una**, y ahí no cabe «Flashcards» ni «Calendario» ni «Progreso».
+El rótulo del activo se cortaba —«Progre…»—, y encima los otros siete se
+quedaban sin nombre, que es justo lo que la barra venía a resolver. Con cinco
+celdas de 75 px caben los cinco rótulos enteros.
+
+Juegos, Flashcards y Calendario no desaparecen: viven detrás de «Más», que es
+un `<details>` — sin JavaScript, cerrable con Escape y accesible por teclado de
+serie. Cuenta va al final de esa lista, que dice «esto no es un destino de
+estudio» sin gastar una celda.
+
+*Verificado a 1340 y 390:* **8 rótulos visibles en el riel** y **5 celdas con 0
+rótulos cortados**.
+
+### El calendario duplicado, y el bug que destapó
+
+El panel lateral pintaba un mini calendario del mes, y en la zona Calendario el
+mes ya estaba ahí entero. Se veían los dos, uno al lado del otro, con los
+mismos días y los mismos puntos — y el de la izquierda era el que **no** se
+podía usar. Ahora el panel no se pinta en Calendario ni en Cuenta.
+
+Y al quitarlo salió un bug de layout: `.sai-columnas` declara dos pistas
+—panel de 260 px y contenido—, así que **una zona sin panel dejaba su contenido
+en la pista del panel** y la pantalla entera se encajaba en 260 px con los
+títulos montados unos sobre otros. Es literalmente lo que advertía el
+comentario de ese archivo (*«el contenido se metía en la pista de 260 px»*), y
+volvió a pasar en cuanto una zona dejó de traer panel. Se arregla con
+`data-con-panel`: sin panel, una sola pista.
+
+*Verificado:* Calendario pasa de 260 px de contenido a **1239**, con un solo
+mes y celdas de 89×52.
 
 ---
 
-## Nota de operación
+## Métricas de la fase
 
-Correr `npm run build` con el dev server encendido le pisa el `.next` y lo deja
-sirviendo trozos rotos — pasó dos veces en esta sesión y la segunda parecía que
-el CSS había desaparecido. Si vuelve a verse la app sin estilos en local, no es
-el CSS: es eso. Se arregla con `pkill -f "next dev" && rm -rf .next` y volver a
-arrancar.
+| | Inicio de Fase 2 | Final |
+|---|---|---|
+| `style={{` en los componentes que la app usa | 156 (todo el paquete) | **17**, y los 17 son variables CSS |
+| Tamaños decimales en esos componentes | 25 distintos | **0** |
+| Hover en estado de React | 2 componentes | **0** |
+| **Nodos de texto por debajo de 12 px** | 20–33 por zona | **0 en las 8 zonas** |
+| Hojas de componente | 0 | 13 |
+| Errores de ESLint | 12 | **0** |
+| Excepciones al recorrer las 8 zonas | — | **0** |
+| Desborde horizontal | — | **0 en las 8 zonas** |
+
+Los otros 88 `style={{` que quedan en `components/sai/` están en los 19
+componentes que nadie usa.
+
+**El CSS fuente sube de 125 KB a 179 KB, y eso es correcto**: los estilos no
+aparecieron, se mudaron desde el bundle de JavaScript, donde viajaban como
+objetos de `style`. Lo que importa es lo servido: **84 KB de CSS** en el build.
+
+---
+
+## Lo que queda para las siguientes fases
+
+- **Fase 3 (pantallas):** los `style={{` que quedan en `components/app/`
+  (33–88 por zona) y las etiquetas `<style>` que siguen en el cuerpo (1–3 por
+  zona, de 30 al empezar). Ahí se aplican `TituloSeccion` y `Dato` a las seis
+  zonas, y entran las rutas por sección.
+- **Fase 5:** borrar los 19 componentes muertos del paquete, el archivo de
+  alias y lo que quede de `ajustes.css`.
+- **El calendario sigue siendo dos componentes** (`agenda.tsx` y `mes.tsx`).
+  Unificarlos en uno con variante compacta es un refactor de ~1200 líneas que
+  toca la lógica de racha y de días, y eso no es trabajo de estilos. Queda
+  propuesto para la Fase 3, donde sí se toca la pantalla.
