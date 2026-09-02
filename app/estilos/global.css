@@ -73,16 +73,37 @@
     -webkit-font-smoothing: antialiased;
   }
   /**
-   * Un solo anillo de foco en todo el sistema — literalmente uno.
+   * UN SOLO ANILLO DE FOCO, Y AHORA CON `outline` EN VEZ DE `box-shadow`.
    *
-   * Los campos del sistema (TextField, SearchField, AnswerField) ya lo dibujan
-   * en su contenedor, con el radio de campo. Cuando esta regla también lo
-   * pintaba sobre el <input> de adentro, salían dos rectángulos encimados con
-   * radios distintos. Aquí solo quedan enlaces y botones, que el sistema no
-   * cubre.
+   * ── EL BUG QUE ESTO ARREGLA ─────────────────────────────────────────────
+   * La regla iba con `:where()`, que tiene especificidad CERO a propósito para
+   * no pisar a nadie. El problema es que entonces cualquier componente que
+   * declare su propia `box-shadow` le gana — y varios la declaran, porque su
+   * filo ES una sombra interior.
+   *
+   * Medido: el botón secundario enfocado con el teclado devolvía
+   * `box-shadow: rgb(220,224,229) 0 0 0 1px inset` y nada más. O sea que quien
+   * navega con teclado no veía DÓNDE estaba parado en la mitad de los botones
+   * de la app.
+   *
+   * `outline` no comparte propiedad con nada, así que ningún componente puede
+   * pisarlo sin querer. Además sigue el radio del elemento en los navegadores
+   * actuales, así que se ve redondo donde el control es redondo.
+   *
+   * El color es `senal-600`, que da 5.65 sobre papel, 4.81 sobre relleno,
+   * 4.50 sobre la lima y 3.16 sobre la banda oscura de la rueda: pasa el
+   * mínimo de 3:1 que pide la 1.4.11 en las cinco superficies del sistema, así
+   * que un solo color sirve en toda la app.
+   *
+   * Los campos siguen pintando además su anillo interior en el contenedor: ahí
+   * el borde forma parte de la forma del campo y se lee como «estás dentro».
    */
-  :where(a, button):focus-visible {
-    @apply outline-none shadow-foco rounded-pildora;
+  :where(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 3px solid var(--sai-color-senal-600);
+    outline-offset: 2px;
   }
   .sai-num { font-variant-numeric: tabular-nums lining-nums; }
 }

@@ -354,7 +354,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
                   <Badge tone={TONO[f.estado]} dot plain>{PALABRA[f.estado]}</Badge>
                 </span>
               </div>
-              <ProgressBar value={f.pct} valueLabel={`${f.pct} %`} height={6} />
+              <ProgressBar value={f.pct} nombre={f.tema} valueLabel={`${f.pct} %`} height={6} />
             </div>
           ))}
         </div>

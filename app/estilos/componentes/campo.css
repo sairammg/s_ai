@@ -72,10 +72,17 @@
   padding: var(--sai-esp-16) var(--sai-esp-24);
 }
 
+/* EL INPUT LLENA LA CAJA.
+   Medía 24 px de alto dentro de un campo de 52: el objetivo del dedo era la
+   línea de texto, no el recuadro que se ve. Tocar el aire de arriba o de abajo
+   no enfocaba nada, que es de esos fallos que no se reportan porque el alumno
+   simplemente vuelve a intentarlo. */
 .sai-campo-caja input,
 .sai-campo-caja textarea {
   flex: 1;
   width: 100%;
+  align-self: stretch;
+  min-height: var(--sai-tactil);
   min-width: 0;
   padding: 0;
   border: 0;

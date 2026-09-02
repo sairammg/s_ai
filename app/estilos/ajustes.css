@@ -556,7 +556,9 @@
    ya «esto es lo principal». El acento se reserva; el atajo se gana el toque
    por estar donde está, no por gritar. */
 .sai-barra-boton {
-  min-height: 36px;
+  /* 44 y no 36. Es el atajo al juego del día, el único control de la barra que
+     un alumno pulsa a diario, y estaba por debajo de lo que pide un dedo. */
+  min-height: var(--sai-tactil);
   padding: 0 var(--sai-espacio-4);
   border: 0;
   border-radius: 999px;

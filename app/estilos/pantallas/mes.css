@@ -5,10 +5,19 @@
    El contenido no se tocó: es el mismo CSS, movido a una hoja de verdad.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* EL MES ROMPE EL RELLENO DE SU CONTENEDOR.
+   Siete columnas necesitan 7×44 = 308 px para que cada día llegue al mínimo
+   que pide un dedo. El panel mide 320 y se lleva 32 de relleno por lado, así
+   que dentro solo quedaban 256: días de 36 px de ancho.
+
+   Con el margen negativo el mes usa los 320 enteros y cada día queda en 45.
+   Es la única pieza del panel que lo hace, y por eso: es la única que tiene
+   treinta objetivos táctiles en una rejilla fija. */
 .sai-mes {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   row-gap: var(--sai-espacio-2);
+  margin-inline: calc(var(--sai-espacio-5) * -1);
 }
 
 .sai-mes-inicial {
@@ -28,6 +37,7 @@
   position: relative;
   display: grid;
   place-items: center;
+  min-height: var(--sai-tactil);
   height: 52px;
   padding: 0;
   border: 0;
@@ -38,11 +48,16 @@
 /* Solo cuando es botón. Un «span» con cursor de mano promete algo que no pasa. */
 button.sai-mes-dia { cursor: pointer; }
 
+/* EL NÚMERO ES EL BLANCO DEL DEDO, no solo el círculo pintado.
+   Medía 38×38 dentro de una celda de 28×34, así que el objetivo real eran los
+   28×34 de la celda — por debajo de los 44 que pide un dedo, y son treinta
+   por pantalla. Ahora la celda llena su columna y el número la llena a ella. */
 .sai-mes-num {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 100%;
+  max-width: var(--sai-tactil);
+  height: var(--sai-tactil);
   border-radius: 999px;
   font-size: var(--sai-tipo-cuerpo);
   font-variant-numeric: tabular-nums;

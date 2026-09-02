@@ -192,7 +192,14 @@
      Éstas NO son espaciado: son anchos de una pieza concreta, y por eso
      llevan el nombre de la pieza. Conservan su valor de v3.6. */
   --sai-ancho-contenido: 1440px;   /* el máximo del área de trabajo */
-  --sai-ancho-panel: 260px;        /* la columna lateral */
+  /* La columna lateral. Sube de 260 a 320 por una razón medida: dentro lleva
+     el calendario del mes, y siete columnas en 260 px dan celdas de 28 px de
+     ancho. El mínimo que pide un dedo son 44, y 7×44 = 308 más el aire de los
+     lados. Con 320 las celdas quedan en 44 justos.
+
+     Cuesta 60 px de la columna de contenido, que a 1440 pasa de 959 a 899:
+     sigue siendo más del doble que el panel. */
+  --sai-ancho-panel: 320px;
   --sai-ancho-riel: 72px;          /* el riel colapsado */
   --sai-ancho-riel-abierto: 200px; /* el riel con etiquetas, desde 1280 */
   --sai-alto-barra-movil: 56px;    /* la barra del teléfono */

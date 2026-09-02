@@ -115,17 +115,7 @@ function Respuesta({ texto, vivo }: { texto: string; vivo: boolean }) {
 /** Píldora tocable. La misma forma para las de arranque y las de continuación. */
 function Pildora({ texto, onClick }: { texto: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={{
-        padding: "8px 12px", borderRadius: "var(--sai-radio-pildora)", cursor: "pointer", textAlign: "left",
-        background: "var(--sai-color-papel)",
-        border: "1px solid var(--sai-color-filo)",
-        fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)", color: "var(--sai-color-texto-medio)",
-        animation: "sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both",
-      }}
-    >
+    <button type="button" className="sai-chat-pildora" onClick={onClick}>
       {texto}
     </button>
   );
@@ -395,7 +385,9 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
               setBorrador(e.currentTarget.value);
               // Crece con el texto, hasta seis renglones.
               e.currentTarget.style.height = "auto";
-              e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 132)}px`;
+              // El suelo son los 44 del objetivo táctil: sin el máximo de abajo, con
+              // una sola línea el campo se encogía a 40 y perdía el mínimo.
+              e.currentTarget.style.height = `${Math.min(Math.max(e.currentTarget.scrollHeight, 44), 132)}px`;
             }}
             onFocus={() => setEnfocado(true)}
             onBlur={() => setEnfocado(false)}
@@ -404,11 +396,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
               // trae su propio salto de línea, así que nadie queda atrapado.
               if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void mandar(); }
             }}
-            style={{
-              flex: 1, resize: "none", border: "none", outline: "none", background: "transparent",
-              padding: "8px 0", fontFamily: "inherit", fontSize: "var(--sai-tipo-cuerpo)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)",
-              color: "var(--sai-color-tinta)", maxHeight: 132,
-            }}
+            className="sai-chat-campo"
           />
           {/* Un solo botón que cambia de oficio, como en la referencia: la
               flecha manda, el cuadro detiene. Dos botones obligarían a apuntar

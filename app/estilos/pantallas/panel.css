@@ -123,12 +123,18 @@
 .sai-panel-tema + .sai-panel-tema { border-top: 1px solid var(--sai-color-filo); }
 
 /* LA PALOMITA. Vacía es un aro; palomeada se llena de tinta y enseña el trazo.
-   El área tocable son 22 px y no los 12 que mide el aro: en 260 px de columna,
-   con dieciocho renglones seguidos, un blanco de 12 px se falla. */
+   El área tocable son 44 px y no los 15 que mide el aro dibujado. Estaba en
+   22 —ya era el doble del aro— pero seguía siendo la mitad de lo que pide un
+   dedo, y son dieciocho renglones seguidos: fallar uno significa marcar como
+   repasado el tema de al lado.
+
+   El aro sigue midiendo 15 px: lo que crece es el blanco, no el dibujo. El
+   margen negativo compensa el ensanche para que la fila no se mueva. */
 .sai-panel-palomita {
-  width: 22px;
-  height: 22px;
-  margin-left: -5px;
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  margin-left: -16px;
+  margin-block: -11px;
   display: grid;
   place-items: center;
   padding: 0;
