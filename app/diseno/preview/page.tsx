@@ -12,8 +12,11 @@ import "./preview.css";
  * carpeta que empieza por guion bajo es privada y no genera ruta, así que
  * `_diseno` no se podría abrir en el navegador.
  *
- * En la Fase 5 se decide si se queda como kit interno (recomendado) detrás del
- * mismo candado de sesión que `/app`.
+ * FASE 5: se queda como kit interno, detrás del mismo candado de sesión que
+ * `/app` — el candado vive en el `layout` de al lado. Vale más vivo que
+ * borrado: es el único sitio donde se ven todos los componentes base juntos,
+ * con sus estados, sin tener que llegar a la pantalla que casualmente usa cada
+ * uno.
  */
 
 export const metadata = { title: "s.ai lab · prototipo de diseño" };

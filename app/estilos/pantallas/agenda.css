@@ -48,13 +48,6 @@
   letter-spacing: -.03em;
   color: var(--sai-color-tinta);
 }
-.sai-agenda .sai-agenda-entrada {
-  max-width: none;
-  margin: var(--sai-esp-12) 0 0;
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-apagado);
-}
 
 /* ── El mes ─────────────────────────────────────────────────────────────── */
 .sai-agenda-mes {
@@ -393,7 +386,6 @@
 
 @media (max-width: 480px) {
   .sai-agenda-num { width: 34px; height: 34px; }
-  .sai-agenda-dia, .sai-agenda-hueco { height: 46px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
