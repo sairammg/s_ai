@@ -73,11 +73,14 @@ function Seccion({
   descripcion?: string;
   children: React.ReactNode;
 }) {
+  /* CADA SECCIÓN ES UNA TARJETA del catálogo, no un bloque separado por un
+     filete. Con el submenú por delante ya no hay diez apiladas: son dos o tres
+     por pestaña, y a esa densidad la tarjeta agrupa mejor que la línea. */
   return (
-    <section className="sai-ajuste">
-      <h2 className="sai-ajuste-titulo">{titulo}</h2>
-      {descripcion && <p className="sai-ajuste-desc">{descripcion}</p>}
-      <div className="sai-ajuste-cuerpo">{children}</div>
+    <section className="card card-p22 ajuste">
+      <h2 className="h-sm">{titulo}</h2>
+      {descripcion && <p className="tiny ajuste-desc">{descripcion}</p>}
+      <div className="ajuste-cuerpo">{children}</div>
     </section>
   );
 }
@@ -216,7 +219,7 @@ export function Cuenta({
   if (!yo) return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /></div>;
 
   return (
-    <div className="sai-cuenta">
+    <div className="wide">
 
       {/* El correo es el título de esta pantalla: es lo que identifica de quién
           es la cuenta que se está mirando. El rótulo dice de qué va. */}

@@ -13,39 +13,20 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── HOJA_CUENTA ──────────────────────────────────────────────── */
-.sai-cuenta { max-width: var(--sai-medida); margin-inline: auto; }
-
-.sai-ajuste {
-  padding-top: var(--sai-e-7);
-  margin-top: var(--sai-e-7);
-  border-top: 1px solid var(--sai-filete);
-}
-
-.sai-ajuste-titulo {
-  margin: 0;
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
-  letter-spacing: var(--sai-track-cerrado);
-  line-height: var(--sai-alto-apretado);
-  color: var(--sai-tinta);
-}
-
-/* La frase de debajo NO se capa a 58ch por su cuenta: la capa el contenedor,
-   una vez, como en el resto de la app. Capada por párrafo y en «ch» —que se
-   mide sobre la letra de cada uno— cada descripción quedaba con un ancho
-   distinto y el borde derecho de la columna se rompía. */
-.sai-cuenta .sai-ajuste-desc {
-  max-width: none;
-  margin: var(--sai-e-2) 0 0;
-  font-size: var(--sai-txt-sm);
-  line-height: var(--sai-alto-normal);
-  color: var(--sai-tinta-3);
-}
-
-.sai-ajuste-cuerpo { margin-top: var(--sai-e-6); }
+/* El ancho lo pone ahora `.wide` del catálogo. */
 
 /* La sangría de 32 px existía para alinear el contenido con el título, que
    empezaba después del glifo. Sin glifo no hay nada de lo que colgar. */
-.sai-cuenta .sai-sangria-seccion { margin-left: 0; padding-left: 0; }
+.ajuste .sai-sangria-seccion { margin-left: 0; padding-left: 0; }
 
+
+
+/* ── LA SECCIÓN DE AJUSTES, EN TARJETA ────────────────────────────────────
+   Antes era un bloque separado del anterior por un filete y 34 px de aire, que
+   es lo que pide una columna de DIEZ secciones seguidas. Con el submenú del
+   catálogo por delante son dos o tres por pestaña, y a esa densidad la tarjeta
+   agrupa mejor: se ve dónde empieza y dónde acaba cada cosa sin contar líneas.
+   Las medidas —el relleno de 22 y el aire entre tarjetas— son las suyas. */
+.ajuste + .ajuste { margin-top: 18px; }
+.ajuste-desc { margin-top: 6px; max-width: 62ch; line-height: 1.6; }
+.ajuste-cuerpo { margin-top: 16px; }
