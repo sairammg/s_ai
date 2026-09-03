@@ -59,6 +59,8 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   /** El día que el alumno tocó en el panel, para abrirlo en el Calendario. */
   const [diaPedido, setDiaPedido] = React.useState<string | null>(null);
   const [muro, setMuro] = React.useState(false);
+  /* Sube en cada «Nueva sesión»: es la clave del Tutor. */
+  const [sesion, setSesion] = React.useState(0);
   const [guia, setGuia] = React.useState(false);
   const [recorrido, setRecorrido] = React.useState(false);
 
@@ -400,7 +402,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       );
     }
   } else if (zona === "Tutor") {
-    cuerpo = <Chat onMuro={abrirMuro} onZona={irA} />;
+    cuerpo = <Chat key={sesion} onMuro={abrirMuro} onZona={irA} />;
   } else if (zona === "Juegos") {
     /*
      * Los juegos viven aquí, no en Práctica. El Farmadle y el Caso del día
@@ -464,6 +466,12 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
     <Marco
       zona={zona}
       onZona={irA}
+      onTema={practicarTema}
+      /* «Nueva sesión»: al Tutor con el hilo limpio. La clave del componente
+         es lo que lo vacía — remontarlo es más honesto que exponer un `reset`
+         que habría que acordarse de llamar entero. */
+      onNuevaSesion={() => { setSesion((n) => n + 1); irA("Tutor"); }}
+      onAyuda={() => { marcarRecorridoVisto(); setRecorrido(true); }}
       materia={materia}
       onMateria={(m) => {
         // Pulsar el lado en el que ya estás no es un cambio, y preguntar por

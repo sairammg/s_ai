@@ -3,10 +3,10 @@
 import * as React from "react";
 import { Icon } from "@/components/sai";
 import { GlifoJuegos, GlifoCalendario, GlifoPractica, GlifoProgreso } from "@/components/app/glifos";
-import { BarraEstudio } from "@/components/app/barra";
+import { BarraSuperior } from "@/components/app/barra-superior";
 import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
-import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, type Zona } from "@/lib/zonas";
+import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
 
 /**
  * El marco del producto, siguiendo `ui_kits/producto/AppShell.jsx`: papel plano,
@@ -81,6 +81,11 @@ export function Marco({
   materia,
   onMateria,
   onFarmadle,
+  onNuevaSesion,
+  onAyuda,
+  onTema,
+  plan,
+  cuentas,
   panel,
   banner,
   children,
@@ -91,12 +96,27 @@ export function Marco({
   onMateria: (m: Materia) => void;
   /** Atajo al juego del día desde la barra, esté donde esté el alumno. */
   onFarmadle?: () => void;
+  /** «Nueva sesión»: al Tutor con el hilo limpio. */
+  onNuevaSesion?: () => void;
+  /** El recorrido guiado, que ya existía en Cuenta. */
+  onAyuda?: () => void;
+  /** El nombre del plan del alumno, para la píldora. */
+  plan?: string | null;
+  /** Contadores por zona en el riel: «Casos 18», «Lo fallado 7». */
+  cuentas?: Partial<Record<Zona, number>>;
+  /** El buscador de la barra abre una sesión de casos de ese tema. */
+  onTema: (tema: string) => void;
   /** La columna lateral. Sin ella, el contenido ocupa el ancho entero. */
   panel?: React.ReactNode;
   banner?: React.ReactNode;
   /** El contenido de la zona activa. Ocupa el ancho entero. */
   children: React.ReactNode;
 }) {
+  /* El riel colapsado. Vive aquí y no en `aplicacion.tsx` porque es una
+     preferencia de la ventana, no del recorrido: cambiar de zona no debería
+     reabrirlo. */
+  const [cerrado, setCerrado] = React.useState(false);
+
   const materias = (Object.keys(TEMARIO) as Materia[]).map((id) => ({
     id,
     label: TEMARIO[id].nombre,
@@ -147,58 +167,133 @@ export function Marco({
         3. En el teléfono el riel se esconde entero: ahí siguen mandando la
            barra inferior, que ya existía.
       */}
-      <aside className="sai-riel">
-        <nav className="sai-riel-zonas" aria-label="Secciones">
+      <aside className="sai-riel side" data-cerrado={cerrado ? "si" : undefined}>
+        {/* ── LA CABECERA DEL RIEL ─────────────────────────────────────────
+            El orbe y la marca. En el prototipo hay además un botón de colapsar
+            que no hace nada; aquí sí colapsa, porque un riel de 264 px en una
+            pantalla de portátil se come una quinta parte del ancho útil y
+            merece la pena poder cerrarlo. */}
+        <div className="side-top">
+          <span className="logo"><span className="orb" aria-hidden />s_ai</span>
+          <button
+            type="button"
+            className="collapse"
+            aria-label={cerrado ? "Abrir el menú" : "Colapsar el menú"}
+            aria-expanded={!cerrado}
+            onClick={() => setCerrado((v) => !v)}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+              <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" />
+            </svg>
+          </button>
+        </div>
+
+        {/* El selector de materia. En el prototipo dice «Farmacología» y no se
+            puede tocar; aquí es el conmutador que ya existía en la barra. */}
+        <button
+          type="button"
+          className="workspace"
+          aria-label={`Materia: ${TEMARIO[materia].nombre}. Cambiar`}
+          onClick={() => {
+            const ids = Object.keys(TEMARIO) as Materia[];
+            const otra = ids[(ids.indexOf(materia) + 1) % ids.length];
+            if (otra !== materia) onMateria(otra);
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+          </svg>
+          {TEMARIO[materia].nombre}
+          <svg className="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        {/* «Nueva sesión» lleva al Tutor con el hilo limpio. En el prototipo no
+            hace nada; aquí es el gesto más frecuente de la pantalla de
+            entrada, así que se cablea. */}
+        <button type="button" className="new-chat" onClick={onNuevaSesion}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nueva sesión
+        </button>
+
+        <nav className="sai-riel-zonas nav" aria-label="Secciones">
           {LISTA_ZONAS.map((z) => (
-            <button
-              key={z}
-              type="button"
-              className="sai-tocable sai-riel-destino"
-              data-puesta={zona === z ? "si" : undefined}
-              aria-current={zona === z ? "page" : undefined}
-              aria-label={z}
-              title={z}
-              onClick={() => onZona(z)}
-            >
-              <GlifoZona zona={z} size={20} />
-              {/* El rótulo se pinta siempre y la hoja decide si se ve: a partir
-                  de 1280 el riel se abre y lo enseña. Por debajo se esconde y
-                  manda el `title`, como estaba. Ocho iconos sin nombre no son
-                  un problema de accesibilidad —los `aria-label` están puestos—
-                  sino de aprendizaje: un alumno nuevo tiene que tocar para
-                  averiguar qué es cada uno, y lo hace la primera semana. */}
-              <span className="sai-riel-etiqueta">{z}</span>
-            </button>
+            <React.Fragment key={z}>
+              {/* El rótulo de grupo del prototipo: parte la lista entre lo que
+                  haces ahora y cómo vas. */}
+              {ROTULOS_RIEL[z] && <div className="nav-label">{ROTULOS_RIEL[z]}</div>}
+              <button
+                type="button"
+                className="sai-tocable sai-riel-destino"
+                data-puesta={zona === z ? "si" : undefined}
+                aria-current={zona === z ? "page" : undefined}
+                title={z}
+                onClick={() => onZona(z)}
+              >
+                <GlifoZona zona={z} size={20} />
+                <span className="sai-riel-etiqueta">{z}</span>
+                {cuentas?.[z] != null && <span className="count">{cuentas[z]}</span>}
+              </button>
+            </React.Fragment>
           ))}
         </nav>
 
-        {/* Cuenta se separa del grupo y se va al fondo: no es un destino de
-            estudio, es donde se sale. Mezclarla con las cinco la convertía en
-            una sexta zona. */}
-        <button
-          type="button"
-          className="sai-tocable sai-riel-destino sai-riel-cuenta"
-          data-puesta={zona === "Cuenta" ? "si" : undefined}
-          aria-current={zona === "Cuenta" ? "page" : undefined}
-          aria-label="Cuenta y ajustes"
-          title="Cuenta y ajustes"
-          onClick={() => onZona("Cuenta")}
-        >
-          <GlifoCuenta size={20} />
-          <span className="sai-riel-etiqueta">Cuenta</span>
-        </button>
+        {/* ── EL PIE DEL RIEL ──────────────────────────────────────────────
+            Ajustes y Ayuda, que en el prototipo son maqueta y aquí van a la
+            Cuenta y al recorrido guiado, que existen los dos.
+
+            Lo que NO se portó es el bloque «Primeros pasos 3/5» con su barra:
+            no hay ningún registro de progreso de alta en la app, y una barra
+            al 60 % que no mide nada es peor que no tenerla. */}
+        <div className="side-foot">
+          <nav className="nav" aria-label="Cuenta">
+            <button
+              type="button"
+              className="sai-tocable sai-riel-destino"
+              data-puesta={zona === "Cuenta" ? "si" : undefined}
+              aria-current={zona === "Cuenta" ? "page" : undefined}
+              onClick={() => onZona("Cuenta")}
+            >
+              <GlifoCuenta size={20} />
+              <span className="sai-riel-etiqueta">Ajustes</span>
+            </button>
+            {onAyuda && (
+              <button type="button" className="sai-tocable sai-riel-destino" onClick={onAyuda}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.2 2.4c-.6.2-.7.7-.7 1.3M12 16.5v.5" />
+                </svg>
+                <span className="sai-riel-etiqueta">Ayuda</span>
+              </button>
+            )}
+          </nav>
+
+          <div className="started">
+            <button type="button" className="plan-btn" onClick={() => onZona("Cuenta")}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <rect x="3" y="8" width="18" height="12" rx="2" /><path d="M3 12h18M12 8v12" />
+              </svg>
+              {plan ?? "Tu plan"}
+            </button>
+          </div>
+        </div>
       </aside>
 
       <div className="sai-cuerpo">
-        <header className="sai-encabezado" style={{ position: "sticky", top: 0, zIndex: 20 }}>
-          <BarraEstudio
+        {/* La barra del prototipo sustituye a `BarraEstudio`. Lo que llevaba
+            aquella —materia, temas, cuenta al parcial, atajo al juego del día y
+            pomodoro— no se pierde: la materia sube al riel, la cuenta y el
+            calendario están en la franja del Tutor, y el juego del día tiene su
+            zona. `barra.tsx` sigue en el repo, sin usar. */}
+        <header className="sai-encabezado">
+          <BarraSuperior
             materia={materia}
-            materias={materias}
-            onMateria={(id) => onMateria(id as Materia)}
-            temas={TEMARIO[materia].topicos.length}
-            onFarmadle={onFarmadle}
+            onTema={onTema}
+            onCuenta={() => onZona("Cuenta")}
+            plan={plan}
           />
-
           {banner}
         </header>
 
