@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { TituloSeccion } from "@/components/app/titular";
 
 /**
  * EL PANEL DE JUEGOS.
@@ -25,6 +24,18 @@ import { TituloSeccion } from "@/components/app/titular";
  * parcial—. Aquí son tres o cuatro juegos que no tienen orden ninguno, y una
  * rueda de tres fichas es un gesto que sobra para elegir entre tres cosas que
  * caben a la vista.
+ *
+ * ── QUÉ SE PORTÓ DEL PROTOTIPO Y QUÉ NO ────────────────────────────────────
+ *
+ * La MAQUETA, entera: `.games` en dos columnas y `.game-card` con su icono de
+ * degradado a la izquierda, en las cuatro variantes de color.
+ *
+ * LOS JUEGOS, no. El prototipo enseña cuatro —«Ruleta de temas», «Memorama de
+ * clases», «Números que sí caen» y «¿Inhibe o induce?»— y de esos solo el
+ * memorama existe aquí. Los otros tres no son pantallas que falten por
+ * conectar: son juegos que habría que escribir, con su banco de contenido
+ * propio. Los que se quedan son los tres que sí funcionan y ya cuentan para el
+ * dominio: Farmadle, Caso del día y Memorama.
  */
 
 export type Juego = "farmadle" | "dxdle" | "memorama";
@@ -33,60 +44,77 @@ type Ficha = {
   id: Juego;
   nombre: string;
   que: string;
-  /** La frase corta de arriba: qué clase de juego es. */
-  rotulo: string;
+  /** La variante de color del icono: el prototipo tiene cuatro. */
+  tono?: "b" | "c" | "d";
 };
 
 const FICHAS: Ficha[] = [
   {
     id: "farmadle",
-    rotulo: "uno al día",
     nombre: "Farmadle",
     que: "Se abre una pista, escribes el fármaco. Si no atinas, se abre la siguiente.",
   },
   {
     id: "dxdle",
-    rotulo: "uno al día",
     nombre: "Caso del día",
     que: "Pistas de una en una: primero el diagnóstico, después con qué se trata.",
+    tono: "b",
   },
   {
     id: "memorama",
-    rotulo: "sin límite",
     nombre: "Memorama",
     que: "Doce cartas, seis pares. Cada fármaco con su mecanismo.",
+    tono: "c",
   },
 ];
 
+/* Los iconos del prototipo, uno por juego. Van aquí y no en un archivo de
+   iconos porque no se usan en ningún otro sitio. */
+const GLIFOS: Record<Juego, React.ReactNode> = {
+  farmadle: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6">
+      <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M8 9h8M8 13h5" />
+    </svg>
+  ),
+  dxdle: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6">
+      <path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" />
+    </svg>
+  ),
+  memorama: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6">
+      <rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" />
+      <rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" />
+    </svg>
+  ),
+};
+
 export function Juegos({ onElegir }: { onElegir: (j: Juego) => void }) {
   return (
-    <>
+    <div className="wide">
+      <div className="view-head">
+        <h2 className="h-lg">Juegos</h2>
+        <p>
+          Rondas cortas para fijar lo que ya practicaste. Usan tus temas, no una
+          lista genérica, y cuentan para tu dominio igual que todo lo demás.
+        </p>
+      </div>
 
-      <TituloSeccion
-        rotulo="Juegos"
-        titulo="Practicar sin que lo parezca"
-        contexto="Lo mismo que hay en Práctica, contado como juego. Cuenta para lo que sabes igual que todo lo demás."
-      />
-
-      <ul className="sai-jue-lista">
+      <div className="games">
         {FICHAS.map((f) => (
-          <li key={f.id}>
-            {/*
-              La tarjeta ENTERA es el botón, no un botón dentro de la tarjeta.
-              Con el botón dentro, la mitad de los toques caen en el hueco de
-              alrededor y no pasa nada — y en un teléfono ese hueco es la mayor
-              parte de la tarjeta.
-            */}
-            <button type="button" className="sai-jue-carta sai-tocable" onClick={() => onElegir(f.id)}>
-              <span className="sai-eyebrow">{f.rotulo}</span>
-              <span className="sai-jue-nombre">{f.nombre}</span>
-              <span className="sai-jue-que">{f.que}</span>
-              <span className="sai-jue-ir" aria-hidden>Jugar →</span>
-            </button>
-          </li>
+          /* La tarjeta ENTERA es el botón, no un botón dentro de la tarjeta.
+             Con el botón dentro, la mitad de los toques caen en el hueco de
+             alrededor y no pasa nada — y en un teléfono ese hueco es la mayor
+             parte de la tarjeta. */
+          <button type="button" key={f.id} className="game-card" onClick={() => onElegir(f.id)}>
+            <span className={`ic${f.tono ? " " + f.tono : ""}`} aria-hidden>{GLIFOS[f.id]}</span>
+            <div>
+              <span className="h-sm">{f.nombre}</span>
+              <p>{f.que}</p>
+            </div>
+          </button>
         ))}
-      </ul>
-    </>
+      </div>
+    </div>
   );
 }
-
