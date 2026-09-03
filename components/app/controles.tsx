@@ -44,11 +44,20 @@ export function Pestanas({
     <div
       role="group"
       aria-label={etiqueta}
-      data-variante={variante === "subrayado" ? "subrayado" : undefined}
-      className={`sai-segmentado ${className}`.trim()}
+      /* LAS DOS CLASES DEL CATÁLOGO. Sus dos conmutadores son exactamente
+         estas dos variantes: `.tabs` es la píldora dentro de una pista —la de
+         «Entrar / Crear cuenta»— y `.subnav` el subrayado —el de Ajustes—.
+         Cambiarlo aquí las cambia en todos los sitios donde se usan. */
+      className={`${variante === "subrayado" ? "subnav" : "tabs"} ${className}`.trim()}
     >
       {items.map((it) => (
-        <button key={it} type="button" aria-pressed={it === value} onClick={() => onChange(it)}>
+        <button
+          key={it}
+          type="button"
+          aria-pressed={it === value}
+          className={it === value ? "on" : undefined}
+          onClick={() => onChange(it)}
+        >
           {it}
         </button>
       ))}

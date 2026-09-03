@@ -10,69 +10,8 @@
    copiar cuando salga la V3.7» ya no aplica: no va a haber V3.7 que copiar.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Segmentado ──────────────────────────────────────────────────────────
-   Píldora dentro de pista: lo que se mueve es la píldora, dentro de un marco
-   que no cambia. Sin la pista, la fila se lee cargada hacia el lado encendido.
-
-   Va como grupo de botones con `aria-pressed` y NO con el patrón ARIA de
-   pestañas: ese patrón exige que cada panel exista con su `role="tabpanel"` y
-   su id, y aquí los paneles los monta otro componente. Declarar `role="tab"`
-   sin su panel le promete al lector de pantalla una relación que no existe. */
-.sai-segmentado {
-  display: inline-flex;
-  gap: var(--sai-e-1);
-  padding: var(--sai-e-1);
-  border-radius: var(--sai-r-pastilla);
-  background: var(--sai-crema-honda);
-  font-family: var(--sai-fuente);
-}
-.sai-segmentado button {
-  display: flex;
-  align-items: center;
-  min-height: var(--sai-tactil);
-  padding: 0 var(--sai-e-4);
-  border: 0;
-  border-radius: var(--sai-r-pastilla);
-  background: transparent;
-  color: var(--sai-tinta-3);
-  font: inherit;
-  font-size: var(--sai-txt-sm);
-  font-weight: var(--sai-peso-normal);
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background var(--sai-rapido) var(--sai-curva),
-    color var(--sai-rapido) var(--sai-curva);
-}
-.sai-segmentado button[aria-pressed="true"] {
-  background: var(--sai-lienzo);
-  color: var(--sai-tinta);
-  box-shadow: var(--sai-sombra-1);
-}
 @media (hover: hover) and (pointer: fine) {
-  .sai-segmentado button:not([aria-pressed="true"]):hover { color: var(--sai-tinta); }
-}
-
-/* Variante subrayada: para cuando el segmentado encabeza una pantalla entera y
-   una píldora pesaría demasiado. */
-.sai-segmentado[data-variante="subrayado"] {
-  display: flex;
-  gap: var(--sai-e-7);
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  border-bottom: 1px solid var(--sai-filete-fuerte);
-}
-.sai-segmentado[data-variante="subrayado"] button {
-  min-height: var(--sai-tactil);
-  padding: 0 0 var(--sai-e-3);
-  border-radius: 0;
-  font-size: var(--sai-txt-md);
-}
-.sai-segmentado[data-variante="subrayado"] button[aria-pressed="true"] {
-  background: none;
-  box-shadow: inset 0 -2px 0 var(--sai-tinta);
-}
+  }
 
 /* ── Ficha ────────────────────────────────────────────────────────────────
    El chip que filtra. `aria-pressed` y no `aria-selected`: esto no vive dentro
@@ -157,8 +96,7 @@
 .sai-interruptor-nota { color: var(--sai-tinta-3); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sai-interruptor-pista, .sai-interruptor-perilla, .sai-segmentado button, .sai-ficha { transition: none; }
-}
+  .sai-interruptor-pista, .sai-interruptor-perilla, }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    TITULAR DE SECCIÓN

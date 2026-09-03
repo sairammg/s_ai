@@ -1,12 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Button,
-  EmptyState,
-  FeedbackState,
-  Skeleton,
-} from "@/components/sai";
+import { Button, EmptyState, Skeleton } from "@/components/sai";
 import {
   barajar,
   esCorrecta,
@@ -17,8 +12,6 @@ import {
 } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
 import { Sugerencias } from "@/components/app/sugerencias";
-import { BotonVivo } from "@/components/app/boton-vivo";
-import { Reactivo, TemaDelCaso } from "@/components/app/reactivo";
 
 /**
  * s-doctor, modo "escribir": una viñeta clínica por fármaco y el alumno escribe
@@ -50,6 +43,14 @@ export function Practica({
   const [idx, setIdx] = React.useState(0);
   const [valor, setValor] = React.useState("");
   const [intentos, setIntentos] = React.useState(0);
+
+  /* Lo que se lleva la sesión, para la pantalla de cierre. Mismo criterio que
+     `casos.tsx`: dentro de una sesión SÍ se sabe qué falló y por qué. El reloj
+     arranca con la ronda y no con el montaje — cargar el banco tarda, y contar
+     esa espera como estudio infla el número que el alumno lee. */
+  const [aciertos, setAciertos] = React.useState(0);
+  const [fallos, setFallos] = React.useState<{ q: string; porque: string }[]>([]);
+  const arranque = React.useRef<number | null>(null);
   const [acerto, setAcerto] = React.useState(false);
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [abierto, setAbierto] = React.useState(false);
@@ -75,6 +76,7 @@ export function Practica({
         setRonda(r);
         setRecortada(rec);
         setIdx(0);
+        arranque.current = Date.now();
         setFase("jugando");
       })
       .catch((e: unknown) => {
@@ -121,6 +123,7 @@ export function Practica({
 
     if (esCorrecta(caso, val)) {
       registrarIntento(caso.tema, true, detalle(val));
+      setAciertos((n) => n + 1);
       setAcerto(true);
       setFase("resuelto");
       return;
@@ -129,6 +132,10 @@ export function Practica({
     setIntentos(n);
     if (n >= 2) {
       registrarIntento(caso.tema, false, detalle(val));
+      setFallos((f) => [...f, {
+        q: caso.vineta,
+        porque: caso.exp ?? `La respuesta era ${caso.ans}.`,
+      }]);
       setAcerto(false);
       setFase("resuelto");
     } else {
@@ -192,58 +199,99 @@ export function Practica({
       <EmptyState
         level={0}
         title="Este tema todavía no está disponible"
-        description={`${titulo} no tiene casos en tu plan. Prueba otro tema del temario.`}
-        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Volver al temario</Button>}
+        description={`${titulo} no tiene casos en tu plan. Busca otro tema en la barra de arriba.`}
+        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Salir</Button>}
       />
     );
   }
 
   if (fase === "fin") {
+    /* LA MISMA PANTALLA DE CIERRE QUE `casos.tsx`, del catálogo: la píldora,
+       el «7 de 10 al primer intento» y las tres cifras. Este modo llevaba un
+       `EmptyState` con una sola frase, y son la misma sesión contada dos veces
+       de forma distinta según por qué puerta entraste. */
+    const total = aciertos + fallos.length;
+    const minutos = arranque.current
+      ? Math.max(1, Math.round((Date.now() - arranque.current) / 60000))
+      : null;
     return (
-      <EmptyState
-        level={100}
-        title={recortada ? "Probaste 5 casos" : "Terminaste la ronda"}
-        description={
-          recortada
-            ? "El plan gratis entrega cinco por ronda. El resto del banco está en el plan profundo."
-            : `Resolviste ${ronda.length} ${ronda.length === 1 ? "caso" : "casos"} de ${titulo}. Tu dominio ya se movió en el temario.`
-        }
-        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Volver al temario</Button>}
-      />
+      <div className="narrow cierre">
+        <div className="cierre-cabeza">
+          <span className="pill ok">Sesión terminada</span>
+          <h1 className="h-xl">
+            {total > 0 ? `${aciertos} de ${total} al primer intento` : "Terminaste la ronda"}
+          </h1>
+          <p className="mute">
+            {titulo}
+            {minutos != null && `, ${minutos} ${minutos === 1 ? "minuto" : "minutos"}`}.
+            {recortada && " El plan gratis entrega cinco por ronda; el resto del banco está en el plan profundo."}
+          </p>
+        </div>
+        <div className="grid3">
+          <div className="kpi"><span className="num">{aciertos}</span><p className="tiny">correctos</p></div>
+          <div className="kpi"><span className="num">{fallos.length}</span><p className="tiny">a repasar</p></div>
+          <div className="kpi"><span className="num">{minutos ?? "—"}</span><p className="tiny">minutos</p></div>
+        </div>
+        {fallos.length > 0 && (
+          <div className="card card-p22 card-sep">
+            <span className="h-sm">Lo que se fue a tu plan</span>
+            {fallos.map((f, i) => (
+              <div className="list-row" key={i}>
+                <span className="pill bad">falló</span>
+                <div className="b"><span>{f.q}</span><p>{f.porque}</p></div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="cierre-acciones">
+          <button type="button" className="btn btn-line" onClick={onSalir}>Salir</button>
+          <button type="button" className="btn btn-dark" onClick={() => window.location.reload()}>
+            Otra sesión
+          </button>
+        </div>
+      </div>
     );
   }
 
   const resuelto = fase === "resuelto";
+  const avance = Math.round(((idx + (resuelto ? 1 : 0)) / Math.max(ronda.length, 1)) * 100);
 
   return (
-    <Reactivo
-      hechos={idx + (resuelto ? 1 : 0)}
-      total={ronda.length}
-      etiqueta={`Caso ${idx + 1} de ${ronda.length}`}
-    >
-      {/* `key` fuerza el remontaje y con él la entrada. Envuelve solo al caso:
-          el campo lleva foco propio y remontarlo tiraría el cursor del alumno
-          a media palabra. */}
-      <div className="sai-reactivo" key={idx}>
-        <TemaDelCaso tema={caso.tema} asesino={caso.asesino} />
-        <p className="sai-caso-vineta">{caso.vineta}</p>
-        <p className="sai-caso-pregunta">{caso.q || "¿Qué fármaco corresponde?"}</p>
+    <div className="narrow">
+      <div className="view-head">
+        <h2 className="h-lg">{titulo}</h2>
+        <p>
+          Escribe el fármaco. Tienes dos intentos por caso; el segundo llega con
+          una pista.
+        </p>
       </div>
 
+      <div className="case-head">
+        <span className="pill">Caso {idx + 1} de {ronda.length}</span>
+        <div className="case-prog"><i style={{ width: `${avance}%` }} /></div>
+        <span className="tiny">{caso.tema}</span>
+      </div>
+
+      {/* La viñeta se remonta con el caso: cada uno es un paciente distinto,
+          así que aquí sí entra animada. El campo va FUERA de la clave —lleva
+          foco propio y remontarlo tiraría el cursor a media palabra. */}
+      <div className="vignette" key={idx}>{caso.vineta}</div>
+      <p className="qtext">{caso.q || "¿Qué fármaco corresponde?"}</p>
+
       {!resuelto && (
-        <div style={{ position: "relative", marginBottom: 20 }}>
+        <div className="escribir-campo">
           <input
             ref={campo}
+            className="field"
             value={valor}
-            disabled={resuelto}
             placeholder="Escribe el fármaco"
             autoComplete="off"
+            aria-label="Escribe el fármaco"
             onChange={(e) => { setValor(e.target.value); setAbierto(true); setAviso(null); }}
             onKeyDown={(e) => {
               if (e.key === "Enter") { e.preventDefault(); comprobar(); }
               else if (e.key === "Escape") setAbierto(false);
             }}
-            className="sai-campo"
           />
           {opciones.length > 0 && (
             <Sugerencias opciones={opciones} onElegir={(n) => { setValor(n); setAbierto(false); comprobar(n); }} />
@@ -251,49 +299,40 @@ export function Practica({
         </div>
       )}
 
-      {aviso && !resuelto && (
-        <div className="sai-acuse" data-tono={acerto ? "correcto" : "revisar"}>
-          <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 20 }}>
-            Revisa tu respuesta
-          </FeedbackState>
+      {/* La explicación usa el mismo acordeón que los casos con opciones: se
+          abre creciendo, sin saltos y sin medir nada en JavaScript. */}
+      <div className={`explain${resuelto ? " open" : ""}`}>
+        <div>
+          <div className="explain-in">
+            <h3 className="h-sm">{acerto ? "Correcto" : "La respuesta era"}</h3>
+            <p><strong>{caso.ans}</strong>{caso.exp ? `. ${caso.exp}` : ""}</p>
+          </div>
         </div>
-      )}
-
-      {resuelto && (
-        <FeedbackState
-          tone={acerto ? "correcto" : "revisar"}
-          hint={caso.exp}
-          style={{ marginBottom: 20 }}
-        >
-          {acerto ? `Correcto: ${caso.ans}` : `La respuesta era ${caso.ans}`}
-        </FeedbackState>
-      )}
-
-      <div style={{ display: "flex", gap: 12 }}>
-        {resuelto ? (
-          <BotonVivo
-            tono="tinta"
-            onClick={siguiente}
-            texto={idx >= ronda.length - 1 ? "Terminar" : "Siguiente caso"}
-          />
-        ) : (
-          <BotonVivo
-            tono="tinta"
-            onClick={() => comprobar()}
-            disabled={valor.trim().length < 3}
-            texto="Comprobar respuesta"
-          />
-        )}
-        <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
       </div>
 
-      {/* EL CONTEO VUELVE AL TERMINAR. Mientras resuelves estorba; una vez
-          resuelto sitúa —«voy en el 2 de 5»— y es lo que decide si sigues. */}
-      {resuelto && (
-        <p className="sai-caso-conteo">
-          Caso {idx + 1} de {ronda.length}
-        </p>
-      )}
-    </Reactivo>
+      <div className="case-foot">
+        <span className="tiny">
+          {resuelto
+            ? acerto ? "Correcto." : `Era ${caso.ans}.`
+            : aviso ?? "Escribe el fármaco y comprueba."}
+        </span>
+        {resuelto ? (
+          <>
+            <button type="button" className="btn btn-line" onClick={onSalir}>Salir</button>
+            <button type="button" className="btn btn-dark" onClick={siguiente}>
+              {idx >= ronda.length - 1 ? "Terminar" : "Siguiente caso"}
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="btn btn-line" onClick={onSalir}>Salir</button>
+            <button type="button" className="btn btn-dark" onClick={() => comprobar()}
+                    disabled={valor.trim().length < 3}>
+              Comprobar
+            </button>
+          </>
+        )}
+      </div>
+    </div>
   );
 }

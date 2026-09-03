@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { TituloSeccion } from "@/components/app/titular";
-import { Ruleta } from "@/components/app/ruleta";
 
 /**
  * s-modos: por dónde se entra a practicar.
@@ -39,50 +37,74 @@ const FICHAS: Ficha[] = [
      Farmadle era cobrarle a cada uno el camino del otro. */
 ];
 
+/* Los iconos, uno por modo. Van aquí porque no se usan en ningún otro sitio. */
+const GLIFOS: Record<Modo, React.ReactNode> = {
+  repaso: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" />
+    </svg>
+  ),
+  contrarreloj: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+      <circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" />
+    </svg>
+  ),
+  escribir: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+    </svg>
+  ),
+  opcion: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M4 7h16M4 12h16M4 17h9" /><circle cx="19" cy="17" r="2.4" />
+    </svg>
+  ),
+  farmadle: null,
+  dxdle: null,
+};
+
+const TONO: Partial<Record<Modo, string>> = { contrarreloj: "b", escribir: "c", opcion: "d" };
+
+/**
+ * ── POR QUÉ SE FUE LA RULETA ──────────────────────────────────────────────
+ *
+ * Esta pantalla era la misma rueda giratoria del temario y de Flashcards. Las
+ * dos zonas de las que venía ya no tienen puerta, y el prototipo no tiene
+ * ninguna rueda: su equivalente para «elige entre cuatro cosas que caben a la
+ * vista» es la rejilla de tarjetas de Juegos.
+ *
+ * Con eso además desaparece la queja que el comentario de Juegos ya dejaba
+ * escrita: «una rueda de tres fichas es un gesto que sobra para elegir entre
+ * tres cosas que caben a la vista». Aquí son cuatro y valía lo mismo.
+ */
 export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => void }) {
   return (
-    <>
-      <TituloSeccion
-        rotulo="Practicar"
-        titulo="Cómo quieres practicar"
-        contexto="Gira la rueda o arrastra para elegir. Cinco formas de resolver el mismo banco."
-      />
+    <div className="wide">
+      <div className="view-head">
+        <h2 className="h-lg">Cómo quieres practicar</h2>
+        <p>
+          Cuatro formas de resolver el mismo banco. Las dos de abajo piden un
+          tema; las de arriba cruzan el temario entero.
+        </p>
+      </div>
 
-      {/*
-        LA MISMA RULETA QUE EL TEMARIO Y FLASHCARDS.
-
-        Eran cinco tarjetas en una rejilla de dos filas desiguales —dos arriba,
-        tres abajo—, cada una con su insignia (R, 90, Rx, ABC, F) y su flecha
-        diagonal en la esquina. Dos problemas: la rejilla desigual hacía que
-        «Repaso» y «Contrarreloj» pesaran más que los otros tres sin que eso
-        significara nada, y sobre todo, elegir aquí no se parecía a elegir en
-        ninguna otra pantalla.
-
-        Ahora es el mismo gesto en las tres. Y las tarjetas no llevan cifras
-        porque un modo no tiene números que enseñar: lo que hay que saber es
-        qué hace y si pide un tema, y eso son dos frases.
-      */}
-      <Ruleta
-        opciones={FICHAS.map((f) => ({
-          id: f.id,
-          titulo: f.nombre,
-          sub: f.que,
-          // El rótulo dice lo único que cambia el flujo: si el modo abre solo o
-          // manda antes a elegir tema. Antes era un «ELIGES EL TEMA» al pie de
-          // dos de las cinco tarjetas, y la ausencia en las otras tres no se
-          // leía como «esta no lo pide» sino como un hueco.
-          rotulo: f.pideTema ? "eliges el tema" : "cruza el temario",
-        }))}
-        acciones={(o) => {
-          const f = FICHAS.find((x) => x.id === o.id)!;
-          return [
-            {
-              texto: f.pideTema ? "Elegir tema" : "Empezar",
-              onClick: () => onElegir(f.id, !!f.pideTema),
-            },
-          ];
-        }}
-      />
-    </>
+      <div className="games">
+        {FICHAS.map((f) => (
+          <button type="button" key={f.id} className="game-card"
+                  onClick={() => onElegir(f.id, !!f.pideTema)}>
+            <span className={`ic${TONO[f.id] ? " " + TONO[f.id] : ""}`} aria-hidden>{GLIFOS[f.id]}</span>
+            <div>
+              <span className="h-sm">{f.nombre}</span>
+              <p>{f.que}</p>
+              {/* El rótulo dice lo único que cambia el flujo: si el modo abre
+                  solo o manda antes a elegir tema. */}
+              <span className="pill modo-pista">{f.pideTema ? "eliges el tema" : "cruza el temario"}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
+
+
