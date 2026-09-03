@@ -135,3 +135,36 @@
 /* La pregunta de un caso clínico es larga: sin esto se sale de su fila. */
 .fail .body .h-sm { display: block; line-height: 1.4; }
 .fail .body .tiny { margin-top: 6px; }
+
+/* ── La tarea del plan, cuando se puede trabajar ──────────────────────────
+   El prototipo pinta `.task` como `<div>` con `cursor:pointer` y nada detrás.
+   Aquí las de HOY sí hacen algo —abren la práctica de ese tema o la cola de
+   fallos—, así que son `<button>` de verdad: un div que responde al ratón es
+   invisible para el teclado y para un lector de pantalla.
+
+   Un botón no hereda tipografía ni color, y por eso van explícitos. El alto
+   mínimo es la regla de los 44: la fila del prototipo mide 41. */
+.tarea-boton{
+  width:100%;
+  text-align:left;
+  background:none;
+  border:0;
+  font:inherit;
+  color:inherit;
+  min-height:var(--sai-tactil);
+  box-sizing:border-box;
+  border-radius:10px;
+  transition:background .22s var(--sai-curva);
+}
+.tarea-boton:hover{background:var(--sai-marco)}
+
+/* `.nm` y `.when` no traen tamaño propio en el prototipo: heredan el del
+   cuerpo. Dentro de un botón eso deja de pasar, así que se escribe una vez y
+   sirve para las dos formas de la fila —la pulsable y la de solo lectura—,
+   que es lo que las hace verse idénticas. */
+.task .nm{font-size:14.5px;line-height:1.45}
+.task .when{font-variant-numeric:var(--sai-cifras)}
+
+/* El día que no es hoy se lee, no se toca. Sin esto el cursor de mano del
+   prototipo prometería un clic que no existe. */
+.plan-day div.task{cursor:default}

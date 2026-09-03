@@ -9,6 +9,7 @@ import { Progreso } from "@/components/app/progreso";
 import { Diagnostico } from "@/components/app/diagnostico";
 import { Fallado } from "@/components/app/fallado";
 import { Notas } from "@/components/app/notas";
+import { Plan } from "@/components/app/plan";
 import { Panel } from "@/components/app/panel";
 import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
@@ -173,6 +174,14 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       for (const t of TEMARIO[id].topicos) for (const tema of t.temas) out.add(tema);
     return [...out].sort((a, b) => a.localeCompare(b, "es"));
   }, []);
+
+  /* Los de la materia que se está estudiando, y solo esos: el plan reparte la
+     semana del bloque que se tiene enfrente. Mezclar teoría y lab daría una
+     semana que no corresponde a ningún parcial. */
+  const temasDeLaMateria = React.useMemo(
+    () => [...new Set(TEMARIO[materia].topicos.flatMap((t) => t.temas))],
+    [materia],
+  );
 
   const abrirMuro = React.useCallback(() => setMuro(true), []);
   const resumen = React.useMemo(() => {
@@ -446,24 +455,16 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
        DOS materias: una nota de warfarina no sabe si eso era teoría o lab. */
     cuerpo = <Notas temas={temasDelBanco} />;
   } else if (zona === "Plan semanal") {
-    /* LAS DOS ZONAS QUE TODAVÍA NO TIENEN DATOS.
-       El prototipo las trae dibujadas, pero ninguna de las dos se puede
-       llenar con nada que la app guarde hoy: no hay tabla de notas ni de
-       plan, ni rutas de API. Enseñar una lista de ejemplo sería fingir que el
-       alumno escribió algo. El estado dice la verdad hasta que exista el
-       modelo de datos. */
+    /* El plan NO se guarda: se deriva del dominio en el momento. El porqué
+       está en `lib/plan.ts` — resumido, es que el prototipo promete «se
+       reordena solo cuando fallas algo», y eso solo es verdad si sale del
+       dominio en vivo. Por eso esta zona no necesitó tabla ni ruta nuevas. */
     cuerpo = (
-      <div className="narrow">
-        <div className="view-head">
-          <h2 className="h-lg">{zona}</h2>
-          <p>
-            Todavía no hay dónde guardar el plan. La pantalla está lista; falta
-            la tabla, su ruta y decidir qué lo arma — el prototipo dice que «se
-            reordena solo cuando fallas algo», que es generación automática y no
-            un campo de texto.
-          </p>
-        </div>
-      </div>
+      <Plan
+        temas={temasDeLaMateria}
+        onPracticar={(tema) => practicarTema(tema)}
+        onFallado={() => irA("Lo fallado")}
+      />
     );
   } else if (zona === "Progreso") {
     cuerpo = <Progreso onPracticar={() => irA("Casos")} />;
