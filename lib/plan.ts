@@ -72,6 +72,8 @@ export type Tarea = {
   /** Cuántos van, de verdad. Un día futuro siempre lleva cero. */
   hechos: number;
   hecha: boolean;
+  /** Lo que se escribe a la derecha de la fila. Lo decide el plan, no la vista. */
+  nota: string;
 };
 
 export type DiaPlan = {
@@ -228,20 +230,17 @@ export function armarPlan({
       /* La víspera no se estrena tema: se cierra lo que quedó abierto. */
       const pendientes = Object.values(fallados).reduce((a, b) => a + b, 0);
       if (pendientes > 0) {
-        /* Solo cuentan los reactivos de temas CON revancha pendiente. Sumar
-           todo el día haría que los casos de la otra tarea llenaran también
-           esta barra, y un intento cerraría dos tareas. */
-        const hechos = Object.entries(delDia)
-          .filter(([tema]) => (fallados[tema] ?? 0) > 0)
-          .reduce((a, [, t]) => a + t.intentos, 0);
+        /* Tampoco se palomea, y por la misma razón que las revanchas de tema:
+           resolver reactivos no es lo mismo que vaciar la cola. */
         tareas.push({
           clave: "repaso-general",
-          texto: `Repaso general de lo fallado · ${pendientes} pendiente${pendientes === 1 ? "" : "s"}`,
+          texto: "Repaso general de lo fallado",
           tema: null,
           destino: "fallado",
           meta: pendientes,
-          hechos,
-          hecha: hechos >= pendientes,
+          hechos: 0,
+          hecha: false,
+          nota: `${pendientes} pendiente${pendientes === 1 ? "" : "s"}`,
         });
       }
       tareas.push(tareaCasos(siguienteMaterial(), delDia, porTarea));
@@ -262,7 +261,7 @@ export function armarPlan({
     }
     if (siguienteRevancha < revancha.length) {
       const tema = revancha[siguienteRevancha++];
-      tareas.push(tareaRevancha(tema, fallados[tema], delDia, porTarea));
+      tareas.push(tareaRevancha(tema, fallados[tema]));
     } else {
       const relleno = siguienteMaterial();
       if (relleno.tema !== material.tema) tareas.push(tareaCasos(relleno, delDia, porTarea));
@@ -285,6 +284,7 @@ function tareaCasos(cand: Candidato, delDia: PorDiaTema[string], porTarea: numbe
     meta: porTarea,
     hechos,
     hecha: hechos >= porTarea,
+    nota: hechos >= porTarea ? "hecho" : `${hechos} / ${porTarea}`,
   };
 }
 
@@ -295,29 +295,30 @@ function tareaCasos(cand: Candidato, delDia: PorDiaTema[string], porTarea: numbe
  * tarea no puede pedir veinte reactivos en un día: sería la única que nunca se
  * cierra, y una lista donde algo jamás se palomea se deja de mirar.
  *
- * QUÉ MIDE LA PALOMITA, exactamente: reactivos de ese tema resueltos ese día.
- * No «cuántos de tus fallos concretos volviste a acertar» — eso pediría el
- * detalle por reactivo y por día, y `porDia` llega hasta el tema. La cuenta que
- * se enseña es por tanto verdad («llevas 3 de 3 de este tema hoy») aunque no
- * garantice que fueran los tres fallados. Se prefiere así a no medir nada: la
- * cola de revancha se vacía sola conforme se aciertan, y cuando llega a cero la
- * tarea desaparece del plan porque el plan se deriva de ella.
+ * LA PALOMITA DE UNA REVANCHA NO SE LLENA, Y ES A PROPÓSITO.
+ *
+ * El primer intento contaba los reactivos de ese tema resueltos ese día, y con
+ * datos de verdad se vio enseguida por qué está mal: Sairam resolvió dos de
+ * Antibióticos hoy y falló uno, así que la cola seguía con dos pendientes y la
+ * tarea decía «hecho». Una tarea que se declara cumplida mientras la lista que
+ * nombra sigue llena es peor que no tener palomita.
+ *
+ * Y no se arregla contando mejor: saber cuáles de TUS fallos concretos volviste
+ * a acertar pide el detalle por reactivo Y por día, y `porDia` llega al tema.
+ *
+ * Así que una revancha no se palomea: enseña cuántos le quedan y desaparece del
+ * plan cuando la cola se vacía —el plan se deriva de esa cola, así que ocurre
+ * solo—. Eso sí es una señal de terminado, y es verdad.
  */
-function tareaRevancha(
-  tema: string,
-  pendientes: number,
-  delDia: PorDiaTema[string],
-  porTarea: number,
-): Tarea {
-  const meta = Math.min(pendientes, porTarea);
-  const hechos = delDia[tema]?.intentos ?? 0;
+function tareaRevancha(tema: string, pendientes: number): Tarea {
   return {
     clave: "fallado:" + tema,
     texto: `Repasar lo fallado de ${tema}`,
     tema,
     destino: "fallado",
-    meta,
-    hechos,
-    hecha: hechos >= meta,
+    meta: pendientes,
+    hechos: 0,
+    hecha: false,
+    nota: `${pendientes} pendiente${pendientes === 1 ? "" : "s"}`,
   };
 }

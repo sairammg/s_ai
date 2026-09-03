@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { armarPlan, type Tarea } from "@/lib/plan";
-import { leerMeta } from "@/lib/agenda";
+import { leerMeta, META_POR_DEFECTO } from "@/lib/agenda";
 import {
   cargarProgreso,
   leerProgreso,
@@ -42,23 +42,54 @@ export function Plan({ temas, onPracticar, onFallado }: {
   const [fallados, setFallados] = React.useState<Fallado[] | null>(null);
   const [fallo, setFallo] = React.useState<MotivoFallo | null>(null);
 
+  /*
+   * EL PLAN NO SE PINTA EN EL SERVIDOR, y hace falta decir por qué.
+   *
+   * Sus tres entradas son del navegador: la meta diaria vive en
+   * `localStorage`, el progreso también, y los días salen de `new Date()` en
+   * HORA LOCAL. El servidor no tiene ninguna de las tres, así que pinta un plan
+   * distinto del que pinta el cliente y React lo canta —«Text content did not
+   * match. Server: "5 casos de…" Client: "10 casos de…"»— y acaba tirando la
+   * hidratación de la raíz entera.
+   *
+   * Se vio en el dev con la meta, que Sairam tiene en 20. En producción sería
+   * peor y en silencio: el servidor va en UTC, así que a partir de las seis de
+   * la tarde de Monterrey cambiaría hasta el nombre de los días.
+   *
+   * El titular sí se pinta desde el servidor —es texto fijo— para que la
+   * pantalla no llegue en blanco.
+   */
+  const [listo, setListo] = React.useState(false);
+  const [meta, setMeta] = React.useState(META_POR_DEFECTO);
+
   const cargar = React.useCallback(() => {
     setFallo(null);
-    cargarProgreso()
-      .then(() => { setRegistro(leerProgreso()); setPorDia(leerPorDiaTema()); })
-      .catch(() => {});
+    setMeta(leerMeta());
+
+    /* La tarjeta no sale hasta que las DOS fuentes que deciden qué tareas hay
+       están dentro. Sin esperarlas se pintaba el plan del alumno en blanco
+       —«5 casos de Generalidades»— y se reescribía medio segundo después con el
+       de verdad. Un plan que cambia solo delante de los ojos no se cree. */
+    void Promise.all([
+      cargarProgreso()
+        .then(() => { setRegistro(leerProgreso()); setPorDia(leerPorDiaTema()); })
+        .catch(() => {}),
+      fetch("/api/progreso?fallados=1")
+        .then(comprobarRespuesta)
+        .then((r) => r.json())
+        .then((d: { fallados: Fallado[] }) => setFallados(d.fallados ?? []))
+        /* Sin la cola de fallos el plan sigue en pie: solo pierde las tareas de
+           revancha. Se prefiere un plan incompleto a una pantalla de error. */
+        .catch(() => setFallados([])),
+    ]).finally(() => setListo(true));
+
+    /* Los asesinos van aparte: no cambian QUÉ tareas hay, solo el peso ×1.6 del
+       orden. Esperarlos retrasaría la pantalla por un reordenamiento. */
     fetch("/api/contenido")
       .then(comprobarRespuesta)
       .then((r) => r.json())
       .then((datos) => setAsesinos(new Set<string>(datos.asesinos ?? [])))
       .catch((e) => setFallo(motivoDeError(e)));
-    fetch("/api/progreso?fallados=1")
-      .then(comprobarRespuesta)
-      .then((r) => r.json())
-      .then((d: { fallados: Fallado[] }) => setFallados(d.fallados ?? []))
-      /* Sin la cola de fallos el plan sigue en pie: solo pierde las tareas de
-         revancha. Se prefiere un plan incompleto a una pantalla de error. */
-      .catch(() => setFallados([]));
   }, []);
 
   React.useEffect(() => {
@@ -78,27 +109,14 @@ export function Plan({ temas, onPracticar, onFallado }: {
   }, [fallados]);
 
   const dias = React.useMemo(
-    () => armarPlan({ temas, registro, asesinos, fallados: pendientes, porDia, meta: leerMeta() }),
-    [temas, registro, asesinos, pendientes, porDia],
+    () => (listo ? armarPlan({ temas, registro, asesinos, fallados: pendientes, porDia, meta }) : []),
+    [listo, temas, registro, asesinos, pendientes, porDia, meta],
   );
 
   if (fallo) {
     return (
       <div className="narrow">
         <EstadoFallo motivo={fallo} que="tu plan de la semana" onReintentar={cargar} />
-      </div>
-    );
-  }
-
-  /* Sin temas no hay plan. Es un caso degenerado —el temario es estático—,
-     pero pintar los días vacíos se leería como una pantalla rota. */
-  if (!dias.length) {
-    return (
-      <div className="narrow">
-        <div className="view-head">
-          <h2 className="h-lg">Plan de la semana</h2>
-          <p>No se pudo leer el temario de esta materia, así que no hay de qué armar el plan.</p>
-        </div>
       </div>
     );
   }
@@ -114,6 +132,10 @@ export function Plan({ temas, onPracticar, onFallado }: {
         </p>
       </div>
 
+      {/* Hasta que `listo` no hay tarjeta: pintar los días vacíos se leería como
+          una pantalla rota, y con temario ilegible —que no debería pasar, es
+          estático— pasaría lo mismo. */}
+      {dias.length > 0 && (
       <div className="card card-filas">
         {dias.map((d) => (
           <div className="plan-day" key={d.clave}>
@@ -138,12 +160,12 @@ export function Plan({ temas, onPracticar, onFallado }: {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }
 
 function FilaTarea({ tarea, onAbrir }: { tarea: Tarea; onAbrir: (() => void) | null }) {
-  const cuenta = `${Math.min(tarea.hechos, tarea.meta)} / ${tarea.meta}`;
   const clase = `task${tarea.hecha ? " done" : ""}`;
 
   const dentro = (
@@ -154,7 +176,7 @@ function FilaTarea({ tarea, onAbrir }: { tarea: Tarea; onAbrir: (() => void) | n
         </svg>
       </span>
       <span className="nm">{tarea.texto}</span>
-      <span className="when">{tarea.hecha ? "hecho" : cuenta}</span>
+      <span className="when">{tarea.nota}</span>
     </>
   );
 
