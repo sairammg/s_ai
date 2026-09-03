@@ -16,7 +16,31 @@
 .case-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
 .case-prog{flex:1;height:3px;border-radius:99px;background:var(--sai-marco);overflow:hidden;max-width:240px}
 .case-prog i{display:block;height:100%;background:var(--sai-tinta);border-radius:99px;transition:width .5s var(--sai-curva)}
-.vignette{padding:24px;border-radius:16px;background:var(--sai-marco);font-size:16.5px;line-height:1.65;font-weight:300;letter-spacing:-.008em}
+/* ── LA VIÑETA · DOS DESVIACIONES DEL PROTOTIPO, LAS DOS MEDIDAS ──────────
+   Sairam, al usarlo: «la letra del caso está muy perdida, la letra y el color
+   se pierde». Medido, son dos cosas distintas y ninguna es el color del texto:
+   la tinta sobre la crema da 17.51:1, que es de lo más alto de la app.
+
+   1 · EL PESO. El prototipo la pone en 300. Funciona en su maqueta, donde la
+       viñeta son dos renglones de relleno; aquí son cuatro o cinco de prosa
+       clínica que hay que PARSEAR para contestar —«paciente neutropénico con
+       sospecha de infección grave por Pseudomonas»—, y a 16.5 px el 300 se
+       deshace. El propio prototipo ya usa 400 en `.qtext`, la pregunta que
+       hay que leer con precisión; la viñeta es más larga y pide lo mismo.
+
+   2 · LA TARJETA NO SE DESPEGA DEL PANEL. Su relleno daba 1.11:1 contra el
+       blanco. Esto NO es un incumplimiento de la 1.4.11 —esa regla habla de
+       controles y de gráficos que hacen falta para entender el contenido, y
+       una tarjeta que agrupa no es ninguna de las dos— así que no lo voy a
+       vender como tal. Es percepción: el alumno no ve dónde empieza el caso.
+
+       Se arregla por los dos lados, porque el filete SOLO no bastaba —medido,
+       da 1.53:1 y a ese nivel es una insinuación—: el relleno baja a
+       `crema-honda`, que es el pozo del sistema, y encima va el filete. La
+       regla del propio sistema lo respalda: «sobre blanco la separación la
+       carga el filete, no la sombra». */
+.vignette{padding:24px;border-radius:16px;background:var(--sai-crema-honda);border:1px solid var(--sai-filete-fuerte);
+  font-size:16.5px;line-height:1.65;font-weight:var(--sai-peso-normal);letter-spacing:-.008em}
 .qtext{font-size:16px;margin:22px 0 16px;font-weight:400}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-radius:12px;border:1px solid var(--sai-filete);
