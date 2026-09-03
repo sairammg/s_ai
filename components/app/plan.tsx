@@ -125,10 +125,13 @@ export function Plan({ temas, onPracticar, onFallado }: {
     <div className="narrow">
       <div className="view-head">
         <h2 className="h-lg">Plan de la semana</h2>
+        {/* Mientras carga lo dice el subtítulo, como en Lo fallado: la
+            tarjeta espera a los dos viajes de red y sin esto el área de
+            contenido se queda en blanco medio segundo sin explicar por qué. */}
         <p>
-          Se reordena solo cuando fallas algo, y se palomea solo cuando lo
-          haces. Empieza hoy porque sale de tu dominio de ahora, no de una lista
-          guardada.
+          {listo
+            ? "Se reordena solo cuando fallas algo, y se palomea solo cuando lo haces. Empieza hoy porque sale de tu dominio de ahora, no de una lista guardada."
+            : "Armando tu semana con tu dominio de ahora…"}
         </p>
       </div>
 
