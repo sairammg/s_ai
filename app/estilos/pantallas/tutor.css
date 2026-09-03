@@ -58,3 +58,31 @@
 .dots i{width:6px;height:6px;border-radius:99px;background:var(--sai-tinta-3);animation:b 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+
+/* ── Lo que el prototipo no traía y esta pantalla sí necesita ─────────────
+   Su compositor es una maqueta: no manda nada, así que no tiene aviso de
+   error, ni pie de responsabilidad, ni estado de «detener». Estas tres van
+   con las medidas del propio prototipo. */
+.tutor-aviso {
+  margin: 20px 0 0;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-aviso-texto);
+}
+.tutor-pie {
+  width: 100%;
+  margin: 8px 4px 0;
+  font-size: var(--sai-txt-xs);
+  color: var(--sai-tinta-3);
+}
+/* El cuadro de «detener», en el hueco de la flecha. */
+.send-parar {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+/* El hilo del prototipo apila globos; el nuestro pinta la respuesta con el
+   revelado palabra por palabra, que trae sus propios márgenes de párrafo. */
+.msg .sai-hilo-respuesta p:first-child { margin-top: 0; }
+.msg .sai-hilo-respuesta p:last-child  { margin-bottom: 0; }

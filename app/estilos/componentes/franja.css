@@ -58,3 +58,7 @@
 .stage .strip .cal{padding:14px 16px!important}
 .stage.chatting .strip{display:none}
 .stage .cards{margin-top:16px}
+
+/* El hueco de la franja mientras no hay hora en el cliente. Mide lo que la
+   franja pintada, para que los mosaicos no den un salto al hidratar. */
+.strip.franja-hueco { min-height: 148px; }

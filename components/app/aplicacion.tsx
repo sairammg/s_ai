@@ -400,7 +400,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       );
     }
   } else if (zona === "Tutor") {
-    cuerpo = <Chat onMuro={abrirMuro} />;
+    cuerpo = <Chat onMuro={abrirMuro} onZona={irA} />;
   } else if (zona === "Juegos") {
     /*
      * Los juegos viven aquí, no en Práctica. El Farmadle y el Caso del día
