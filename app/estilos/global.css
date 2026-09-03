@@ -139,28 +139,15 @@
  * no cubre (la respuesta del fármaco y el intento del farmadle), para que no
  * haya dos maneras de dibujar un campo.
  */
-.sai-campo {
-  width: 100%;
-  height: 52px;
-  box-sizing: border-box;
-  padding: 0 22px;
-  border: 0;
-  border-radius: var(--sai-r-md);
-  background: var(--sai-crema-honda);
-  font-family: var(--sai-fuente);
-  font-size: 15px;
-  letter-spacing: var(--sai-track-normal);
-  color: var(--sai-tinta);
-  transition: box-shadow var(--sai-rapido) var(--sai-curva),
-    background var(--sai-rapido) var(--sai-curva);
-}
-.sai-campo::placeholder { color: var(--sai-tinta-3); }
-.sai-campo:focus,
-.sai-campo:focus-visible {
-  outline: none;
-  background: var(--sai-lienzo);
-  box-shadow: var(--sai-sombra-foco);
-}
+/* ── EL CAMPO SE UNIFICÓ ──────────────────────────────────────────────────
+   Aquí vivía `.sai-campo`: 52 px de alto, sin borde y con relleno crema. El
+   resto de la app usa `.field` del catálogo: 48 px, blanco y con filete. Los
+   dos existían a la vez, así que el buscador de fármacos de Repaso, el de
+   Dxdle y el de Juego de pistas tenían un campo visiblemente distinto al de
+   todas las demás pantallas — mismo gesto, dos formas.
+
+   Las tres pasan a `.field` y esta regla se va. */
+
 
 /* Marco de la app. Los componentes del sistema traen sus estilos en línea; lo
    único que no cabe ahí son las consultas de medio, así que el responsivo del

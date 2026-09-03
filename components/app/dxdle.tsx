@@ -156,7 +156,7 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
         <>
           <input
             ref={campo}
-            className="sai-campo"
+            className="field"
             value={valor}
             placeholder="Escribe un tratamiento"
             autoComplete="off"

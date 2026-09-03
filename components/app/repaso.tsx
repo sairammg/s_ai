@@ -559,7 +559,7 @@ function Escribir({
           if (e.key === "Enter") { e.preventDefault(); onComprobar(); }
           else if (e.key === "Escape") onCerrar();
         }}
-        className="sai-campo"
+        className="field"
       />
       {opciones.length > 0 && (
         <Sugerencias opciones={opciones} onElegir={onComprobar} />

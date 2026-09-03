@@ -184,7 +184,7 @@ export function JuegoPistas({
             <div className="sai-dx-campo">
               <input
                 ref={campo}
-                className="sai-campo"
+                className="field"
                 value={valor}
                 placeholder={marcador}
                 autoComplete="off"
