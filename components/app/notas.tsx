@@ -65,15 +65,46 @@ export function Notas({ temas }: { temas: string[] }) {
 
   /* El guardado va con retardo y CANCELA el anterior: escribiendo seguido, una
      petición por tecla sería una tormenta contra la base y además llegarían
-     desordenadas. */
+     desordenadas.
+     ── EL BUG QUE ESTO ARREGLA ────────────────────────────────────────────
+     La primera versión hacía `const siguiente = { ...nota, ...campos }` con la
+     `nota` del cierre, y guardaba ESE objeto entero. Cuando llegaban dos
+     cambios seguidos —o uno justo después de cambiar de nota—, el segundo
+     partía de una copia vieja y pisaba lo del primero. Medido: escribir un
+     título, crear una nota nueva y escribir en ella dejaba el título de la
+     segunda encima de la PRIMERA, y el editor enseñando el título de una con
+     el cuerpo de la otra.
+     Ahora se cambia SOLO el campo tocado, con actualización funcional, y el
+     guardado lee la versión fresca de una `ref` en el momento de mandarla en
+     vez de arrastrar una copia de hace novecientos milisegundos. */
+  const notasRef = React.useRef<Nota[]>([]);
+  React.useEffect(() => { notasRef.current = notas ?? []; }, [notas]);
+
   const temporizador = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   function editar(campos: Partial<Pick<Nota, "titulo" | "tema" | "cuerpo">>) {
-    if (!nota) return;
-    const siguiente = { ...nota, ...campos };
-    setNotas((ns) => (ns ?? []).map((n) => (n.id === nota.id ? siguiente : n)));
+    const id = activa;
+    if (id == null) return;
+    setNotas((ns) => (ns ?? []).map((n) => (n.id === id ? { ...n, ...campos } : n)));
     setEstado("guardando");
     if (temporizador.current) clearTimeout(temporizador.current);
-    temporizador.current = setTimeout(() => void guardar(siguiente), 900);
+    temporizador.current = setTimeout(() => {
+      const fresca = notasRef.current.find((n) => n.id === id);
+      if (fresca) void guardar(fresca);
+    }, 900);
+  }
+
+  /* Al cambiar de nota se manda lo pendiente ANTES de soltarla. Sin esto, un
+     cambio de nota dentro de la ventana de novecientos milisegundos se llevaba
+     por delante lo último que se había escrito. */
+  function abrir(id: number) {
+    if (temporizador.current) {
+      clearTimeout(temporizador.current);
+      temporizador.current = null;
+      const pendiente = notasRef.current.find((n) => n.id === activa);
+      if (pendiente) void guardar(pendiente);
+    }
+    setActiva(id);
+    setEstado("quieto");
   }
 
   async function guardar(n: Nota) {
@@ -151,7 +182,7 @@ export function Notas({ temas }: { temas: string[] }) {
                 type="button"
                 key={n.id}
                 className={n.id === activa ? "on" : undefined}
-                onClick={() => { setActiva(n.id); setEstado("quieto"); }}
+                onClick={() => abrir(n.id)}
               >
                 <span className="t">{n.titulo.trim() || "Sin título"}</span>
                 <br />
