@@ -60,30 +60,6 @@ const UNIVERSO_TEMAS = (() => {
   return t.size;
 })();
 
-function Cifra({
-  rotulo, valor, unidad, pie, chip, tono = "neutro",
-}: {
-  rotulo: string;
-  valor: string;
-  /** La unidad, pequeña y pegada a la cifra: «39 %», «52 min». */
-  unidad?: string;
-  pie: string;
-  /** El juicio al lado del número: «excelente», «hay que verlo». */
-  chip?: string;
-  tono?: "neutro" | "bien" | "atencion";
-}) {
-  return (
-    <div className="sai-tile">
-      <div className="sai-eyebrow">{rotulo}</div>
-      <div className="sai-tile-cifra">
-        <span className="sai-tile-numero">{valor}</span>
-        {unidad ? <span className="sai-tile-unidad">{unidad}</span> : null}
-        {chip ? <span className="sai-chip" data-tono={tono}>{chip}</span> : null}
-      </div>
-      <div className="sai-tile-pie">{pie}</div>
-    </div>
-  );
-}
 
 /**
  * s-result / s-dash: el diagnóstico, pero con lo que el alumno resolvió de
@@ -372,7 +348,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
                     <div className="sai-camino-cuerpo">
                       <div className="sai-camino-cabeza">
                         <span className="sai-camino-nombre">{paso.concepto}</span>
-                        <span className="sai-chip" data-tono={paso.prioridad === "alta" ? "atencion" : "neutro"}>
+                        <span className={`pill${paso.prioridad === "alta" ? " warn" : ""}`}>
                           {paso.prioridad}
                         </span>
                         <span className="sai-camino-dura">{paso.tiempo_sugerido_min} min</span>

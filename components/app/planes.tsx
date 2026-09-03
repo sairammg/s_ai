@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Icon } from "@/components/sai";
-import { BotonVivo } from "@/components/app/boton-vivo";
 import { PLANES, enlaceWhatsApp, precioLargo, type Plan } from "@/lib/planes";
 
 /**
@@ -38,7 +37,7 @@ import { PLANES, enlaceWhatsApp, precioLargo, type Plan } from "@/lib/planes";
 
 function Palomita() {
   return (
-    <span aria-hidden className="sai-plan-palomita">
+    <span aria-hidden className="plan-palomita">
       <Icon name="correcto" size={15} />
     </span>
   );
@@ -51,57 +50,41 @@ function Tarjeta({
   plan: Plan;
   ctx: { dominio?: number | null; foco?: string | null };
 }) {
+  /* EL QUE MANDA lleva la malla clara del catálogo, que es como su pantalla de
+     plan marca la opción de pago. Los otros van en tarjeta normal. La regla de
+     la malla se respeta: encima va tinta, nunca blanco. */
   return (
-    <div
-      data-manda={plan.manda ? "si" : undefined}
-      className="sai-plan"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        // El distintivo cuelga por fuera del filo superior, así que la tarjeta
-        // no puede recortar. `overflow: visible` es explícito porque la Card
-        // del paquete recorta y aquí no se usa por eso mismo.
-        overflow: "visible",
-      }}
-    >
-      {/* La pestaña. Va en el flujo y no en absoluto: en absoluto habría que
-          reservarle hueco con un margen a ojo, y ese hueco se desalinea en
-          cuanto cambie el tipo. Aquí la fila existe siempre —vacía en las que
-          no llevan distintivo— así que las tres tarjetas empiezan a la misma
-          altura sin un solo número mágico. */}
-      <div className="sai-plan-pestana">
-        {plan.distintivo ? <span>{plan.distintivo}</span> : null}
+    <div className={`card plan${plan.manda ? " soft-grad" : ""}`}>
+      <div className="plan-cabeza">
+        <span className="h-sm">{plan.nombre}</span>
+        {plan.distintivo && <span className="pill">{plan.distintivo}</span>}
       </div>
 
-      <div className="sai-plan-caja">
-        <h3 className="sai-plan-nombre">{plan.nombre}</h3>
-        <p className="sai-plan-que">{plan.que}</p>
+      <p className="tiny plan-que">{plan.que}</p>
 
-        <div className="sai-plan-precio">
-          <span className="sai-plan-cifra">${plan.precio}</span>
-          <span className="sai-plan-moneda">MXN</span>
-        </div>
-        <p className="sai-plan-pago">un solo pago, sin renovación</p>
-
-        <ul className="sai-plan-lista">
-          {plan.incluye.map((linea) => (
-            <li key={linea}>
-              <Palomita />
-              <span>{linea}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* El botón se empuja al fondo para que los tres queden alineados
-            aunque una tarjeta tenga una viñeta más larga. */}
-        <div style={{ marginTop: "auto", paddingTop: 20 }}>
-          <BotonVivo
-            texto="Pedirlo por WhatsApp"
-            onClick={() => window.open(enlaceWhatsApp(plan, ctx), "_blank", "noopener")}
-            style={{ width: "100%" }}
-          />
-        </div>
+      <div className="plan-precio">
+        <span className="num">${plan.precio}</span>
+        <span className="tiny">MXN · un solo pago</span>
       </div>
+
+      <ul className="plan-lista">
+        {plan.incluye.map((linea) => (
+          <li key={linea}>
+            <Palomita />
+            <span>{linea}</span>
+          </li>
+        ))}
+      </ul>
+
+      {/* El botón se empuja al fondo para que los tres queden alineados aunque
+          una tarjeta tenga una viñeta más larga. */}
+      <button
+        type="button"
+        className="btn btn-dark btn-bloque plan-cta"
+        onClick={() => window.open(enlaceWhatsApp(plan, ctx), "_blank", "noopener")}
+      >
+        Pedirlo por WhatsApp
+      </button>
     </div>
   );
 }
@@ -119,20 +102,19 @@ export function Planes({
 }) {
   const ctx = { dominio, foco };
   return (
-    <section className="sai-planes">
+    <section>
+      <div className="view-head">
+        <h2 className="h-lg">{titulo}</h2>
+        <p>{entrada}</p>
+      </div>
 
-      <header className="sai-planes-cabeza">
-        <h2 className="sai-planes-titulo">{titulo}</h2>
-        <p className="sai-planes-entrada">{entrada}</p>
-      </header>
-
-      <div className="sai-planes-rejilla">
+      <div className="planes-rejilla">
         {PLANES.map((p) => (
           <Tarjeta key={p.id} plan={p} ctx={ctx} />
         ))}
       </div>
 
-      <p className="sai-planes-pie">
+      <p className="tiny planes-pie">
         ¿Ya tienes un código? Canjéalo en <strong>Cuenta</strong>. Los precios
         son de apertura y aplican al semestre en curso.
       </p>
@@ -140,10 +122,6 @@ export function Planes({
   );
 }
 
-/**
- * La hoja va aquí dentro, como en `panel.tsx` y `chat.tsx`: `:hover`, las
- * consultas de medio y los pseudo-elementos no caben en el atributo `style`.
- *
- * Sin comillas invertidas en el contenido: esto es una plantilla literal y una
- * comilla invertida la cerraría a media hoja.
- */
+/* La hoja vive en `app/estilos/pantallas/planes.css` desde la Fase 2. Aquí
+   había un comentario que decía que iba «dentro de este archivo, como en
+   panel.tsx y chat.tsx»: era cierto antes de esa fase y se quedó escrito. */
