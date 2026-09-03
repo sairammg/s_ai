@@ -1,0 +1,131 @@
+/* ─────────────────────────────────────────────────────────────
+   sistema/texto.css — las clases de texto, en la escala nueva.
+
+   El paquete de la dirección nueva trae los tokens de tipografía
+   pero ninguna clase; la app cita ocho, así que se rehacen aquí.
+   Dos cosas cambian de verdad al pasarlas:
+
+   · EL PESO. Antes el titular iba en 500 y el cuerpo en 400.
+     Ahora manda el 300, y el 400 solo separa una etiqueta de su
+     párrafo. Es la regla del sistema nuevo y es lo que más se
+     nota al abrir cualquier pantalla.
+
+   · EL EYEBROW DEJA DE SER VERSALITA. En el sistema anterior iba
+     en mayúsculas con la interletra abierta. La dirección nueva
+     no tiene versalitas en ninguna parte —sus dos rótulos
+     equivalentes, el del riel y el de la frase, van en caja baja
+     y en tinta-3—, así que éste hace lo mismo.
+   ───────────────────────────────────────────────────────────── */
+
+.sai-display-l,
+.sai-display,
+.sai-titulo,
+.sai-titulo-s,
+.sai-cuerpo-l,
+.sai-cuerpo,
+.sai-cuerpo-s,
+.sai-eyebrow,
+.sai-dato {
+  font-family: var(--sai-fuente);
+  margin: 0;
+}
+
+.sai-display-l {
+  font-size: var(--sai-txt-display);
+  line-height: var(--sai-alto-apretado);
+  letter-spacing: var(--sai-track-display);
+  font-weight: var(--sai-peso-fino);
+}
+.sai-display {
+  font-size: var(--sai-txt-2xl);
+  line-height: var(--sai-alto-apretado);
+  letter-spacing: var(--sai-track-display);
+  font-weight: var(--sai-peso-ligero);
+}
+.sai-titulo {
+  font-size: var(--sai-txt-xl);
+  line-height: var(--sai-alto-apretado);
+  letter-spacing: var(--sai-track-cerrado);
+  font-weight: var(--sai-peso-ligero);
+}
+.sai-titulo-s {
+  font-size: var(--sai-txt-lg);
+  line-height: var(--sai-alto-apretado);
+  letter-spacing: var(--sai-track-medio);
+  font-weight: var(--sai-peso-ligero);
+}
+.sai-cuerpo-l {
+  font-size: var(--sai-txt-lg);
+  line-height: var(--sai-alto-lectura);
+  letter-spacing: var(--sai-track-normal);
+  font-weight: var(--sai-peso-ligero);
+}
+.sai-cuerpo {
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  letter-spacing: var(--sai-track-normal);
+  font-weight: var(--sai-peso-ligero);
+}
+.sai-cuerpo-s {
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta-2);
+}
+
+/* El rótulo de sección. Caja baja, no versalita: ver la cabecera. */
+.sai-eyebrow {
+  font-size: var(--sai-txt-xs);
+  line-height: var(--sai-alto-apretado);
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta-3);
+}
+
+/* La cifra. Peso 200 y cifras tabulares, o baila al actualizarse. */
+.sai-dato {
+  font-size: var(--sai-txt-2xl);
+  line-height: var(--sai-alto-dato);
+  letter-spacing: var(--sai-track-display);
+  font-weight: var(--sai-peso-fino);
+  font-variant-numeric: var(--sai-cifras);
+}
+.sai-dato-fila { display: flex; align-items: baseline; gap: var(--sai-unidad-separacion); }
+.sai-dato-unidad {
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta-3);
+  letter-spacing: var(--sai-track-normal);
+}
+
+/* Los tres tonos, para cuando el color se dice en el marcado. */
+.sai-tinta { color: var(--sai-tinta); }
+.sai-medio { color: var(--sai-tinta-2); }
+.sai-tenue { color: var(--sai-tinta-3); }
+
+/* ── El ordinal ───────────────────────────────────────────────
+   «1ER PARCIAL» se escribe con <sup>. Sin esto el navegador lo
+   encoge y lo sube tanto que en el eyebrow se lee como suciedad,
+   y la interletra heredada le abre un hueco antes del ordinal. */
+.sai-eyebrow sup,
+.sai-eyebrow sub {
+  font-size: inherit;
+  line-height: 0;
+  vertical-align: 0.3em;
+  letter-spacing: normal;
+  margin-left: -0.04em;
+}
+.sai-eyebrow sub { vertical-align: -0.15em; }
+
+/* El énfasis va en el 400. El sistema nuevo no tiene 500 ni 600. */
+:where(strong, b) { font-weight: var(--sai-peso-normal); }
+
+/* ── Las clases de tipografía DEL PROTOTIPO. Conviven con las `.sai-*` de arriba
+   mientras quedan pantallas sin portar; se van con la última. ── */
+/* tipografía: todo en 300, como el panel anterior */
+.h-xl{font-size:clamp(26px,3vw,36px);font-weight:300;letter-spacing:-.032em;line-height:1.1}
+.h-lg{font-size:28px;font-weight:300;letter-spacing:-.028em;line-height:1.15}
+.h-md{font-size:19px;font-weight:300;letter-spacing:-.02em}
+.h-sm{font-size:16px;font-weight:400;letter-spacing:-.01em}
+.mute{color:var(--sai-tinta-2)}
+.tiny{font-size:12.5px;color:var(--sai-tinta-3)}
+.num{font-variant-numeric:tabular-nums;font-weight:300;letter-spacing:-.03em}

@@ -1,0 +1,62 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CASOS · viñeta, opciones y explicación
+   ───────────────────────────────────────────────────────────────────────────
+   PORTADO LITERAL de `docs/diseno/prototipos/sai-lab-app-chat.html`. Lo único
+   que se tocó son los nombres de las variables: el prototipo las llama
+   `--void`, `--shell`, `--ink`; aquí se llaman `--sai-noche`, `--sai-marco`,
+   `--sai-tinta`. Los VALORES son idénticos, comprobados uno a uno.
+
+   Los nombres de clase se conservan sin prefijo `sai-`, al revés de lo que
+   pide el resto del repo, y es a propósito: así este archivo se puede diffear
+   contra el prototipo línea a línea. Comprobado antes de decidirlo: de las 157
+   clases del prototipo, NINGUNA choca con las 445 que ya existían.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════  CASOS  ══════════ */
+.case-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.case-prog{flex:1;height:3px;border-radius:99px;background:var(--sai-marco);overflow:hidden;max-width:240px}
+.case-prog i{display:block;height:100%;background:var(--sai-tinta);border-radius:99px;transition:width .5s var(--sai-curva)}
+.vignette{padding:24px;border-radius:16px;background:var(--sai-marco);font-size:16.5px;line-height:1.65;font-weight:300;letter-spacing:-.008em}
+.qtext{font-size:16px;margin:22px 0 16px;font-weight:400}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-radius:12px;border:1px solid var(--sai-filete);
+  background:var(--sai-lienzo);text-align:left;width:100%;transition:.25s var(--sai-curva)}
+.opt:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco)}
+.opt .k{font-family:var(--sai-mono);font-size:12.5px;color:var(--sai-tinta-3);flex:none;margin-top:2px;width:14px}
+.opt.sel{border-color:var(--sai-tinta);background:var(--sai-marco)}
+.opt.right{border-color:var(--sai-pasto);background:var(--sai-exito-suave)}
+.opt.wrong{border-color:var(--sai-rosa);background:var(--sai-error-suave)}
+.opt .verdict{margin-left:auto;flex:none;font-size:12.5px;opacity:0;transition:opacity .3s var(--sai-curva)}
+.opt.right .verdict,.opt.wrong .verdict{opacity:1}
+.opt.right .verdict{color:var(--sai-exito-texto)}.opt.wrong .verdict{color:var(--sai-error-texto)}
+.explain{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--sai-curva);margin-top:18px}
+.explain.open{grid-template-rows:1fr}
+.explain>div{overflow:hidden}
+.explain-in{padding:22px;border-radius:16px;background:var(--sai-marco);border:1px solid var(--sai-filete)}
+.explain-in p{font-size:14.5px;line-height:1.65;color:var(--sai-tinta-2);margin-top:10px}
+.why{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--sai-filete)}
+.why div{font-size:13.5px;color:var(--sai-tinta-2);display:flex;gap:10px}
+.why b{font-family:var(--sai-mono);font-size:12px;color:var(--sai-tinta-3);font-weight:400;flex:none}
+.case-foot{display:flex;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}
+.case-foot .tiny{margin-right:auto}
+
+/* ── La pantalla de cierre ────────────────────────────────────────────────
+   Portada del catálogo de pantallas. Las medidas que allí iban en línea
+   —`style="text-align:center;margin-bottom:30px"` y compañía— van con nombre. */
+.cierre-cabeza { text-align: center; margin-bottom: 30px; }
+.cierre-cabeza h1 { margin: 16px 0 8px; }
+.cierre-acciones { display: flex; gap: 10px; margin-top: 24px; justify-content: center; flex-wrap: wrap; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.kpi { padding: 20px; border: 1px solid var(--sai-filete); border-radius: 14px; }
+.kpi .num { font-size: 30px; display: block; line-height: 1.1; }
+.list-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--sai-filete); }
+.list-row:last-child { border-bottom: 0; }
+.list-row .b { flex: 1; }
+.list-row .b p { font-size: 13.5px; color: var(--sai-tinta-2); margin-top: 5px; line-height: 1.55; }
+.dot { width: 7px; height: 7px; border-radius: 99px; background: var(--sai-pasto); flex: none; margin-top: 7px; }
+.dot.off { background: var(--sai-filete-fuerte); }
+@media (max-width: 1000px) { .grid3 { grid-template-columns: 1fr; } }
+
+/* El campo del modo «Escribir». Lleva las sugerencias colgando, así que
+   necesita ser el contexto de posición. */
+.escribir-campo { position: relative; margin-bottom: 20px; }

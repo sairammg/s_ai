@@ -12,3 +12,10 @@ tsconfig.tsbuildinfo
 # Referencias visuales que se le pasan a un agente para que las mire. Son
 # capturas de megabytes y no son del producto: viven en disco, no en el repo.
 /refs/
+
+# El paquete de la dirección nueva, tal como llegó. Su contenido ya vive en
+# `app/estilos/` y en `docs/diseno/prototipos/`: guardar además el zip y la
+# carpeta sin abrir es tener la misma verdad en tres sitios.
+/sai 2/
+/sai-migracion.zip
+/MIGRACION.md

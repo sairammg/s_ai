@@ -1,0 +1,29 @@
+/* sistema/base.css — html, body y el anillo de foco.
+   Los imports subieron a `tokens.css`, que es el punto de entrada. */
+/* base */
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--sai-marco);
+  color:var(--sai-tinta);
+  font-family:var(--sai-fuente);
+  font-weight:var(--sai-peso-normal);
+  font-size:var(--sai-txt-base);
+  line-height:var(--sai-alto-normal);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p{margin:0;font-weight:var(--sai-peso-ligero)}
+:focus-visible{outline:2px solid var(--sai-tinta);outline-offset:2px;border-radius:var(--sai-r-sm)}
+.sobre-malla :focus-visible{outline-color:var(--sai-sobre-malla)}
+
+/* ── El reinicio DEL PROTOTIPO. Sustituye al anterior salvo el fondo y el color
+   del body, que ya estaban puestos con los mismos valores. ── */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--sai-marco);color:var(--sai-tinta);font-family:var(--sai-fuente);font-weight:400;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+svg{display:block}
+h1,h2,h3,p{margin:0;font-weight:300}
+:focus-visible{outline:2px solid var(--sai-tinta);outline-offset:2px;border-radius:8px}
+.side :focus-visible{outline-color:var(--sai-sobre-noche)}

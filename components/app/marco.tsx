@@ -2,9 +2,7 @@
 
 import * as React from "react";
 import { Icon } from "@/components/sai";
-import { GlifoJuegos, GlifoCalendario, GlifoPractica, GlifoProgreso } from "@/components/app/glifos";
 import { BarraSuperior } from "@/components/app/barra-superior";
-import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
 import { TEMARIO, type Materia } from "@/lib/temario";
 import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
 
@@ -56,22 +54,100 @@ function GlifoMas() {
   );
 }
 
-/* Los glifos se reparten entre las ocho zonas del prototipo. Tres cambian de
-   dueño porque su zona anterior ya no existe: el del temario pasa a Notas —una
-   lista escrita es lo mismo que un índice—, el de la práctica a Casos, y el
-   del calendario a Plan semanal, que es literalmente un calendario de tareas.
-   `GlifoFlashcards` se queda sin uso y sigue en el archivo: su zona puede
-   volver, y borrarlo obligaría a redibujarlo. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   LOS ICONOS DEL RIEL · portados literales del prototipo
+   ───────────────────────────────────────────────────────────────────────────
+   Copiados carácter por carácter de `docs/diseno/prototipos/sai-lab-app-chat.html`,
+   incluidos el trazo de 1.6 y los dos que llevan remate redondo (diagnóstico y
+   progreso). Lo único que cambia es `size`, para que el riel pueda pedirlos
+   más grandes que los 16 del prototipo.
+
+   ── ESTO REVIERTE UNA DECISIÓN ANTERIOR, Y CONVIENE SABERLO ───────────────
+
+   `components/app/glifos.tsx` guarda la petición de Sairam —«quiero iconos que
+   no parezcan de IA»— y la regla que salió de ella: remates RECTOS, uniones en
+   ÁNGULO, solo 0°, 90° y 45°, y el trazo subido a 1.8 porque «se ven muy
+   delgados». Aquel diagnóstico decía que el problema no era el trazo sino los
+   CONCEPTOS, y que un set con remate redondo «podría ser de una app de
+   contabilidad».
+
+   Estos son exactamente eso: Feather/Lucide con remate por omisión a 1.6.
+   Sairam los pidió con la captura del prototipo delante, así que mandan éstos.
+   `glifos.tsx` sigue en el repo, con su regla escrita, y lo usa la guía.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+type IconoProps = { size?: number };
+const caja = (size: number) => ({
+  width: size, height: size, viewBox: "0 0 24 24",
+  fill: "none", stroke: "currentColor", strokeWidth: 1.6,
+  "aria-hidden": true as const,
+});
+
+const ICONOS: Record<Zona, (p: IconoProps) => JSX.Element> = {
+  Tutor: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <path d="M20 15a3 3 0 0 1-3 3H8l-4 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z" />
+    </svg>
+  ),
+  Casos: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" />
+    </svg>
+  ),
+  "Diagnóstico": ({ size = 18 }) => (
+    <svg {...caja(size)} strokeLinecap="round">
+      <path d="M3 13h4l2-6 3 12 2.5-8 1.5 2h5" />
+    </svg>
+  ),
+  Notas: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+      <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19v5H6.5" />
+    </svg>
+  ),
+  "Plan semanal": ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" />
+    </svg>
+  ),
+  Progreso: ({ size = 18 }) => (
+    <svg {...caja(size)} strokeLinecap="round">
+      <path d="M4 19V9M10 19V4M16 19v-7M22 19H2" />
+    </svg>
+  ),
+  "Lo fallado": ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <path d="M12 20a8 8 0 1 0-8-8" /><path d="M4 12v4h4" />
+    </svg>
+  ),
+  Juegos: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <rect x="2" y="7" width="20" height="12" rx="4" />
+      <path d="M7 11v4M5 13h4M16 12h.01M18.5 14.5h.01" />
+    </svg>
+  ),
+  /* Ajustes, en el pie del riel. */
+  Cuenta: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
+    </svg>
+  ),
+};
+
+/** Ayuda no es una zona, así que va suelto. */
+function IconoAyuda({ size = 18 }: IconoProps) {
+  return (
+    <svg {...caja(size)}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3 2.4V14" /><path d="M12 17.5h.01" />
+    </svg>
+  );
+}
+
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
-  if (zona === "Tutor") return <GlifoTutor size={size} />;
-  if (zona === "Casos") return <GlifoPractica size={size} />;
-  if (zona === "Diagnóstico") return <GlifoProgreso size={size} />;
-  if (zona === "Notas") return <GlifoTemario size={size} />;
-  if (zona === "Plan semanal") return <GlifoCalendario size={size} />;
-  if (zona === "Progreso") return <GlifoProgreso size={size} />;
-  if (zona === "Lo fallado") return <GlifoFlashcards size={size} />;
-  if (zona === "Juegos") return <GlifoJuegos size={size} />;
-  return <GlifoCuenta size={size} />;
+  const Icono = ICONOS[zona] ?? ICONOS.Cuenta;
+  return <Icono size={size} />;
 }
 
 
@@ -257,14 +333,12 @@ export function Marco({
               aria-current={zona === "Cuenta" ? "page" : undefined}
               onClick={() => onZona("Cuenta")}
             >
-              <GlifoCuenta size={20} />
+              <GlifoZona zona="Cuenta" size={20} />
               <span className="sai-riel-etiqueta">Ajustes</span>
             </button>
             {onAyuda && (
               <button type="button" className="sai-tocable sai-riel-destino" onClick={onAyuda}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.2 2.4c-.6.2-.7.7-.7 1.3M12 16.5v.5" />
-                </svg>
+                <IconoAyuda size={20} />
                 <span className="sai-riel-etiqueta">Ayuda</span>
               </button>
             )}

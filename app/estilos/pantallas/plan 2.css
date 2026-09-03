@@ -1,0 +1,137 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PLAN · semana, fallados y notas
+   ───────────────────────────────────────────────────────────────────────────
+   PORTADO LITERAL de `docs/diseno/prototipos/sai-lab-app-chat.html`. Lo único
+   que se tocó son los nombres de las variables: el prototipo las llama
+   `--void`, `--shell`, `--ink`; aquí se llaman `--sai-noche`, `--sai-marco`,
+   `--sai-tinta`. Los VALORES son idénticos, comprobados uno a uno.
+
+   Los nombres de clase se conservan sin prefijo `sai-`, al revés de lo que
+   pide el resto del repo, y es a propósito: así este archivo se puede diffear
+   contra el prototipo línea a línea. Comprobado antes de decidirlo: de las 157
+   clases del prototipo, NINGUNA choca con las 445 que ya existían.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════  PLAN / FALLADOS / NOTAS  ══════════ */
+.plan-day{padding:18px 0;border-bottom:1px solid var(--sai-filete)}
+.plan-day:last-child{border-bottom:0}
+.plan-day .d{font-family:var(--sai-mono);font-size:11.5px;letter-spacing:.08em;color:var(--sai-tinta-3);margin-bottom:12px}
+.task{display:flex;align-items:flex-start;gap:12px;padding:9px 0;cursor:pointer}
+.check{width:20px;height:20px;border-radius:99px;border:1.5px solid var(--sai-filete-fuerte);flex:none;margin-top:1px;
+  display:grid;place-items:center;color:transparent;transition:.3s var(--sai-curva)}
+/* El blanco de la palomita es literal a propósito: va SOBRE el verde, que
+   no cambia de noche, así que seguirlo con un token lo rompería. */
+.task.done .check{background:var(--sai-pasto);border-color:var(--sai-pasto);color:#fff}
+.task.done .nm{color:var(--sai-tinta-3);text-decoration:line-through}
+.task .when{margin-left:auto;font-size:12.5px;color:var(--sai-tinta-3);white-space:nowrap}
+.fail{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--sai-filete)}
+.fail:last-child{border-bottom:0}
+.fail .body{flex:1}
+.fail .body p{font-size:13.5px;color:var(--sai-tinta-2);margin-top:6px;line-height:1.55}
+.notes{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+.note-list button{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:12px;transition:.22s var(--sai-curva)}
+.note-list button:hover{background:var(--sai-marco)}
+.note-list button.on{background:var(--sai-marco);border:1px solid var(--sai-filete)}
+.note-list .t{font-size:14.5px}
+.note-body{padding:26px;border:1px solid var(--sai-filete);border-radius:16px}
+.note-body h3{font-size:22px;margin-bottom:6px}
+.note-body p{font-size:15px;line-height:1.7;color:var(--sai-tinta-2);margin-top:14px}
+.note-body .k{font-family:var(--sai-mono);font-size:11.5px;letter-spacing:.08em;color:var(--sai-tinta-3)}
+
+@media (max-width:1000px){
+  .app{grid-template-columns:1fr;height:auto}
+  .side{flex-direction:row;align-items:center;gap:10px;overflow-x:auto;padding:12px}
+  .side-top,.workspace,.side-foot,.nav-label{display:none}
+  .new-chat{margin:0;width:auto;white-space:nowrap}
+  .nav{flex-direction:row}
+  .nav button{white-space:nowrap}
+  .cards,.stats{grid-template-columns:1fr 1fr}
+  .grid2,.notes{grid-template-columns:1fr}
+  .panel{padding:28px 18px}
+  .search{width:100%}
+  .bar .right .plan-pill{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+
+/* ── Las medidas que el prototipo escribía EN LÍNEA ───────────────────────
+   Su marcado lleva `style="padding:22px"`, `style="margin-top:18px"` y demás.
+   Aquí no pueden ir así: la regla 1 del `CLAUDE.md` prohíbe los valores
+   literales en línea, y son los mismos cuatro repetidos por toda la pantalla.
+   Mismos valores, con nombre. */
+.card-p22    { padding: 22px; }
+.card-sep    { margin-top: 18px; }
+.card-filas  { padding: 4px 22px; }
+.btn-bloque  { width: 100%; }
+.boton-suelto{ margin-top: 20px; }
+.titulo-tarjeta   { margin-bottom: 12px; }
+.titulo-tarjeta-s { margin-bottom: 10px; }
+.parrafo-tarjeta  { line-height: 1.6; margin-bottom: 16px; }
+.parrafo-final    { margin-bottom: 0; }
+
+/* ── El editor de notas ───────────────────────────────────────────────────
+   El prototipo pinta las notas sin editor: lista a la izquierda, cuerpo a la
+   derecha, y nada que se pueda tocar. Aquí las escribe el alumno, así que la
+   columna derecha es el editor — con las mismas medidas de `.note-body`, para
+   que leer y escribir se vean igual y no haya un salto al empezar a teclear. */
+.notas-cabeza { display: flex; align-items: flex-start; gap: var(--sai-e-4); }
+.notas-cabeza .btn { margin-left: auto; flex: none; }
+
+.nota-fila { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+/* 44 de alto de VERDAD, no con el pseudo-elemento que usan los botones
+   chicos: un `<select>` es un elemento reemplazado y no pinta `::after` de
+   forma fiable, así que ahí el truco no sirve. Medido: 232×34. */
+.nota-tema { width: auto; max-width: 260px; height: var(--sai-tactil); padding: 0 12px; border-radius: 10px; font-size: 13.5px; }
+.nota-estado { margin-left: auto; font-variant-numeric: var(--sai-cifras); }
+
+.nota-titulo {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: var(--sai-fuente);
+  font-size: 22px;
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: var(--sai-track-medio);
+  color: var(--sai-tinta);
+  /* 44 de alto: es un campo, y un campo se toca. Va con relleno vertical y no
+     con `height`, para que el texto siga sentado en su línea. Un `input` es un
+     elemento reemplazado y no pinta `::after`, así que el extensor invisible
+     de los botones chicos aquí no sirve. Medido: 522×33. */
+  min-height: var(--sai-tactil);
+  padding: 5px 0;
+  box-sizing: border-box;
+  margin-bottom: 2px;
+}
+.nota-titulo:focus { outline: none; }
+.nota-titulo::placeholder { color: var(--sai-tinta-3); }
+
+/* El cuerpo crece con la columna y no con el texto: una nota larga se
+   desplaza dentro de su caja en vez de estirar la página, que es lo que
+   permite tener la lista siempre a la vista. */
+.nota-cuerpo {
+  width: 100%;
+  min-height: 340px;
+  resize: vertical;
+  border: 0;
+  background: none;
+  font-family: var(--sai-fuente);
+  font-size: 15px;
+  font-weight: var(--sai-peso-ligero);
+  line-height: 1.7;
+  color: var(--sai-tinta-2);
+}
+.nota-cuerpo:focus { outline: none; }
+.nota-cuerpo::placeholder { color: var(--sai-tinta-3); }
+
+/* El foco se pinta en la CAJA y no en cada campo: los dos van sin borde para
+   que la nota se lea como una nota, y sin esto quien navega con teclado no
+   sabría dónde está parado. */
+.note-body:focus-within { border-color: var(--sai-filete-fuerte); }
+
+@media (max-width: 1000px) {
+  .notas-cabeza { flex-direction: column; }
+  .notas-cabeza .btn { margin-left: 0; }
+}
+
+/* La pregunta de un caso clínico es larga: sin esto se sale de su fila. */
+.fail .body .h-sm { display: block; line-height: 1.4; }
+.fail .body .tiny { margin-top: 6px; }
