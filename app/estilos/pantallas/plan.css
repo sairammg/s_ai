@@ -77,7 +77,10 @@
 .notas-cabeza .btn { margin-left: auto; flex: none; }
 
 .nota-fila { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-.nota-tema { width: auto; max-width: 260px; height: 34px; padding: 0 10px; border-radius: 9px; font-size: 13.5px; }
+/* 44 de alto de VERDAD, no con el pseudo-elemento que usan los botones
+   chicos: un `<select>` es un elemento reemplazado y no pinta `::after` de
+   forma fiable, así que ahí el truco no sirve. Medido: 232×34. */
+.nota-tema { width: auto; max-width: 260px; height: var(--sai-tactil); padding: 0 12px; border-radius: 10px; font-size: 13.5px; }
 .nota-estado { margin-left: auto; font-variant-numeric: var(--sai-cifras); }
 
 .nota-titulo {
@@ -89,7 +92,14 @@
   font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-medio);
   color: var(--sai-tinta);
-  margin-bottom: 6px;
+  /* 44 de alto: es un campo, y un campo se toca. Va con relleno vertical y no
+     con `height`, para que el texto siga sentado en su línea. Un `input` es un
+     elemento reemplazado y no pinta `::after`, así que el extensor invisible
+     de los botones chicos aquí no sirve. Medido: 522×33. */
+  min-height: var(--sai-tactil);
+  padding: 5px 0;
+  box-sizing: border-box;
+  margin-bottom: 2px;
 }
 .nota-titulo:focus { outline: none; }
 .nota-titulo::placeholder { color: var(--sai-tinta-3); }
