@@ -19,6 +19,15 @@ export type Progreso = Record<string, Intentos>;
 /** Por día en hora local: `{ "2026-08-16": { intentos, aciertos } }`. */
 export type Actividad = Record<string, Intentos>;
 
+/**
+ * Por día **y tema**: `{ "2026-08-16": { "Antiarrítmicos": { intentos, aciertos } } }`.
+ *
+ * Lo pide el plan semanal, y solo él: es el único sitio de la app que necesita
+ * saber no cuánto practicaste ni de qué, sino cuánto de qué en un día concreto.
+ * Solo cuenta lo que suma al dominio — una flashcard no cierra «10 casos de X».
+ */
+export type PorDiaTema = Record<string, Record<string, Intentos>>;
+
 /** Un intento pendiente de subir. */
 type Pendiente = {
   tema: string;
@@ -52,15 +61,22 @@ export type Detalle = {
 
 const CLAVE = "sai-progreso";
 const CLAVE_DIAS = "sai-actividad";
+const CLAVE_POR_DIA = "sai-actividad-tema";
 const CLAVE_COLA = "sai-por-subir";
 const CLAVE_MIGRADO = "sai-migrado";
 
 /** Nombre del aviso que se dispara cuando el progreso cambia. */
 export const AVISO_PROGRESO = "sai-progreso-cambio";
 
-const memoria: { temas: Progreso; dias: Actividad; cargado: boolean } = {
+const memoria: {
+  temas: Progreso;
+  dias: Actividad;
+  porDia: PorDiaTema;
+  cargado: boolean;
+} = {
   temas: {},
   dias: {},
+  porDia: {},
   cargado: false,
 };
 
@@ -117,6 +133,14 @@ export function leerDias(): Actividad {
   return memoria.dias;
 }
 
+/** Intentos y aciertos por día y tema, para el plan de la semana. */
+export function leerPorDiaTema(): PorDiaTema {
+  if (!memoria.cargado && !Object.keys(memoria.porDia).length) {
+    memoria.porDia = leerCache<PorDiaTema>(CLAVE_POR_DIA) ?? {};
+  }
+  return memoria.porDia;
+}
+
 /**
  * Dominio de un tópico: aciertos entre intentos de todos sus temas juntos.
  * Sin intentos devuelve `null` — no hay dato, y eso también es información.
@@ -166,6 +190,14 @@ function registrar(tema: string, acierto: boolean, cuentaDominio: boolean, detal
     t.intentos++;
     if (acierto) t.aciertos++;
     escribirCache(CLAVE, memoria.temas);
+
+    // El plan de la semana se llena con esto, y tiene que hacerlo AL INSTANTE:
+    // resolver el décimo caso y no ver cerrarse la palomita hasta recargar
+    // sería peor que no tenerla.
+    const pt = ((memoria.porDia[dia] ??= {})[tema] ??= { intentos: 0, aciertos: 0 });
+    pt.intentos++;
+    if (acierto) pt.aciertos++;
+    escribirCache(CLAVE_POR_DIA, memoria.porDia);
   }
 
   const d = (memoria.dias[dia] ??= { intentos: 0, aciertos: 0 });
@@ -231,6 +263,7 @@ export async function cargarProgreso(): Promise<void> {
   const localAlArrancar = leerCache<Progreso>(CLAVE) ?? {};
   memoria.temas = localAlArrancar;
   memoria.dias = leerCache<Actividad>(CLAVE_DIAS) ?? {};
+  memoria.porDia = leerCache<PorDiaTema>(CLAVE_POR_DIA) ?? {};
   avisar();
 
   await subirCola();
@@ -261,13 +294,15 @@ export async function cargarProgreso(): Promise<void> {
 
   memoria.temas = d.temas ?? {};
   memoria.dias = d.dias ?? {};
+  memoria.porDia = d.porDia ?? {};
   memoria.cargado = true;
   escribirCache(CLAVE, memoria.temas);
   escribirCache(CLAVE_DIAS, memoria.dias);
+  escribirCache(CLAVE_POR_DIA, memoria.porDia);
   avisar();
 }
 
-type Respuesta = { temas?: Progreso; dias?: Actividad; total?: number };
+type Respuesta = { temas?: Progreso; dias?: Actividad; porDia?: PorDiaTema; total?: number };
 
 /** El progreso de la cuenta, o `null` si no se pudo preguntar. */
 async function pedirProgreso(): Promise<Respuesta | null> {
@@ -321,10 +356,12 @@ async function migrarHistorico(viejos: Progreso): Promise<boolean> {
 export async function borrarProgreso(): Promise<void> {
   memoria.temas = {};
   memoria.dias = {};
+  memoria.porDia = {};
   if (typeof window !== "undefined") {
     try {
       localStorage.removeItem(CLAVE);
       localStorage.removeItem(CLAVE_DIAS);
+      localStorage.removeItem(CLAVE_POR_DIA);
       localStorage.removeItem(CLAVE_COLA);
     } catch {}
   }

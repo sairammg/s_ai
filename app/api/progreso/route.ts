@@ -25,6 +25,9 @@ type Fila = { tema: string; acierto: boolean; dia: string | null; cuenta_dominio
 /** Cuántos fallos pendientes se listan. Es una cola de revancha, no un archivo. */
 const TECHO_FALLADOS = 60;
 
+/** Cuántos días de detalle por tema se devuelven. El plan mira siete. */
+const DIAS_POR_TEMA = 8;
+
 export async function GET(req: NextRequest) {
   const supabase = createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -78,6 +81,15 @@ export async function GET(req: NextRequest) {
 
   const temas: Record<string, { intentos: number; aciertos: number }> = {};
   const dias: Record<string, { intentos: number; aciertos: number }> = {};
+  /* POR DÍA **Y** TEMA. Es lo que el plan semanal necesita para llenar sus
+     palomitas: «10 casos de antiarrítmicos» solo se puede dar por hecha si se
+     sabe cuántos reactivos de ESE tema se resolvieron ESE día, y ni `temas`
+     —que son totales— ni `dias` —que no distinguen tema— lo dicen.
+
+     No cuesta una consulta más: las mismas filas que ya se están recorriendo
+     traen `tema` y `dia`. Se recorta al final a los últimos días, que es todo
+     lo que el plan mira. */
+  const porDia: Record<string, Record<string, { intentos: number; aciertos: number }>> = {};
 
   for (const f of (data ?? []) as Fila[]) {
     // Las flashcards son autoevaluación: cuentan para el día, no para el
@@ -102,11 +114,22 @@ export async function GET(req: NextRequest) {
       const d = (dias[f.dia] ??= { intentos: 0, aciertos: 0 });
       d.intentos++;
       if (f.acierto) d.aciertos++;
+
+      // El plan mide trabajo resuelto, así que aquí NO entran las flashcards:
+      // ya quedaron fuera arriba, con el resto de lo que no cuenta al dominio.
+      const pt = ((porDia[f.dia] ??= {})[f.tema] ??= { intentos: 0, aciertos: 0 });
+      pt.intentos++;
+      if (f.acierto) pt.aciertos++;
     }
   }
 
+  /* Solo los últimos días. La clave es `YYYY-MM-DD`, así que ordenarla como
+     texto la ordena como fecha, y el plan nunca mira más atrás que hoy. */
+  const recientes = Object.keys(porDia).sort().slice(-DIAS_POR_TEMA);
+  const porDiaRecorte = Object.fromEntries(recientes.map((d) => [d, porDia[d]]));
+
   return NextResponse.json(
-    { temas, dias, total: data?.length ?? 0, techo: TECHO },
+    { temas, dias, porDia: porDiaRecorte, total: data?.length ?? 0, techo: TECHO },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }
