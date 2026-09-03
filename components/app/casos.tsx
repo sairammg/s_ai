@@ -2,13 +2,10 @@
 
 import * as React from "react";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
-import { Button, EmptyState, FeedbackState, Skeleton } from "@/components/sai";
+import { Button, EmptyState, Skeleton } from "@/components/sai";
 import { barajar, limitarGratis } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
 import { Explicame } from "@/components/app/explicame";
-import { Opciones } from "@/components/app/opcion";
-import { BotonVivo } from "@/components/app/boton-vivo";
-import { Reactivo, TemaDelCaso } from "@/components/app/reactivo";
 
 /**
  * s-casos: caso clínico con incisos de opción múltiple. Sirve a los dos bancos
@@ -58,6 +55,7 @@ export function Casos({
   const [ii, setIi] = React.useState(0);
   const [orden, setOrden] = React.useState<Opcion[]>([]);
   const [elegida, setElegida] = React.useState<number | null>(null);
+  const [comprobada, setComprobada] = React.useState(false);
 
   React.useEffect(() => {
     let vivo = true;
@@ -89,7 +87,7 @@ export function Casos({
 
   // Las opciones se barajan una vez por inciso, no en cada render.
   React.useEffect(() => {
-    if (inciso) { setOrden(barajar(inciso.opts)); setElegida(null); }
+    if (inciso) { setOrden(barajar(inciso.opts)); setElegida(null); setComprobada(false); }
   }, [inciso]);
 
   React.useEffect(() => {
@@ -99,14 +97,38 @@ export function Casos({
   const totalIncisos = ronda.reduce((a, c) => a + c.incisos.length, 0);
   const hechos = ronda.slice(0, ci).reduce((a, c) => a + c.incisos.length, 0) + ii;
 
-  function responder(i: number) {
-    if (elegida != null || !caso) return;
+  /**
+   * DOS PASOS, COMO EL PROTOTIPO: primero se elige, después se comprueba.
+   *
+   * Antes tocar una opción la contestaba de golpe. El prototipo separa las dos
+   * cosas —`.opt.sel` y el botón «Comprobar»— y merece la pena: en un caso
+   * clínico de seis renglones un roce con el pulgar te gastaba el intento sin
+   * poder cambiar de idea. Ahora se puede cambiar hasta comprobar.
+   *
+   * El intento se registra al COMPROBAR, no al elegir, que es cuando el alumno
+   * de verdad se compromete.
+   */
+  function elegir(i: number) {
+    if (comprobada || !caso) return;
     setElegida(i);
-    registrarIntento(caso.tema, !!orden[i].ok);
+  }
+
+  function comprobar() {
+    if (elegida == null || comprobada || !caso) return;
+    setComprobada(true);
+    registrarIntento(caso.tema, !!orden[elegida].ok);
+  }
+
+  /** Saltar cuenta como intento fallado: el caso se vio y no se resolvió. */
+  function saltar() {
+    if (!caso) return;
+    if (!comprobada) registrarIntento(caso.tema, false);
+    siguiente();
   }
 
   function siguiente() {
     if (!caso) return;
+    setComprobada(false);
     if (ii < caso.incisos.length - 1) { setIi(ii + 1); return; }
     if (ci < ronda.length - 1) { setCi(ci + 1); setIi(0); return; }
     setFase("fin");
@@ -145,97 +167,127 @@ export function Casos({
   }
 
   const correcta = orden.findIndex((o) => o.ok);
-  const acerto = elegida != null && !!orden[elegida]?.ok;
+  const acerto = comprobada && elegida != null && !!orden[elegida]?.ok;
   const ultimoInciso = ii >= caso.incisos.length - 1;
   const ultimoCaso = ci >= ronda.length - 1;
+  const avance = Math.round(((hechos + (comprobada ? 1 : 0)) / Math.max(totalIncisos, 1)) * 100);
 
   return (
-    <Reactivo
-      hechos={hechos + (elegida != null ? 1 : 0)}
-      total={totalIncisos}
-      etiqueta={`Caso ${ci + 1} de ${ronda.length}, inciso ${String.fromCharCode(97 + ii)}`}
-    >
-      <TemaDelCaso tema={caso.tema} asesino={caso.asesino} />
-
-      {/*
-        LA VIÑETA SE QUEDA QUIETA ENTRE INCISOS, Y ESO ES NUEVO.
-
-        Antes el remontaje colgaba de `${ci}-${ii}`, así que al pasar del
-        inciso a) al b) la viñeta ENTERA volvía a entrar animada. Pero el caso
-        no cambió: es el mismo paciente y el alumno probablemente está
-        releyéndolo para contestar la siguiente pregunta. Ver el texto que
-        estás leyendo desaparecer y volver a aparecer es de las cosas que más
-        se sienten mal y menos se saben explicar.
-
-        Ahora la viñeta se remonta con `ci` —cambia con el caso— y solo la
-        pregunta y las opciones lo hacen con el inciso.
-      */}
-      <p className="sai-caso-vineta" key={`v${ci}`}>{caso.vineta}</p>
-
-      <div className="sai-reactivo" key={`${ci}-${ii}`}>
-        <p className="sai-caso-pregunta">{inciso.q}</p>
-        <Opciones opciones={orden} elegida={elegida} onElegir={responder} />
-      </div>
-
-      {elegida != null && (
-        <div className="sai-acuse" data-tono={acerto ? "correcto" : "revisar"}>
-          <FeedbackState
-            tone={acerto ? "correcto" : "revisar"}
-            hint={
-              acerto
-                ? orden[elegida].why
-                : [orden[elegida].why, `Correcta: ${orden[correcta]?.t}. ${orden[correcta]?.why ?? ""}`]
-                    .filter(Boolean)
-                    .join(" ")
-            }
-            style={{ margin: "32px 0 20px" }}
-          >
-            {acerto ? "Correcto" : "Esa no"}
-          </FeedbackState>
-        </div>
-      )}
-
-      {elegida != null && (
-        <Explicame
-          onMuro={onMuro}
-          contexto={{
-            tema: caso.tema,
-            vineta: caso.vineta,
-            pregunta: inciso.q,
-            eligio: orden[elegida]?.t,
-            correcta: orden[correcta]?.t ?? "",
-            explicacion: orden[correcta]?.why,
-          }}
-        />
-      )}
-
-      <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
-        {elegida != null && (
-          <BotonVivo
-            tono="tinta"
-            onClick={siguiente}
-            texto={ultimoInciso && ultimoCaso ? "Terminar" : ultimoInciso ? "Siguiente caso" : "Siguiente inciso"}
-          />
-        )}
-        <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
-      </div>
-
-      {/* EL CONTEO VUELVE AL RESPONDER. Mientras eliges estorba; una vez
-          contestado sitúa —«voy en el 2 de 5»— y es lo que decide si sigues.
-
-          EL INCISO SOLO SALE SI HAY MÁS DE UNO. Lo puse siempre, y al mirar el
-          banco resultó que los 553 casos de TEORÍA tienen exactamente un
-          inciso: el conteo decía «· inciso a)» en todos, sin excepción, un
-          dato que nunca cambia y por tanto no informa de nada. Los de varios
-          incisos son los de LAB —de dos a cuatro—, y ahí sí hace falta: un
-          caso de cuatro avanza la línea cuatro veces, y sin el dato el conteo
-          de casos parecería atascado. */}
-      {elegida != null && (
-        <p className="sai-caso-conteo">
-          Caso {ci + 1} de {ronda.length}
-          {caso.incisos.length > 1 && ` · inciso ${String.fromCharCode(97 + ii)})`}
+    <div className="narrow">
+      <div className="view-head">
+        <h2 className="h-lg">{titulo}</h2>
+        <p>
+          Sesión de {ronda.length} {ronda.length === 1 ? "caso" : "casos"}
+          {caso.asesino ? ", de un tema que pesa ×1.6 en el parcial" : ""}.
         </p>
-      )}
-    </Reactivo>
+      </div>
+
+      <div className="case-head">
+        <span className="pill">
+          Caso {ci + 1} de {ronda.length}
+          {/* El inciso SOLO sale si hay más de uno. Los 553 casos de teoría
+              tienen exactamente uno: decir «inciso a)» en todos es un dato que
+              nunca cambia y por tanto no informa. Los de lab van de dos a
+              cuatro, y ahí sí hace falta — sin él el conteo de casos parece
+              atascado mientras avanzas dentro del mismo caso. */}
+          {caso.incisos.length > 1 && ` · inciso ${String.fromCharCode(97 + ii)})`}
+        </span>
+        <div className="case-prog">
+          <i style={{ width: `${avance}%` }} />
+        </div>
+        <span className="tiny">{caso.tema}</span>
+      </div>
+
+      {/* LA VIÑETA SE QUEDA QUIETA ENTRE INCISOS. La clave cuelga de `ci`, no
+          de `ci-ii`: el caso no cambia al pasar de a) a b) —es el mismo
+          paciente, y el alumno lo está releyendo para contestar—. Ver el texto
+          que estás leyendo desaparecer y volver a entrar es de las cosas que
+          más se sienten mal y menos se saben explicar. */}
+      <div className="vignette" key={`v${ci}`}>{caso.vineta}</div>
+
+      <p className="qtext">{inciso.q}</p>
+
+      <div className="opts" key={`${ci}-${ii}`} role="radiogroup" aria-label="Opciones">
+        {orden.map((o, i) => {
+          const estado = !comprobada
+            ? (elegida === i ? "sel" : "")
+            : o.ok ? "right" : elegida === i ? "wrong" : "";
+          return (
+            <button
+              type="button"
+              key={o.t}
+              className={`opt${estado ? " " + estado : ""}`}
+              onClick={() => elegir(i)}
+              disabled={comprobada}
+              role="radio"
+              aria-checked={elegida === i}
+            >
+              <span className="k" aria-hidden>{String.fromCharCode(65 + i)}</span>
+              <span>{o.t}</span>
+              {estado === "right" && <span className="verdict">correcta</span>}
+              {estado === "wrong" && <span className="verdict">esa no</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* La explicación crece con `grid-template-rows`, del prototipo: se abre
+          sin saltos y sin medir nada en JavaScript. */}
+      <div className={`explain${comprobada ? " open" : ""}`}>
+        <div>
+          <div className="explain-in">
+            <h3 className="h-sm">{acerto ? "Por qué" : "Por qué no"}</h3>
+            {elegida != null && orden[elegida]?.why && <p>{orden[elegida].why}</p>}
+            {!acerto && correcta >= 0 && (
+              <div className="why">
+                <div>
+                  <b>{String.fromCharCode(65 + correcta)}</b>
+                  <span>{orden[correcta].t}. {orden[correcta].why ?? ""}</span>
+                </div>
+              </div>
+            )}
+            {comprobada && (
+              <Explicame
+                onMuro={onMuro}
+                contexto={{
+                  tema: caso.tema,
+                  vineta: caso.vineta,
+                  pregunta: inciso.q,
+                  eligio: elegida != null ? orden[elegida]?.t : "",
+                  correcta: orden[correcta]?.t ?? "",
+                  explicacion: orden[correcta]?.why,
+                }}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="case-foot">
+        <span className="tiny">
+          {comprobada
+            ? acerto ? "Correcto." : "Esa no."
+            : elegida == null
+              ? "Elige una opción para comprobar."
+              : "Puedes cambiar de opción hasta comprobar."}
+        </span>
+        {!comprobada && (
+          <>
+            <button type="button" className="btn btn-line" onClick={saltar}>Saltar</button>
+            <button type="button" className="btn btn-dark" onClick={comprobar} disabled={elegida == null}>
+              Comprobar
+            </button>
+          </>
+        )}
+        {comprobada && (
+          <>
+            <button type="button" className="btn btn-line" onClick={onSalir}>Salir</button>
+            <button type="button" className="btn btn-dark" onClick={siguiente}>
+              {ultimoInciso && ultimoCaso ? "Terminar" : ultimoInciso ? "Siguiente caso" : "Siguiente inciso"}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
   );
 }
