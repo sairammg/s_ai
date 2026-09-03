@@ -96,7 +96,8 @@
 .sai-interruptor-nota { color: var(--sai-tinta-3); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sai-interruptor-pista, .sai-interruptor-perilla, }
+  .sai-interruptor-pista, .sai-interruptor-perilla, .sai-ficha { transition: none; }
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    TITULAR DE SECCIÓN
