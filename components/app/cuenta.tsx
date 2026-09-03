@@ -59,6 +59,11 @@ type Estado = { auth: boolean; deep: boolean; email?: string; explicaciones?: nu
  * incluido el primero: ahí no separa dos grupos, separa el correo del alumno de
  * los ajustes, que es un corte igual de real.
  */
+/* Las cinco pestañas del catálogo, menos «Notificaciones»: no hay
+   notificaciones en esta app, ni tabla ni ruta que las genere. */
+const PESTANAS = ["Perfil", "Cuenta", "Estudio", "Plan", "Apariencia"] as const;
+type Pestana = (typeof PESTANAS)[number];
+
 function Seccion({
   titulo,
   descripcion,
@@ -109,6 +114,26 @@ export function Cuenta({
   const [diasSeguidos, setDiasSeguidos] = React.useState(0);
   /** Poner o cambiar la contraseña. Quien entró por código no tiene ninguna. */
   const [clave, setClave] = React.useState("");
+  const [pestana, setPestana] = React.useState<Pestana>("Perfil");
+
+  /* El nombre vive en los metadatos del usuario, donde lo deja el alta. Se lee
+     una vez y se escribe con `updateUser`; no hay tabla de perfil. */
+  const [nombre, setNombre] = React.useState("");
+  const [guardandoNombre, setGuardandoNombre] = React.useState(false);
+  const [nombreGuardado, setNombreGuardado] = React.useState(false);
+
+  React.useEffect(() => {
+    createClient().auth.getUser()
+      .then((r) => setNombre((r.data.user?.user_metadata?.nombre as string | undefined) ?? ""))
+      .catch(() => {});
+  }, []);
+
+  async function guardarNombre() {
+    setGuardandoNombre(true);
+    const { error } = await createClient().auth.updateUser({ data: { nombre: nombre.trim() } });
+    setGuardandoNombre(false);
+    if (!error) setNombreGuardado(true);
+  }
   const [guardandoClave, setGuardandoClave] = React.useState(false);
   const [claveLista, setClaveLista] = React.useState<string | null>(null);
 
@@ -201,6 +226,62 @@ export function Cuenta({
       />
 
       {/* Sesión primero: es lo que la gente viene a buscar aquí. */}
+      {/* ── EL SUBMENÚ DEL CATÁLOGO ──────────────────────────────────────
+          Cuenta eran DIEZ secciones apiladas en una sola columna: 538 líneas
+          que había que recorrer enteras para llegar a «cerrar sesión». El
+          catálogo las reparte en pestañas, y las diez caben en cinco sin
+          inventar ninguna — solo «Notificaciones», que en el catálogo es una
+          pestaña más, se queda fuera: no hay notificaciones en esta app. */}
+      <div className="subnav" role="tablist" aria-label="Ajustes">
+        {PESTANAS.map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={pestana === t}
+            className={pestana === t ? "on" : undefined}
+            onClick={() => setPestana(t)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
+
+      {pestana === "Perfil" && (
+        <>
+          {/* LA CABECERA DE PERFIL del catálogo. El nombre es editable y se
+              guarda en los metadatos del usuario, que es donde lo dejó el alta.
+              La ESCUELA, el AÑO y «cambiar foto» del catálogo no están: ninguno
+              tiene dónde guardarse, y tres campos que se olvidan al recargar
+              son peor que ninguno. */}
+          <div className="perfil-cabeza">
+            <span className="orb" aria-hidden />
+            <div>
+              <span className="h-sm">{nombre.trim() || "Sin nombre"}</span>
+              <p className="tiny">{yo.email ?? "Sin sesión"}</p>
+            </div>
+          </div>
+          <div className="perfil-campo">
+            <label className="label" htmlFor="perfil-nombre">Nombre</label>
+            <input
+              id="perfil-nombre"
+              className="field"
+              value={nombre}
+              onChange={(e) => { setNombre(e.target.value); setNombreGuardado(false); }}
+              placeholder="Como te dicen en clase"
+            />
+            <p className="tiny perfil-pie">Es como te saluda el tutor al abrir la app.</p>
+          </div>
+          <button type="button" className="btn btn-dark" disabled={guardandoNombre} onClick={guardarNombre}>
+            {guardandoNombre ? "Guardando…" : nombreGuardado ? "Guardado" : "Guardar cambios"}
+          </button>
+        </>
+      )}
+
+
+      {pestana === "Cuenta" && (
+        <>
       <Seccion
         titulo="Sesión"
         descripcion={
@@ -225,59 +306,6 @@ export function Cuenta({
           )}
         </div>
       </Seccion>
-
-      {yo.auth && (
-        <Seccion
-          titulo="Explicaciones con IA"
-          descripcion={
-            yo.explicaciones == null
-              ? "Cuando falles un reactivo puedes pedir que te lo expliquen de otra forma, y repreguntar. Las primeras van por nuestra cuenta."
-              : yo.explicaciones > 0
-                ? "Se gasta una cada vez que pides una explicación, y una más por cada repregunta."
-                : "Se te acabaron. Pide más por WhatsApp y te mandamos un código."
-          }
-        >
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-            {/* Estaba al revés en los dos extremos. Quedarse sin saldo iba en
-                acento —el color de «mira esto», usado para el estado que
-                bloquea— y tener saldo iba en `verificado`, que es menta, o sea
-                el verde de «respuesta correcta» gastado en un dato de cuenta.
-                Ahora: sin saldo va en `fuera`, que es literalmente lo que
-                pasa, y tener saldo se lleva el acento. */}
-            <Badge tone={yo.explicaciones === 0 ? "fuera" : "activo"} dot>
-              {yo.explicaciones == null
-                ? "5 de cortesía"
-                : `${yo.explicaciones} ${yo.explicaciones === 1 ? "explicación" : "explicaciones"}`}
-            </Badge>
-            {yo.explicaciones === 0 && onMuro && (
-              <Button variant="secundaria" size="chico" onClick={onMuro}>
-                Pedir más
-              </Button>
-            )}
-          </div>
-        </Seccion>
-      )}
-
-      {yo.auth && (
-        <Seccion
-          titulo="Tus conversaciones"
-          descripcion="Lo que ya le preguntaste a la IA. Releerlas no cuesta nada: esas explicaciones ya las pagaste."
-        >
-          <Hilos />
-        </Seccion>
-      )}
-
-      {onAsistente && (
-        <Seccion
-          titulo="Tu asistente"
-          descripcion="Cómo quieres que te expliquen cuando falles un reactivo: qué se te dificulta, si prefieres una analogía o el paso a paso, y qué tan extensa la quieres."
-        >
-          <Button variant="secundaria" size="chico" onClick={onAsistente}>
-            Configurar mi asistente
-          </Button>
-        </Seccion>
-      )}
-
       {yo.auth && (
         <Seccion
           titulo="Contraseña"
@@ -314,51 +342,160 @@ export function Cuenta({
           )}
         </Seccion>
       )}
-
       <Seccion
-        titulo="Apariencia"
-        descripcion="El modo nocturno usa los mismos tokens: cambia el valor, no el diseño."
+        titulo="Tu avance"
+        descripcion={
+          practicados === 0
+            ? "Todavía no has practicado ningún tema."
+            : `${practicados} ${practicados === 1 ? "tema practicado" : "temas practicados"}. Tu avance vive en tu cuenta: lo ves igual en el celular y en la laptop.`
+        }
       >
-        <Interruptor
-          checked={modo === "nocturno"}
-          label="Modo nocturno"
-          note={modo === "nocturno" ? "Encendido" : "Apagado"}
-          onChange={(v: boolean) => setModo(v ? "nocturno" : "claro")}
-        />
-
-        {/* El acento pinta el resplandor del fondo y NADA más. Los cinco
-            estados —correcto, atención, en rango, inferido, señal— se quedan
-            donde estaban: si el alumno pudiera recolorearlos, «correcto»
-            dejaría de querer decir algo. Es la regla 3 del CLAUDE.md.
-
-            Vive en el navegador, junto a `sai-modo`, y no en la cuenta:
-            `profiles.accent` está marcada como muerta y no se resucita para
-            algo que es preferencia del aparato. */}
-        <div className="sai-sangria-seccion" style={{ marginTop: 20 }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 8 }}>De qué color es la luz</div>
-          <div
-            role="radiogroup"
-            aria-label="Color de la luz"
-            style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
+        {!confirmando ? (
+          <Button
+            variant="texto"
+            className="sai-boton-quieto"
+            size="chico"
+            disabled={practicados === 0 || borrado}
+            onClick={() => { setConfirmando(true); setBorrado(false); }}
           >
-            {ACENTOS.map((a) => (
-              <MuestraAcento
-                key={a.v}
-                acento={a}
-                activo={acento === a.v}
-                comoRadio
-                onClick={() => setAcento(a.v)}
-              />
-            ))}
+            Borrar todo mi avance
+          </Button>
+        ) : (
+          <div>
+            <Banner tone="aviso">
+              Se borra de tu cuenta, no solo de este dispositivo: {practicados}{" "}
+              {practicados === 1 ? "tema practicado" : "temas practicados"}, tu
+              racha y tu calendario. No se puede deshacer.
+            </Banner>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12 }}>
+              <Button
+                variant="secundaria"
+                size="medio"
+                onClick={() => {
+                  void borrarProgreso();
+                  setPracticados(0);
+                  setDiasSeguidos(0);
+                  setConfirmando(false);
+                  setBorrado(true);
+                }}
+              >
+                Sí, borrar todo
+              </Button>
+              <Button variant="texto" className="sai-boton-quieto" size="medio" onClick={() => setConfirmando(false)}>
+                Cancelar
+              </Button>
+            </div>
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
-            Pinta el resplandor del fondo. Los colores que significan algo
-            —correcto, atención, lo que infirió la IA— no se mueven.
-          </p>
-        </div>
-
+        )}
+        {borrado && (
+          <FeedbackState tone="correcto" style={{ marginTop: 12 }}>
+            Listo, tu avance quedó en blanco.
+          </FeedbackState>
+        )}
       </Seccion>
+        </>
+      )}
 
+
+      {pestana === "Estudio" && (
+        <>
+      {onAsistente && (
+        <Seccion
+          titulo="Tu asistente"
+          descripcion="Cómo quieres que te expliquen cuando falles un reactivo: qué se te dificulta, si prefieres una analogía o el paso a paso, y qué tan extensa la quieres."
+        >
+          <Button variant="secundaria" size="chico" onClick={onAsistente}>
+            Configurar mi asistente
+          </Button>
+        </Seccion>
+      )}
+      <Seccion
+        titulo="Rutina de estudio"
+        descripcion={`Faltan ${Math.max(0, diasParaParcial())} días para el parcial. ${
+          diasSeguidos > 0
+            ? `Llevas ${diasSeguidos} ${diasSeguidos === 1 ? "día seguido" : "días seguidos"}.`
+            : "Todavía no arrancas tu racha."
+        }`}
+      >
+        <div style={{ display: "grid", gap: 20, maxWidth: 420 }}>
+          {/* Stepper y no Slider: el Slider del sistema es para rangos cortos
+              (su default es 1 a 4) y con 5–50 dibuja 46 números apretados. */}
+          <div>
+            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>Meta diaria</div>
+            <Stepper
+              value={meta}
+              unit="reactivos"
+              min={5}
+              max={50}
+              onChange={(v: number) => { setMeta(v); guardarMeta(v); }}
+            />
+          </div>
+          <div>
+            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>Hora del recordatorio</div>
+            <Stepper
+              value={hora}
+              unit={`:00 h`}
+              min={6}
+              max={23}
+              onChange={(v: number) => { setHora(v); guardarHora(v); }}
+            />
+            <div style={{ marginTop: 12 }}>
+              <Button variant="secundaria" size="medio" onClick={descargarRecordatorio}>
+                Agregar recordatorio a mi calendario
+              </Button>
+            </div>
+            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+              Se descarga un evento diario hasta el 11 de septiembre. Ábrelo y tu
+              calendario lo agenda: suena aunque no tengas la app abierta.
+            </p>
+          </div>
+        </div>
+      </Seccion>
+      {yo.auth && (
+        <Seccion
+          titulo="Tus conversaciones"
+          descripcion="Lo que ya le preguntaste a la IA. Releerlas no cuesta nada: esas explicaciones ya las pagaste."
+        >
+          <Hilos />
+        </Seccion>
+      )}
+      {yo.auth && (
+        <Seccion
+          titulo="Explicaciones con IA"
+          descripcion={
+            yo.explicaciones == null
+              ? "Cuando falles un reactivo puedes pedir que te lo expliquen de otra forma, y repreguntar. Las primeras van por nuestra cuenta."
+              : yo.explicaciones > 0
+                ? "Se gasta una cada vez que pides una explicación, y una más por cada repregunta."
+                : "Se te acabaron. Pide más por WhatsApp y te mandamos un código."
+          }
+        >
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+            {/* Estaba al revés en los dos extremos. Quedarse sin saldo iba en
+                acento —el color de «mira esto», usado para el estado que
+                bloquea— y tener saldo iba en `verificado`, que es menta, o sea
+                el verde de «respuesta correcta» gastado en un dato de cuenta.
+                Ahora: sin saldo va en `fuera`, que es literalmente lo que
+                pasa, y tener saldo se lleva el acento. */}
+            <Badge tone={yo.explicaciones === 0 ? "fuera" : "activo"} dot>
+              {yo.explicaciones == null
+                ? "5 de cortesía"
+                : `${yo.explicaciones} ${yo.explicaciones === 1 ? "explicación" : "explicaciones"}`}
+            </Badge>
+            {yo.explicaciones === 0 && onMuro && (
+              <Button variant="secundaria" size="chico" onClick={onMuro}>
+                Pedir más
+              </Button>
+            )}
+          </div>
+        </Seccion>
+      )}
+        </>
+      )}
+
+
+      {pestana === "Plan" && (
+        <>
       <Seccion
         titulo="Plan"
         descripcion={
@@ -427,7 +564,6 @@ export function Cuenta({
           </Banner>
         )}
       </Seccion>
-
       {onGuia && (
         <Seccion
           titulo="Cómo se usa"
@@ -438,101 +574,58 @@ export function Cuenta({
           </Button>
         </Seccion>
       )}
+        </>
+      )}
 
-      <Seccion
-        titulo="Rutina de estudio"
-        descripcion={`Faltan ${Math.max(0, diasParaParcial())} días para el parcial. ${
-          diasSeguidos > 0
-            ? `Llevas ${diasSeguidos} ${diasSeguidos === 1 ? "día seguido" : "días seguidos"}.`
-            : "Todavía no arrancas tu racha."
-        }`}
-      >
-        <div style={{ display: "grid", gap: 20, maxWidth: 420 }}>
-          {/* Stepper y no Slider: el Slider del sistema es para rangos cortos
-              (su default es 1 a 4) y con 5–50 dibuja 46 números apretados. */}
-          <div>
-            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>Meta diaria</div>
-            <Stepper
-              value={meta}
-              unit="reactivos"
-              min={5}
-              max={50}
-              onChange={(v: number) => { setMeta(v); guardarMeta(v); }}
-            />
-          </div>
-          <div>
-            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>Hora del recordatorio</div>
-            <Stepper
-              value={hora}
-              unit={`:00 h`}
-              min={6}
-              max={23}
-              onChange={(v: number) => { setHora(v); guardarHora(v); }}
-            />
-            <div style={{ marginTop: 12 }}>
-              <Button variant="secundaria" size="medio" onClick={descargarRecordatorio}>
-                Agregar recordatorio a mi calendario
-              </Button>
-            </div>
-            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
-              Se descarga un evento diario hasta el 11 de septiembre. Ábrelo y tu
-              calendario lo agenda: suena aunque no tengas la app abierta.
-            </p>
-          </div>
-        </div>
-      </Seccion>
 
+      {pestana === "Apariencia" && (
+        <>
       <Seccion
-        titulo="Tu avance"
-        descripcion={
-          practicados === 0
-            ? "Todavía no has practicado ningún tema."
-            : `${practicados} ${practicados === 1 ? "tema practicado" : "temas practicados"}. Tu avance vive en tu cuenta: lo ves igual en el celular y en la laptop.`
-        }
+        titulo="Apariencia"
+        descripcion="El modo nocturno usa los mismos tokens: cambia el valor, no el diseño."
       >
-        {!confirmando ? (
-          <Button
-            variant="texto"
-            className="sai-boton-quieto"
-            size="chico"
-            disabled={practicados === 0 || borrado}
-            onClick={() => { setConfirmando(true); setBorrado(false); }}
+        <Interruptor
+          checked={modo === "nocturno"}
+          label="Modo nocturno"
+          note={modo === "nocturno" ? "Encendido" : "Apagado"}
+          onChange={(v: boolean) => setModo(v ? "nocturno" : "claro")}
+        />
+
+        {/* El acento pinta el resplandor del fondo y NADA más. Los cinco
+            estados —correcto, atención, en rango, inferido, señal— se quedan
+            donde estaban: si el alumno pudiera recolorearlos, «correcto»
+            dejaría de querer decir algo. Es la regla 3 del CLAUDE.md.
+
+            Vive en el navegador, junto a `sai-modo`, y no en la cuenta:
+            `profiles.accent` está marcada como muerta y no se resucita para
+            algo que es preferencia del aparato. */}
+        <div className="sai-sangria-seccion" style={{ marginTop: 20 }}>
+          <div className="sai-eyebrow" style={{ marginBottom: 8 }}>De qué color es la luz</div>
+          <div
+            role="radiogroup"
+            aria-label="Color de la luz"
+            style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
           >
-            Borrar todo mi avance
-          </Button>
-        ) : (
-          <div>
-            <Banner tone="aviso">
-              Se borra de tu cuenta, no solo de este dispositivo: {practicados}{" "}
-              {practicados === 1 ? "tema practicado" : "temas practicados"}, tu
-              racha y tu calendario. No se puede deshacer.
-            </Banner>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12 }}>
-              <Button
-                variant="secundaria"
-                size="medio"
-                onClick={() => {
-                  void borrarProgreso();
-                  setPracticados(0);
-                  setDiasSeguidos(0);
-                  setConfirmando(false);
-                  setBorrado(true);
-                }}
-              >
-                Sí, borrar todo
-              </Button>
-              <Button variant="texto" className="sai-boton-quieto" size="medio" onClick={() => setConfirmando(false)}>
-                Cancelar
-              </Button>
-            </div>
+            {ACENTOS.map((a) => (
+              <MuestraAcento
+                key={a.v}
+                acento={a}
+                activo={acento === a.v}
+                comoRadio
+                onClick={() => setAcento(a.v)}
+              />
+            ))}
           </div>
-        )}
-        {borrado && (
-          <FeedbackState tone="correcto" style={{ marginTop: 12 }}>
-            Listo, tu avance quedó en blanco.
-          </FeedbackState>
-        )}
+          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
+            Pinta el resplandor del fondo. Los colores que significan algo
+            —correcto, atención, lo que infirió la IA— no se mueven.
+          </p>
+        </div>
+
       </Seccion>
+        </>
+      )}
+
     </div>
   );
 }

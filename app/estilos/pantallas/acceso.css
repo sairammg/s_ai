@@ -90,3 +90,26 @@
 /* La lista de pasos del estado vacío: alineada a la izquierda dentro de una
    columna centrada, como en el catálogo. */
 .empty-pasos { padding: 0 20px; margin-top: 40px; text-align: left; }
+
+/* ── El submenú de Ajustes ────────────────────────────────────────────────
+   Del catálogo de pantallas. Las pestañas llegan a 44 de área táctil con el
+   mismo pseudo-elemento que el resto de los controles chicos. */
+.subnav { display: flex; gap: 4px; border-bottom: 1px solid var(--sai-filete); margin-bottom: 26px; flex-wrap: wrap; }
+.subnav button {
+  position: relative;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta-2);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.subnav button::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
+.subnav button.on { color: var(--sai-tinta); border-bottom-color: var(--sai-tinta); }
+
+/* La cabecera de Perfil. */
+.perfil-cabeza { display: flex; gap: 18px; align-items: center; margin-bottom: 26px; }
+.perfil-cabeza .orb { width: 64px; height: 64px; }
+.perfil-cabeza .tiny { margin-top: 4px; }
+.perfil-campo { max-width: 360px; margin-bottom: 16px; }
+.perfil-pie { margin-top: 7px; }
