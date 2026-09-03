@@ -84,3 +84,36 @@
 /* El campo del modo «Escribir». Lleva las sugerencias colgando, así que
    necesita ser el contexto de posición. */
 .escribir-campo { position: relative; margin-bottom: 20px; }
+
+/* ── EL DIAGNÓSTICO EN CURSO · pantalla 09 del catálogo ───────────────────
+   Reusa la cabecera de los casos —`.case-head`, `.case-prog`, `.vignette`,
+   `.qtext`, `.opts`— porque en el prototipo es la MISMA pantalla con dos
+   añadidos: el reloj y el pie. Lo único propio es esto. */
+
+/* El reloj empuja al botón de pausa a la derecha, como en el prototipo, y va
+   con cifras de ancho fijo: sin eso «06:42» → «06:41» mueve el botón de al
+   lado una vez por segundo. */
+.diag-reloj {
+  margin-left: auto;
+  font-variant-numeric: var(--sai-cifras);
+  white-space: nowrap;
+}
+
+.diag-pie {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: var(--sai-e-6);
+}
+/* La nota se queda a la izquierda y los dos botones a la derecha. */
+.diag-pie .tiny { margin-right: auto; max-width: 46ch; }
+
+.diag-pausa { display: grid; gap: var(--sai-e-3); justify-items: start; }
+
+@media (max-width: 640px) {
+  /* A lo ancho de un teléfono la nota y los botones no caben en una línea, y
+     apretados dejarían los botones por debajo de los 44. */
+  .diag-pie .tiny { margin-right: 0; flex: 1 0 100%; }
+  .diag-pie .btn { flex: 1; }
+}

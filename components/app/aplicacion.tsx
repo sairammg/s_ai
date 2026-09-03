@@ -447,7 +447,16 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       cuerpo = <Juegos onElegir={(j) => setJuego(j)} />;
     }
   } else if (zona === "Diagnóstico") {
-    cuerpo = <Diagnostico onPracticar={(tema) => practicarTema(tema)} />;
+    cuerpo = (
+      <Diagnostico
+        /* Lab es cálculo con incisos y teoría es opción múltiple; el
+           diagnóstico usa el banco de la materia que se está estudiando, igual
+           que Casos. */
+        banco={materia === "lab" ? "CASOS" : "CASOS_TEORIA"}
+        onPracticar={(tema) => practicarTema(tema)}
+        onPlan={() => irA("Plan semanal")}
+      />
+    );
   } else if (zona === "Lo fallado") {
     cuerpo = <Fallado onRepasar={(tema) => practicarTema(tema)} />;
   } else if (zona === "Notas") {

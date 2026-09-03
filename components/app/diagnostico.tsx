@@ -4,7 +4,8 @@ import * as React from "react";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso, AVISO_PROGRESO, type Progreso as Registro } from "@/lib/progreso";
 import { comprobarRespuesta, motivoDeError, EstadoFallo, type MotivoFallo } from "@/components/app/fallo";
-import { Vacio } from "@/components/app/vacio";
+import { DiagnosticoEnCurso } from "@/components/app/diagnostico-curso";
+import { PREGUNTAS, TEMAS, SEGUNDOS_POR_PREGUNTA } from "@/lib/diagnostico";
 
 /**
  * DIAGNÓSTICO · portado de `docs/diseno/prototipos/sai-lab-app-chat.html`.
@@ -27,7 +28,20 @@ import { Vacio } from "@/components/app/vacio";
  * Lo demás va literal: el `hero-soft` con su malla clara, la lista de temas
  * con la barra que crece, y las dos tarjetas de la derecha.
  */
-export function Diagnostico({ onPracticar }: { onPracticar: (tema?: string) => void }) {
+export function Diagnostico({
+  banco,
+  onPracticar,
+  onPlan,
+}: {
+  /** El banco de la materia, para el diagnóstico cronometrado. */
+  banco: "CASOS" | "CASOS_TEORIA";
+  onPracticar: (tema?: string) => void;
+  onPlan: () => void;
+}) {
+  /* El diagnóstico CRONOMETRADO vive dentro de esta zona y no en una del riel:
+     es lo que alimenta esta pantalla, y separarlos habría dejado el resultado
+     en un sitio y la manera de conseguirlo en otro. */
+  const [corriendo, setCorriendo] = React.useState(false);
   const [registro, setRegistro] = React.useState<Registro>({});
   const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
   const [fallo, setFallo] = React.useState<MotivoFallo | null>(null);
@@ -65,6 +79,19 @@ export function Diagnostico({ onPracticar }: { onPracticar: (tema?: string) => v
     return () => cancelAnimationFrame(id);
   }, [filas.length]);
 
+  if (corriendo) {
+    return (
+      <DiagnosticoEnCurso
+        banco={banco}
+        /* Salir del diagnóstico devuelve a ESTA pantalla, ya recalculada: el
+           `AVISO_PROGRESO` que dispara cada intento la actualizó mientras se
+           contestaba. */
+        onSalir={() => setCorriendo(false)}
+        onPlan={onPlan}
+      />
+    );
+  }
+
   if (fallo) {
     return (
       <div className="wide">
@@ -76,14 +103,45 @@ export function Diagnostico({ onPracticar }: { onPracticar: (tema?: string) => v
   /* Sin nada contestado no hay diagnóstico que enseñar: la lista vacía, el
      hero sin tema y dos tarjetas explicando un cálculo que no se ha hecho se
      leen como una pantalla rota. */
+  /* Sin nada contestado, esta pantalla no puede enseñar un diagnóstico — pero
+     ahora sí puede DARLO, que es mucho mejor respuesta que un estado vacío
+     mandando a practicar a ciegas. La copia es la de la pantalla 07 del
+     catálogo, con las cifras salidas de `lib/diagnostico.ts` en vez de
+     escritas a mano: si mañana son 24 preguntas, aquí dirá 24. */
   if (!filas.length) {
     return (
-      <Vacio
-        titulo="Todavía no hay nada que medir"
-        entrada="El diagnóstico se arma con lo que contestas. En cuanto resuelvas unos casos, aquí aparece cada tema con su porcentaje y cuál conviene atacar primero."
-        intentos={0}
-        onEmpezar={() => onPracticar()}
-      />
+      <div className="narrow">
+        <div className="view-head">
+          <h2 className="h-lg">Hagamos el diagnóstico</h2>
+          <p>
+            {PREGUNTAS} preguntas, unos{" "}
+            {Math.round((PREGUNTAS * SEGUNDOS_POR_PREGUNTA) / 60)} minutos. Sales con
+            tus temas ordenados por urgencia y el plan de la semana ya armado.
+          </p>
+        </div>
+
+        <div className="grid3">
+          <div className="kpi"><span className="num">{PREGUNTAS}</span><p className="tiny">preguntas</p></div>
+          <div className="kpi"><span className="num">{Math.round((PREGUNTAS * SEGUNDOS_POR_PREGUNTA) / 60)}</span><p className="tiny">minutos</p></div>
+          <div className="kpi"><span className="num">{TEMAS}</span><p className="tiny">temas medidos</p></div>
+        </div>
+
+        <div className="card card-p22 card-sep">
+          <p className="tiny parrafo-tarjeta parrafo-final">
+            No se califica: si fallas todo, el plan simplemente empieza más abajo.
+            Puedes rehacerlo cuando quieras y el porcentaje se recalcula.
+          </p>
+        </div>
+
+        <div className="cierre-acciones">
+          <button type="button" className="btn btn-line" onClick={() => onPracticar()}>
+            Ahora no
+          </button>
+          <button type="button" className="btn btn-dark" onClick={() => setCorriendo(true)}>
+            Empezar diagnóstico
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -129,11 +187,16 @@ export function Diagnostico({ onPracticar }: { onPracticar: (tema?: string) => v
         <div>
           <div className="card card-p22">
             <h3 className="h-sm titulo-tarjeta-s">Repetir el diagnóstico</h3>
+            {/* Este botón MENTÍA: decía «reordena tu plan completo» y abría una
+                sesión de práctica normal, porque el diagnóstico cronometrado no
+                existía. Ahora abre el diagnóstico, y la frase es cierta —cada
+                respuesta mueve el dominio, y el plan se deriva del dominio. */}
             <p className="tiny parrafo-tarjeta">
-              Conviene rehacerlo cada dos semanas o al cerrar un bloque.
-              Reordena tu plan completo.
+              {PREGUNTAS} preguntas de {TEMAS} temas, unos{" "}
+              {Math.round((PREGUNTAS * SEGUNDOS_POR_PREGUNTA) / 60)} minutos. Conviene
+              rehacerlo cada dos semanas o al cerrar un bloque. Reordena tu plan completo.
             </p>
-            <button className="btn btn-dark btn-bloque" onClick={() => onPracticar()}>
+            <button className="btn btn-dark btn-bloque" onClick={() => setCorriendo(true)}>
               Empezar
             </button>
           </div>
