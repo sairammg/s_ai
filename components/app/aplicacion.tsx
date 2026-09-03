@@ -32,6 +32,7 @@ import { cargarProgreso, leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
 import { TEMARIO, type Materia } from "@/lib/temario";
+import { abrirBuscador } from "@/lib/buscador";
 
 /**
  * La app, sobre el sistema de diseño. Se monta en /app; la versión de HTML a
@@ -334,12 +335,18 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         cuerpo = (
           <Modos
             onElegir={(m, pideTema) => {
-              // Los dos que necesitan tema mandan al temario, con el modo ya
-              // elegido: volver con las manos vacías obligaría a adivinar la
-              // pestaña otra vez.
+              /* LOS DOS QUE NECESITAN TEMA ABREN EL BUSCADOR.
+                 Antes mandaban al Temario, que era el selector. Al salir
+                 Temario del riel, el renombrado mecánico dejó esto en
+                 `irA("Casos")` — y como ya estás EN Casos, era navegar a uno
+                 mismo: el botón «Elegir tema» no hacía absolutamente nada.
+                 Medido en el navegador antes de arreglarlo.
+
+                 El buscador de la barra es el selector de tema desde entonces,
+                 así que ahí es donde tiene que llevar. */
               if (pideTema) {
                 setModo(m === "escribir" ? "Escribir" : "Opción múltiple");
-                irA("Casos");
+                abrirBuscador();
                 return;
               }
               setLibre(m);

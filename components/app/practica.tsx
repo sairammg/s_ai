@@ -102,8 +102,25 @@ export function Practica({
     if (val.length < 3) { setAviso("Escribe el fármaco."); return; }
     setAbierto(false);
 
+    /* EL DETALLE POR REACTIVO. Este modo también lo conoce: la pregunta es la
+       viñeta con su `q`, lo que se eligió es lo que el alumno escribió, y la
+       correcta es `ans`. Sin esto, «Lo fallado» se quedaría vacío para quien
+       practica escribiendo, que es el camino por defecto — el que abre el
+       buscador de la barra. */
+    const detalle = (eligio: string) => ({
+      /* LA IDENTIDAD ES LA VIÑETA, no `q`. En este modo la pregunta es siempre
+         la misma —«¿Cuál es el fármaco?»— así que hashearla daría la MISMA
+         llave para los quinientos reactivos, y «Lo fallado» enseñaría uno solo
+         pisando a todos los demás. Lo que distingue a un caso de otro, y lo
+         que además el alumno reconoce al releerlo, es la viñeta. */
+      pregunta: caso.vineta,
+      eligio,
+      correcta: caso.ans,
+      porque: caso.exp,
+    });
+
     if (esCorrecta(caso, val)) {
-      registrarIntento(caso.tema, true);
+      registrarIntento(caso.tema, true, detalle(val));
       setAcerto(true);
       setFase("resuelto");
       return;
@@ -111,7 +128,7 @@ export function Practica({
     const n = intentos + 1;
     setIntentos(n);
     if (n >= 2) {
-      registrarIntento(caso.tema, false);
+      registrarIntento(caso.tema, false, detalle(val));
       setAcerto(false);
       setFase("resuelto");
     } else {

@@ -4,6 +4,7 @@ import * as React from "react";
 import { TEMARIO } from "@/lib/temario";
 import type { Materia } from "@/lib/temario";
 import { useModo } from "@/components/app/shell";
+import { ABRIR_BUSCADOR } from "@/lib/buscador";
 
 /**
  * LA BARRA SUPERIOR · portada de `docs/diseno/prototipos/sai-lab-app-chat.html`.
@@ -61,6 +62,20 @@ export function BarraSuperior({
     return () => window.removeEventListener("keydown", alPulsar);
   }, []);
 
+  /* Cualquier pantalla puede mandar aquí. Lo usa «Escribir el fármaco», que
+     pide tema y se quedó sin su puerta cuando Temario salió del riel. */
+  React.useEffect(() => {
+    function abrir(e: Event) {
+      const q = (e as CustomEvent<string>).detail ?? "";
+      if (q) setTexto(q);
+      setAbierto(true);
+      campo.current?.focus();
+      campo.current?.select();
+    }
+    window.addEventListener(ABRIR_BUSCADOR, abrir);
+    return () => window.removeEventListener(ABRIR_BUSCADOR, abrir);
+  }, []);
+
   /* Cerrar al tocar fuera. Sin esto la lista se queda abierta encima del
      contenido y hay que volver al campo para deshacerse de ella. */
   React.useEffect(() => {
@@ -75,14 +90,21 @@ export function BarraSuperior({
      «warfarina» no está pensando en si eso era teoría o lab.
      Y se busca sobre los TEMAS DEL BANCO, no sobre el título del tópico, que
      es lo que `Casos` sabe filtrar. El título se enseña al lado para situar. */
+  /* SIN ACENTOS A LOS DOS LADOS. «antibio» no encontraba «Antibióticos»
+     porque el séptimo carácter es «ó» y no «o» — medido en el navegador. Un
+     alumno con prisa escribe sin acentos, y un buscador que exige teclearlos
+     bien no es un buscador. */
+  const plano = (t: string) =>
+    t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
   const resultados = React.useMemo(() => {
-    const q = texto.trim().toLowerCase();
+    const q = plano(texto.trim());
     if (q.length < 2) return [];
     const out: { tema: string; donde: string }[] = [];
     for (const id of Object.keys(TEMARIO) as Materia[]) {
       for (const topico of TEMARIO[id].topicos) {
         for (const tema of topico.temas) {
-          if (tema.toLowerCase().includes(q) || topico.titulo.toLowerCase().includes(q)) {
+          if (plano(tema).includes(q) || plano(topico.titulo).includes(q)) {
             out.push({ tema, donde: `${TEMARIO[id].nombre} · ${topico.titulo}` });
           }
         }
