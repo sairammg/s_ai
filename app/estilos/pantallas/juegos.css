@@ -81,3 +81,20 @@
 /* El rótulo de flujo de la tarjeta de modo: dice si pide tema o no. Es la
    única diferencia que cambia lo que pasa al pulsarla. */
 .game-card .modo-pista { margin-top: 12px; }
+
+/* ── Lo que el memorama necesita y el catálogo no traía ───────────────────
+   Su tablero está dibujado en el prototipo, pero sin cabecera ni pie: era una
+   maqueta de cuatro cartas sin partida. Estas cuatro reglas son las medidas del
+   propio prototipo aplicadas a las piezas que sí hacen falta. */
+.mem-sub { margin-top: 8px; max-width: 46ch; }
+.mem-final-texto { margin-top: 10px; }
+.mem-texto { display: block; }
+/* En el prototipo el volteador es un `<div>`; aquí es un `<span>` porque va
+   dentro del botón de la carta, y un `<span>` es `inline`: su `width: 100%` y
+   su `height: 100%` no aplican. Medido: 0×0, y con él las dos caras
+   desaparecían dejando solo el punto del dorso. */
+.mem-in, .mem .f { display: block; }
+.mem .f { display: grid; place-items: center; }
+/* El texto de una carta no se puede seleccionar: destaparlo arrastrando el
+   ratón resolvería la partida sin jugarla. */
+.mem .f { user-select: none; -webkit-user-select: none; }

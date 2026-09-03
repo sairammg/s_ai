@@ -120,38 +120,36 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
   return (
     <>
 
-      <div className="sai-mem">
-        <header className="sai-mem-cabeza">
+      <div className="narrow">
+        <header className="game-top">
           <div>
-            <div className="sai-eyebrow">memorama</div>
-            <h1 className="sai-mem-titulo">Fármaco y mecanismo</h1>
-            <p className="sai-mem-sub">
+            <h1 className="h-lg">Fármaco y mecanismo</h1>
+            <p className="mute mem-sub">
               Destapa dos cartas. Si el mecanismo es el del fármaco, se quedan.
             </p>
           </div>
 
           {/* La cuenta va en región viva: para quien no ve el tablero, el
               progreso es lo único que dice que el juego avanza. */}
-          <div className="sai-mem-marcador" aria-live="polite">
-            <span className="sai-mem-cifra">{halladas.size}</span>
-            <span className="sai-mem-de">de {total}</span>
+          <div className="badge score" aria-live="polite">
+            <b>{halladas.size}</b> de {total}
           </div>
         </header>
 
         {estado === "ganada" ? (
-          <div className="sai-mem-final" role="status">
-            <h2 className="sai-mem-final-titulo">Completo</h2>
-            <p className="sai-mem-final-texto">
+          <div className="result" role="status">
+            <h2 className="h-xl">Completo</h2>
+            <p className="mute mem-final-texto">
               Seis pares en {intentos} intentos. Limpieza:{" "}
               <strong>{limpieza(intentos, total)} %</strong>.
             </p>
-            <div className="sai-mem-final-botones">
-              <button type="button" className="sai-mem-boton" onClick={onSalir}>
+            <div className="cierre-acciones">
+              <button type="button" className="btn btn-line" onClick={onSalir}>
                 Salir
               </button>
               <button
                 type="button"
-                className="sai-mem-boton sai-mem-boton-fuerte"
+                className="btn btn-dark"
                 onClick={repartir}
               >
                 Otra partida
@@ -160,7 +158,7 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
           </div>
         ) : (
           <>
-            <div className="sai-mem-tablero" data-bloqueado={bloqueado ? "si" : undefined}>
+            <div className="mem-grid" data-bloqueado={bloqueado ? "si" : undefined}>
               {cartas.map((c) => {
                 const abierta =
                   estado === "asomando" || vueltas.includes(c.id) || halladas.has(c.par);
@@ -168,9 +166,11 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
                   <button
                     key={c.id}
                     type="button"
-                    className="sai-mem-carta sai-tocable"
-                    data-abierta={abierta ? "si" : undefined}
-                    data-hallada={halladas.has(c.par) ? "si" : undefined}
+                    /* Las clases del catálogo: `up` gira la carta y `got`
+                       marca el par resuelto. Antes eran atributos `data-`; el
+                       prototipo lo resuelve con clases y su CSS ya está
+                       portado, así que lo que sobra es la traducción. */
+                    className={["mem", abierta && "up", halladas.has(c.par) && "got"].filter(Boolean).join(" ")}
                     data-cara={c.cara}
                     onClick={() => tocar(c)}
                     /* Tapada no dice qué esconde: si el `aria-label` llevara el
@@ -193,10 +193,10 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
                       hace falta: en un juego de estudio, hacer trampa es hacerse
                       trampa.
                     */}
-                    <span className="sai-mem-giro">
-                      <span className="sai-mem-cara sai-mem-dorso" aria-hidden />
-                      <span className="sai-mem-cara sai-mem-frente" aria-hidden={!abierta}>
-                        <span className="sai-mem-texto">{c.texto}</span>
+                    <span className="mem-in">
+                      <span className="f cover" aria-hidden><span /></span>
+                      <span className="f face" aria-hidden={!abierta}>
+                        <span className="mem-texto">{c.texto}</span>
                       </span>
                     </span>
                   </button>
@@ -204,14 +204,14 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
               })}
             </div>
 
-            <div className="sai-mem-pie">
-              <span className="sai-mem-intentos">
+            <div className="case-foot">
+              <span className="tiny">
                 {intentos} {intentos === 1 ? "intento" : "intentos"}
               </span>
-              <button type="button" className="sai-mem-suave" onClick={repartir}>
+              <button type="button" className="btn btn-line btn-sm" onClick={repartir}>
                 Reiniciar
               </button>
-              <button type="button" className="sai-mem-suave" onClick={onSalir}>
+              <button type="button" className="btn btn-line btn-sm" onClick={onSalir}>
                 Salir
               </button>
             </div>
