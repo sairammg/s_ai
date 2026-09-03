@@ -133,7 +133,17 @@ export function Casos({
     if (elegida == null || comprobada || !caso || !inciso) return;
     setComprobada(true);
     const ok = !!orden[elegida].ok;
-    registrarIntento(caso.tema, ok);
+    const buenaOpcion = orden.find((o) => o.ok);
+    /* EL DETALLE VIAJA CON EL INTENTO. Es el mismo dato que ya calculaba la
+       pantalla de cierre para su lista de fallos — la diferencia es que ahora
+       sobrevive a la recarga, que es lo que le faltaba a «Lo fallado» para ser
+       la del prototipo. */
+    registrarIntento(caso.tema, ok, {
+      pregunta: inciso.q,
+      eligio: orden[elegida].t,
+      correcta: buenaOpcion?.t ?? "",
+      porque: orden[elegida].why,
+    });
     if (ok) setAciertos((n) => n + 1);
     else {
       const buena = orden.find((o) => o.ok);
@@ -149,7 +159,13 @@ export function Casos({
   function saltar() {
     if (!caso || !inciso) return;
     if (!comprobada) {
-      registrarIntento(caso.tema, false);
+      const buenaOpcion = orden.find((o) => o.ok);
+      registrarIntento(caso.tema, false, {
+        pregunta: inciso.q,
+        eligio: "",
+        correcta: buenaOpcion?.t ?? "",
+        porque: "Lo saltaste sin contestar.",
+      });
       setFallos((f) => [...f, { q: inciso.q, porque: "Lo saltaste sin contestar." }]);
     }
     siguiente();

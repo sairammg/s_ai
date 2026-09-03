@@ -1,86 +1,102 @@
 "use client";
 
 import * as React from "react";
-import { leerProgreso, cargarProgreso, AVISO_PROGRESO, type Progreso as Registro } from "@/lib/progreso";
+import { comprobarRespuesta, motivoDeError, EstadoFallo, type MotivoFallo } from "@/components/app/fallo";
 
 /**
  * LO FALLADO · portado de `docs/diseno/prototipos/sai-lab-app-chat.html`.
  *
- * ── LA DIFERENCIA CON EL PROTOTIPO, Y NO ES UN ATAJO ──────────────────────
+ * Esta pantalla listaba TEMAS con su cuenta de fallos, porque `intentos` solo
+ * guardaba «acertaste o no, en tal tema». Su cabecera decía, textualmente, que
+ * para ser la del prototipo hacía falta guardar el intento a nivel de reactivo.
+ * Eso ya está —`supabase/intentos-detalle.sql`— y ahora lista lo que pedía: el
+ * caso concreto y por qué se falló.
  *
- * El prototipo enseña CASOS SUELTOS con su motivo:
+ * PENDIENTE significa que el ÚLTIMO intento de ese reactivo falló, no «alguna
+ * vez lo fallaste». Un caso que fallaste en septiembre y acertaste ayer no
+ * tiene revancha pendiente, y dejarlo aquí convierte la pantalla en un
+ * reproche en vez de en una cola de trabajo. Lo resuelve la ruta.
  *
- *     falló · Warfarina con metronidazol
- *             Confundiste inhibición con inducción enzimática.
- *
- * Ese dato NO EXISTE en esta app y no se puede derivar. `lib/progreso.ts`
- * guarda `Record<tema, {intentos, aciertos}>`: cuántas veces contestaste un
- * tema y cuántas acertaste. No hay registro de QUÉ reactivo fallaste, ni del
- * porqué — el porqué del prototipo es una frase escrita a mano por un humano
- * sobre un error concreto.
- *
- * Inventar esas frases con la IA sería contarle al alumno una explicación de
- * un error que a lo mejor no cometió. Así que esta pantalla lista lo que sí se
- * sabe: los temas donde llevas fallos, cuántos, y sobre cuántos intentos.
- *
- * PARA QUE ESTA PANTALLA SEA LA DEL PROTOTIPO hace falta guardar el intento a
- * nivel de reactivo —id de la pregunta, opción elegida, opción correcta—, que
- * es un cambio en `registrarIntento` y en la tabla de Supabase. Está anotado
- * como el trabajo siguiente; no se hizo aquí porque toca el modelo de datos.
+ * El «por qué» sale del BANCO —es el `why` de la opción que se eligió—, no de
+ * la IA. Sigue sin haber una frase escrita a medida como en el prototipo, pero
+ * ésta es de verdad: explica el error que el alumno cometió.
  */
-export function Fallado({ onRepasar }: { onRepasar: (tema?: string) => void }) {
-  const [registro, setRegistro] = React.useState<Registro>({});
 
-  React.useEffect(() => {
-    cargarProgreso().then(() => setRegistro(leerProgreso())).catch(() => {});
-    const alCambiar = () => setRegistro(leerProgreso());
-    window.addEventListener(AVISO_PROGRESO, alCambiar);
-    return () => window.removeEventListener(AVISO_PROGRESO, alCambiar);
+type Fallado = {
+  clave: string;
+  pregunta: string;
+  tema: string;
+  eligio: string | null;
+  correcta: string | null;
+  porque: string | null;
+  creado_en: string;
+};
+
+export function Fallado({ onRepasar }: { onRepasar: (tema?: string) => void }) {
+  const [fallados, setFallados] = React.useState<Fallado[] | null>(null);
+  const [fallo, setFallo] = React.useState<MotivoFallo | null>(null);
+
+  const cargar = React.useCallback(() => {
+    setFallo(null);
+    fetch("/api/progreso?fallados=1")
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
+      .then((d: { fallados: Fallado[] }) => setFallados(d.fallados))
+      .catch((e) => setFallo(motivoDeError(e)));
   }, []);
 
-  const fallos = React.useMemo(
-    () =>
-      Object.entries(registro)
-        .map(([tema, d]) => ({ tema, fallos: d.intentos - d.aciertos, intentos: d.intentos }))
-        .filter((f) => f.fallos > 0)
-        .sort((a, b) => b.fallos - a.fallos),
-    [registro],
-  );
+  React.useEffect(cargar, [cargar]);
 
-  const total = fallos.reduce((n, f) => n + f.fallos, 0);
+  if (fallo) {
+    return (
+      <div className="narrow">
+        <EstadoFallo motivo={fallo} que="tu lista de pendientes" onReintentar={cargar} />
+      </div>
+    );
+  }
+
+  const n = fallados?.length ?? 0;
 
   return (
     <div className="narrow">
       <div className="view-head">
         <h2 className="h-lg">Lo fallado</h2>
         <p>
-          {total
-            ? `${total} ${total === 1 ? "respuesta" : "respuestas"} sin acertar, repartidas en ${fallos.length} ${fallos.length === 1 ? "tema" : "temas"}. Vuelven solas a tus sesiones, pero puedes atacarlas ahora.`
-            : "Nada pendiente: no llevas ninguna respuesta fallada."}
+          {fallados == null
+            ? "Buscando lo que quedó pendiente…"
+            : n === 0
+              ? "Nada pendiente. Los casos que fallaste ya los volviste a acertar."
+              : `${n} ${n === 1 ? "caso esperando" : "casos esperando"} revancha. Vuelven solos a tus sesiones, pero puedes atacarlos ahora.`}
         </p>
       </div>
 
-      {fallos.length > 0 && (
+      {n > 0 && (
         <>
           <div className="card card-filas">
-            {fallos.map((f) => (
-              <div className="fail" key={f.tema}>
-                <span className="pill bad">{f.fallos}</span>
+            {fallados!.map((f) => (
+              <div className="fail" key={f.clave}>
+                <span className="pill bad">falló</span>
                 <div className="body">
-                  <span className="h-sm">{f.tema}</span>
+                  {/* La pregunta es el título: es lo que el alumno reconoce.
+                      El tema va debajo, que es como sitúa. */}
+                  <span className="h-sm">{f.pregunta}</span>
                   <p>
-                    {f.fallos} de {f.intentos}{" "}
-                    {f.intentos === 1 ? "intento" : "intentos"} sin acertar.
+                    {f.porque ?? (f.correcta ? `La correcta era «${f.correcta}».` : "Sin explicación en el banco.")}
                   </p>
+                  <p className="tiny">{f.tema}</p>
                 </div>
-                <button className="btn btn-line btn-sm" onClick={() => onRepasar(f.tema)}>
+                <button type="button" className="btn btn-line btn-sm" onClick={() => onRepasar(f.tema)}>
                   Repasar
                 </button>
               </div>
             ))}
           </div>
-          <button className="btn btn-dark boton-suelto" onClick={() => onRepasar()}>
-            Repasar {total === 1 ? "el fallo" : `los ${total}`}
+          {/* Repasa el tema del más reciente: es de donde sale la sesión que la
+              app sabe armar hoy. Una sesión con EXACTAMENTE estos reactivos
+              necesita que `Casos` sepa filtrar por llave, que es el siguiente
+              paso y no éste. */}
+          <button type="button" className="btn btn-dark boton-suelto" onClick={() => onRepasar(fallados![0].tema)}>
+            Repasar {n === 1 ? "el que falta" : `lo de ${fallados![0].tema}`}
           </button>
         </>
       )}

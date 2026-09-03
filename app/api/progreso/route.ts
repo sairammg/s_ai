@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
+import { claveHilo } from "@/lib/hilo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,10 +22,47 @@ const TECHO = 5000;
 
 type Fila = { tema: string; acierto: boolean; dia: string | null; cuenta_dominio: boolean };
 
-export async function GET() {
+/** Cuántos fallos pendientes se listan. Es una cola de revancha, no un archivo. */
+const TECHO_FALLADOS = 60;
+
+export async function GET(req: NextRequest) {
   const supabase = createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "no_auth" }, { status: 401 });
+
+  /* ── LOS FALLOS PENDIENTES ───────────────────────────────────────────────
+     Con `?fallados=1`, igual que `/api/hilos?pregunta=`: la misma ruta con un
+     parámetro, en vez de una ruta nueva para leer la misma tabla.
+
+     PENDIENTE quiere decir que el ÚLTIMO intento de ese reactivo falló. No
+     «alguna vez lo fallaste»: un caso que fallaste en septiembre y acertaste
+     ayer no tiene ninguna revancha pendiente, y dejarlo en la lista convierte
+     la pantalla en un reproche en vez de en una cola de trabajo.
+
+     Se resuelve leyendo los intentos CON DETALLE del más nuevo al más viejo y
+     quedándose con la primera aparición de cada llave: la primera que sale es
+     por definición la más reciente. */
+  if (req.nextUrl.searchParams.get("fallados")) {
+    const { data, error } = await supabase
+      .from("intentos")
+      .select("clave, pregunta, tema, acierto, eligio, correcta, porque, creado_en")
+      .eq("user_id", user.id)
+      .not("clave", "is", null)
+      .order("creado_en", { ascending: false })
+      .limit(TECHO);
+    if (error) {
+      return NextResponse.json({ error: "consulta", detalle: error.message }, { status: 500 });
+    }
+    const vistos = new Set<string>();
+    const fallados = [];
+    for (const f of data ?? []) {
+      if (vistos.has(f.clave)) continue;
+      vistos.add(f.clave);
+      if (!f.acierto) fallados.push(f);
+      if (fallados.length >= TECHO_FALLADOS) break;
+    }
+    return NextResponse.json({ fallados });
+  }
 
   const { data, error } = await supabase
     .from("intentos")
@@ -73,7 +111,37 @@ export async function GET() {
   );
 }
 
-type Entrada = { tema?: unknown; acierto?: unknown; dia?: unknown; importado?: unknown; cuentaDominio?: unknown };
+type Entrada = {
+  tema?: unknown; acierto?: unknown; dia?: unknown; importado?: unknown; cuentaDominio?: unknown;
+  detalle?: { pregunta?: unknown; eligio?: unknown; correcta?: unknown; porque?: unknown };
+};
+
+/** Topes del detalle. Una viñeta clínica es larga; su explicación, también. */
+const MAX_PREGUNTA = 2000;
+const MAX_OPCION = 500;
+const MAX_PORQUE = 2000;
+
+/**
+ * Saca el detalle por reactivo de una entrada de la cola, ya recortado.
+ *
+ * Devuelve las cinco columnas en nulo cuando no viene detalle: así una entrada
+ * antigua de la cola —guardada antes de que estas columnas existieran— se
+ * inserta igual que siempre en vez de reventar el lote entero.
+ */
+function detalleDe(x: Entrada) {
+  const d = x.detalle;
+  const pregunta = typeof d?.pregunta === "string" ? d.pregunta.trim() : "";
+  if (!pregunta) return { clave: null, pregunta: null, eligio: null, correcta: null, porque: null };
+  const texto = (v: unknown, max: number) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+  return {
+    clave: claveHilo(pregunta),
+    pregunta: pregunta.slice(0, MAX_PREGUNTA),
+    eligio: texto(d?.eligio, MAX_OPCION),
+    correcta: texto(d?.correcta, MAX_OPCION),
+    porque: texto(d?.porque, MAX_PORQUE),
+  };
+}
 
 export async function POST(req: NextRequest) {
   const supabase = createServerClient();
@@ -104,6 +172,12 @@ export async function POST(req: NextRequest) {
       // que es el comportamiento que había antes de existir esta columna.
       cuenta_dominio: x.cuentaDominio !== false,
       importado: !!x.importado,
+      /* EL DETALLE DEL REACTIVO, cuando quien lo registró lo conoce.
+         La llave la calcula el SERVIDOR y no el navegador: `claveHilo` usa
+         `crypto` de node, y tener dos implementaciones del mismo md5 es tener
+         dos que algún día dejan de coincidir. Es además la misma llave que ya
+         usa `hilos_ia`, así que un reactivo se llama igual en las dos tablas. */
+      ...detalleDe(x),
     }));
 
   if (!filas.length) return NextResponse.json({ error: "sin_intentos" }, { status: 400 });

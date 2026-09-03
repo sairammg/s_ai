@@ -20,7 +20,35 @@ export type Progreso = Record<string, Intentos>;
 export type Actividad = Record<string, Intentos>;
 
 /** Un intento pendiente de subir. */
-type Pendiente = { tema: string; acierto: boolean; dia: string; cuentaDominio?: boolean };
+type Pendiente = {
+  tema: string;
+  acierto: boolean;
+  dia: string;
+  cuentaDominio?: boolean;
+  /** El reactivo concreto, cuando quien registra lo conoce. Ver `Detalle`. */
+  detalle?: Detalle;
+};
+
+/**
+ * EL INTENTO, POR REACTIVO.
+ *
+ * Hasta ahora solo se guardaba «acertaste o no, en tal tema». Con eso «Lo
+ * fallado» únicamente podía listar TEMAS con su cuenta, y lo que pide la
+ * pantalla es el caso concreto y por qué se falló.
+ *
+ * Va opcional a propósito: de los siete sitios que registran un intento, solo
+ * los que resuelven un reactivo con opciones saben qué se eligió y por qué era
+ * incorrecto. El Farmadle o una flashcard no tienen «la otra opción», y
+ * obligarlos a inventar una los rompería.
+ *
+ * `porque` sale del BANCO, no de la IA: es el `why` que ya trae cada opción.
+ */
+export type Detalle = {
+  pregunta: string;
+  eligio: string;
+  correcta: string;
+  porque?: string;
+};
 
 const CLAVE = "sai-progreso";
 const CLAVE_DIAS = "sai-actividad";
@@ -112,8 +140,8 @@ export function dominio(progreso: Progreso, temas: string[]): number | null {
  * Suma una respuesta. Actualiza la vista al instante, la copia local y la
  * cuenta; si el envío falla, el intento queda en la cola y se sube después.
  */
-export function registrarIntento(tema: string, acierto: boolean): Progreso {
-  return registrar(tema, acierto, true);
+export function registrarIntento(tema: string, acierto: boolean, detalle?: Detalle): Progreso {
+  return registrar(tema, acierto, true, detalle);
 }
 
 /**
@@ -130,7 +158,7 @@ export function registrarRepaso(tema: string, seLaSabia: boolean): void {
   registrar(tema, seLaSabia, false);
 }
 
-function registrar(tema: string, acierto: boolean, cuentaDominio: boolean): Progreso {
+function registrar(tema: string, acierto: boolean, cuentaDominio: boolean, detalle?: Detalle): Progreso {
   const dia = claveDia();
 
   if (cuentaDominio) {
@@ -145,7 +173,7 @@ function registrar(tema: string, acierto: boolean, cuentaDominio: boolean): Prog
   if (acierto) d.aciertos++;
 
   escribirCache(CLAVE_DIAS, memoria.dias);
-  escribirCache(CLAVE_COLA, [...cola(), { tema, acierto, dia, cuentaDominio }]);
+  escribirCache(CLAVE_COLA, [...cola(), { tema, acierto, dia, cuentaDominio, detalle }]);
   avisar();
 
   void subirCola();

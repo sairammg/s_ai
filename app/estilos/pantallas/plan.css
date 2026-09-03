@@ -121,3 +121,7 @@
   .notas-cabeza { flex-direction: column; }
   .notas-cabeza .btn { margin-left: 0; }
 }
+
+/* La pregunta de un caso clínico es larga: sin esto se sale de su fila. */
+.fail .body .h-sm { display: block; line-height: 1.4; }
+.fail .body .tiny { margin-top: 6px; }
