@@ -37,3 +37,7 @@
 .day.on{background:var(--sai-exito-suave);color:#3F6F38}
 .day b{display:block;font-size:16px;font-weight:300;color:var(--sai-tinta);margin-top:4px}
 .day.on b{color:#3F6F38}
+
+/* El pie de la tarjeta de la semana. El prototipo lo escribía en línea
+   (`style="margin-top:14px"`); aquí va con nombre, como el resto. */
+.semana-pie { margin-top: 14px; }
