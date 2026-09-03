@@ -20,7 +20,25 @@
   /* texto */
   --sai-tinta:#0D0D0C;
   --sai-tinta-2:#5C5C55;
-  --sai-tinta-3:#8E8E86;
+  /* ── LA ÚNICA DESVIACIÓN DEL PAQUETE ──────────────────────────────────
+     Venía en #8E8E86. Ese valor da 3.30:1 sobre el lienzo blanco y 2.89:1
+     sobre la crema — reprueba el 4.5 que la WCAG pide para texto por debajo de
+     24 px, y este token es EXACTAMENTE el de ese texto: los rótulos, las
+     unidades y los eyebrows. Medido en Temario con la dirección puesta, era la
+     causa de 57 de los 57 nodos que fallaban en una sola zona.
+
+     #686862 es el primero de su misma cuerda —mismo tono, misma saturación,
+     solo más oscuro— que pasa sobre LAS CUATRO superficies claras:
+
+       blanco 5.61 · marco 5.05 · crema 4.90 · crema-honda 4.59
+
+     Las cuatro importan. Mi primer intento fue #6C6C65, medido solo contra
+     crema y blanco; sobre `crema-honda` —que es la más oscura de las cuatro y
+     la que lleva la pista del conmutador Teoría/Lab— daba 4.33 y seguía
+     reprobando. El suelo lo marca la superficie más oscura, no la más común.
+
+     Si prefieres el gris exacto del paquete, es esta línea y ninguna otra. */
+  --sai-tinta-3:#686862;
   --sai-sobre-noche:#F3F2ED;
   --sai-sobre-noche-2:rgba(243,242,237,.56);
   --sai-sobre-malla:#FFFFFF;

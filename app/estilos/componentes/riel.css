@@ -5,56 +5,65 @@
    salga del todo de ese archivo —Fase 3— esto pasa a ser su único sitio.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Por debajo de 1280 el rótulo no existe. El elemento se pinta siempre —React
-   no sabe de anchos de ventana— y la hoja decide si se ve.
+/* ── EL RIEL, EN LA DIRECCIÓN NUEVA ───────────────────────────────────────
+   Deja de ser una columna clara de 56 px con ocho iconos y pasa a la barra
+   lateral oscura de 264: fondo `noche`, etiquetas siempre escritas, y la zona
+   puesta marcada con `noche-2` en vez de con un círculo de tinta.
 
-   VA ANTES DEL `@media`, y no después. Las dos reglas tienen la misma
-   especificidad, así que gana la última que se declare: puesto debajo, este
-   `display: none` anulaba el `display: inline` del bloque de 1280 y el riel
-   nunca enseñaba los rótulos. Medido: cero rótulos visibles a 1340 px. */
-.sai-riel-etiqueta { display: none; }
+   Con esto se va el problema que el comentario anterior describía: «un alumno
+   nuevo tiene que tocar para averiguar qué es cada icono, y lo hace la primera
+   semana, que es justo cuando decide si la app le sirve». El rótulo dejaba de
+   existir por debajo de 1280 porque a 1000 px un riel de 200 se comía una
+   quinta parte del ancho útil — con el panel blanco flotando dentro de un
+   marco crema, ese ancho ya no se pelea con el contenido de la misma forma. */
+.sai-riel {
+  width: var(--sai-ancho-riel);
+  align-items: stretch;
+  gap: 0;
+  padding: var(--sai-e-5) var(--sai-e-4);
+  border-right: 0;
+  background: var(--sai-noche);
+  color: var(--sai-sobre-noche);
+  overflow-y: auto;
+}
+.sai-riel-zonas { gap: 1px; }
 
-/* ── EL RIEL SE ABRE A PARTIR DE 1280 ─────────────────────────────────────
-   Ocho iconos sin rótulo. Los `aria-label` y los `title` están puestos y son
-   correctos, así que no es un problema de accesibilidad: es que un alumno
-   nuevo tiene que tocar para averiguar qué es cada uno, y lo hace la primera
-   semana, que es justo cuando decide si la app le sirve.
-
-   No se abre siempre porque a 1000 px el riel de 200 se come una quinta parte
-   del ancho útil. A 1280 sobra, y ahí sí. Debajo se queda el icono con su
-   `title`, como estaba. */
-@media (min-width: 1280px) {
-  .sai-riel {
-    width: var(--sai-ancho-riel-abierto);
-    align-items: stretch;
-    padding: var(--sai-e-4) var(--sai-e-3);
-  }
-  .sai-riel-zonas { gap: var(--sai-e-1); }
-  .sai-riel-destino {
-    width: 100%;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--sai-e-3);
-    padding: 0 var(--sai-e-3);
-    border-radius: var(--sai-r-md);
-  }
-  .sai-riel-etiqueta {
-    display: inline;
-    font-family: var(--sai-fuente);
-    font-size: var(--sai-txt-sm);
-    font-weight: var(--sai-peso-normal);
-    white-space: nowrap;
-  }
-  /* Con rótulo, la zona puesta ya no necesita un círculo de tinta lleno: el
-     nombre escrito dice dónde estás. Un bloque negro de 200 px de ancho pesa
-     más que el contenido de la pantalla. */
-  .sai-riel-destino[data-puesta="si"] {
-    background: var(--sai-crema);
-    color: var(--sai-tinta);
+.sai-riel-destino {
+  width: 100%;
+  height: auto;
+  min-height: var(--sai-tactil);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sai-e-3);
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: none;
+  color: var(--sai-sobre-noche-2);
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: var(--sai-track-normal);
+  text-align: left;
+}
+.sai-riel-etiqueta {
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-ligero);
+  white-space: nowrap;
+}
+.sai-riel-destino[data-puesta="si"] {
+  background: var(--sai-noche-2);
+  color: var(--sai-sobre-noche);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-riel-destino:hover {
+    background: var(--sai-noche-2);
+    color: var(--sai-sobre-noche);
   }
 }
+
+/* El foco, sobre fondo hondo, no puede ir en tinta: se pinta en el claro de la
+   noche. `base.css` lo deja en `--sai-tinta`, que sobre `noche` es invisible. */
+.sai-riel :focus-visible { outline-color: var(--sai-sobre-noche); }
 
 /* ── LA BARRA DEL TELÉFONO ────────────────────────────────────────────────
    Se pintan CINCO destinos, no ocho.

@@ -751,10 +751,20 @@
 .sai-armazon {
   display: flex;
   flex-direction: row;
-  min-height: 100vh;
+  /* `svh` y no `vh`: en Safari de iOS `100vh` cuenta la barra de direcciones
+     como si no estuviera, así que la última franja de la app queda debajo del
+     cromo del navegador. El paquete traía `100vh`; aquí se corrige, que es un
+     fallo conocido y no una decisión de estilo. */
+  min-height: 100svh;
 }
+/* EL ÁREA PRINCIPAL. En la dirección nueva no toca los bordes: respira contra
+   el marco crema para que el panel blanco se lea como una superficie que
+   flota, no como el fondo de la página. */
 .sai-cuerpo {
   flex: 1;
+  padding: 14px 16px 16px;
+  box-sizing: border-box;
+  overflow: hidden;
   /* `min-width: 0` es lo que impide que un hijo ancho —una tabla, un svg— estire
      la columna y saque la página de la ventana. En flex el mínimo por omisión
      es `auto`, no cero. */

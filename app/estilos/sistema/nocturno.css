@@ -18,7 +18,9 @@
 
   --sai-tinta:#F3F2ED;
   --sai-tinta-2:rgba(243,242,237,.66);
-  --sai-tinta-3:rgba(243,242,237,.42);
+  /* Mismo caso de día que de noche: al .42 del paquete daba 3.78 sobre el
+     lienzo nocturno. Al .55 da 5.63, y sigue leyéndose como el tercer tono. */
+  --sai-tinta-3:rgba(243,242,237,.55);
 
   --sai-filete:rgba(243,242,237,.12);
   --sai-filete-fuerte:rgba(243,242,237,.22);

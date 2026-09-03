@@ -89,8 +89,13 @@
   box-sizing: border-box;
   display: grid;
   gap: var(--sai-e-6);
-  background: var(--sai-lienzo);
-  box-shadow: var(--sai-filete-dentro);
+  /* CREMA, no blanca. En la dirección nueva la tarjeta es la superficie
+     cálida y los campos vuelven a blanco dentro de ella: es lo que los hace
+     leerse como huecos donde se escribe. Con la tarjeta en blanco —que es lo
+     que quedó al mapear los tokens— el campo blanco no se despegaba de nada. */
+  background: var(--sai-crema);
+  border: 1px solid var(--sai-filete);
+  box-shadow: var(--sai-sombra-1);
   border-radius: var(--sai-r-lg);
   padding: var(--sai-e-7) var(--sai-e-6);
 }
@@ -135,7 +140,9 @@
   gap: var(--sai-e-1);
   padding: var(--sai-e-1);
   border-radius: var(--sai-r-pastilla);
-  background: var(--sai-marco);
+  /* La pista se hunde: crema-honda sobre la tarjeta crema. Con `marco` las dos
+     medían casi lo mismo y la pista desaparecía. */
+  background: var(--sai-crema-honda);
 }
 
 /* ── Las salidas ──────────────────────────────────────────────────────────

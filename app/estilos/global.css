@@ -69,11 +69,23 @@
 @tailwind utilities;
 
 @layer base {
-  * { @apply border-filo; }
-  body {
-    @apply bg-superficie text-texto-medio font-sans text-cuerpo;
-    -webkit-font-smoothing: antialiased;
-  }
+  /* ── AQUÍ VIVÍA EL BUG MÁS CARO DE LA MIGRACIÓN ──────────────────────────
+     Había un `body { @apply bg-superficie text-texto-medio font-sans
+     text-cuerpo }`, y esas cuatro utilidades salían de `tailwind.config.ts`,
+     que apuntaba a los tokens del sistema ANTERIOR. Al cambiar el vocabulario,
+     `var(--sai-color-texto-medio)` dejó de existir: una variable indefinida
+     hace inválida la declaración entera, así que `color` caía al valor
+     heredado —NEGRO PURO— y `font-family` al serif del navegador.
+
+     En modo claro no se veía: el negro y la tinta se diferencian en nada. En
+     nocturno el titular de la pantalla quedaba negro sobre negro, a 1.14:1.
+
+     Se va entero. El `body` lo define `sistema/base.css`, que es su sitio, y
+     así hay un solo lugar donde se dice de qué color es el texto de la app.
+     `tailwind.config.ts` pasa al vocabulario nuevo — y comprobado a grep, la
+     app no usa NI UNA utilidad de Tailwind: Tailwind se queda solo por su
+     `preflight`, que es el reinicio de estilos del navegador. */
+
   /**
    * UN SOLO ANILLO DE FOCO, Y AHORA CON `outline` EN VEZ DE `box-shadow`.
    *
@@ -169,6 +181,11 @@
   grid-template-columns: var(--sai-ancho-panel) minmax(0, 1fr);
   gap: var(--sai-e-6);
   align-items: start;
+  /* El ancho de lectura vive AQUÍ y no en el panel: el panel llega al borde
+     del marco y lo que se centra dentro es su contenido. */
+  width: 100%;
+  max-width: var(--sai-ancho-contenido);
+  margin-inline: auto;
 }
 
 /* UNA SOLA PISTA CUANDO NO HAY PANEL.
@@ -194,12 +211,22 @@
    teléfono su relleno lateral tiene que encoger, y un estilo en línea no
    entiende de consultas de medio. */
 .sai-lienzo-main {
+  /* EL PANEL BLANCO de la dirección nueva. El contenido deja de flotar sobre
+     el fondo de la página y pasa a vivir dentro de una superficie con radio
+     grande, filete y nada más — la jerarquía la carga el radio, no la sombra.
+
+     El `max-width` se va de aquí y baja a `.sai-columnas`: el panel llega al
+     borde del marco y es su CONTENIDO el que se centra. Con el ancho puesto en
+     el panel, en una pantalla ancha quedaba una tarjeta blanca estrecha en
+     medio de un mar crema. */
   flex: 1;
   width: 100%;
-  max-width: var(--sai-ancho-contenido);
-  margin: 0 auto;
-  padding: var(--sai-e-7) var(--sai-e-6) var(--sai-e-10);
   box-sizing: border-box;
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-xl);
+  padding: var(--sai-e-8) var(--sai-e-7);
+  overflow-y: auto;
 }
 
 .sai-contenido,
