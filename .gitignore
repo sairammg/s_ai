@@ -19,3 +19,10 @@ tsconfig.tsbuildinfo
 /sai 2/
 /sai-migracion.zip
 /MIGRACION.md
+
+# Copias de conflicto de iCloud. El repo vive en ~/Documents, que está
+# sincronizado, y iCloud deja un «archivo 2.ext» cada vez que cree ver un
+# conflicto. Llegaron a ser 57, ninguna en git — pero una de ellas confundió
+# una sesión entera: `base 2.css` apareció en un grep y me hizo buscar el bug
+# donde no estaba.
+* [0-9].*

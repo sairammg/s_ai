@@ -18,14 +18,24 @@
   --sai-txt-2xl:34px;
   --sai-txt-display:clamp(26px,3vw,46px);
 
-  /* tracking: se cierra conforme crece el tamaño */
-  --sai-track-normal:-.01em;
-  --sai-track-medio:-.022em;
+  /* ── TRACKING: SE CIERRA CONFORME CRECE EL TAMAÑO, Y AHÍ ESTABA EL FALLO ──
+     El prototipo cierra TODOS los cortes, incluido el de lectura. Pero el
+     tracking negativo es lo que pide el tipo GRANDE —un titular de 34 px se
+     abre solo—; el texto de 13 a 17 px pide lo contrario, y a −.022em se
+     apelmaza. Medido en el riel: −0.145 px por letra a 13.5 px.
+
+     Los dos cortes de lectura se abren. Los de display NO se tocan: ahí el
+     cierre es correcto y es lo que hace que el titular se lea como un bloque. */
+  --sai-track-normal:0em;
+  --sai-track-medio:-.012em;
   --sai-track-cerrado:-.032em;
   --sai-track-display:-.045em;
 
   --sai-alto-apretado:1.15;
-  --sai-alto-normal:1.5;
+  /* 1.6 y no 1.5: es la otra mitad de «muy pegada». Con 15 px de cuerpo son
+     tres píxeles más entre renglones, que en un párrafo de cuatro líneas se
+     notan y en uno de una no molestan. */
+  --sai-alto-normal:1.6;
   --sai-alto-lectura:1.65;
 }
 

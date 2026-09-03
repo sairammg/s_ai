@@ -46,7 +46,7 @@
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .day{text-align:center;padding:14px 0;border-radius:12px;background:var(--sai-marco);font-size:12.5px;color:var(--sai-tinta-3)}
 .day.on{background:var(--sai-exito-suave);color:var(--sai-exito-texto)}
-.day b{display:block;font-size:16px;font-weight:300;color:var(--sai-tinta);margin-top:4px}
+.day b{display:block;font-size:16px;font-weight:var(--sai-peso-normal);color:var(--sai-tinta);margin-top:4px}
 .day.on b{color:var(--sai-exito-texto)}
 
 /* El pie de la tarjeta de la semana. El prototipo lo escribía en línea

@@ -40,14 +40,14 @@
   border-radius: 10px;
   background: none;
   color: var(--sai-sobre-noche-2);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   letter-spacing: var(--sai-track-normal);
   text-align: left;
 }
 .sai-riel-etiqueta {
   font-family: var(--sai-fuente);
   font-size: var(--sai-txt-sm);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   white-space: nowrap;
 }
 .sai-riel-destino[data-puesta="si"] {
