@@ -20,7 +20,29 @@ body{
   font-weight:var(--sai-peso-normal);
   font-size:var(--sai-txt-base);
   line-height:var(--sai-alto-normal);
+  /* ── SIN `-webkit-font-smoothing: antialiased` ────────────────────────────
+     El prototipo lo trae, y es lo que se pone por costumbre en cualquier
+     plantilla. En macOS hace lo contrario de lo que su nombre sugiere: apaga
+     el suavizado por subpíxel y deja el de escala de grises, que ADELGAZA
+     todos los trazos. Sobre fondo claro eso se lee como texto más pálido.
+
+     Con el peso ya subido a 400 seguía notándose, así que se quita: el
+     navegador vuelve a su `auto`, que en un Mac es subpíxel. En Windows y
+     Android esta propiedad nunca hizo nada, así que ahí no cambia nada. */
+}
+
+/* ── PERO DE NOCHE SÍ ─────────────────────────────────────────────────────
+   El subpíxel es lo correcto para tinta oscura sobre fondo claro. Al revés
+   —texto claro sobre fondo oscuro— hace justo lo contrario: engorda el trazo y
+   deja una franja de color en los bordes, y eso es la mitad del deslumbre que
+   Sairam describió como «me cala la vista».
+
+   El suavizado en escala de grises adelgaza el trazo y quita la franja. Es
+   exactamente el mismo argumento que ya tenía escrito el botón vivo para su
+   texto claro sobre tinta, solo que aplicado al modo entero. */
+[data-modo="nocturno"] body{
   -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
 }
 
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}

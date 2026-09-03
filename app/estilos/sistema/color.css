@@ -39,8 +39,15 @@
 
      Si prefieres el gris exacto del paquete, es esta línea y ninguna otra. */
   --sai-tinta-3:#686862;
-  --sai-sobre-noche:#F3F2ED;
-  --sai-sobre-noche-2:rgba(243,242,237,.56);
+  /* El texto de la barra lateral. Va sobre #0C0C0B, la superficie MÁS oscura
+     de la app, así que es donde el casi-blanco deslumbra más: #F3F2ED daba
+     17.46:1. Baja a la par que la tinta de la noche, por el mismo motivo y con
+     la misma regla — «la tinta nunca es blanco puro».
+
+     Vive aquí y no en `nocturno.css` a propósito: la barra es oscura en los
+     DOS modos, así que este valor no depende del modo. */
+  --sai-sobre-noche:#D2D0C8;
+  --sai-sobre-noche-2:rgba(210,208,200,.68);
   --sai-sobre-malla:#FFFFFF;
   --sai-sobre-malla-2:rgba(255,255,255,.82);
 

@@ -16,11 +16,27 @@
   --sai-crema:#1C1C1A;
   --sai-crema-honda:#232322;
 
-  --sai-tinta:#F3F2ED;
-  --sai-tinta-2:rgba(243,242,237,.66);
-  /* Mismo caso de día que de noche: al .42 del paquete daba 3.78 sobre el
-     lienzo nocturno. Al .55 da 5.63, y sigue leyéndose como el tercer tono. */
-  --sai-tinta-3:rgba(243,242,237,.55);
+  /* ── LA TINTA DE LA NOCHE NO ES CASI BLANCO ───────────────────────────────
+     Sairam, usándolo de madrugada: «está muuuuy blanco, no quiero que haga
+     tanto contraste, luego me cala la vista».
+
+     Medido, tenía razón y por partida triple: #F3F2ED sobre el lienzo nocturno
+     da 16.45:1 — más contraste del que tiene la app EN MODO CLARO. Y encima se
+     le juntaban dos cambios recientes: el peso de párrafo subido a 400 y la
+     retirada del suavizado, que sobre fondo oscuro engorda el texto claro.
+
+     El sistema ANTERIOR ya tenía esta regla escrita en este mismo archivo: «la
+     tinta nunca es blanco puro; #FFF sobre negro vibra al leer párrafos». El
+     prototipo la reintrodujo y yo la porté sin mirarla.
+
+     #CFCDC5 da 11.58 sobre el lienzo y 9.88 en la peor superficie: sigue muy
+     por encima del 4.5 de AA, y deja de deslumbrar a la una de la mañana. */
+  --sai-tinta:#CFCDC5;
+  --sai-tinta-2:rgba(207,205,197,.72);
+  /* Recalculado sobre la tinta nueva. Al .42 del paquete daba 3.78; al .63
+     sobre #CFCDC5 da 4.79 en la peor superficie, que es el suelo de AA con un
+     margen razonable. */
+  --sai-tinta-3:rgba(207,205,197,.63);
 
   --sai-filete:rgba(243,242,237,.12);
   --sai-filete-fuerte:rgba(243,242,237,.22);
