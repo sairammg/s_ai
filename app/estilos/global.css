@@ -43,6 +43,7 @@
    Van DESPUÉS de `componentes/` a propósito: una pantalla puede ajustar un
    componente, no al revés. Cuando `ajustes.css` quede vacío, este orden pasa a
    `@layer` y deja de depender de la posición. */
+@import "./pantallas/acceso.css";
 @import "./pantallas/agenda.css";
 @import "./pantallas/apariencia.css";
 @import "./pantallas/arranque.css";

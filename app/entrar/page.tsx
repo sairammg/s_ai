@@ -1,8 +1,9 @@
 "use client";
 
+import * as React from "react";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Banner, Button, TextField, Wordmark } from "@/components/sai";
+import { Banner } from "@/components/sai";
 import { sitio } from "@/lib/sitio";
 
 /** Traduce el código que manda Supabase en la URL a algo que el alumno entienda. */
@@ -81,6 +82,7 @@ export default function Entrar() {
   const [modo, setModo] = useState<"entrar" | "crear">("entrar");
   const [email, setEmail] = useState("");
   const [clave, setClave] = useState("");
+  const [nombre, setNombre] = useState("");
   const [estado, setEstado] = useState<Estado>("idle");
   const [fallo, setFallo] = useState<string | null>(null);
   const [salio, setSalio] = useState(false);
@@ -187,7 +189,15 @@ export default function Entrar() {
         // Se marca desde el alta: esta cuenta nace CON contraseña, así que al
         // confirmar el código no hay que volver a pedirla. Sin esto, quien se
         // registraba eligiendo contraseña la escribía dos veces seguidas.
-        data: { tiene_clave: true },
+        //
+        // EL NOMBRE ES NUEVO, y viene de la pantalla del catálogo: su alta
+        // pide «Nombre · como te dicen en clase». Se guarda en los metadatos
+        // del usuario, que es donde Supabase los pone sin tabla propia. Con
+        // esto el Tutor puede saludar por el nombre, que era lo único que le
+        // faltaba: hoy dice «Hola de nuevo» a secas porque no había de dónde
+        // sacarlo. Las cuentas que ya existen no lo tienen, así que el saludo
+        // sigue funcionando sin él.
+        data: { tiene_clave: true, ...(nombre.trim() ? { nombre: nombre.trim() } : {}) },
       },
     });
     if (error) { setFallo(traducir(error.message)); setEstado("idle"); return; }
@@ -368,250 +378,284 @@ export default function Entrar() {
   const trabajando = estado === "trabajando";
 
 
+  /* La lámina de la derecha cambia con el paso, como en el catálogo. */
+  const lamina = estado === "codigo-enviado" || (estado === "trabajando" && codigo)
+    ? { titulo: <>Sin contraseñas<br />que olvidar.</>, pie: null }
+    : modo === "crear"
+      ? { titulo: <>Empieza por<br />lo que no sabes.</>, pie: "Gratis mientras seas estudiante." }
+      : { titulo: <>Cada materia.<br />Un solo lab.</>, pie: "Estudia lo que sí traes débil, no lo que ya te sabes." };
+
   return (
     /* Esta ruta ES el destino de «Entrar», así que no lleva ancla ni
        desplazamiento: se llega aquí, no se baja hasta aquí. */
-    <main className="sai-entrar">
-      <div className="sai-entrar-columna">
-        {/* El lockup entero, con el símbolo en el punto de «s.ai». Antes eran
-            dos piezas —un isotipo suelto encima y un `<h1>` que decía «s_ai»—
-            y competían: el símbolo era el único elemento de marca y se peleaba
-            con el titular, que además usaba un nombre que no aparece en ningún
-            otro sitio de la app. */}
-        <header className="sai-entrar-cabecera">
-          <h1 className="sai-entrar-marca">
-            <Wordmark size={44} style={{ fontSize: "inherit" }} />
-          </h1>
-          <p className="sai-entrar-entrada">
-            Diagnostica lo que traes débil, practica con casos clínicos y
-            pregúntale al tutor lo que no te cuadre.
-          </p>
-        </header>
+    <main className="auth">
+      <div className="auth-form">
+        <span className="logo"><span className="orb" aria-hidden />s_ai</span>
 
-        <div className="sai-entrar-caja">
+        <div>
+          {fallo && <Banner tone="aviso">{fallo}</Banner>}
+          {salio && <Banner tone="info">Cerraste sesión.</Banner>}
 
-        {fallo && <Banner tone="aviso">{fallo}</Banner>}
-        {salio && <Banner tone="info">Cerraste sesión.</Banner>}
-
-        {cuenta ? (
-          <div className="sai-entrar-grupo">
-            <p className="sai-cuerpo-s sai-tenue sai-entrar-sesion">
-              Ya iniciaste sesión como <strong>{cuenta}</strong>.
-            </p>
-            <Button
-              ancho="completo"
-              revelar
-              onClick={() => { window.location.href = "/app"; }}
-            >
-              Entrar a la app
-            </Button>
-            <Button
-              variant="secundaria"
-              ancho="completo"
-              onClick={() => { window.location.href = "/auth/salir"; }}
-            >
-              Salir y usar otro correo
-            </Button>
-          </div>
-        ) : estado === "poner-clave" ? (
-          /* El correo ya quedó confirmado con el código, así que aquí no se
-             vuelve a validar nada: solo se elige contraseña. Es opcional a
-             propósito — obligarla convierte un alta de dos pasos en una de
-             tres y el código por sí solo ya sirve para entrar siempre. */
-          <form onSubmit={guardarClave}>
-            <Banner tone="info">
-              Listo, ya estás dentro. ¿Quieres una contraseña para la próxima?
-              Así entras sin esperar el correo.
-            </Banner>
-
-            <TextField
-              id="clave-nueva"
-              label="Contraseña"
-              type="password"
-              minLength={MINIMO}
-              required
-              autoFocus
-              value={clave}
-              onChange={(e) => setClave(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="new-password"
-              help={`Mínimo ${MINIMO} caracteres. Tu correo seguirá funcionando igual.`}
-            />
-
-            <Button
-              type="submit"
-              ancho="completo"
-              revelar
-              disabled={guardando || clave.length < MINIMO}
-            >
-              {guardando ? "Guardando…" : "Guardar y entrar"}
-            </Button>
-
-            <div className="sai-entrar-salidas">
-              <Button variant="texto" size="medio" disabled={guardando} onClick={saltarClave}>
-                Ahora no, entrar directo
-              </Button>
-            </div>
-          </form>
-        ) : estado === "codigo-enviado" || estado === "trabajando" && codigo ? (
-          /* Paso del código. Ocupa la pantalla completa: pedir seis dígitos y
-             al mismo tiempo mostrar el formulario de contraseña sería ruido. */
-          <form onSubmit={verificarCodigo}>
-            <Banner tone="info">
-              {proposito === "recuperar"
-                ? "Para poner contraseña nueva te mandé un código de seis dígitos a "
-                : yaTeniaCuenta
-                ? "Ese correo ya tiene cuenta, así que no creé otra. Te mandé un código de seis dígitos a "
-                : modo === "crear"
-                ? "Cuenta creada. Para confirmar tu correo te mandé un código de seis dígitos a "
-                : "Te mandé un código de seis dígitos a "}
-              <strong>{email}</strong>. Escríbelo aquí.
-            </Banner>
-
-            <TextField
-              label="Código"
-              className="sai-entrar-codigo"
-              // `one-time-code` es lo que hace que iOS lo ofrezca solo desde
-              // el correo, sin salir de la app.
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={6}
-              required
-              autoFocus
-              value={codigo}
-              onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
-              placeholder="000000"
-            />
-
-            <Button
-              type="submit"
-              ancho="completo"
-              revelar
-              disabled={trabajando || codigo.length < 6}
-            >
-              {trabajando
-                ? (proposito === "recuperar" ? "Comprobando…" : "Entrando…")
-                : (proposito === "recuperar" ? "Continuar" : "Entrar")}
-            </Button>
-
-            <div className="sai-entrar-salidas">
-              <Button
-                variant="texto" size="medio"
-                disabled={espera > 0 || trabajando}
-                onClick={proposito === "recuperar" ? recuperar : mandarCodigo}
-              >
-                {espera > 0 ? `Reenviar en ${espera}s` : "Reenviar código"}
-              </Button>
-              <Button
-                variant="texto" size="medio"
-                onClick={() => {
-                  setEstado("idle"); setCodigo(""); setFallo(null);
-                  setProposito("entrar"); setYaTeniaCuenta(false);
-                }}
-              >
-                Usar contraseña
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <div className="sai-entrar-grupo">
-            {/* Elegir entre dos, no la acción de la pantalla: por eso van en
-                `medio` y no compiten con el botón de enviar de abajo. */}
-            <div className="sai-entrar-conmutador">
-              <Button
-                variant={modo === "entrar" ? "seleccionada" : "texto"}
-                size="medio"
-                ancho="completo"
-                onClick={() => { setModo("entrar"); setFallo(null); setConClave(true); }}
-              >
-                Entrar
-              </Button>
-              <Button
-                variant={modo === "crear" ? "seleccionada" : "texto"}
-                size="medio"
-                ancho="completo"
-                onClick={() => { setModo("crear"); setFallo(null); setConClave(false); }}
-              >
-                Crear cuenta
-              </Button>
-            </div>
-
-            <form
-              onSubmit={conClave ? enviar : (e) => { e.preventDefault(); mandarCodigo(); }}
-            >
-              <TextField
-                id="correo"
-                label="Correo"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="tu@correo.com"
-                autoComplete="email"
-                help={
-                  conClave
-                    ? undefined
-                    : modo === "crear"
-                      ? "Te mando un código de seis dígitos para confirmar que el correo es tuyo."
-                      : "Te mando un código de seis dígitos. No necesitas contraseña."
-                }
-              />
-              {conClave && (
-                <TextField
-                  id="clave"
-                  label="Contraseña"
+          {cuenta ? (
+            <>
+              <h1 className="h-xl">Ya estás dentro</h1>
+              <p className="mute auth-entrada">
+                Iniciaste sesión como <b>{cuenta}</b>.
+              </p>
+              <button className="btn btn-dark btn-block"
+                      onClick={() => { window.location.href = "/app"; }}>
+                Entrar a la app
+              </button>
+              <div className="auth-salida">
+                <button className="btn btn-line btn-block"
+                        onClick={() => { window.location.href = "/auth/salir"; }}>
+                  Salir y usar otro correo
+                </button>
+              </div>
+            </>
+          ) : estado === "poner-clave" ? (
+            /* El correo ya quedó confirmado con el código, así que aquí no se
+               vuelve a validar nada: solo se elige contraseña. Es opcional a
+               propósito — obligarla convierte un alta de dos pasos en una de
+               tres, y el código por sí solo ya sirve para entrar siempre. */
+            <form onSubmit={guardarClave}>
+              <h1 className="h-xl">Listo, ya estás dentro</h1>
+              <p className="mute auth-entrada">
+                ¿Quieres una contraseña para la próxima? Así entras sin esperar
+                el correo. Tu correo seguirá funcionando igual.
+              </p>
+              <div className="row">
+                <label className="label" htmlFor="clave-nueva">Contraseña</label>
+                <input
+                  id="clave-nueva"
+                  className="field"
                   type="password"
-                  required
                   minLength={MINIMO}
+                  required
+                  autoFocus
                   value={clave}
                   onChange={(e) => setClave(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete={modo === "entrar" ? "current-password" : "new-password"}
-                  help={modo === "crear" ? `Mínimo ${MINIMO} caracteres.` : undefined}
+                  placeholder={`Mínimo ${MINIMO} caracteres`}
+                  autoComplete="new-password"
                 />
-              )}
-              <Button type="submit" ancho="completo" revelar disabled={trabajando}>
-                {trabajando
-                  ? "Un momento…"
-                  : modo === "entrar"
-                    ? "Entrar"
-                    : "Crear mi cuenta"}
-              </Button>
+              </div>
+              <button className="btn btn-dark btn-block" type="submit"
+                      disabled={guardando || clave.length < MINIMO}>
+                {guardando ? "Guardando…" : "Guardar y entrar"}
+              </button>
+              <div className="auth-salida">
+                <button type="button" className="btn btn-ghost btn-sm auth-ghost"
+                        disabled={guardando} onClick={saltarClave}>
+                  Ahora no, entrar directo
+                </button>
+              </div>
             </form>
+          ) : estado === "codigo-enviado" || (estado === "trabajando" && codigo) ? (
+            <form onSubmit={verificarCodigo}>
+              <h1 className="h-xl">Revisa tu correo</h1>
+              <p className="mute auth-entrada">
+                {proposito === "recuperar"
+                  ? "Para poner contraseña nueva te mandamos un código de seis dígitos a "
+                  : yaTeniaCuenta
+                  ? "Ese correo ya tiene cuenta, así que no creamos otra. Te mandamos un código de seis dígitos a "
+                  : modo === "crear"
+                  ? "Cuenta creada. Para confirmar tu correo te mandamos un código de seis dígitos a "
+                  : "Mandamos un código de seis dígitos a "}
+                <b>{email}</b>. Vence en diez minutos.
+              </p>
 
-            <div className="sai-entrar-salidas">
-              {conClave ? (
+              <Digitos valor={codigo} onCambio={setCodigo} />
+
+              <p className="tiny auth-reenvio">
+                {espera > 0 ? <>¿No llegó? Reenviar en <span className="num">{espera}</span> s</> : "¿No llegó?"}
+                {espera === 0 && (
+                  <button type="button" className="btn btn-ghost btn-sm auth-ghost"
+                          disabled={trabajando}
+                          onClick={proposito === "recuperar" ? recuperar : mandarCodigo}>
+                    Reenviar código
+                  </button>
+                )}
+              </p>
+
+              <button className="btn btn-dark btn-block" type="submit"
+                      disabled={trabajando || codigo.length < 6}>
+                {trabajando
+                  ? (proposito === "recuperar" ? "Comprobando…" : "Entrando…")
+                  : "Confirmar"}
+              </button>
+              <div className="auth-salida">
+                <button type="button" className="btn btn-ghost btn-sm auth-ghost"
+                        onClick={() => {
+                          setEstado("idle"); setCodigo(""); setFallo(null);
+                          setProposito("entrar"); setYaTeniaCuenta(false);
+                        }}>
+                  Usar mi contraseña
+                </button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <div className="tabs" role="tablist" aria-label="Entrar o crear cuenta">
+                <button type="button" role="tab" aria-selected={modo === "entrar"}
+                        className={modo === "entrar" ? "on" : undefined}
+                        onClick={() => { setModo("entrar"); setFallo(null); setConClave(true); }}>
+                  Entrar
+                </button>
+                <button type="button" role="tab" aria-selected={modo === "crear"}
+                        className={modo === "crear" ? "on" : undefined}
+                        onClick={() => { setModo("crear"); setFallo(null); setConClave(false); }}>
+                  Crear cuenta
+                </button>
+              </div>
+
+              <h1 className="h-xl">
+                {modo === "crear" ? "Crea tu cuenta" : "Bienvenido de vuelta"}
+              </h1>
+              <p className="mute auth-entrada">
+                {modo === "crear"
+                  ? "Gratis mientras seas estudiante. Toma menos de un minuto."
+                  : "Diagnostica lo que traes débil, practica con casos clínicos y pregúntale al tutor lo que no te cuadre."}
+              </p>
+
+              <form onSubmit={conClave ? enviar : (e) => { e.preventDefault(); mandarCodigo(); }}>
+                {modo === "crear" && (
+                  <div className="row">
+                    <label className="label" htmlFor="nombre">Nombre</label>
+                    <input
+                      id="nombre"
+                      className="field"
+                      value={nombre}
+                      onChange={(e) => setNombre(e.target.value)}
+                      placeholder="Como te dicen en clase"
+                      autoComplete="given-name"
+                    />
+                  </div>
+                )}
+
+                <div className="row">
+                  <label className="label" htmlFor="correo">
+                    {modo === "crear" ? "Correo institucional" : "Correo"}
+                  </label>
+                  <input
+                    id="correo"
+                    className="field"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="tu.correo@uanl.edu.mx"
+                    autoComplete="email"
+                  />
+                </div>
+
+                {conClave && (
+                  <div className="row">
+                    <label className="label" htmlFor="clave">Contraseña</label>
+                    <input
+                      id="clave"
+                      className="field"
+                      type="password"
+                      required
+                      minLength={MINIMO}
+                      value={clave}
+                      onChange={(e) => setClave(e.target.value)}
+                      placeholder={modo === "crear" ? `Mínimo ${MINIMO} caracteres` : "••••••••"}
+                      autoComplete={modo === "entrar" ? "current-password" : "new-password"}
+                    />
+                  </div>
+                )}
+
+                <button className="btn btn-dark btn-block" type="submit" disabled={trabajando}>
+                  {trabajando ? "Un momento…" : modo === "entrar" ? "Entrar" : "Crear cuenta"}
+                </button>
+              </form>
+
+              {/* El «o» y la segunda forma de entrar. En «crear» no aparece: el
+                  alta sin contraseña ya ES por código, y ofrecer las dos al
+                  mismo tiempo obliga a elegir entre dos cosas iguales. */}
+              {modo === "entrar" && (
                 <>
-                  <Button
-                    variant="texto" size="medio"
-                    disabled={trabajando}
-                    onClick={() => { setConClave(false); setClave(""); setFallo(null); }}
-                  >
-                    Mejor mándame un código
-                  </Button>
-                  {modo === "entrar" && (
-                    <Button variant="texto" size="medio" disabled={trabajando} onClick={recuperar}>
+                  <div className="divider">o</div>
+                  <button type="button" className="btn btn-line btn-block"
+                          disabled={trabajando}
+                          onClick={() => {
+                            if (conClave) { setConClave(false); setClave(""); setFallo(null); }
+                            else mandarCodigo();
+                          }}>
+                    {conClave ? "Mejor mándame un código" : "Mándame el código"}
+                  </button>
+                  <div className="auth-salida">
+                    <button type="button" className="btn btn-ghost btn-sm auth-ghost"
+                            disabled={trabajando} onClick={recuperar}>
                       Olvidé mi contraseña
-                    </Button>
-                  )}
+                    </button>
+                  </div>
                 </>
-              ) : modo === "entrar" ? (
-                <Button
-                  variant="texto" size="medio"
-                  disabled={trabajando}
-                  onClick={() => { setConClave(true); setFallo(null); }}
-                >
-                  Tengo contraseña
-                </Button>
-              ) : null}
-            </div>
-          </div>
-        )}
+              )}
+            </>
+          )}
+        </div>
 
-        <p className="sai-entrar-pie">farmacología · uanl</p>
+        <p className="auth-foot">farmacología · uanl</p>
+      </div>
+
+      <div className="auth-art soft-grad">
+        <div className="q">
+          <h3 className="h-lg">{lamina.titulo}</h3>
+          {lamina.pie && <p className="mute auth-lamina-pie">{lamina.pie}</p>}
         </div>
       </div>
     </main>
+  );
+}
+
+/**
+ * LOS SEIS DÍGITOS.
+ *
+ * El catálogo dibuja seis cajas y el campo anterior era una sola. Seis cajas
+ * se leen mejor —el alumno ve cuántas faltan sin contar— pero solo si se
+ * comportan como una: pegar el código entero tiene que repartirlo, borrar
+ * tiene que retroceder, y las flechas tienen que moverse. Sin eso, seis cajas
+ * son seis oportunidades de quedarte atascado.
+ */
+function Digitos({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) {
+  const cajas = React.useRef<(HTMLInputElement | null)[]>([]);
+  const d = valor.padEnd(6, " ").slice(0, 6).split("");
+
+  function escribir(i: number, texto: string) {
+    const limpio = texto.replace(/\D/g, "");
+    if (!limpio) return;
+    /* Pegar el código entero: se reparte desde donde estás. */
+    const siguiente = (valor.slice(0, i) + limpio + valor.slice(i + limpio.length)).replace(/\D/g, "").slice(0, 6);
+    onCambio(siguiente);
+    const destino = Math.min(i + limpio.length, 5);
+    cajas.current[destino]?.focus();
+  }
+
+  return (
+    <div className="code-row">
+      {d.map((c, i) => (
+        <input
+          key={i}
+          ref={(el) => { cajas.current[i] = el; }}
+          value={c.trim()}
+          inputMode="numeric"
+          autoComplete={i === 0 ? "one-time-code" : "off"}
+          maxLength={6}
+          aria-label={`Dígito ${i + 1} de 6`}
+          autoFocus={i === 0}
+          onChange={(e) => escribir(i, e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Backspace" && !c.trim() && i > 0) {
+              e.preventDefault();
+              onCambio(valor.slice(0, i - 1));
+              cajas.current[i - 1]?.focus();
+            }
+            if (e.key === "ArrowLeft" && i > 0) cajas.current[i - 1]?.focus();
+            if (e.key === "ArrowRight" && i < 5) cajas.current[i + 1]?.focus();
+          }}
+        />
+      ))}
+    </div>
   );
 }

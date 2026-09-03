@@ -26,7 +26,10 @@
 .pill.ok{background:var(--sai-exito-suave);color:#3F6F38;border-color:transparent}
 .pill.warn{background:var(--sai-aviso-suave);color:#A56A2C;border-color:transparent}
 .pill.bad{background:var(--sai-error-suave);color:var(--sai-rosa);border-color:transparent}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:42px;padding:0 20px;border-radius:11px;
+/* 44 y no los 42 del primer prototipo. Los dos archivos no coinciden —el
+   catálogo de pantallas, que es el posterior, lo escribe a 44— y 44 es además
+   el suelo que pide un dedo. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border-radius:11px;
   font-size:14.5px;transition:.28s var(--sai-curva)}
 .btn:active{transform:scale(.98)}
 .btn-dark{background:var(--sai-tinta);color:var(--sai-sobre-noche)}
@@ -34,6 +37,10 @@
 .btn-dark[disabled]{opacity:.32;pointer-events:none;transform:none}
 .btn-line{border:1px solid var(--sai-filete-fuerte);background:var(--sai-lienzo)}
 .btn-line:hover{background:var(--sai-marco)}
-.btn-sm{height:34px;padding:0 14px;font-size:13.5px;border-radius:9px}
+/* El chico mide 34 de alto, como en los dos prototipos, pero su ÁREA TÁCTIL
+   llega a 44 con un pseudo-elemento invisible: el dedo tiene su objetivo sin
+   que la fila se infle. */
+.btn-sm{height:34px;padding:0 14px;font-size:13.5px;border-radius:9px;position:relative}
+.btn-sm::after{content:"";position:absolute;inset:50% 0 auto 0;height:var(--sai-tactil);transform:translateY(-50%)}
 .rowsep{border-bottom:1px solid var(--sai-filete)}
 .rowsep:last-child{border-bottom:0}
