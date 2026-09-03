@@ -1,0 +1,71 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL ARMAZÓN · rejilla, barra lateral y panel
+   ───────────────────────────────────────────────────────────────────────────
+   PORTADO LITERAL de `docs/diseno/prototipos/sai-lab-app-chat.html`. Lo único
+   que se tocó son los nombres de las variables: el prototipo las llama
+   `--void`, `--shell`, `--ink`; aquí se llaman `--sai-noche`, `--sai-marco`,
+   `--sai-tinta`. Los VALORES son idénticos, comprobados uno a uno.
+
+   Los nombres de clase se conservan sin prefijo `sai-`, al revés de lo que
+   pide el resto del repo, y es a propósito: así este archivo se puede diffear
+   contra el prototipo línea a línea. Comprobado antes de decidirlo: de las 157
+   clases del prototipo, NINGUNA choca con las 445 que ya existían.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);height:100vh}
+
+/* ══════════  SIDEBAR  ══════════ */
+.side{background:var(--sai-noche);color:var(--sai-sobre-noche);display:flex;flex-direction:column;padding:20px 16px;overflow-y:auto}
+.side-top{display:flex;align-items:center;gap:10px;padding:4px 6px 22px}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.02em;font-weight:400}
+.orb{width:22px;height:22px;border-radius:99px;flex:none;
+  background:
+    radial-gradient(58% 58% at 30% 26%, #F4EE84, transparent 70%),
+    radial-gradient(56% 56% at 74% 76%, #86C8EA, transparent 72%),
+    radial-gradient(66% 66% at 80% 30%, #EBD673, transparent 70%),
+    linear-gradient(150deg,#F0D178,#C6DCAC)}
+.side-top .collapse{margin-left:auto;color:var(--sai-sobre-noche-2);padding:5px;border-radius:8px;transition:.25s var(--sai-curva)}
+.side-top .collapse:hover{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
+.workspace{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border-radius:12px;
+  border:1px solid rgba(243,242,237,.16);font-weight:300;font-size:14.5px;letter-spacing:-.01em;transition:.25s var(--sai-curva)}
+.workspace:hover{background:var(--sai-noche-2)}
+.workspace .chev{margin-left:auto;color:var(--sai-sobre-noche-2)}
+.new-chat{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;margin:12px 0 20px;border-radius:12px;
+  background:var(--sai-noche-3);border:1px solid rgba(243,242,237,.10);font-weight:300;font-size:14.5px;letter-spacing:-.01em;
+  box-shadow:inset 0 1px 0 rgba(243,242,237,.10);transition:.25s var(--sai-curva)}
+.new-chat:hover{background:#2C2C2A}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav button{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:10px;
+  font-weight:300;font-size:14.5px;letter-spacing:-.01em;color:var(--sai-sobre-noche-2);text-align:left;transition:.22s var(--sai-curva)}
+.nav button:hover,.nav button.on{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
+.nav .count{margin-left:auto;font-size:11.5px;font-weight:300;padding:2px 8px;border-radius:99px;background:rgba(243,242,237,.12);color:var(--sai-sobre-noche);font-variant-numeric:tabular-nums}
+.nav-label{font-size:12.5px;font-weight:300;color:rgba(243,242,237,.42);padding:20px 13px 8px}
+.side-foot{margin-top:auto;padding-top:22px}
+.started{border-top:1px solid rgba(243,242,237,.12);padding-top:18px;margin-top:14px}
+.started .row{display:flex;align-items:baseline;gap:10px;font-size:13.5px;margin-bottom:10px}
+.started .row span:last-child{margin-left:auto;font-weight:300;font-size:13px;color:var(--sai-sobre-noche-2);font-variant-numeric:tabular-nums}
+.started .bar{height:3px;border-radius:99px;background:rgba(243,242,237,.16);overflow:hidden}
+.started .bar i{display:block;height:100%;width:60%;background:var(--sai-sobre-noche);border-radius:99px}
+.plan-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:16px;padding:12px;border-radius:12px;
+  border:1px solid rgba(243,242,237,.18);font-weight:300;font-size:14px;letter-spacing:-.01em;transition:.25s var(--sai-curva)}
+.plan-btn:hover{background:var(--sai-noche-2)}
+
+/* ══════════  MARCO  ══════════ */
+.main{display:flex;flex-direction:column;padding:14px 16px 16px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:14px;padding:0 6px 14px}
+.search{position:relative;width:min(420px,46vw)}
+.search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--sai-tinta-3)}
+.search input{width:100%;height:44px;padding:0 62px 0 42px;border-radius:12px;background:var(--sai-lienzo);border:1px solid var(--sai-filete);font-weight:300;font-size:15px;letter-spacing:-.01em;transition:.25s var(--sai-curva)}
+.search input::placeholder{color:var(--sai-tinta-3)}
+.search input:focus{outline:none;border-color:var(--sai-filete-fuerte);box-shadow:0 0 0 4px rgba(13,13,12,.05)}
+.kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--sai-fuente);font-weight:300;font-size:11.5px;color:var(--sai-tinta-3);
+  background:var(--sai-marco);border:1px solid var(--sai-filete);border-radius:7px;padding:4px 7px}
+.bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--sai-tinta-2);transition:.25s var(--sai-curva)}
+.icon-btn:hover{background:var(--sai-lienzo);color:var(--sai-tinta)}
+.plan-pill{display:flex;align-items:center;gap:9px;height:38px;padding:0 16px;border-radius:10px;background:var(--sai-lienzo);
+  border:1px solid var(--sai-filete);font-weight:300;font-size:14px;letter-spacing:-.01em;transition:.25s var(--sai-curva)}
+.plan-pill:hover{border-color:var(--sai-filete-fuerte)}
+.avatar{width:36px;height:36px;border-radius:99px;flex:none;
+  background:radial-gradient(58% 58% at 32% 28%,#F4EE84,transparent 70%),linear-gradient(150deg,#E9C07A,#7FC0E4)}
+.panel{flex:1;background:var(--sai-lienzo);border-radius:22px;border:1px solid var(--sai-filete);overflow-y:auto;padding:44px 34px}

@@ -23,6 +23,13 @@
 @import "./componentes/controles.css";
 @import "./componentes/riel.css";
 
+/* ── LAS HOJAS DEL PROTOTIPO ──────────────────────────────────────────────
+   Van al final de la capa de componentes a propósito: mientras queden
+   pantallas sin portar, las dos generaciones conviven y tiene que ganar la
+   nueva. Cuando la última pantalla esté portada, las de arriba se borran. */
+@import "./componentes/armazon.css";
+@import "./componentes/comunes.css";
+
 /* ── La capa de pantallas ─────────────────────────────────────────────────
    Una hoja por pantalla, migradas en la Fase 3 desde las 30 etiquetas <style>
    que se inyectaban al montar cada componente.
@@ -50,6 +57,7 @@
 @import "./pantallas/farmadle.css";
 @import "./pantallas/flashcards.css";
 @import "./pantallas/juego-pistas.css";
+@import "./pantallas/juegos-anterior.css";
 @import "./pantallas/juegos.css";
 @import "./pantallas/memorama.css";
 @import "./pantallas/mes.css";
@@ -63,6 +71,10 @@
 @import "./pantallas/recorrido.css";
 @import "./pantallas/ruleta.css";
 @import "./pantallas/seleccion.css";
+@import "./pantallas/tutor.css";
+@import "./pantallas/casos.css";
+@import "./pantallas/diagnostico.css";
+@import "./pantallas/plan.css";
 
 @tailwind base;
 @tailwind components;

@@ -6,6 +6,8 @@ import { Temario, type DestinoPractica } from "@/components/app/temario";
 import { Practica } from "@/components/app/practica";
 import { Casos } from "@/components/app/casos";
 import { Progreso } from "@/components/app/progreso";
+import { Diagnostico } from "@/components/app/diagnostico";
+import { Fallado } from "@/components/app/fallado";
 import { Panel } from "@/components/app/panel";
 import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
@@ -47,7 +49,7 @@ import type { Materia } from "@/lib/temario";
 const MODOS = ["Escribir", "Opción múltiple"] as const;
 type Modo = (typeof MODOS)[number];
 
-export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) {
+export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   const [zona, setZona] = React.useState<Zona>(zonaInicial);
   const [materia, setMateria] = React.useState<Materia>("teoria");
   const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
@@ -198,11 +200,33 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
     return () => window.removeEventListener("popstate", atras);
   }, []);
 
+  /**
+   * Practicar un tema concreto, desde Diagnóstico o desde Lo fallado.
+   *
+   * Va aparte de `irA` porque `irA` limpia el destino —es lo que hace que
+   * tocar «Casos» en el riel te devuelva al índice de modos y no te reabra el
+   * tema de la vez pasada—. Aquí el destino es justo lo que hay que conservar.
+   */
+  function practicarTema(tema?: string) {
+    /* `DestinoPractica` pide el título con el que se rotula la sesión, los
+       temas del banco con los que se arma, y cuántos elementos hay. El número
+       lo cuenta la propia pantalla de Práctica cuando es `null`; aquí solo
+       hace falta decir QUÉ tema. */
+    setDestino(
+      tema
+        ? { materia, titulo: tema, temas: [tema], disponibles: null }
+        : null,
+    );
+    setLibre(null);
+    setZona("Casos");
+    empujarRuta("Casos");
+  }
+
   function irA(z: Zona) {
     /*
      * TOCAR «PRÁCTICA» ESTANDO YA EN PRÁCTICA VUELVE A LA RULETA.
      *
-     * La condición era `z !== "Práctica"`, así que entrar a Repaso dejaba el
+     * La condición era `z !== "Casos"`, así que entrar a Repaso dejaba el
      * riel muerto: el icono seguía encendido, se podía tocar, y no pasaba
      * nada. La única salida era el botón «Salir» del pie de la pantalla, y
      * quien no lo veía se quedaba dando vueltas dentro de un modo.
@@ -224,11 +248,10 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
      * salir de la misma pantalla.
      */
     if (!volviendo) empujarRuta(z);
-    // El día pedido se olvida al salir: sin esto, volver al Calendario más
-    // tarde reabriría el formulario en un día que el alumno tocó hace media
-    // hora y ya no recuerda.
-    if (z !== "Calendario") setDiaPedido(null);
-    if (z !== "Práctica" || volviendo) { setDestino(null); setLibre(null); }
+    // El día pedido era del Calendario, que se fue con el cambio de
+    // navegación. Se limpia siempre porque ya nadie lo pone.
+    setDiaPedido(null);
+    if (z !== "Casos" || volviendo) { setDestino(null); setLibre(null); }
     /* Misma regla en Juegos: tocar el destino estando dentro de una partida
        devuelve al panel. Sin esto el riel queda muerto ahí igual que quedaba en
        Práctica, y la única salida es el botón del pie. */
@@ -278,22 +301,12 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
 
   let cuerpo: React.ReactNode;
 
-  if (zona === "Temario") {
-    cuerpo = (
-      <Temario
-        materia={materia}
-        onPracticar={(d) => {
-          // El modo llega CON el destino. Sin esto, el alumno elegía «Opción
-          // múltiple» en el detalle y caía en «Escribir», porque el modo
-          // conservaba lo que hubiera quedado de la vez anterior.
-          if (d.modo) setModo(d.modo === "escribir" ? "Escribir" : "Opción múltiple");
-          setDestino(d);
-          setZona("Práctica");
-          empujarRuta("Práctica");
-        }}
-      />
-    );
-  } else if (zona === "Práctica") {
+  /* «Casos» es la antigua «Práctica». Lo que se fue con el cambio de
+     navegación es TEMARIO, que era la portada y el sitio donde se elegía el
+     tema antes de practicarlo: en el prototipo la sesión se arma sola, así
+     que Casos entra por su índice de modos y el tema llega desde Diagnóstico
+     o desde Lo fallado. `temario.tsx` sigue en el repo, sin puerta. */
+  if (zona === "Casos") {
     if (!destino) {
       /**
        * Sin tema: el índice de los cinco modos.
@@ -313,7 +326,7 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
               // pestaña otra vez.
               if (pideTema) {
                 setModo(m === "escribir" ? "Escribir" : "Opción múltiple");
-                irA("Temario");
+                irA("Casos");
                 return;
               }
               setLibre(m);
@@ -349,7 +362,7 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
           banco="CASOS"
           temas={destino.temas}
           titulo={destino.titulo}
-          onSalir={() => irA("Temario")}
+          onSalir={() => irA("Casos")}
           onMuro={abrirMuro}
         />
       );
@@ -369,7 +382,7 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
               key={`esc-${destino.titulo}`}
               temas={destino.temas}
               titulo={destino.titulo}
-              onSalir={() => irA("Temario")}
+              onSalir={() => irA("Casos")}
               onMuro={abrirMuro}
             />
           )}
@@ -379,7 +392,7 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
               banco="CASOS_TEORIA"
               temas={destino.temas}
               titulo={destino.titulo}
-              onSalir={() => irA("Temario")}
+              onSalir={() => irA("Casos")}
               onMuro={abrirMuro}
             />
           )}
@@ -404,12 +417,31 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
     } else {
       cuerpo = <Juegos onElegir={(j) => setJuego(j)} />;
     }
-  } else if (zona === "Flashcards") {
-    cuerpo = <Flashcards onMuro={abrirMuro} />;
-  } else if (zona === "Calendario") {
-    cuerpo = <Agenda materia={materia} diaInicial={diaPedido} />;
+  } else if (zona === "Diagnóstico") {
+    cuerpo = <Diagnostico onPracticar={(tema) => practicarTema(tema)} />;
+  } else if (zona === "Lo fallado") {
+    cuerpo = <Fallado onRepasar={(tema) => practicarTema(tema)} />;
+  } else if (zona === "Notas" || zona === "Plan semanal") {
+    /* LAS DOS ZONAS QUE TODAVÍA NO TIENEN DATOS.
+       El prototipo las trae dibujadas, pero ninguna de las dos se puede
+       llenar con nada que la app guarde hoy: no hay tabla de notas ni de
+       plan, ni rutas de API. Enseñar una lista de ejemplo sería fingir que el
+       alumno escribió algo. El estado dice la verdad hasta que exista el
+       modelo de datos. */
+    cuerpo = (
+      <div className="narrow">
+        <div className="view-head">
+          <h2 className="h-lg">{zona}</h2>
+          <p>
+            {zona === "Notas"
+              ? "Todavía no hay dónde guardar notas. La pantalla está lista; falta la tabla y su ruta."
+              : "Todavía no hay dónde guardar el plan. La pantalla está lista; falta la tabla y su ruta."}
+          </p>
+        </div>
+      </div>
+    );
   } else if (zona === "Progreso") {
-    cuerpo = <Progreso onPracticar={() => irA("Temario")} />;
+    cuerpo = <Progreso onPracticar={() => irA("Casos")} />;
   } else {
     cuerpo = (
       <Cuenta
@@ -440,37 +472,23 @@ export function Aplicacion({ zonaInicial = "Temario" }: { zonaInicial?: Zona }) 
         setMateriaPedida(m);
       }}
       /*
-       * EL PANEL NO SE PINTA EN CALENDARIO.
+       * EL PANEL LATERAL SE FUE CON LA NAVEGACIÓN DEL PROTOTIPO.
        *
-       * El panel lleva un mini calendario del mes, y en la zona Calendario el
-       * mes ya está ahí, entero y con sus eventos. Se veían los dos, uno al
-       * lado del otro, con los mismos días y los mismos puntos: el alumno
-       * tiene que mirar dos veces para entender que es lo mismo, y el de la
-       * izquierda es el que NO se puede usar.
+       * Era la columna de 320 px con la cuenta regresiva al parcial y el mini
+       * calendario del mes. En el prototipo esa información no vive en una
+       * columna fija: está en la FRANJA del inicio del Tutor —reloj, frase del
+       * minuto y calendario—, y desaparece en cuanto empiezas a escribir.
        *
-       * Tampoco en Cuenta: ahí no se estudia, se administra, y una cuenta
-       * regresiva al lado de «cerrar sesión» no ayuda a nada.
+       * `panel.tsx` sigue en el repo y sigue compilando. Volver a enseñarlo es
+       * devolverle esta prop.
        */
-      panel={
-        zona === "Calendario" || zona === "Cuenta" ? undefined : (
-          <Panel
-            materia={materia}
-            onDia={(clave) => {
-              // El panel no agenda: lleva al Calendario con el día puesto. Ahí
-              // está el formulario, y el mes entero para moverse si se equivocó.
-              setDiaPedido(clave);
-              irA("Calendario");
-            }}
-          />
-        )
-      }
       onFarmadle={() => {
         // Se entra desde donde estés y sin arrastrar destino: si venías de un
         // tema, el Farmadle no tiene nada que ver con él.
         setDestino(null);
         setLibre("farmadle");
-        setZona("Práctica");
-        empujarRuta("Práctica");
+        setZona("Casos");
+        empujarRuta("Casos");
       }}
     >
       {cuerpo}

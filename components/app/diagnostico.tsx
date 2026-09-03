@@ -1,0 +1,153 @@
+"use client";
+
+import * as React from "react";
+import { calcularDominio, type FilaDominio } from "@/lib/dominio";
+import { cargarProgreso, leerProgreso, AVISO_PROGRESO, type Progreso as Registro } from "@/lib/progreso";
+import { comprobarRespuesta, motivoDeError, EstadoFallo, type MotivoFallo } from "@/components/app/fallo";
+
+/**
+ * DIAGNÓSTICO · portado de `docs/diseno/prototipos/sai-lab-app-chat.html`.
+ *
+ * ── DÓNDE SE APARTA DEL PROTOTIPO, Y POR QUÉ ──────────────────────────────
+ *
+ * El prototipo escribe en la tarjeta grande: «Antiarrítmicos, 41%. Es tu tema
+ * más flojo del bloque Y ARRASTRA A LOS DEMÁS: también fallaste los casos de
+ * QT prolongado que dependen de él».
+ *
+ * Esa segunda mitad no se puede reproducir con datos de verdad: la app guarda
+ * `{intentos, aciertos}` POR TEMA, y no hay ninguna relación de dependencia
+ * entre temas ni registro de qué reactivo concreto se falló. Escribirla igual
+ * sería inventarle al alumno una causa que nadie calculó.
+ *
+ * Así que la tarjeta dice lo que sí se sabe —el tema más flojo, su porcentaje
+ * real y cuántos intentos lo sostienen—, que además es la información con la
+ * que se decide qué practicar.
+ *
+ * Lo demás va literal: el `hero-soft` con su malla clara, la lista de temas
+ * con la barra que crece, y las dos tarjetas de la derecha.
+ */
+export function Diagnostico({ onPracticar }: { onPracticar: (tema?: string) => void }) {
+  const [registro, setRegistro] = React.useState<Registro>({});
+  const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
+  const [fallo, setFallo] = React.useState<MotivoFallo | null>(null);
+
+  const cargar = React.useCallback(() => {
+    setFallo(null);
+    cargarProgreso().then(() => setRegistro(leerProgreso())).catch(() => {});
+    fetch("/api/contenido")
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
+      .then((datos) => setAsesinos(new Set<string>(datos.asesinos ?? [])))
+      .catch((e) => setFallo(motivoDeError(e)));
+  }, []);
+
+  React.useEffect(() => {
+    cargar();
+    // El progreso cambia desde otras zonas; sin esto el diagnóstico se queda
+    // enseñando el de cuando se montó.
+    const alCambiar = () => setRegistro(leerProgreso());
+    window.addEventListener(AVISO_PROGRESO, alCambiar);
+    return () => window.removeEventListener(AVISO_PROGRESO, alCambiar);
+  }, [cargar]);
+
+  const { filas } = React.useMemo(
+    () => calcularDominio(registro, asesinos),
+    [registro, asesinos],
+  );
+
+  /* La barra crece al entrar, escalonada. En el prototipo lo hace un
+     `requestAnimationFrame` con un `setTimeout` por fila; aquí basta con
+     pintarla a cero y soltarla en el primer cuadro. */
+  const [suelta, setSuelta] = React.useState(false);
+  React.useEffect(() => {
+    const id = requestAnimationFrame(() => setSuelta(true));
+    return () => cancelAnimationFrame(id);
+  }, [filas.length]);
+
+  if (fallo) {
+    return (
+      <div className="wide">
+        <EstadoFallo motivo={fallo} que="tu diagnóstico" onReintentar={cargar} />
+      </div>
+    );
+  }
+
+  const floja = filas.length ? filas.reduce((a, b) => (b.pct < a.pct ? b : a)) : null;
+
+  return (
+    <div className="wide">
+      <div className="view-head">
+        <h2 className="h-lg">Diagnóstico</h2>
+        <p>
+          {filas.length
+            ? `${filas.length} ${filas.length === 1 ? "tema medido" : "temas medidos"} con lo que llevas contestado.`
+            : "Todavía no has contestado nada, así que no hay nada que medir."}
+        </p>
+      </div>
+
+      <div className="grid2">
+        <div>
+          {floja && (
+            <div className="hero-soft">
+              <h3 className="h-lg">{floja.tema}, {floja.pct}%</h3>
+              <p>
+                Es tu tema más flojo, medido sobre {floja.intentos}{" "}
+                {floja.intentos === 1 ? "intento" : "intentos"}
+                {floja.asesino ? ", y pesa ×1.6 en el parcial" : ""}.
+              </p>
+              <button className="btn btn-dark" onClick={() => onPracticar(floja.tema)}>
+                Practicar este tema
+              </button>
+            </div>
+          )}
+
+          <div className="card card-p22 card-sep">
+            <h3 className="h-sm titulo-tarjeta">Resultado por tema</h3>
+            <div>
+              {filas.map((f) => (
+                <FilaTema key={f.tema} fila={f} suelta={suelta} onPracticar={onPracticar} />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div className="card card-p22">
+            <h3 className="h-sm titulo-tarjeta-s">Repetir el diagnóstico</h3>
+            <p className="tiny parrafo-tarjeta">
+              Conviene rehacerlo cada dos semanas o al cerrar un bloque.
+              Reordena tu plan completo.
+            </p>
+            <button className="btn btn-dark btn-bloque" onClick={() => onPracticar()}>
+              Empezar
+            </button>
+          </div>
+          <div className="card card-p22 card-sep">
+            <h3 className="h-sm titulo-tarjeta-s">Cómo se calcula</h3>
+            <p className="tiny parrafo-tarjeta parrafo-final">
+              Cada tema se mide por aciertos sobre intentos. Los temas que más
+              caen en el parcial pesan ×1.6 en el dominio general.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FilaTema({
+  fila, suelta, onPracticar,
+}: { fila: FilaDominio; suelta: boolean; onPracticar: (tema: string) => void }) {
+  return (
+    <div className={`topic${fila.estado === "atencion" ? " weak" : ""}`}>
+      <span>{fila.tema}</span>
+      <span className="pc">{fila.pct}%</span>
+      <div className="bar">
+        <i style={{ width: suelta ? `${fila.pct}%` : 0 }} />
+      </div>
+      <button className="btn btn-line btn-sm go" onClick={() => onPracticar(fila.tema)}>
+        Practicar
+      </button>
+    </div>
+  );
+}

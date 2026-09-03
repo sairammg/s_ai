@@ -1,0 +1,97 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   JUEGOS · LA HOJA ANTERIOR, CON FECHA DE CADUCIDAD
+   ───────────────────────────────────────────────────────────────────────────
+   `pantallas/juegos.css` pasó a tener el CSS del prototipo, que es el destino
+   de esta zona. Pero `juegos.tsx` todavía cita cinco clases de la generación
+   anterior —`.sai-jue-carta`, `-lista`, `-nombre`, `-que`, `-ir`—, así que
+   borrarlas de golpe dejaba la zona sin estilo mientras se porta.
+
+   ESTE ARCHIVO SE BORRA cuando `juegos.tsx` pase a `.games`/`.game-card`. Si
+   lo estás leyendo y esa zona ya está portada, bórralo.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   JUEGOS
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `juegos.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+.sai-jue-cabeza { margin-bottom: var(--sai-e-7); }
+.sai-jue-titulo {
+  margin: 6px 0 0;
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: var(--sai-track-display);
+  color: var(--sai-tinta);
+  text-wrap: balance;
+}
+.sai-jue-sub {
+  margin: 10px 0 0;
+  max-width: var(--sai-medida);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+
+.sai-jue-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* «auto-fill» con un mínimo y no un número fijo de columnas: con tres juegos
+     caben tres, y el día que haya cuatro o cinco se reacomodan sin tocar esto.
+     «minmax(0, …)» porque el mínimo por omisión de una pista es «auto» y un
+     texto largo la estira fuera del panel — la trampa que ya costó una tarde. */
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: var(--sai-e-6);
+}
+
+.sai-jue-carta {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: var(--sai-e-7);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-jue-carta:hover { border-color: var(--sai-filete-fuerte); }
+}
+.sai-jue-carta:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
+
+.sai-jue-nombre {
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  color: var(--sai-tinta);
+}
+.sai-jue-que {
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+/* «Jugar →» va al fondo y separado: con «margin-top: auto» las tres tarjetas
+   lo alinean aunque sus textos midan distinto. */
+.sai-jue-ir {
+  margin-top: auto;
+  padding-top: var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-cielo-texto);
+}
+

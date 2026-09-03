@@ -56,14 +56,21 @@ function GlifoMas() {
   );
 }
 
+/* Los glifos se reparten entre las ocho zonas del prototipo. Tres cambian de
+   dueño porque su zona anterior ya no existe: el del temario pasa a Notas —una
+   lista escrita es lo mismo que un índice—, el de la práctica a Casos, y el
+   del calendario a Plan semanal, que es literalmente un calendario de tareas.
+   `GlifoFlashcards` se queda sin uso y sigue en el archivo: su zona puede
+   volver, y borrarlo obligaría a redibujarlo. */
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
-  if (zona === "Temario") return <GlifoTemario size={size} />;
-  if (zona === "Práctica") return <GlifoPractica size={size} />;
-  if (zona === "Juegos") return <GlifoJuegos size={size} />;
   if (zona === "Tutor") return <GlifoTutor size={size} />;
-  if (zona === "Flashcards") return <GlifoFlashcards size={size} />;
-  if (zona === "Calendario") return <GlifoCalendario size={size} />;
+  if (zona === "Casos") return <GlifoPractica size={size} />;
+  if (zona === "Diagnóstico") return <GlifoProgreso size={size} />;
+  if (zona === "Notas") return <GlifoTemario size={size} />;
+  if (zona === "Plan semanal") return <GlifoCalendario size={size} />;
   if (zona === "Progreso") return <GlifoProgreso size={size} />;
+  if (zona === "Lo fallado") return <GlifoFlashcards size={size} />;
+  if (zona === "Juegos") return <GlifoJuegos size={size} />;
   return <GlifoCuenta size={size} />;
 }
 

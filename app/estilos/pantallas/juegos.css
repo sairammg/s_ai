@@ -1,85 +1,79 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   JUEGOS
+   JUEGOS · ruleta, memorama y rondas rápidas
    ───────────────────────────────────────────────────────────────────────────
-   Migrado en la Fase 3 desde una etiqueta <style> dentro de `juegos.tsx`.
+   PORTADO LITERAL de `docs/diseno/prototipos/sai-lab-app-chat.html`. Lo único
+   que se tocó son los nombres de las variables: el prototipo las llama
+   `--void`, `--shell`, `--ink`; aquí se llaman `--sai-noche`, `--sai-marco`,
+   `--sai-tinta`. Los VALORES son idénticos, comprobados uno a uno.
 
-   Estaba escrito como una plantilla literal que se inyectaba al montar el
-   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
-   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
-   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
-   entrado el alumno primero.
-
-   El contenido no se tocó: es el mismo CSS, movido.
+   Los nombres de clase se conservan sin prefijo `sai-`, al revés de lo que
+   pide el resto del repo, y es a propósito: así este archivo se puede diffear
+   contra el prototipo línea a línea. Comprobado antes de decidirlo: de las 157
+   clases del prototipo, NINGUNA choca con las 445 que ya existían.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── HOJA ──────────────────────────────────────────────── */
-.sai-jue-cabeza { margin-bottom: var(--sai-e-7); }
-.sai-jue-titulo {
-  margin: 6px 0 0;
-  font-size: var(--sai-txt-2xl);
-  font-weight: var(--sai-peso-ligero);
-  letter-spacing: var(--sai-track-display);
-  color: var(--sai-tinta);
-  text-wrap: balance;
-}
-.sai-jue-sub {
-  margin: 10px 0 0;
-  max-width: var(--sai-medida);
-  font-size: var(--sai-txt-md);
-  line-height: var(--sai-alto-normal);
-  color: var(--sai-tinta-2);
-}
+/* ══════════  JUEGOS  ══════════ */
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.game-card{border:1px solid var(--sai-filete);border-radius:16px;padding:24px;text-align:left;display:flex;gap:18px;
+  align-items:flex-start;background:var(--sai-lienzo);transition:.3s var(--sai-curva)}
+.game-card:hover{border-color:var(--sai-filete-fuerte);box-shadow:0 10px 28px rgba(13,13,12,.07);transform:translateY(-2px)}
+.game-card .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(150deg,#F0D178,#C6DCAC)}
+.game-card .ic.b{background:linear-gradient(150deg,#A9D6EF,#BFDCA9)}
+.game-card .ic.c{background:linear-gradient(150deg,#F4EE9B,#EFC48D)}
+.game-card .ic.d{background:linear-gradient(150deg,#D8CDEA,#A9D6EF)}
+.game-card p{font-size:13.5px;color:var(--sai-tinta-2);line-height:1.55;margin-top:7px}
+.game-stage{display:none}
+.game-stage.on{display:block}
+.game-top{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.game-top .score{margin-left:auto;display:flex;gap:10px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--sai-marco);
+  border:1px solid var(--sai-filete);font-size:13.5px;font-weight:300}
+.badge b{font-weight:400;font-variant-numeric:tabular-nums}
 
-.sai-jue-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  /* «auto-fill» con un mínimo y no un número fijo de columnas: con tres juegos
-     caben tres, y el día que haya cuatro o cinco se reacomodan sin tocar esto.
-     «minmax(0, …)» porque el mínimo por omisión de una pista es «auto» y un
-     texto largo la estira fuera del panel — la trampa que ya costó una tarde. */
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  gap: var(--sai-e-6);
-}
+/* ruleta */
+.wheel-wrap{display:grid;place-items:center;gap:26px;padding:8px 0 4px}
+.wheel-box{position:relative;width:min(360px,80vw);aspect-ratio:1}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;
+  width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid var(--sai-tinta)}
+.wheel{position:absolute;inset:0;border-radius:99px;border:8px solid var(--sai-lienzo);
+  box-shadow:0 14px 40px rgba(13,13,12,.16),0 0 0 1px var(--sai-filete);
+  transition:transform 4.4s cubic-bezier(.16,.86,.2,1)}
+.wheel .lbl{position:absolute;left:50%;top:50%;transform-origin:0 0;font-size:12.5px;font-weight:300;color:var(--sai-tinta);white-space:nowrap}
+.wheel-hub{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:99px;z-index:2;
+  background:var(--sai-lienzo);box-shadow:0 4px 14px rgba(13,13,12,.14);display:grid;place-items:center}
+.wheel-res{text-align:center;min-height:96px}
+.wheel-res .t{font-size:13px;color:var(--sai-tinta-3)}
 
-.sai-jue-carta {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: var(--sai-e-7);
-  border: 1px solid var(--sai-filete);
-  border-radius: var(--sai-r-lg);
-  background: var(--sai-lienzo);
-  text-align: left;
-  cursor: pointer;
-  box-sizing: border-box;
-}
-@media (hover: hover) and (pointer: fine) {
-  .sai-jue-carta:hover { border-color: var(--sai-filete-fuerte); }
-}
-.sai-jue-carta:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
+/* memorama */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mem{aspect-ratio:1/.82;perspective:900px}
+.mem-in{position:relative;width:100%;height:100%;transition:transform .5s var(--sai-curva);transform-style:preserve-3d}
+.mem.up .mem-in{transform:rotateY(180deg)}
+.mem .f{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;padding:12px;text-align:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--sai-filete);font-size:13.5px;line-height:1.35}
+.mem .cover{background:linear-gradient(150deg,#F4EE9B,#C6DCAC)}
+.mem .cover span{width:20px;height:20px;border-radius:99px;background:rgba(13,13,12,.16)}
+.mem .face{transform:rotateY(180deg);background:var(--sai-lienzo)}
+.mem.got .face{background:var(--sai-exito-suave);border-color:var(--sai-pasto)}
+.mem.got{pointer-events:none}
+.mem.miss .face{background:var(--sai-error-suave);border-color:var(--sai-rosa)}
 
-.sai-jue-nombre {
-  font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
-  letter-spacing: var(--sai-track-cerrado);
-  color: var(--sai-tinta);
-}
-.sai-jue-que {
-  font-size: var(--sai-txt-sm);
-  line-height: var(--sai-alto-normal);
-  color: var(--sai-tinta-2);
-}
-/* «Jugar →» va al fondo y separado: con «margin-top: auto» las tres tarjetas
-   lo alinean aunque sus textos midan distinto. */
-.sai-jue-ir {
-  margin-top: auto;
-  padding-top: var(--sai-e-3);
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-cielo-texto);
-}
-
+/* rondas rápidas */
+.q-card{border:1px solid var(--sai-filete);border-radius:16px;padding:28px;text-align:center}
+.q-card .q{font-size:22px;font-weight:300;letter-spacing:-.022em;line-height:1.3;max-width:32ch;margin:0 auto}
+.q-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
+.q-opt{padding:16px;border-radius:12px;border:1px solid var(--sai-filete);background:var(--sai-lienzo);font-size:16px;font-weight:300;
+  transition:.22s var(--sai-curva);font-variant-numeric:tabular-nums}
+.q-opt:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco)}
+.q-opt.right{border-color:var(--sai-pasto);background:var(--sai-exito-suave)}
+.q-opt.wrong{border-color:var(--sai-rosa);background:var(--sai-error-suave)}
+.q-note{margin-top:18px;font-size:13.5px;color:var(--sai-tinta-2);min-height:20px}
+.q-bar{height:3px;border-radius:99px;background:var(--sai-marco);overflow:hidden;margin-top:22px}
+.q-bar i{display:block;height:100%;background:var(--sai-tinta);border-radius:99px;transition:width .3s linear}
+.binary-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.big-btn{padding:22px;border-radius:14px;border:1px solid var(--sai-filete);background:var(--sai-lienzo);font-size:17px;font-weight:300;transition:.2s var(--sai-curva)}
+.big-btn:hover{border-color:var(--sai-tinta);background:var(--sai-marco)}
+.result{text-align:center;padding:30px 0}
+.result .big{font-size:44px;font-weight:300;letter-spacing:-.04em}
+@media (max-width:1000px){.games,.q-opts{grid-template-columns:1fr}.mem-grid{grid-template-columns:repeat(3,1fr)}}

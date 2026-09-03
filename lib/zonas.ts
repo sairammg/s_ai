@@ -9,25 +9,51 @@
  * `marco.tsx` la página reventaba con «zonaDesdeRuta is not a function».
  *
  * Este archivo no lleva directiva, así que sirve a los dos lados.
+ *
+ * ── LA NAVEGACIÓN DEL PROTOTIPO, Y QUÉ COSTÓ ──────────────────────────────
+ *
+ * Estas ocho zonas son las de `docs/diseno/prototipos/sai-lab-app-chat.html`,
+ * adoptadas tal cual por decisión de Sairam el 2 de septiembre de 2026, con
+ * las consecuencias sobre la mesa. Lo que cambió respecto de las siete
+ * anteriores:
+ *
+ *   ENTRAN   Diagnóstico · Notas · Plan semanal · Lo fallado
+ *   SE VAN   Temario · Flashcards · Calendario
+ *   SIGUEN   Tutor · Casos (antes «Práctica») · Progreso · Juegos
+ *
+ * Lo que se pierde con las tres que salen, dicho aquí para que nadie lo
+ * descubra por accidente:
+ *
+ *   · TEMARIO era la portada y donde vivía la ponderación ×1.6 —los temas que
+ *     más caen en el parcial—. El dato sigue en `lib/dominio.ts` y lo usa
+ *     Diagnóstico; lo que desaparece es la pantalla que lo enseñaba entera.
+ *   · CALENDARIO llevaba la racha y la cuenta regresiva al parcial. La cuenta
+ *     sobrevive en el mini calendario de la franja del Tutor; la racha, no.
+ *   · FLASHCARDS desaparece sin sustituto. Sus mazos siguen en el banco.
+ *
+ * Ninguna de las tres se ha borrado del código: `agenda.tsx`, `mes.tsx`,
+ * `flashcards.tsx` y `temario.tsx` siguen ahí, solo que sin puerta. Volver a
+ * enseñarlas es añadir su entrada aquí.
  */
 
-/* «Juegos» entra entre Práctica y Tutor, y el sitio no es casual: el riel se
-   lee como un recorrido —qué estudiar, cómo practicarlo, cómo jugarlo, a quién
-   preguntarle— y meterlo al final lo habría dejado como un apéndice. */
+/* El orden es el del riel del prototipo, y no es alfabético: el Tutor primero
+   porque es donde se llega, y «Lo fallado» pegado a Progreso porque se leen
+   juntos —cómo vas y qué te falta—. */
 export const ZONAS = [
-  "Temario",
-  "Práctica",
-  "Juegos",
   "Tutor",
-  "Flashcards",
-  "Calendario",
+  "Casos",
+  "Diagnóstico",
+  "Notas",
+  "Plan semanal",
   "Progreso",
+  "Lo fallado",
+  "Juegos",
 ] as const;
 
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
 
 /**
- * Cada zona tiene su dirección: `/app/temario`, `/app/practica`…
+ * Cada zona tiene su dirección: `/app/tutor`, `/app/casos`…
  *
  * Hasta la Fase 3 la app entera vivía en `/app` y la zona era un `useState`,
  * con tres consecuencias que el alumno sí notaba:
@@ -36,19 +62,20 @@ export type Zona = (typeof ZONAS)[number] | "Cuenta";
  *    un teléfono, donde atrás es un gesto y no un botón, retroceder te echaba
  *    fuera de la app a media sesión de estudio.
  *  · No se podía enlazar nada. «Mira tu progreso» no tenía link.
- *  · Recargar te devolvía al Temario, estuvieras donde estuvieras.
+ *  · Recargar te devolvía al principio, estuvieras donde estuvieras.
  *
  * Los rótulos llevan acentos y espacios, así que la dirección no puede ser el
  * rótulo. Se traduce aquí, en un solo sitio y en las dos direcciones.
  */
 export const RUTA_DE_ZONA: Record<Zona, string> = {
-  Temario: "temario",
-  "Práctica": "practica",
-  Juegos: "juegos",
   Tutor: "tutor",
-  Flashcards: "flashcards",
-  Calendario: "calendario",
+  Casos: "casos",
+  "Diagnóstico": "diagnostico",
+  Notas: "notas",
+  "Plan semanal": "plan",
   Progreso: "progreso",
+  "Lo fallado": "fallado",
+  Juegos: "juegos",
   Cuenta: "cuenta",
 };
 
@@ -56,26 +83,37 @@ const ZONA_DE_RUTA = Object.fromEntries(
   Object.entries(RUTA_DE_ZONA).map(([zona, ruta]) => [ruta, zona as Zona]),
 ) as Record<string, Zona>;
 
-/** Una dirección desconocida cae en Temario, que es la portada de la app. */
+/** Una dirección desconocida cae en el Tutor, que es la portada del prototipo. */
 export function zonaDesdeRuta(ruta: string | undefined): Zona {
-  return ZONA_DE_RUTA[(ruta ?? "").toLowerCase()] ?? "Temario";
+  return ZONA_DE_RUTA[(ruta ?? "").toLowerCase()] ?? "Tutor";
 }
+
+/**
+ * EL RÓTULO DE GRUPO DEL RIEL.
+ *
+ * El prototipo parte la lista en dos con un rótulo —«Tu bloque»— antes de
+ * «Plan semanal». No es decorativo: separa lo que haces ahora (tutor, casos,
+ * diagnóstico, notas) de cómo vas (plan, progreso, fallado, juegos).
+ */
+export const ROTULOS_RIEL: Partial<Record<Zona, string>> = {
+  "Plan semanal": "Tu bloque",
+};
 
 /**
  * LOS CUATRO QUE VAN EN LA BARRA DEL TELÉFONO, Y POR QUÉ SON CUATRO.
  *
  * La barra llevaba las siete zonas más Cuenta. Ocho celdas en un teléfono de
- * 390 salen a 48 px cada una, y ahí no cabe «Flashcards» ni «Calendario» ni
- * «Progreso»: el rótulo del activo —el único que se pintaba— se recortaba con
- * puntos suspensivos. «Progre…» en una barra de navegación no se lee como
- * densidad, se lee como algo roto. Está medido en las capturas de la Fase 0.
+ * 390 salen a 48 px cada una, y ahí no cabe un rótulo entero: el del activo
+ * —el único que se pintaba— se recortaba con puntos suspensivos. «Progre…» en
+ * una barra de navegación no se lee como densidad, se lee como algo roto.
+ * Está medido en las capturas de la Fase 0.
  *
  * Cuatro destinos más «Más» dan cinco celdas de 75 px, donde el rótulo entero
- * cabe con holgura — y ahora se pintan los cinco, no solo el activo.
+ * cabe con holgura — y se pintan los cinco, no solo el activo.
  *
- * Los que se quedan son los que se tocan a diario la semana antes del parcial.
+ * «Plan semanal» no cabe ni con cinco celdas, así que va detrás de «Más».
  */
-export const ZONAS_MOVIL = ["Temario", "Práctica", "Tutor", "Progreso"] as const satisfies readonly Zona[];
+export const ZONAS_MOVIL = ["Tutor", "Casos", "Progreso", "Lo fallado"] as const satisfies readonly Zona[];
 
 /**
  * Lo que vive detrás de «Más».
@@ -84,4 +122,4 @@ export const ZONAS_MOVIL = ["Temario", "Práctica", "Tutor", "Progreso"] as cons
  * que estar — sin ella, canjear el código que llega por WhatsApp seguiría sin
  * tener puerta en el teléfono, que es como se paga esto.
  */
-export const ZONAS_MAS = ["Juegos", "Flashcards", "Calendario", "Cuenta"] as const satisfies readonly Zona[];
+export const ZONAS_MAS = ["Diagnóstico", "Notas", "Plan semanal", "Juegos", "Cuenta"] as const satisfies readonly Zona[];
