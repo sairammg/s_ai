@@ -66,7 +66,7 @@ export function Arco({
   // Se anima al montar, de cero al valor. Sin esto el arco aparece ya dibujado
   // y no se lee como «llegaste hasta aquí», solo como una forma.
   //
-  // El recorrido usa `--sai-tiempo-profundidad`. NO `--sai-tiempo-atmosfera`,
+  // El recorrido usa `--sai-lento`. NO `--sai-tiempo-atmosfera`,
   // que vale 26 s: es el token de los fondos que respiran, no de un dato.
   const [dibujado, setDibujado] = React.useState(0);
   React.useEffect(() => {
@@ -101,7 +101,7 @@ export function Arco({
             <line
               key={i}
               x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-              stroke="var(--sai-color-borde)"
+              stroke="var(--sai-filete-fuerte)"
               strokeWidth={mayor ? 1.6 : 1}
               strokeLinecap="round"
             />
@@ -112,7 +112,7 @@ export function Arco({
         <path
           d={arco(c, c, r, INICIO, INICIO + BARRIDO)}
           fill="none"
-          stroke="var(--sai-color-relleno)"
+          stroke="var(--sai-crema-honda)"
           strokeWidth={12}
           strokeLinecap="round"
         />
@@ -123,12 +123,12 @@ export function Arco({
         <path
           d={arco(c, c, r, INICIO, INICIO + BARRIDO)}
           fill="none"
-          stroke="var(--sai-color-accion-600)"
+          stroke="var(--sai-tinta-2)"
           strokeWidth={12}
           strokeLinecap="round"
           strokeDasharray={largoTotal}
           strokeDashoffset={largoTotal * (1 - dibujado / 100)}
-          style={{ transition: "stroke-dashoffset var(--sai-tiempo-profundidad) var(--sai-curva)" }}
+          style={{ transition: "stroke-dashoffset var(--sai-lento) var(--sai-curva)" }}
         />
 
         {/*
@@ -151,15 +151,15 @@ export function Arco({
           cx={polar(c, c, r, INICIO).x}
           cy={polar(c, c, r, INICIO).y}
           r={7}
-          fill="var(--sai-color-papel)"
-          stroke="var(--sai-color-accion-600)"
+          fill="var(--sai-lienzo)"
+          stroke="var(--sai-tinta-2)"
           strokeWidth={3}
           opacity={dibujado > 1 ? 1 : 0}
           style={{
             transformOrigin: `${c}px ${c}px`,
             transform: `rotate(${(BARRIDO * dibujado) / 100}deg)`,
             transition:
-              "transform var(--sai-tiempo-profundidad) var(--sai-curva), opacity var(--sai-tiempo-hover) var(--sai-curva)",
+              "transform var(--sai-lento) var(--sai-curva), opacity var(--sai-rapido) var(--sai-curva)",
           }}
         />
       </svg>
@@ -178,25 +178,25 @@ export function Arco({
       >
         <div
           style={{
-            fontSize: "var(--sai-tipo-display-l)",
-            fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
-            letterSpacing: "var(--sai-tipo-interletra-dato)",
-            lineHeight: "var(--sai-tipo-dato-interlinea)",
+            fontSize: "var(--sai-txt-display)",
+            fontWeight: "var(--sai-peso-fino)" as unknown as number,
+            letterSpacing: "var(--sai-track-medio)",
+            lineHeight: "var(--sai-alto-dato)",
             fontVariantNumeric: "tabular-nums",
-            color: "var(--sai-color-tinta)",
+            color: "var(--sai-tinta)",
           }}
         >
           {pct}
-          <span style={{ fontSize: "var(--sai-tipo-titulo)", color: "var(--sai-color-apagado)" }}> %</span>
+          <span style={{ fontSize: "var(--sai-txt-xl)", color: "var(--sai-tinta-3)" }}> %</span>
         </div>
         {etiqueta && (
           <div
             style={{
               marginTop: 8,
               maxWidth: tamano - 60,
-              fontSize: "var(--sai-tipo-cuerpo-s)",
-              lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)",
-              color: "var(--sai-color-apagado)",
+              fontSize: "var(--sai-txt-sm)",
+              lineHeight: "var(--sai-alto-normal)",
+              color: "var(--sai-tinta-3)",
             }}
           >
             {etiqueta}

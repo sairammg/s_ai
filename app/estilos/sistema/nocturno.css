@@ -1,108 +1,41 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   NOCTURNO · los mismos nombres, otros valores.
-   ───────────────────────────────────────────────────────────────────────────
-   Un componente escrito con tokens funciona en los dos modos sin una sola
-   condición. Ésta es la única duplicación de la capa de tokens que tiene
-   sentido, y es también la única que hay.
+/* ─────────────────────────────────────────────────────────────
+   sistema/nocturno.css — SOLO valores. Ningún nombre nuevo,
+   ninguna regla de componente. Si algo no se ve bien en oscuro,
+   el arreglo va aquí, no en la pantalla.
 
-   El modo se aplica en `layout.tsx` ANTES del primer pintado, leyendo
-   `localStorage`. Si esperara a React, quien usa nocturno vería un destello
-   blanco en cada carga — que a las once de la noche, estudiando, es justo lo
-   que no quieres.
+   ADAPTADO AL CABLEADO DE ESTA APP: el paquete traía
+   `[data-tema="nocturno"]`, pero `app/layout.tsx` escribe `data-modo`
+   —leyendo localStorage antes del primer pintado, para que quien usa
+   nocturno no vea un destello blanco en cada carga—. Con el selector
+   original el modo oscuro no se habría activado NUNCA, y sin dar
+   ningún error: el atributo simplemente no existe en el documento.
+   ───────────────────────────────────────────────────────────── */
+[data-modo="nocturno"]{
+  --sai-lienzo:#141413;
+  --sai-marco:#0C0C0B;
+  --sai-crema:#1C1C1A;
+  --sai-crema-honda:#232322;
 
-   Tres reglas de la noche:
-     · La tinta nunca es blanco puro. #FFF sobre negro vibra al leer párrafos.
-     · Las sombras no existen. La profundidad la da el filo de luz.
-     · Los cortes de familia SUBEN: en claro son oscuros sobre fondo claro; en
-       noche son claros sobre fondo oscuro. Mismo oficio, distinta dirección.
+  --sai-tinta:#F3F2ED;
+  --sai-tinta-2:rgba(243,242,237,.66);
+  --sai-tinta-3:rgba(243,242,237,.42);
 
-   Los ratios están calculados contra `relleno` (#23272D), que es la superficie
-   MÁS CLARA de la noche: lo que cumple ahí, cumple en las otras tres.
-   ═══════════════════════════════════════════════════════════════════════════ */
+  --sai-filete:rgba(243,242,237,.12);
+  --sai-filete-fuerte:rgba(243,242,237,.22);
 
-[data-modo="nocturno"] {
+  --sai-exito-suave:rgba(95,158,82,.22);
+  --sai-exito-texto:#9CCB8E;
+  --sai-aviso-suave:rgba(222,140,81,.20);
+  --sai-aviso-texto:#E3A972;
+  --sai-error-suave:rgba(178,94,94,.20);
 
-  /* ── Superficies ─────────────────────────────────────────────────────────
-     Se invierte el orden: en claro el marco es más oscuro que la tarjeta; en
-     noche el marco es más oscuro todavía y la tarjeta sube. La jerarquía «lo
-     que está más cerca está más claro» se mantiene en los dos modos. */
-  --sai-color-superficie: #0d0f12;
-  --sai-color-papel: #16191e;
-  --sai-color-superficie-alta: #1d2126;
-  --sai-color-relleno: #23272d;
-  --sai-color-filo: rgba(255, 255, 255, 0.07);
-  --sai-color-borde: #333941;
-  --sai-color-filo-fila: #1d2126;
+  --sai-malla-clara:
+    radial-gradient(46% 62% at 18% 26%, rgba(237,229,94,.20), transparent 66%),
+    radial-gradient(48% 60% at 74% 24%, rgba(122,196,232,.22), transparent 66%),
+    radial-gradient(56% 70% at 60% 92%, rgba(143,180,92,.24), transparent 72%),
+    linear-gradient(124deg,#25251F,#1E241E 46%,#1A2420);
 
-  /* ── Los tres tonos de texto ─────────────────────────────────────────────— */
-  --sai-color-tinta: #f2f4f6;        /* 15.98 papel · 13.61 relleno */
-  --sai-color-texto-medio: #c3cad2;  /* 10.65 papel ·  9.07 relleno */
-  --sai-color-apagado: #99a2ac;      /*  6.81 papel ·  5.80 relleno */
-
-  /* ── Las cinco familias ──────────────────────────────────────────────────
-     Igual que en claro, las cinco pesan lo mismo: L* 60.4 los cinco cortes
-     600, y 4.80 sobre `relleno` los cinco. Solo el tono las separa. */
-
-  --sai-color-accion-050: #202c13;
-  --sai-color-accion-600: #739e41;    /* 5.64 papel · 4.80 relleno · 4.72 sobre su 050 */
-  --sai-color-accion-900: #a8ce78;
-
-  --sai-color-senal-050: #1a293c;
-  --sai-color-senal-600: #6e94c4;     /* 5.64 papel · 4.80 relleno · 4.72 sobre su 050 */
-  --sai-color-senal-900: #a3bcdd;
-
-  --sai-color-verificado-050: #132d26;
-  --sai-color-verificado-600: #3da289; /* 5.64 papel · 4.80 relleno · 4.71 sobre su 050 */
-  --sai-color-verificado-900: #7ec7b3;
-
-  --sai-color-inferido-050: #341f44;
-  --sai-color-inferido-600: #aa82c7;  /* 5.64 papel · 4.80 relleno · 4.72 sobre su 050 */
-  --sai-color-inferido-900: #c9aede;
-
-  --sai-color-atencion-050: #3b2119;
-  --sai-color-atencion-600: #d6785c;  /* 5.64 papel · 4.80 relleno · 4.72 sobre su 050 */
-  --sai-color-atencion-900: #e8a894;
-
-  /* ── El relleno de la acción ─────────────────────────────────────────────
-     La lima NO se toca. Sobre ella sigue yendo tinta oscura, no la tinta del
-     modo: el botón es una isla de luz y su texto tiene que ser el oscuro,
-     igual que de día. Escrito literal a propósito — si usara
-     `var(--sai-color-tinta)` heredaría el casi-blanco de la noche y el botón
-     se quedaría ilegible. */
-  --sai-color-accion-relleno: #d2f0a3;
-  --sai-color-accion-relleno-alta: #dff5bb;
-  --sai-color-accion-texto: #14181d;   /* 14.20 sobre la lima, en los dos modos */
-
-  --sai-color-velo: rgba(0, 0, 0, 0.55);
-
-  /* ── LA BANDA, Y POR QUÉ NO PUEDE FUNCIONAR IGUAL QUE DE DÍA ─────────────
-     La banda es el panel de la rueda y el fondo de la cuenta regresiva. De día
-     hace su trabajo sola: casi negro sobre papel blanco son 17.82:1, y se lee
-     como una superficie distinta desde el otro lado de la habitación.
-
-     De noche eso NO SE PUEDE REPRODUCIR, y no por elegir mal el valor. Medido
-     contra el papel nocturno (#16191E), el mejor caso posible —negro puro— da
-     1.19:1. Todos los candidatos entre #000 y #0D0F12 caen entre 1.09 y 1.19.
-     Cuando todo el lienzo ya está a oscuras, no queda recorrido de luminancia
-     para que una superficie se despegue de otra.
-
-     Así que la banda baja a #0A0C0F —más honda que el papel, o sea la MISMA
-     dirección que de día: el panel es un pozo, no un bloque flotando— y lo que
-     de verdad la separa es un FILO, no el relleno. Es exactamente lo que dice
-     el encabezado de este archivo: de noche la profundidad la da el filo de
-     luz. El filo va en `pantallas/ruleta.css` y en la tarjeta de tono tinta.
-
-     Estaba en #23272D, que además era MÁS CLARO que el papel: el panel flotaba
-     por encima de la tarjeta en vez de hundirse en ella, al revés que de día. */
-  --sai-color-banda: #0a0c0f;
-  --sai-color-sobre-banda: #f2f4f6;    /* 17.76 sobre la banda */
-
-  /* ── Sombras ─────────────────────────────────────────────────────────────
-     No existen. Un filo de luz da todo el grosor que hace falta; una sombra
-     negra sobre fondo negro no se ve y solo ensucia el compositor. */
-  --sai-sombra-0: inset 0 0 0 1px var(--sai-color-filo);
-  --sai-sombra-1: none;
-  --sai-sombra-2: 0 8px 24px -8px rgba(0, 0, 0, 0.7);
-  --sai-sombra-3: 0 24px 56px -24px rgba(0, 0, 0, 0.85);
-  --sai-sombra-foco: 0 0 0 3px rgba(110, 148, 196, 0.5);
+  --sai-sombra-1:0 1px 2px rgba(0,0,0,.4);
+  --sai-sombra-2:0 8px 26px rgba(0,0,0,.5);
+  --sai-sombra-3:0 12px 34px rgba(0,0,0,.6);
 }

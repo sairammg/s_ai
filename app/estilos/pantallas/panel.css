@@ -13,23 +13,23 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── HOJA ──────────────────────────────────────────────── */
-.sai-panel { font-family: var(--sai-tipo-familia); }
+.sai-panel { font-family: var(--sai-fuente); }
 
 /* Los bloques se separan por AIRE y un filo, como en Cuenta y en el
    calendario. Nada de tarjetas: en 260 px, cuatro cajas apiladas son cuatro
    marcos comiéndose el ancho que necesita el contenido. */
 .sai-panel-bloque + .sai-panel-bloque {
-  margin-top: var(--sai-esp-32);
-  padding-top: var(--sai-esp-32);
-  border-top: 1px solid var(--sai-color-filo);
+  margin-top: var(--sai-e-7);
+  padding-top: var(--sai-e-7);
+  border-top: 1px solid var(--sai-filete);
 }
 
 .sai-panel-mes-nombre {
-  margin-top: var(--sai-esp-4);
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  color: var(--sai-color-tinta);
+  margin-top: var(--sai-e-1);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  color: var(--sai-tinta);
 }
 
 /* ── La cuenta regresiva ─────────────────────────────────────────────────
@@ -38,78 +38,78 @@
    es fija en los dos modos —el mismo par de tokens que la ruleta— con su texto
    medido a 12.84:1. */
 .sai-panel-cuenta {
-  margin-top: var(--sai-esp-24);
-  padding: var(--sai-esp-24);
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-banda);
+  margin-top: var(--sai-e-6);
+  padding: var(--sai-e-6);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-noche);
 }
 .sai-panel-cuenta-rotulo {
-  font-size: var(--sai-tipo-eyebrow);
-  letter-spacing: var(--sai-tipo-interletra-eyebrow);
+  font-size: var(--sai-txt-xs);
+  letter-spacing: var(--sai-track-normal);
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--sai-color-sobre-banda) 70%, transparent);
+  color: color-mix(in srgb, var(--sai-sobre-noche) 70%, transparent);
 }
 .sai-panel-cuenta-cifra {
-  margin-top: var(--sai-esp-8);
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  line-height: var(--sai-tipo-titulo-interlinea);
+  margin-top: var(--sai-e-2);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  line-height: var(--sai-alto-apretado);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-sobre-banda);
+  color: var(--sai-sobre-noche);
 }
 .sai-panel-cuenta-pie {
-  margin-top: var(--sai-esp-8);
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: color-mix(in srgb, var(--sai-color-sobre-banda) 70%, transparent);
+  margin-top: var(--sai-e-2);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: color-mix(in srgb, var(--sai-sobre-noche) 70%, transparent);
 }
 
 /* ── La leyenda del mes ──────────────────────────────────────────────────── */
 .sai-panel-leyenda {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-esp-12);
-  margin-top: var(--sai-esp-12);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  gap: var(--sai-e-3);
+  margin-top: var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 .sai-panel-leyenda span { display: inline-flex; align-items: center; gap: 5px; }
 .sai-panel-muestra { width: 9px; height: 9px; border-radius: 999px; }
-.sai-panel-muestra[data-tipo="hoy"] { background: var(--sai-color-tinta); }
-.sai-panel-muestra[data-tipo="punto"] { width: 4px; height: 4px; background: var(--sai-color-senal-600); }
-.sai-panel-muestra[data-tipo="parcial"] { box-shadow: inset 0 0 0 1px var(--sai-color-atencion-600); }
+.sai-panel-muestra[data-tipo="hoy"] { background: var(--sai-tinta); }
+.sai-panel-muestra[data-tipo="punto"] { width: 4px; height: 4px; background: var(--sai-cielo); }
+.sai-panel-muestra[data-tipo="parcial"] { box-shadow: inset 0 0 0 1px var(--sai-aviso); }
 
 /* ── Temas dominados ─────────────────────────────────────────────────────── */
 .sai-panel-titulo {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sai-esp-8);
+  gap: var(--sai-e-2);
 }
 .sai-panel-fraccion {
-  font-size: var(--sai-tipo-cuerpo);
-  font-weight: var(--sai-tipo-peso-titulo);
+  font-size: var(--sai-txt-md);
+  font-weight: var(--sai-peso-normal);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
 
 .sai-panel-barra {
   height: 4px;
-  margin-top: var(--sai-esp-12);
+  margin-top: var(--sai-e-3);
   border-radius: 999px;
-  background: var(--sai-color-relleno);
+  background: var(--sai-crema-honda);
   overflow: hidden;
 }
 .sai-panel-barra > span {
   display: block;
   height: 100%;
-  background: var(--sai-color-tinta);
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+  background: var(--sai-tinta);
+  transition: width var(--sai-lento) var(--sai-curva);
 }
 
 /* ── La lista ────────────────────────────────────────────────────────────── */
 .sai-panel-temas {
-  margin: var(--sai-esp-24) 0 0;
+  margin: var(--sai-e-6) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -117,10 +117,10 @@
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--sai-esp-8);
-  padding: var(--sai-esp-8) 0;
+  gap: var(--sai-e-2);
+  padding: var(--sai-e-2) 0;
 }
-.sai-panel-tema + .sai-panel-tema { border-top: 1px solid var(--sai-color-filo); }
+.sai-panel-tema + .sai-panel-tema { border-top: 1px solid var(--sai-filete); }
 
 /* LA PALOMITA. Vacía es un aro; palomeada se llena de tinta y enseña el trazo.
    El área tocable son 44 px y no los 15 que mide el aro dibujado. Estaba en
@@ -151,12 +151,12 @@
   width: 15px;
   height: 15px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+  box-shadow: inset 0 0 0 1px var(--sai-filete-fuerte);
 }
 .sai-panel-palomita svg { position: relative; }
-.sai-panel-tema[data-repasado="si"] .sai-panel-palomita { color: var(--sai-color-papel); }
+.sai-panel-tema[data-repasado="si"] .sai-panel-palomita { color: var(--sai-lienzo); }
 .sai-panel-tema[data-repasado="si"] .sai-panel-palomita::before {
-  background: var(--sai-color-tinta);
+  background: var(--sai-tinta);
   box-shadow: none;
 }
 /* EL BLANCO SE AGRANDA SIN QUE CREZCA EL DIBUJO.
@@ -173,21 +173,21 @@
 .sai-panel-palomita:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
 
 .sai-panel-tema-nombre {
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
   /* LIGHT, como pidió Sairam por la referencia de GineSys. Es el peso 300 que
      el sistema ya tiene para las cifras; aquí funciona porque son dieciocho
      renglones seguidos y el peso normal los vuelve un muro. */
-  font-weight: var(--sai-tipo-peso-dato);
+  font-weight: var(--sai-peso-fino);
   /* La interletra va con el peso: sin ella este era el único texto light de la
      app con el espaciado del texto normal. */
-  letter-spacing: var(--sai-tipo-interletra-dato);
-  color: var(--sai-color-apagado);
+  letter-spacing: var(--sai-track-medio);
+  color: var(--sai-tinta-3);
 }
 /* Dominado sube el color: es la señal MEDIDA, y sigue viviendo aparte de la
    palomita. Un tema puede estar palomeado y no dominado —lo repasaste pero
    fallas— y esa discrepancia es justo lo que hay que poder ver. */
-.sai-panel-tema[data-dominado="si"] .sai-panel-tema-nombre { color: var(--sai-color-tinta); }
+.sai-panel-tema[data-dominado="si"] .sai-panel-tema-nombre { color: var(--sai-tinta); }
 
 /* Tachado al palomear. La línea va con el color del texto y no encima con un
    filo aparte: así se apaga junto con él y no queda flotando. */
@@ -195,21 +195,21 @@
   text-decoration: line-through;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 
 .sai-panel-tema-dato {
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 
 .sai-panel-nota {
-  margin: var(--sai-esp-24) 0 0;
+  margin: var(--sai-e-6) 0 0;
   max-width: none;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
 }
 
 @media (prefers-reduced-motion: reduce) {

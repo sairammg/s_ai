@@ -13,24 +13,30 @@
   position: relative;
   box-sizing: border-box;
   overflow: hidden;
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
-  box-shadow: var(--sai-sombra-0);
-  padding: var(--sai-esp-32);
+  border-radius: var(--sai-r-lg);
+  /* LA DIRECCIÓN NUEVA LA PONE EN CREMA, no en blanco: la tarjeta es una
+     superficie CÁLIDA sobre el panel blanco, al revés de lo que hacíamos. Lo
+     que la separa es el filete, no la sombra — sobre blanco una sombra no
+     tiene recorrido y sólo ensucia el compositor. */
+  background: var(--sai-crema);
+  color: var(--sai-tinta);
+  border: 1px solid var(--sai-filete);
+  box-shadow: var(--sai-sombra-1);
+  padding: var(--sai-e-6);
 }
 
-.sai-tarjeta[data-nivel="1"] { box-shadow: var(--sai-sombra-0), var(--sai-sombra-1); }
-.sai-tarjeta[data-nivel="2"] { box-shadow: var(--sai-sombra-0), var(--sai-sombra-2); }
-.sai-tarjeta[data-nivel="3"] { box-shadow: var(--sai-sombra-0), var(--sai-sombra-3); }
+.sai-tarjeta[data-nivel="1"] { box-shadow: var(--sai-sombra-1); }
+.sai-tarjeta[data-nivel="2"] { box-shadow: var(--sai-sombra-2); }
+.sai-tarjeta[data-nivel="3"] { box-shadow: var(--sai-sombra-3); }
 
-.sai-tarjeta[data-tono="alta"]  { background: var(--sai-color-superficie-alta); }
+/* La blanca: para lo que tiene que despegarse de un fondo ya cálido. */
+.sai-tarjeta[data-tono="alta"]  { background: var(--sai-lienzo); }
 /* La tarjeta oscura usa la BANDA del sistema, no un negro suelto. El negro
    puro de la cuenta regresiva no pertenecía a ninguna familia: era un
    accidente heredado, y en nocturno dejaba un agujero. */
 .sai-tarjeta[data-tono="tinta"] {
-  background: var(--sai-color-banda);
-  color: var(--sai-color-sobre-banda);
+  background: var(--sai-noche);
+  color: var(--sai-sobre-noche);
   box-shadow: none;
 }
 .sai-tarjeta[data-tono="tinta"] .sai-eyebrow,
@@ -41,15 +47,15 @@
    la jerarquía se lea sin leerla. */
 .sai-tile {
   box-sizing: border-box;
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-superficie-alta);
-  box-shadow: var(--sai-sombra-0);
-  padding: var(--sai-esp-24);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema);
+  box-shadow: var(--sai-filete-dentro);
+  padding: var(--sai-e-6);
 }
 
 @media (max-width: 639px) {
-  .sai-tarjeta { padding: var(--sai-esp-24) var(--sai-esp-16); }
-  .sai-tile { padding: var(--sai-esp-16); }
+  .sai-tarjeta { padding: var(--sai-e-6) var(--sai-e-4); }
+  .sai-tile { padding: var(--sai-e-4); }
 }
 
 /* La tarjeta de tono tinta también necesita su filo de noche, por lo mismo:

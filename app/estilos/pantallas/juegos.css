@@ -13,21 +13,21 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── HOJA ──────────────────────────────────────────────── */
-.sai-jue-cabeza { margin-bottom: var(--sai-esp-32); }
+.sai-jue-cabeza { margin-bottom: var(--sai-e-7); }
 .sai-jue-titulo {
   margin: 6px 0 0;
-  font-size: var(--sai-tipo-display-m);
-  font-weight: var(--sai-tipo-peso-display);
-  letter-spacing: var(--sai-tipo-interletra-display-m);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: var(--sai-track-display);
+  color: var(--sai-tinta);
   text-wrap: balance;
 }
 .sai-jue-sub {
   margin: 10px 0 0;
-  max-width: var(--sai-tipo-medida);
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-texto-medio);
+  max-width: var(--sai-medida);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
 }
 
 .sai-jue-lista {
@@ -40,7 +40,7 @@
      «minmax(0, …)» porque el mínimo por omisión de una pista es «auto» y un
      texto largo la estira fuera del panel — la trampa que ya costó una tarde. */
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  gap: var(--sai-esp-24);
+  gap: var(--sai-e-6);
 }
 
 .sai-jue-carta {
@@ -50,36 +50,36 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  padding: var(--sai-esp-32);
-  border: 1px solid var(--sai-color-filo);
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-papel);
+  padding: var(--sai-e-7);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-jue-carta:hover { border-color: var(--sai-color-borde); }
+  .sai-jue-carta:hover { border-color: var(--sai-filete-fuerte); }
 }
 .sai-jue-carta:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
 
 .sai-jue-nombre {
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  color: var(--sai-tinta);
 }
 .sai-jue-que {
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-texto-medio);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
 }
 /* «Jugar →» va al fondo y separado: con «margin-top: auto» las tres tarjetas
    lo alinean aunque sus textos midan distinto. */
 .sai-jue-ir {
   margin-top: auto;
-  padding-top: var(--sai-esp-12);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-senal-900);
+  padding-top: var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-cielo-texto);
 }
 

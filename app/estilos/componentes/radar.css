@@ -15,7 +15,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--sai-esp-8) var(--sai-esp-12);
+  gap: var(--sai-e-2) var(--sai-e-3);
   width: 100%;
   max-width: 620px;
   margin-inline: auto;
@@ -37,9 +37,9 @@
 }
 
 .sai-radar-nombre {
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   line-height: 1.3;
-  color: var(--sai-color-texto-medio);
+  color: var(--sai-tinta-2);
   /* Se envuelve. Es TODO lo que hacía falta y es justo lo que un <text> de
      SVG no sabe hacer. */
   overflow-wrap: anywhere;
@@ -48,10 +48,10 @@
 /* El valor, que antes no estaba. Un mapa sin cifras enseña una silueta y deja
    al alumno adivinando si ese vértice es un 40 o un 70. */
 .sai-radar-valor {
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-weight: var(--sai-tipo-peso-titulo);
-  font-variant-numeric: var(--sai-tipo-cifras);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-normal);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
 }
 
 /* Cada rótulo en la celda a la que apunta su vértice. */
@@ -68,12 +68,12 @@
 @media (max-width: 639px) {
   .sai-radar {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: var(--sai-esp-4) var(--sai-esp-8);
+    gap: var(--sai-e-1) var(--sai-e-2);
   }
-  .sai-radar-nombre { font-size: var(--sai-tipo-eyebrow); }
-  .sai-radar-valor { font-size: var(--sai-tipo-eyebrow); }
+  .sai-radar-nombre { font-size: var(--sai-txt-xs); }
+  .sai-radar-valor { font-size: var(--sai-txt-xs); }
 }
 
 /* El mapa dentro de la tarjeta de Progreso: solo el aire de arriba, que
    depende de la pantalla y no del componente. */
-.sai-radar-progreso { margin-top: var(--sai-esp-24); }
+.sai-radar-progreso { margin-top: var(--sai-e-6); }

@@ -7,7 +7,7 @@
 
 
 @media (hover: hover) and (pointer: fine) {
-        .sai-muestra-acento:hover { border-color: var(--sai-color-borde) }
+        .sai-muestra-acento:hover { border-color: var(--sai-filete-fuerte) }
       }
       /* En el teléfono no hay cursor: el toque es la única señal que queda. */
       .sai-muestra-acento:active { transform: scale(.96) }

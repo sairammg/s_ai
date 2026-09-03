@@ -348,7 +348,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
           {filas.map((f) => (
             <div className="sai-tema-fila" key={f.tema}>
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-                <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>{f.tema}</span>
+                <span style={{ fontSize: "var(--sai-txt-md)", color: "var(--sai-tinta)" }}>{f.tema}</span>
                 {f.asesino && <span className="sai-eyebrow">preguntable · ×1.6</span>}
                 <span style={{ marginLeft: "auto" }}>
                   <Badge tone={TONO[f.estado]} dot plain>{PALABRA[f.estado]}</Badge>
@@ -369,10 +369,10 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
       <div className="sai-tile" style={{ marginBottom: 12 }}>
         {/* El titular sube al peso de título. En 400 competía con el cuerpo y
             la tarjeta no tenía cabeza. */}
-        <h2 style={{ margin: 0, fontSize: "var(--sai-tipo-titulo)", fontWeight: "var(--sai-tipo-peso-titulo)" as unknown as number, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
+        <h2 style={{ margin: 0, fontSize: "var(--sai-txt-xl)", fontWeight: "var(--sai-peso-normal)" as unknown as number, letterSpacing: "var(--sai-track-cerrado)", color: "var(--sai-tinta)" }}>
           Mapa de estudio
         </h2>
-        <p style={{ margin: "8px 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "8px 0 20px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
           Qué atacar primero, con tu dominio de ahora.
         </p>
 
@@ -389,11 +389,11 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
         {mapa && (
           <>
-            <p style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-cuerpo-l)", fontWeight: "var(--sai-tipo-peso-titulo)", color: "var(--sai-color-tinta)" }}>
+            <p style={{ margin: "0 0 4px", fontSize: "var(--sai-txt-lg)", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>
               {mapa.titular}
             </p>
             {fuente === "fallback" && (
-              <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+              <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
                 Plan determinista: la IA no respondió y este se arma con tus números.
               </p>
             )}
@@ -435,7 +435,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
                 );
               })}
             </ol>
-            <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>{mapa.cierre}</p>
+            <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>{mapa.cierre}</p>
           </>
         )}
       </div>

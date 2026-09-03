@@ -35,7 +35,7 @@
   --mov-dist: 12px;
   --mov-x: 0;
   --mov-y: 1;
-  animation: sai-aparece var(--sai-tiempo-entrada) var(--sai-curva) both;
+  animation: sai-aparece var(--sai-medio) var(--sai-curva) both;
   animation-delay: var(--mov-retraso, 0ms);
 }
 
@@ -49,7 +49,7 @@
  * pantalla rota.
  */
 .sai-mov-espera { animation: none; opacity: 0; }
-.sai-mov-espera.sai-mov-entra { animation: sai-aparece var(--sai-tiempo-entrada) var(--sai-curva) both; }
+.sai-mov-espera.sai-mov-entra { animation: sai-aparece var(--sai-medio) var(--sai-curva) both; }
 
 /*
  * La altura animada. Aquí SOLO vive la transición: el alto se escribe directo
@@ -67,8 +67,8 @@
 .sai-mov-alto {
   overflow: hidden;
   transition:
-    height var(--sai-tiempo-profundidad) var(--sai-curva),
-    opacity var(--sai-tiempo-entrada) var(--sai-curva);
+    height var(--sai-lento) var(--sai-curva),
+    opacity var(--sai-medio) var(--sai-curva);
 }
 .sai-mov-alto[data-abierto=no] { opacity: 0; }
 
@@ -89,7 +89,7 @@
   overflow: hidden;
   overflow: clip;
   overflow-clip-margin: 8px;
-  transition: height var(--sai-tiempo-profundidad) var(--sai-curva);
+  transition: height var(--sai-lento) var(--sai-curva);
 }
 
 @media (prefers-reduced-motion: reduce) {

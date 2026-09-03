@@ -9,7 +9,7 @@ export function Wordmark({ size = 31, level = 65, style, ...rest }) {
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'baseline',
-      fontFamily: 'var(--sai-tipo-familia)', fontSize: size, fontWeight: 400,
+      fontFamily: 'var(--sai-fuente)', fontSize: size, fontWeight: 400,
       letterSpacing: '-.038em', lineHeight: 1, whiteSpace: 'nowrap', color: 'currentColor', ...style
     }} {...rest}>
       s

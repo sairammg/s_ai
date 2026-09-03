@@ -51,12 +51,12 @@ function Tramo({ valor, unidad, grande }: { valor: number; unidad: string; grand
     <span style={{ display: "inline-flex", alignItems: "baseline", gap: 4 }}>
       <span
         style={{
-          fontSize: grande ? "var(--sai-tipo-display-m)" : "var(--sai-tipo-titulo)",
-          fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
-          letterSpacing: "var(--sai-tipo-interletra-dato)",
-          lineHeight: "var(--sai-tipo-dato-interlinea)",
+          fontSize: grande ? "var(--sai-txt-2xl)" : "var(--sai-txt-xl)",
+          fontWeight: "var(--sai-peso-fino)" as unknown as number,
+          letterSpacing: "var(--sai-track-medio)",
+          lineHeight: "var(--sai-alto-dato)",
           fontVariantNumeric: "tabular-nums",
-          color: "var(--sai-color-tinta)",
+          color: "var(--sai-tinta)",
         }}
       >
         {/*
@@ -76,11 +76,11 @@ function Tramo({ valor, unidad, grande }: { valor: number; unidad: string; grand
       </span>
       <span
         style={{
-          fontSize: "var(--sai-tipo-cuerpo-s)",
+          fontSize: "var(--sai-txt-sm)",
           // 6.44:1 sobre el fuego 050 (#FDF0E2) del tramo que manda. Calculado,
           // no heredado: ese fondo no está en la lista de superficies del
           // sistema y nadie más lo había medido.
-          color: "var(--sai-color-apagado)",
+          color: "var(--sai-tinta-3)",
         }}
       >
         {unidad}
@@ -115,9 +115,9 @@ function Cuenta({
       <p
         style={{
           margin: 0,
-          fontSize: "var(--sai-tipo-cuerpo-s)",
-          lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
-          color: "var(--sai-color-apagado)",
+          fontSize: "var(--sai-txt-sm)",
+          lineHeight: "var(--sai-alto-normal)" as unknown as number,
+          color: "var(--sai-tinta-3)",
         }}
       >
         faltan
@@ -140,9 +140,9 @@ function Cuenta({
       <p
         style={{
           margin: "12px 0 0",
-          fontSize: "var(--sai-tipo-cuerpo-s)",
-          lineHeight: "var(--sai-tipo-cuerpo-s-interlinea)" as unknown as number,
-          color: "var(--sai-color-apagado)",
+          fontSize: "var(--sai-txt-sm)",
+          lineHeight: "var(--sai-alto-normal)" as unknown as number,
+          color: "var(--sai-tinta-3)",
           fontVariantNumeric: "tabular-nums",
         }}
       >
@@ -169,14 +169,14 @@ export function Reloj() {
   if (r.pasado) {
     return (
       <>
-        <p style={{ margin: 0, fontSize: "var(--sai-tipo-titulo)", color: "var(--sai-color-tinta)" }}>
+        <p style={{ margin: 0, fontSize: "var(--sai-txt-xl)", color: "var(--sai-tinta)" }}>
           El parcial ya pasó
         </p>
         <p
           style={{
             margin: "8px 0 0",
-            fontSize: "var(--sai-tipo-cuerpo-s)",
-            color: "var(--sai-color-apagado)",
+            fontSize: "var(--sai-txt-sm)",
+            color: "var(--sai-tinta-3)",
           }}
         >
           Lo que sigue se prepara igual. Suerte.

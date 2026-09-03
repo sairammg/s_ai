@@ -1,187 +1,43 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   TIPOGRAFÍA · los estilos, para que ninguna pantalla vuelva a escribir un
-   `font-size` a mano.
-   ───────────────────────────────────────────────────────────────────────────
-   Ocho estilos. Cada uno trae tamaño, peso, interlínea, interletra y color,
-   porque a esta escala el tracking es parte del estilo y no un ajuste suelto.
+/* sistema/tipografia.css — una sola familia, peso ligero por defecto */
+:root{
+  --sai-fuente:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --sai-mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 
-   Se usan ASÍ:                              y no así:
-     <p class="sai-cuerpo">                    style={{ fontSize: 15 }}
-     <span class="sai-eyebrow">                style={{ fontSize: '11px' }}
+  /* pesos: 300 manda. 400 solo separa una etiqueta de su párrafo. */
+  --sai-peso-fino:200;
+  --sai-peso-ligero:300;
+  --sai-peso-normal:400;
 
-   NADA POR DEBAJO DE 12 px. Antes el tamaño dominante era 13 y había entre 20
-   y 33 nodos por zona por debajo de 12: eso no es densidad, es texto que un
-   alumno con prisa no lee. El cuerpo sube a 16, que es lo que de verdad
-   cambia la sensación de la app.
-   ═══════════════════════════════════════════════════════════════════════════ */
+  /* escala */
+  --sai-txt-xs:12.5px;
+  --sai-txt-sm:13.5px;
+  --sai-txt-base:15px;
+  --sai-txt-md:16px;
+  --sai-txt-lg:19px;
+  --sai-txt-xl:26px;
+  --sai-txt-2xl:34px;
+  --sai-txt-display:clamp(26px,3vw,46px);
 
-.sai-display-l,
-.sai-display,
-.sai-titulo,
-.sai-titulo-s,
-.sai-cuerpo-l,
-.sai-cuerpo,
-.sai-cuerpo-s,
-.sai-eyebrow,
-.sai-dato {
-  font-family: var(--sai-tipo-familia);
-  margin: 0;
+  /* tracking: se cierra conforme crece el tamaño */
+  --sai-track-normal:-.01em;
+  --sai-track-medio:-.022em;
+  --sai-track-cerrado:-.032em;
+  --sai-track-display:-.045em;
+
+  --sai-alto-apretado:1.15;
+  --sai-alto-normal:1.5;
+  --sai-alto-lectura:1.65;
 }
 
-/* El titular de una campaña o de un dato enorme. Uno por pantalla, como mucho. */
-.sai-display-l {
-  font-size: var(--sai-tipo-display-l);
-  line-height: var(--sai-tipo-display-l-interlinea);
-  letter-spacing: var(--sai-tipo-interletra-display-l);
-  font-weight: 300;
-  color: var(--sai-color-tinta);
+:root{
+  /* Las cifras van tabulares en reloj, porcentajes y contadores, o
+     bailan al actualizarse. Es una de las reglas del sistema nuevo y
+     necesita nombre para poder citarse. */
+  --sai-cifras:tabular-nums lining-nums;
+
+  /* La medida de lectura. */
+  --sai-medida:58ch;
+
+  /* Interlínea del dato: el número no lleva la del párrafo. */
+  --sai-alto-dato:1.1;
 }
-
-/* El titular de sección. El que abre Temario, Práctica, Progreso… */
-.sai-display {
-  font-size: var(--sai-tipo-display-m);
-  line-height: var(--sai-tipo-display-m-interlinea);
-  letter-spacing: var(--sai-tipo-interletra-display-m);
-  font-weight: var(--sai-tipo-peso-display);
-  color: var(--sai-color-tinta);
-}
-
-/* El titular de un bloque dentro de la pantalla. */
-.sai-titulo {
-  font-size: var(--sai-tipo-titulo);
-  line-height: var(--sai-tipo-titulo-interlinea);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
-}
-
-/* El nombre de una fila o de una tarjeta. */
-.sai-titulo-s {
-  font-size: var(--sai-tipo-titulo-s);
-  line-height: var(--sai-tipo-titulo-s-interlinea);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
-}
-
-/* Prosa larga: la respuesta del tutor, una explicación. */
-.sai-cuerpo-l {
-  font-size: var(--sai-tipo-cuerpo-l);
-  line-height: var(--sai-tipo-cuerpo-l-interlinea);
-  font-weight: var(--sai-tipo-peso-cuerpo);
-  color: var(--sai-color-texto-medio);
-  max-width: var(--sai-tipo-medida);
-}
-
-/* El tamaño de lectura por defecto de la app. */
-.sai-cuerpo {
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  letter-spacing: var(--sai-tipo-interletra-cuerpo);
-  font-weight: var(--sai-tipo-peso-cuerpo);
-  color: var(--sai-color-texto-medio);
-}
-
-/* Metadatos, notas al pie, la segunda línea de una fila. */
-.sai-cuerpo-s {
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  font-weight: var(--sai-tipo-peso-cuerpo);
-  color: var(--sai-color-apagado);
-}
-
-/* El rótulo que va encima de un título o de una cifra.
-   Lleva tracking, pero NO baja de 12 px: una versalita a 11 con +0.11em de
-   interletra es decorativa, no legible. */
-.sai-eyebrow {
-  font-size: var(--sai-tipo-eyebrow);
-  line-height: var(--sai-tipo-eyebrow-interlinea);
-  letter-spacing: var(--sai-tipo-interletra-eyebrow);
-  font-weight: var(--sai-tipo-peso-titulo);
-  text-transform: uppercase;
-  color: var(--sai-color-apagado);
-}
-
-/* La cifra grande. Siempre con cifras tabulares: sin ellas, un número que
-   cambia de 9 a 10 mueve todo lo que tiene al lado. */
-.sai-dato {
-  font-size: var(--sai-tipo-dato);
-  line-height: var(--sai-tipo-dato-interlinea);
-  letter-spacing: var(--sai-tipo-interletra-dato);
-  font-weight: var(--sai-tipo-peso-dato);
-  font-variant-numeric: var(--sai-tipo-cifras);
-  color: var(--sai-color-tinta);
-}
-
-/* ── Modificadores de color ───────────────────────────────────────────────
-   El estilo dice el TAMAÑO; estos dicen el PESO EN LA JERARQUÍA. Se combinan:
-   `class="sai-cuerpo sai-tenue"`. */
-.sai-tinta { color: var(--sai-color-tinta); }
-.sai-medio { color: var(--sai-color-texto-medio); }
-.sai-tenue { color: var(--sai-color-apagado); }
-
-/* ── La fila de un dato ───────────────────────────────────────────────────
-   La cifra y lo que la acompaña comparten LÍNEA BASE. Con `align-items:
-   center` —que es lo que había— la píldora flota a media altura del número y
-   se lee como si estuviera pegada con cinta. */
-.sai-dato-fila {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sai-esp-12);
-  flex-wrap: wrap;
-}
-.sai-dato-unidad {
-  font-size: var(--sai-tipo-titulo-s);
-  font-weight: var(--sai-tipo-peso-cuerpo);
-  color: var(--sai-color-apagado);
-}
-
-/* ── El teléfono ──────────────────────────────────────────────────────────
-   Los dos escalones de arriba bajan un paso: 56 y 40 px son titulares de
-   escritorio, y en 390 px se comen la pantalla entera antes de decir nada. */
-@media (max-width: 639px) {
-  .sai-display-l { font-size: 40px; }
-  .sai-display { font-size: 32px; }
-  .sai-titulo { font-size: 20px; }
-  .sai-dato { font-size: 32px; }
-}
-
-/* ── El ordinal volado ────────────────────────────────────────────────────
-   «2º PARCIAL» se escribía con un `<sup>`, y el navegador encoge un `sup` al
-   75 % por omisión: dentro de un eyebrow de 12 px eso son NUEVE. Era el único
-   texto que quedaba por debajo del suelo en toda la app.
-
-   No se arregla quitando el ordinal —«2 parcial» no se lee igual— sino
-   quitándole el encogimiento. En español el ordinal no necesita ir volado
-   para entenderse: se sube un poco y se queda a su tamaño.
-
-   `line-height: 0` es lo que impide que el desplazamiento vertical infle el
-   alto de la línea y descuadre la fila entera. */
-.sai-eyebrow sup,
-.sai-eyebrow sub {
-  font-size: inherit;
-  line-height: 0;
-  vertical-align: 0.3em;
-  /* Sin la interletra del eyebrow. Con +0.08em heredado, «1ER» se abría hasta
-     leerse como tres cosas sueltas: «1 E R PARCIAL». El ordinal es una unidad
-     con su número. */
-  letter-spacing: normal;
-  margin-left: -0.04em;
-}
-.sai-eyebrow sub { vertical-align: -0.15em; }
-
-/* ── El énfasis dentro de un párrafo ──────────────────────────────────────
-   `<strong>` y `<b>` piden 700 por omisión del navegador, y este sistema tiene
-   tres pesos: 300, 400 y 500. Pedir un cuarto obligaba a cargar el corte Bold
-   —189 KB, el archivo más pesado de la app— para las cinco palabras
-   enfatizadas que hay en toda la interfaz. Y ese corte además solo existía en
-   `.ttf`, sin `woff2`, o sea al triple de peso del resto.
-
-   El énfasis pasa a `titulo` (500), que es el escalón que el sistema sí tiene
-   y que en Suisse Intl se distingue con claridad del regular. Con eso el corte
-   Bold deja de hacer falta y su `@font-face` desaparece.
-
-   El elemento no cambia: `<strong>` sigue siendo `<strong>`, así que un lector
-   de pantalla lo sigue anunciando como énfasis. Lo que cambia es cuánto pesa
-   la tinta, no lo que significa. */
-:where(strong, b) { font-weight: var(--sai-tipo-peso-titulo); }

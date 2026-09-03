@@ -351,7 +351,7 @@ export function Cuenta({
               />
             ))}
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
+          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
             Pinta el resplandor del fondo. Los colores que significan algo
             —correcto, atención, lo que infirió la IA— no se mueven.
           </p>
@@ -474,7 +474,7 @@ export function Cuenta({
                 Agregar recordatorio a mi calendario
               </Button>
             </div>
-            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
               Se descarga un evento diario hasta el 11 de septiembre. Ábrelo y tu
               calendario lo agenda: suena aunque no tengas la app abierta.
             </p>

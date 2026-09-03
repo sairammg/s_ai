@@ -1,27 +1,29 @@
 /* s.ai lab · punto de entrada de la capa de tokens.
    Un solo sitio donde se declara cada valor, y en este orden:
 
-     tokens      los valores del sistema, dirección «Clínica»
+     color · tipografia · espacio · movimiento · elevacion
      nocturno    los mismos nombres con los valores de la noche
-     tipografia  las clases .sai-display / .sai-cuerpo / .sai-eyebrow…
+     texto       las clases .sai-display / .sai-cuerpo / .sai-eyebrow…
+     base        html/body y el anillo de foco
 
-   Lo que había aquí antes importaba `sai/*` y encima se le apilaban SOAN y
-   ZUNO desde `ajustes.css`, así que cada token del núcleo se declaraba seis
-   veces. Ahora se declara una, y la noche lo redeclara una más. */
+   ── POR QUÉ YA NO HAY @font-face ─────────────────────────────────────────
+   La dirección nueva pide SF Pro, que en un Mac o un iPhone ya está
+   instalada: no se sirve, se pide por nombre. Con eso se van los 98 KB de
+   Suisse Intl y las dos precargas del `layout.tsx`.
 
-@import "./sistema/tokens.css";
-@import "./sistema/nocturno.css";
+   El coste hay que decirlo, porque no es cero: SF Pro NO está en Windows ni
+   en Android, y su licencia la limita a plataformas de Apple, así que
+   servirla tampoco sería una salida. Fuera de Apple, la pila de respaldo cae
+   en Helvetica o Arial — que no tienen el peso 200 ni el 300 que este sistema
+   usa por defecto, así que ahí el texto se pinta en 400 y la página se ve más
+   densa de lo diseñado. Los archivos de Suisse siguen en
+   `public/assets/fonts` por si se decide volver. */
+
+@import "./sistema/color.css";
 @import "./sistema/tipografia.css";
-
-/* Suisse Intl · Swiss Typefaces, licencia comercial. Cuatro cortes.
-   woff2 primero (un tercio del peso), ttf como respaldo. */
-@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Light.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Light.ttf") format("truetype");font-weight:300;font-style:normal;font-display:swap}
-@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Regular.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Medium.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
-/* El corte Bold (700) se retiró en la Fase 4. No lo pedía ninguna regla del
-   sistema —la escala tiene 300, 400 y 500— y solo lo invocaban los `<strong>`
-   y `<b>` por omisión del navegador. Cargaba 189 KB, era el archivo más pesado
-   de la app, y encima solo existía en `.ttf`: sin `woff2`, al triple de peso
-   que sus hermanos. Ahora el énfasis usa el 500, que ya está cargado.
-   El archivo sigue en `public/assets/fonts` por si vuelve a hacer falta; se
-   propone borrarlo en la Fase 5. */
+@import "./sistema/espacio.css";
+@import "./sistema/movimiento.css";
+@import "./sistema/elevacion.css";
+@import "./sistema/nocturno.css";
+@import "./sistema/texto.css";
+@import "./sistema/base.css";

@@ -103,9 +103,9 @@ export function Marco({
     gap: 8,
     height: 34,
     padding: compacto ? "0 12px" : "0 14px",
-    borderRadius: "var(--sai-radio-campo)",
-    fontFamily: "var(--sai-tipo-familia)",
-    fontSize: "var(--sai-tipo-cuerpo)",
+    borderRadius: "var(--sai-r-md)",
+    fontFamily: "var(--sai-fuente)",
+    fontSize: "var(--sai-txt-md)",
     letterSpacing: "-.014em",
     cursor: "pointer",
     // Relleno del sistema, no un azul escrito a mano: en nocturno se invierte solo.
@@ -114,10 +114,10 @@ export function Marco({
     // cinco elementos; uno que se mueve se lee como el mismo elemento
     // cambiando de sitio, que es lo que de verdad pasa.
     background: "transparent",
-    color: zona === z ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
+    color: zona === z ? "var(--sai-tinta)" : "var(--sai-tinta-3)",
     position: "relative",
     zIndex: 1,
-    transition: "color var(--sai-tiempo-hover) var(--sai-curva)",
+    transition: "color var(--sai-rapido) var(--sai-curva)",
   });
 
   return (

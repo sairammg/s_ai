@@ -1,0 +1,38 @@
+/* componentes/boton.css — el hover con motion se conserva en Boton.tsx.
+   Aquí solo van color, forma y el reflejo que sigue al puntero. */
+.sai-boton{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--sai-e-2);
+  height:44px;padding:0 var(--sai-e-5);border-radius:var(--sai-r-md);
+  font-size:14.5px;font-weight:var(--sai-peso-normal);letter-spacing:var(--sai-track-normal);
+  overflow:hidden;isolation:isolate;border:0;cursor:pointer;
+  transition:background var(--sai-medio) var(--sai-curva),border-color var(--sai-medio) var(--sai-curva);
+}
+.sai-boton[disabled]{opacity:.32;pointer-events:none}
+.sai-boton--sm{height:34px;padding:0 var(--sai-e-4);font-size:var(--sai-txt-sm);border-radius:var(--sai-r-sm)}
+.sai-boton--bloque{width:100%}
+
+/* reflejo especular: lo alimenta --gx/--gy desde Boton.tsx */
+.sai-boton::before{
+  content:"";position:absolute;inset:-50%;z-index:-1;opacity:0;
+  background:radial-gradient(38% 60% at var(--gx,50%) var(--gy,0%),var(--sai-reflejo,rgba(255,255,255,.28)),transparent 70%);
+  transition:opacity var(--sai-medio) var(--sai-curva);
+}
+.sai-boton:hover::before{opacity:1}
+
+.sai-boton--primario{background:var(--sai-tinta);color:var(--sai-lienzo);box-shadow:var(--sai-brillo-interior),0 6px 16px rgba(13,13,12,.16)}
+.sai-boton--linea{background:var(--sai-lienzo);border:1px solid var(--sai-filete-fuerte);color:var(--sai-tinta);--sai-reflejo:rgba(13,13,12,.05)}
+.sai-boton--linea:hover{background:var(--sai-crema)}
+.sai-boton--fantasma{color:var(--sai-tinta-2);--sai-reflejo:rgba(13,13,12,.04)}
+.sai-boton--fantasma:hover{color:var(--sai-tinta)}
+
+/* sobre malla honda: pastilla delineada en blanco con vidrio */
+.sai-boton--vidrio{
+  color:var(--sai-sobre-malla);background:rgba(255,255,255,.14);
+  border:1.5px solid rgba(255,255,255,.85);border-radius:var(--sai-r-pastilla);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(10,40,30,.22);
+  --sai-reflejo:rgba(255,255,255,.6);
+}
+.sai-boton--vidrio:hover{background:rgba(255,255,255,.26)}
+/* sobre malla honda, el sólido va en blanco con texto tinta */
+.sobre-malla .sai-boton--primario{background:var(--sai-lienzo);color:var(--sai-tinta);box-shadow:0 8px 22px rgba(10,40,30,.28)}

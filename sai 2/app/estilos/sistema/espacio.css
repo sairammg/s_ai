@@ -1,0 +1,12 @@
+/* sistema/espacio.css — espacio y radio */
+:root{
+  --sai-e-1:4px;  --sai-e-2:8px;  --sai-e-3:12px; --sai-e-4:16px;
+  --sai-e-5:20px; --sai-e-6:26px; --sai-e-7:34px; --sai-e-8:44px;
+
+  /* la jerarquía la carga el radio, no la sombra */
+  --sai-r-sm:9px;    /* botón pequeño, chip cuadrado */
+  --sai-r-md:12px;   /* campo, opción de caso */
+  --sai-r-lg:16px;   /* tarjeta */
+  --sai-r-xl:22px;   /* panel, marco */
+  --sai-r-pastilla:999px;
+}

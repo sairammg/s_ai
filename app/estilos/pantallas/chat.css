@@ -30,7 +30,7 @@
            con lector de pantalla salta de pregunta en pregunta con la lista de
            encabezados, que es exactamente lo que se quiere de un cuaderno. */
         .sai-hilo {
-          max-width: var(--sai-tipo-medida);
+          max-width: var(--sai-medida);
           margin-inline: auto;
           padding-bottom: 20px;
         }
@@ -42,13 +42,13 @@
         .sai-hilo-pregunta {
           margin: 0;
           padding-top: 32px;
-          border-top: 1px solid var(--sai-color-filo);
-          font-size: var(--sai-tipo-titulo);
-          font-weight: var(--sai-tipo-peso-titulo);
-          letter-spacing: var(--sai-tipo-interletra-titulo);
-          line-height: var(--sai-tipo-titulo-interlinea);
-          color: var(--sai-color-tinta);
-          animation: sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both;
+          border-top: 1px solid var(--sai-filete);
+          font-size: var(--sai-txt-xl);
+          font-weight: var(--sai-peso-normal);
+          letter-spacing: var(--sai-track-cerrado);
+          line-height: var(--sai-alto-apretado);
+          color: var(--sai-tinta);
+          animation: sai-burbuja var(--sai-medio) var(--sai-curva) both;
         }
         /* La primera no lleva filo: arriba del todo un filo separa el hilo de
            la cabecera, no una pregunta de la anterior. */
@@ -57,10 +57,10 @@
         .sai-hilo-respuesta { margin: 20px 0 0 }
         .sai-hilo-respuesta p {
           margin: 0;
-          font-size: var(--sai-tipo-cuerpo);
-          line-height: var(--sai-tipo-cuerpo-interlinea);
+          font-size: var(--sai-txt-md);
+          line-height: var(--sai-alto-normal);
           white-space: pre-wrap;
-          color: var(--sai-color-tinta);
+          color: var(--sai-tinta);
         }
         .sai-hilo-respuesta p + p { margin-top: 12px }
 

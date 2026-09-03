@@ -13,36 +13,36 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── HOJA ──────────────────────────────────────────────── */
-.sai-mem { font-family: var(--sai-tipo-familia); }
+.sai-mem { font-family: var(--sai-fuente); }
 
 .sai-mem-cabeza {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--sai-esp-24);
-  margin-bottom: var(--sai-esp-32);
+  gap: var(--sai-e-6);
+  margin-bottom: var(--sai-e-7);
 }
 .sai-mem-titulo {
   margin: 6px 0 0;
-  font-size: var(--sai-tipo-display-m);
-  font-weight: var(--sai-tipo-peso-display);
-  letter-spacing: var(--sai-tipo-interletra-display-m);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: var(--sai-track-display);
+  color: var(--sai-tinta);
 }
 .sai-mem-sub {
   margin: 8px 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-texto-medio);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
 }
 .sai-mem-marcador { display: flex; align-items: baseline; gap: 6px; flex: none; }
 .sai-mem-cifra {
-  font-size: var(--sai-tipo-display-m);
-  font-weight: var(--sai-tipo-peso-dato);
-  letter-spacing: var(--sai-tipo-interletra-dato);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
-.sai-mem-de { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+.sai-mem-de { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
 /* CUATRO COLUMNAS EN ESCRITORIO, TRES EN EL TELÉFONO. Doce cartas caben en 3×4
    sin desplazarse en una pantalla de 390, que es lo que hace que un memorama
@@ -61,7 +61,7 @@
 .sai-mem-tablero {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sai-esp-12);
+  gap: var(--sai-e-3);
   max-width: 620px;
 }
 /* Apaisada en escritorio y vertical en el teléfono: con 4 columnas anchas, el
@@ -113,35 +113,35 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: var(--sai-esp-12);
-  border-radius: var(--sai-radio-tile);
+  padding: var(--sai-e-3);
+  border-radius: var(--sai-r-lg);
   box-sizing: border-box;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
 }
 .sai-mem-dorso {
-  border: 1px solid var(--sai-color-filo);
-  background: var(--sai-color-relleno);
+  border: 1px solid var(--sai-filete);
+  background: var(--sai-crema-honda);
 }
 .sai-mem-frente {
   transform: rotateY(180deg);
-  border: 1px solid var(--sai-color-borde);
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
+  border: 1px solid var(--sai-filete-fuerte);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
 }
 .sai-mem-carta[data-abierta="si"] { cursor: default; }
 /* La pareja encontrada se queda en lima: es el único relleno cromático del
    sistema y aquí dice «esto ya está». Texto oscuro encima, 10.96:1. */
 .sai-mem-carta[data-hallada="si"] .sai-mem-frente {
-  background: var(--sai-color-accion-relleno);
+  background: var(--sai-tinta);
   border-color: transparent;
-  color: var(--sai-color-accion-texto);
+  color: var(--sai-lienzo);
 }
 .sai-mem-carta:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
 
 .sai-mem-texto {
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   line-height: 1.3;
   text-align: center;
   overflow-wrap: anywhere;
@@ -149,73 +149,73 @@
 /* El nombre del fármaco pesa más que su mecanismo: son las dos mitades del par
    y conviene distinguirlas de un vistazo. */
 .sai-mem-carta[data-cara="farmaco"] .sai-mem-texto {
-  font-weight: var(--sai-tipo-peso-titulo);
+  font-weight: var(--sai-peso-normal);
 }
 
 .sai-mem-pie {
-  margin-top: var(--sai-esp-24);
+  margin-top: var(--sai-e-6);
   display: flex;
   align-items: center;
-  gap: var(--sai-esp-24);
+  gap: var(--sai-e-6);
 }
 .sai-mem-intentos {
   margin-right: auto;
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 .sai-mem-suave {
   border: 0;
   background: none;
   padding: 0;
   font-family: inherit;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.sai-mem-suave:hover { color: var(--sai-color-tinta); }
+.sai-mem-suave:hover { color: var(--sai-tinta); }
 
 .sai-mem-final {
-  padding: var(--sai-esp-48) var(--sai-esp-32);
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-superficie-alta);
+  padding: var(--sai-e-8) var(--sai-e-7);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema);
   text-align: center;
 }
 .sai-mem-final-titulo {
   margin: 0;
-  font-size: var(--sai-tipo-display-m);
-  font-weight: var(--sai-tipo-peso-display);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta);
 }
 .sai-mem-final-texto {
   margin: 12px 0 0;
-  font-size: var(--sai-tipo-cuerpo);
-  color: var(--sai-color-texto-medio);
+  font-size: var(--sai-txt-md);
+  color: var(--sai-tinta-2);
 }
-.sai-mem-final-texto strong { color: var(--sai-color-tinta); }
+.sai-mem-final-texto strong { color: var(--sai-tinta); }
 .sai-mem-final-botones {
-  margin-top: var(--sai-esp-32);
+  margin-top: var(--sai-e-7);
   display: flex;
-  gap: var(--sai-esp-12);
+  gap: var(--sai-e-3);
   justify-content: center;
 }
 .sai-mem-boton {
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-32);
-  border: 1px solid var(--sai-color-borde);
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
+  padding: 0 var(--sai-e-7);
+  border: 1px solid var(--sai-filete-fuerte);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
   font-family: inherit;
-  font-size: var(--sai-tipo-cuerpo);
+  font-size: var(--sai-txt-md);
   cursor: pointer;
 }
 .sai-mem-boton-fuerte {
   border-color: transparent;
-  background: var(--sai-color-accion-relleno);
-  color: var(--sai-color-accion-texto);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
 }
 
 /* Quien pide menos movimiento no ve la vuelta: la carta cambia de cara y ya.

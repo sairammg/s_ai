@@ -521,7 +521,7 @@ export type NumeroProps = {
  *
  * Va con `tabular-nums` porque si no, cada dígito tiene su propio ancho y la
  * cifra tiembla horizontalmente mientras sube. Es el mismo motivo por el que
- * «tipo.css» define `--sai-tipo-cifras`.
+ * «tipo.css» define `--sai-cifras`.
  */
 export function Numero({
   valor,
@@ -567,7 +567,7 @@ export function Numero({
   return (
     <span
       className={className}
-      style={{ fontVariantNumeric: "var(--sai-tipo-cifras)", ...style }}
+      style={{ fontVariantNumeric: "var(--sai-cifras)", ...style }}
     >
       {/* Lo que se ve contando. Fuera del árbol accesible. */}
       <span aria-hidden>{visible.toFixed(decimales)}</span>

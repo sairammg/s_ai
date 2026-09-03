@@ -317,14 +317,14 @@ export function Temario({
             <p
               style={{
                 margin: 0,
-                fontSize: "var(--sai-tipo-titulo)",
-                letterSpacing: "var(--sai-tipo-interletra-titulo)",
-                color: "var(--sai-color-tinta)",
+                fontSize: "var(--sai-txt-xl)",
+                letterSpacing: "var(--sai-track-cerrado)",
+                color: "var(--sai-tinta)",
               }}
             >
               Ningún tema dice «{busqueda}»
             </p>
-            <p style={{ margin: "8px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+            <p style={{ margin: "8px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
               Prueba con el nombre de un fármaco o de un sistema — «diuréticos»,
               «autónomo», «opioides».
             </p>

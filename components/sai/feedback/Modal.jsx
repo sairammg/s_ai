@@ -8,7 +8,7 @@ import React from 'react';
  * Fase 2: estilos a `componentes/hoja-tabla.css`. El velo iba en
  * `rgba(14,17,19,.22)` y la sombra en un `rgba` propio, los dos escritos a
  * mano: en nocturno el velo se quedaba clarísimo sobre un fondo ya oscuro y no
- * velaba nada. Ahora salen de `--sai-color-velo` y `sombra-3`.
+ * velaba nada. Ahora salen de `--sai-velo` y `sombra-3`.
  *
  * Y en el teléfono los botones del pie se apilan a lo ancho. Dos acciones lado
  * a lado en 350 px acaban midiendo 160 cada una, y la de la izquierda —que

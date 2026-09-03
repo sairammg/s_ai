@@ -1,0 +1,83 @@
+/* ─────────────────────────────────────────────────────────────
+   sistema/color.css — un valor, un sitio.
+   Sustituye los valores de la capa anterior. Los nombres siguen
+   la convención --sai-*; si alguno de los tuyos no aparece aquí,
+   añádelo abajo en el bloque de compatibilidad en vez de
+   inventar un valor nuevo en la pantalla.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  /* superficies claras */
+  --sai-lienzo:#FFFFFF;          /* fondo de panel y tarjeta blanca */
+  --sai-marco:#F4F3EF;           /* fondo detrás del panel */
+  --sai-crema:#F2F0E4;           /* superficie cálida: tarjetas, viñeta */
+  --sai-crema-honda:#E8E9E4;     /* superficie anidada, riel de barras */
+
+  /* superficies oscuras (barra lateral y modo nocturno) */
+  --sai-noche:#0C0C0B;
+  --sai-noche-2:#171716;
+  --sai-noche-3:#232322;
+
+  /* texto */
+  --sai-tinta:#0D0D0C;
+  --sai-tinta-2:#5C5C55;
+  --sai-tinta-3:#8E8E86;
+  --sai-sobre-noche:#F3F2ED;
+  --sai-sobre-noche-2:rgba(243,242,237,.56);
+  --sai-sobre-malla:#FFFFFF;
+  --sai-sobre-malla-2:rgba(255,255,255,.82);
+
+  /* filetes */
+  --sai-filete:rgba(13,13,12,.11);
+  --sai-filete-fuerte:rgba(13,13,12,.19);
+  --sai-filete-noche:rgba(243,242,237,.12);
+
+  /* acentos: la paleta de puntos */
+  --sai-sol:#EDE55E;
+  --sai-cielo:#5AA9E0;
+  --sai-pasto:#5F9E52;
+  --sai-ambar:#DE8C51;
+  --sai-rosa:#B25E5E;
+  --sai-pizarra:#5C769B;
+  --sai-oliva:#8A9B3E;
+
+  /* semánticos */
+  --sai-exito:#5F9E52;
+  --sai-exito-suave:rgba(95,158,82,.16);
+  --sai-exito-texto:#3F6F38;
+  --sai-aviso:#DE8C51;
+  --sai-aviso-suave:rgba(222,140,81,.15);
+  --sai-aviso-texto:#A56A2C;
+  --sai-error:#B25E5E;
+  --sai-error-suave:rgba(178,94,94,.12);
+
+  /* datos */
+  --sai-barra-alta:linear-gradient(90deg,var(--sai-cielo),var(--sai-pasto));
+  --sai-barra-debil:linear-gradient(90deg,var(--sai-sol),var(--sai-ambar));
+
+  /* la esfera: marca, avatares, iconos de acento */
+  --sai-esfera:
+    radial-gradient(58% 58% at 30% 26%, #F4EE84, transparent 70%),
+    radial-gradient(56% 56% at 74% 76%, #86C8EA, transparent 72%),
+    radial-gradient(66% 66% at 80% 30%, #EBD673, transparent 70%),
+    linear-gradient(150deg,#F0D178,#C6DCAC);
+
+  /* malla clara: bloques de acento con texto en tinta */
+  --sai-malla-clara:
+    radial-gradient(46% 62% at 18% 26%, rgba(237,229,94,.55), transparent 66%),
+    radial-gradient(48% 60% at 74% 24%, rgba(122,196,232,.55), transparent 66%),
+    radial-gradient(56% 70% at 60% 92%, rgba(143,180,92,.55), transparent 72%),
+    linear-gradient(124deg,#F7F3D8,#EDEFD9 46%,#DFEAD8);
+
+  /* malla honda: solo con texto blanco encima (hero, cierre) */
+  --sai-malla-honda:
+    radial-gradient(42% 52% at 80% 20%, rgba(237,229,94,.58), transparent 66%),
+    radial-gradient(46% 56% at 62% 10%, rgba(90,169,224,.88), transparent 64%),
+    radial-gradient(52% 64% at 90% 64%, rgba(58,124,72,.94), transparent 68%),
+    radial-gradient(58% 70% at 24% 30%, rgba(34,104,152,.96), transparent 70%),
+    radial-gradient(66% 78% at 42% 96%, rgba(20,68,50,.97), transparent 74%),
+    linear-gradient(124deg,#2A6E96 0%,#2E7A5C 48%,#1F5A3C 100%);
+  --sai-malla-base:#276B57;
+
+  /* grano: se aplica sobre cualquier malla */
+  --sai-grano:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='170'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3'/></filter><rect width='170' height='170' filter='url(%23n)' opacity='.5'/></svg>");
+}

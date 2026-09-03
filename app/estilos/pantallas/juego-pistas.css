@@ -20,26 +20,26 @@
    línea mide justo lo que mide lo que está midiendo. */
 .sai-dx {
   position: relative;
-  max-width: var(--sai-tipo-medida);
+  max-width: var(--sai-medida);
   margin-inline: auto;
 }
 
-.sai-dx-cabecera { margin-bottom: var(--sai-esp-32); }
+.sai-dx-cabecera { margin-bottom: var(--sai-e-7); }
 .sai-dx-titulo {
-  margin: var(--sai-esp-8) 0 0;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-display-m);
+  margin: var(--sai-e-2) 0 0;
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-2xl);
   font-weight: 500;
   line-height: .95;
   letter-spacing: -.03em;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
 .sai-dx .sai-dx-entrada {
   max-width: none;
-  margin: var(--sai-esp-12) 0 0;
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-apagado);
+  margin: var(--sai-e-3) 0 0;
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
 }
 
 /* La misma línea de 2 px que Práctica y Flashcards. Aquí mide PISTAS
@@ -48,69 +48,69 @@
 .sai-dx-avance {
   height: 2px;
   border-radius: 999px;
-  background: var(--sai-color-filo);
+  background: var(--sai-filete);
   overflow: hidden;
-  margin-bottom: var(--sai-esp-48);
+  margin-bottom: var(--sai-e-8);
 }
 .sai-dx-avance > span {
   display: block;
   height: 100%;
-  background: var(--sai-color-tinta);
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+  background: var(--sai-tinta);
+  transition: width var(--sai-lento) var(--sai-curva);
 }
 
 .sai-dx-cuerpo { /* la columna la pone «.sai-dx»; esto solo agrupa */ }
 .sai-dx .sai-dx-cuerpo p { max-width: none; }
 
 .sai-dx-tema {
-  margin: 0 0 var(--sai-esp-24);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  margin: 0 0 var(--sai-e-6);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
-.sai-dx-quedan { color: var(--sai-color-apagado); }
+.sai-dx-quedan { color: var(--sai-tinta-3); }
 
 /* ── Las pistas ─────────────────────────────────────────────────────────── */
-.sai-dx-pistas { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sai-esp-12); }
+.sai-dx-pistas { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sai-e-3); }
 .sai-dx-pista {
   display: grid;
-  grid-template-columns: var(--sai-esp-24) minmax(0, 1fr);
-  gap: var(--sai-esp-12);
+  grid-template-columns: var(--sai-e-6) minmax(0, 1fr);
+  gap: var(--sai-e-3);
   align-items: baseline;
-  font-size: var(--sai-tipo-cuerpo-l);
-  line-height: var(--sai-tipo-cuerpo-l-interlinea);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-lg);
+  line-height: var(--sai-alto-lectura);
+  color: var(--sai-tinta);
 }
 /* La que acaba de abrirse entra; las de arriba no se mueven. Ver una pista
    aparecer debajo es lo que hace que se lea como información nueva y no como
    una pantalla distinta. */
 @media (prefers-reduced-motion: no-preference) {
-  .sai-dx-pista:last-child { animation: sai-dx-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
+  .sai-dx-pista:last-child { animation: sai-dx-entra var(--sai-medio) var(--sai-curva) both; }
 }
 @keyframes sai-dx-entra {
   from { opacity: 0; transform: translateY(6px) }
   to   { opacity: 1; transform: none }
 }
 .sai-dx-num {
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 
 .sai-dx-campo { position: relative; }
 
 /* El campo, separado de la última pista. Pegado, el ojo lo lee como parte del
    texto del caso en vez de como el sitio donde se contesta. */
-.sai-dx .sai-dx-campo { margin-top: var(--sai-esp-32); }
+.sai-dx .sai-dx-campo { margin-top: var(--sai-e-7); }
 
 .sai-dx-pregunta {
-  margin: var(--sai-esp-48) 0 var(--sai-esp-24);
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  line-height: var(--sai-tipo-titulo-interlinea);
-  color: var(--sai-color-tinta);
+  margin: var(--sai-e-8) 0 var(--sai-e-6);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  line-height: var(--sai-alto-apretado);
+  color: var(--sai-tinta);
 }
-.sai-dx-conteo { font-weight: 400; color: var(--sai-color-apagado); }
+.sai-dx-conteo { font-weight: 400; color: var(--sai-tinta-3); }
 
 /* ── Lo que ya probaste ─────────────────────────────────────────────────── */
 /* Tachado y no en rojo: fallar aquí ABRE una pista, no es un error que
@@ -119,17 +119,17 @@
 .sai-dx-fallos {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-esp-8);
-  margin: var(--sai-esp-12) 0 0;
+  gap: var(--sai-e-2);
+  margin: var(--sai-e-3) 0 0;
   padding: 0;
   list-style: none;
 }
 .sai-dx-fallos li {
-  padding: 4px var(--sai-esp-12);
+  padding: 4px var(--sai-e-3);
   border-radius: 999px;
-  background: var(--sai-color-papel);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  background: var(--sai-lienzo);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
   text-decoration: line-through;
 }
 
@@ -145,14 +145,14 @@
 .sai-dx-acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-esp-12);
-  margin-top: var(--sai-esp-24);
+  gap: var(--sai-e-3);
+  margin-top: var(--sai-e-6);
 }
 
 .sai-dx-aviso {
-  margin: var(--sai-esp-12) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  margin: var(--sai-e-3) 0 0;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 
 @media (max-width: 640px) {

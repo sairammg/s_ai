@@ -13,13 +13,13 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── HOJA ──────────────────────────────────────────────── */
-.sai-sel-pista { opacity: 0; transition: opacity var(--sai-tiempo-hover) var(--sai-curva); }
+.sai-sel-pista { opacity: 0; transition: opacity var(--sai-rapido) var(--sai-curva); }
 .sai-sel-fila[aria-checked=true] .sai-sel-pista,
 .sai-sel-fila[aria-pressed=true] .sai-sel-pista { opacity: 1; }
 
 @media (hover: hover) and (pointer: fine) {
-  .sai-sel-fila:hover:not(:disabled) { border-color: var(--sai-color-borde); }
-  .sai-sel-fila:hover:not(:disabled) .sai-sel-marca { border-color: var(--sai-color-apagado); }
+  .sai-sel-fila:hover:not(:disabled) { border-color: var(--sai-filete-fuerte); }
+  .sai-sel-fila:hover:not(:disabled) .sai-sel-marca { border-color: var(--sai-tinta-3); }
   .sai-sel-fila:hover:not(:disabled) .sai-sel-pista { opacity: .45; }
   .sai-sel-fila[aria-checked=true]:hover .sai-sel-pista,
   .sai-sel-fila[aria-pressed=true]:hover .sai-sel-pista { opacity: 1; }

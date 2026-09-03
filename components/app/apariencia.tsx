@@ -37,11 +37,11 @@ import * as React from "react";
  * se leen como cinco estados.
  */
 export const ACENTOS = [
-  { v: "fuego", t: "Durazno", muestra: "var(--sai-color-accion-600)" },
-  { v: "terracota", t: "Terracota", muestra: "var(--sai-color-atencion-600)" },
-  { v: "menta", t: "Menta", muestra: "var(--sai-color-verificado-600)" },
-  { v: "azul", t: "Azul", muestra: "var(--sai-color-senal-600)" },
-  { v: "lavanda", t: "Lavanda", muestra: "var(--sai-color-inferido-600)" },
+  { v: "fuego", t: "Durazno", muestra: "var(--sai-tinta-2)" },
+  { v: "terracota", t: "Terracota", muestra: "var(--sai-aviso)" },
+  { v: "menta", t: "Menta", muestra: "var(--sai-exito)" },
+  { v: "azul", t: "Azul", muestra: "var(--sai-cielo)" },
+  { v: "lavanda", t: "Lavanda", muestra: "var(--sai-pizarra)" },
 ] as const;
 
 export type Acento = (typeof ACENTOS)[number]["v"];
@@ -122,18 +122,18 @@ export function MuestraAcento({
       className="sai-muestra-acento"
       style={{
         // 44 es la medida táctil del sistema (`--sai-espacio-tactil`).
-        width: 44, height: 44, borderRadius: "var(--sai-radio-pildora)", padding: 0, cursor: "pointer",
+        width: 44, height: 44, borderRadius: "var(--sai-r-pastilla)", padding: 0, cursor: "pointer",
         display: "grid", placeItems: "center",
-        background: "var(--sai-color-papel)",
-        border: `1px solid ${activo ? "var(--sai-color-tinta)" : "var(--sai-color-filo)"}`,
-        transition: "border-color var(--sai-tiempo-hover) var(--sai-curva)",
+        background: "var(--sai-lienzo)",
+        border: `1px solid ${activo ? "var(--sai-tinta)" : "var(--sai-filete)"}`,
+        transition: "border-color var(--sai-rapido) var(--sai-curva)",
       }}
     >
       <span
         style={{
-          display: "block", width: 22, height: 22, borderRadius: "var(--sai-radio-pildora)",
+          display: "block", width: 22, height: 22, borderRadius: "var(--sai-r-pastilla)",
           background: acento.muestra,
-          boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--sai-color-tinta) 14%, transparent)",
+          boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--sai-tinta) 14%, transparent)",
         }}
       />
     </button>

@@ -45,7 +45,7 @@
  * corrige aquí y solo ahí — en claro no cambia nada.
  *
  * Para la V3.7: el arreglo de raíz es que esa línea use
- * `var(--sai-color-relleno)`, que ya se invierte solo.
+ * `var(--sai-crema-honda)`, que ya se invierte solo.
  */
 /* El parche colgaba de `.sai-lateral`, que ya no existe. `Sidebar.jsx` sigue
    con su `#F2F5FB` escrito a mano; si algún día vuelve a montarse, el arreglo
@@ -66,12 +66,12 @@
  * React serializa el color en línea como `rgb(...)`, así que se buscan las
  * dos formas, igual que arriba con el `#F2F5FB` del `Sidebar`.
  *
- * Para la V3.7: esa línea debe decir `var(--sai-color-verificado-900)`.
+ * Para la V3.7: esa línea debe decir `var(--sai-exito-texto)`.
  */
 [data-modo="nocturno"] [style*="#123B31"],
 [data-modo="nocturno"] [style*="rgb(18, 59, 49)"] {
   /* menta-900 nocturno sobre menta-050 nocturno: 10.26:1. */
-  color: var(--sai-color-verificado-900) !important;
+  color: var(--sai-exito-texto) !important;
 }
 
 /**
@@ -205,13 +205,13 @@
  * misma salida de los dos parches de arriba, y solo aplica a quien pida la
  * clase.
  */
-.sai-boton-quieto { color: var(--sai-color-apagado) !important; }
+.sai-boton-quieto { color: var(--sai-tinta-3) !important; }
 
 @media (hover: hover) and (pointer: fine) {
-  .sai-boton-quieto:hover { color: var(--sai-color-tinta) !important; }
+  .sai-boton-quieto:hover { color: var(--sai-tinta) !important; }
 }
 /* En táctil no hay hover: la respuesta al dedo es la presión. */
-.sai-boton-quieto:active { color: var(--sai-color-tinta) !important; }
+.sai-boton-quieto:active { color: var(--sai-tinta) !important; }
 
 /**
  * Solo para el lector de pantalla.
@@ -243,7 +243,7 @@
  * proyecto ya no usa: 14,17,19 es un gris azulado, no la tinta cálida.
  *
  * ── POR QUÉ NO SE INVIERTE ─────────────────────────────────────────────────
- * La tentación es `color-mix` sobre `--sai-color-tinta`, que ya se invierte
+ * La tentación es `color-mix` sobre `--sai-tinta`, que ya se invierte
  * sola. Sería un error: de noche `tinta` es crema, así que el velo se volvería
  * una neblina CLARA encima de una interfaz oscura. Un velo aclara el fondo en
  * vez de apagarlo y la hoja de encima deja de despegarse.
@@ -390,33 +390,33 @@
      mancha plana, que en nocturno se leía como suciedad sobre el lienzo.
      Las otras variantes de `data-acento` sí conservaban el par 050/600, que es
      lo que delató el fallo. */
-  --sai-acento-luz: var(--sai-color-accion-050);
-  --sai-acento-nucleo: var(--sai-color-accion-600);
+  --sai-acento-luz: var(--sai-crema);
+  --sai-acento-nucleo: var(--sai-tinta-2);
 }
 [data-acento="terracota"] {
-  --sai-acento-luz: var(--sai-color-atencion-050);
-  --sai-acento-nucleo: var(--sai-color-atencion-600);
+  --sai-acento-luz: var(--sai-aviso-suave);
+  --sai-acento-nucleo: var(--sai-aviso);
 }
 [data-acento="menta"] {
   /* El par 050/600, como las otras. Las tres se habían aplanado en el
      renombrado de la Fase 5 y el resplandor dejaba de ser un degradado. */
-  --sai-acento-luz: var(--sai-color-verificado-050);
-  --sai-acento-nucleo: var(--sai-color-verificado-600);
+  --sai-acento-luz: var(--sai-exito-suave);
+  --sai-acento-nucleo: var(--sai-exito);
 }
 [data-acento="azul"] {
   /* El par 050/600, como las otras. Las tres se habían aplanado en el
      renombrado de la Fase 5 y el resplandor dejaba de ser un degradado. */
-  --sai-acento-luz: var(--sai-color-senal-050);
-  --sai-acento-nucleo: var(--sai-color-senal-600);
+  --sai-acento-luz: var(--sai-cielo-suave);
+  --sai-acento-nucleo: var(--sai-cielo);
 }
 [data-acento="lavanda"] {
   /* El par 050/600, como las otras. Las tres se habían aplanado en el
      renombrado de la Fase 5 y el resplandor dejaba de ser un degradado. */
-  --sai-acento-luz: var(--sai-color-inferido-050);
-  --sai-acento-nucleo: var(--sai-color-inferido-600);
+  --sai-acento-luz: var(--sai-pizarra-suave);
+  --sai-acento-nucleo: var(--sai-pizarra);
 }
 [data-modo="nocturno"][data-acento="terracota"] {
-  --sai-acento-luz: var(--sai-color-atencion-900);
+  --sai-acento-luz: var(--sai-aviso-texto);
 }
 
 .sai-armazon {
@@ -484,7 +484,7 @@
    app de estudio no debe tener. */
 
 /* ── La medida de lectura, por omisión ─────────────────────────────────────
-   El sistema define `--sai-tipo-medida: 58ch` y una clase `.sai-medida` para
+   El sistema define `--sai-medida: 58ch` y una clase `.sai-medida` para
    aplicarla… y solo CINCO de las catorce pantallas la usaban. Las otras nueve
    dejaban sus párrafos a lo ancho del contenedor.
 
@@ -499,7 +499,7 @@
 
    No toca la columna lateral: ahí los textos ya son cortos por el ancho de la
    columna, y capar de nuevo solo añadiría una regla que no cambia nada. */
-.sai-contenido p { max-width: var(--sai-tipo-medida); }
+.sai-contenido p { max-width: var(--sai-medida); }
 .sai-contenido p.sai-ancho { max-width: none; }
 
 
@@ -587,27 +587,27 @@
   /* 44 y no 36. Es el atajo al juego del día, el único control de la barra que
      un alumno pulsa a diario, y estaba por debajo de lo que pide un dedo. */
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-24);
+  padding: 0 var(--sai-e-6);
   border: 0;
   border-radius: 999px;
-  background: var(--sai-color-superficie);
-  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+  background: var(--sai-marco);
+  box-shadow: inset 0 0 0 1px var(--sai-filete-fuerte);
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-tinta);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta);
   white-space: nowrap;
   transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    box-shadow var(--sai-tiempo-hover) var(--sai-curva);
+    background var(--sai-rapido) var(--sai-curva),
+    box-shadow var(--sai-rapido) var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine) {
   .sai-barra-boton:hover {
-    background: var(--sai-color-papel);
-    box-shadow: inset 0 0 0 1px var(--sai-color-tinta);
+    background: var(--sai-lienzo);
+    box-shadow: inset 0 0 0 1px var(--sai-tinta);
   }
 }
-.sai-barra-boton:active { background: var(--sai-color-relleno); }
+.sai-barra-boton:active { background: var(--sai-crema-honda); }
 
 /* En el teléfono la barra ya iba justa: el rótulo se va y queda el botón, que
    es lo único que se toca. El nombre lo dice el propio botón. */
@@ -622,14 +622,14 @@
   display: inline-flex;
   gap: 4px;
   padding: 4px;
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-relleno);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
 }
 .sai-barra-switch button {
   border: 0;
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
   /* 44, como todo lo que se toca en esta app. Llegué a poner 32 con un
      comentario que decía que `.sai-tocable` extendía el área tocable por
      fuera: NO lo hace — solo define transiciones y estados del cursor. Una
@@ -637,20 +637,20 @@
      porque el siguiente que lo lea se la va a creer. */
   min-height: 44px;
   padding: 0 12px;
-  border-radius: var(--sai-radio-pildora);
+  border-radius: var(--sai-r-pastilla);
   background: transparent;
-  color: var(--sai-color-apagado);
-  transition: background var(--sai-tiempo-hover) var(--sai-curva),
-              color var(--sai-tiempo-hover) var(--sai-curva);
+  color: var(--sai-tinta-3);
+  transition: background var(--sai-rapido) var(--sai-curva),
+              color var(--sai-rapido) var(--sai-curva);
 }
 .sai-barra-switch button[data-puesta="si"] {
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
   box-shadow: var(--sai-sombra-1);
 }
 @media (hover: hover) and (pointer: fine) {
   .sai-barra-switch button:not([data-puesta="si"]):hover {
-    color: var(--sai-color-tinta);
+    color: var(--sai-tinta);
   }
 }
 
@@ -773,8 +773,8 @@
   gap: 8px;
   padding: 12px 0;
   box-sizing: border-box;
-  border-right: 1px solid var(--sai-color-filo);
-  background: var(--sai-color-superficie);
+  border-right: 1px solid var(--sai-filete);
+  background: var(--sai-marco);
   /* Pegajoso a la ventana entera: el riel es navegación y tiene que estar
      siempre, no solo arriba de la página. */
   position: sticky;
@@ -792,23 +792,23 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
   cursor: pointer;
   transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva);
+    background var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva);
 }
 /* La zona puesta: círculo lleno de tinta, como en la referencia. Es un solo
    estado y no un indicador que viaja — en un riel todos los destinos miden lo
    mismo, así que no hay nada que medir. */
 .sai-riel-destino[data-puesta="si"] {
-  background: var(--sai-color-tinta);
-  color: var(--sai-color-papel);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
 }
 @media (hover: hover) and (pointer: fine) {
   .sai-riel-destino:not([data-puesta="si"]):hover {
-    background: var(--sai-color-relleno);
-    color: var(--sai-color-tinta);
+    background: var(--sai-crema-honda);
+    color: var(--sai-tinta);
   }
 }
 /* Cuenta al fondo: no es un destino de estudio, es donde se sale. */
@@ -825,8 +825,8 @@
   flex: none;
   display: flex;
   align-items: center;
-  padding-right: var(--sai-esp-24);
-  border-right: 1px solid var(--sai-color-filo);
+  padding-right: var(--sai-e-6);
+  border-right: 1px solid var(--sai-filete);
   align-self: stretch;
 }
 
@@ -881,8 +881,8 @@
 
 .sai-tres {
   display: grid;
-  gap: var(--sai-esp-32);
-  max-width: var(--sai-tipo-medida);
+  gap: var(--sai-e-7);
+  max-width: var(--sai-medida);
   margin-inline: auto;
 }
 .sai-tres-lista { min-width: 0; }
@@ -900,45 +900,45 @@
    Queda solo el relleno, que es lo que de verdad hacía falta: el aire que
    separa este contenido de la lista de al lado. Las cifras del tema ya traen
    su propio filo arriba y abajo, así que la estructura no se pierde. */
-.sai-detalle { padding: var(--sai-esp-48); }
+.sai-detalle { padding: var(--sai-e-8); }
 .sai-detalle-cinta { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .sai-detalle-titulo {
   margin: 0;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-display-m);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-2xl);
   font-weight: 500;
   line-height: .95;
   letter-spacing: -.03em;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
   text-wrap: balance;
 }
 .sai-detalle-sub {
   margin: 12px 0 0;
-  max-width: var(--sai-tipo-medida);
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-texto-medio);
+  max-width: var(--sai-medida);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
 }
 .sai-detalle-cifras {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-esp-48);
-  margin: var(--sai-esp-32) 0;
-  padding: var(--sai-esp-32) 0;
-  border-block: 1px solid var(--sai-color-filo);
+  gap: var(--sai-e-8);
+  margin: var(--sai-e-7) 0;
+  padding: var(--sai-e-7) 0;
+  border-block: 1px solid var(--sai-filete);
 }
 .sai-detalle-num {
-  font-size: var(--sai-tipo-dato);
+  font-size: var(--sai-txt-2xl);
   /* Peso 300, como todos los datos de la app: en el peso del titular dejaría
      de leerse como dato y competiría con el nombre del tema. */
-  font-weight: var(--sai-tipo-peso-dato);
-  letter-spacing: var(--sai-tipo-interletra-dato);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
-.sai-detalle-uni { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); margin-left: 4px; }
-.sai-detalle-pie { margin-top: 8px; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+.sai-detalle-uni { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); margin-left: 4px; }
+.sai-detalle-pie { margin-top: 8px; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 .sai-detalle-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* El estado vacío del detalle se fue entero: con una sola columna, un bloque

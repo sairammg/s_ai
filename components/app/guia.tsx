@@ -97,7 +97,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
         inset: 0,
         zIndex: 60,
         overflowY: "auto",
-        background: "var(--sai-color-velo)",
+        background: "var(--sai-velo)",
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "center",
@@ -123,12 +123,12 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
         <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
           {PASOS.map((p) => (
             <div key={p.titulo} style={{ display: "flex", gap: 12 }}>
-              <span style={{ color: "var(--sai-color-apagado)", marginTop: 4 }}>{p.glifo}</span>
+              <span style={{ color: "var(--sai-tinta-3)", marginTop: 4 }}>{p.glifo}</span>
               <span>
-                <b style={{ display: "block", fontWeight: "var(--sai-tipo-peso-titulo)", color: "var(--sai-color-tinta)" }}>
+                <b style={{ display: "block", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>
                   {p.titulo}
                 </b>
-                <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)" }}>{p.texto}</span>
+                <span style={{ fontSize: "var(--sai-txt-sm)" }}>{p.texto}</span>
               </span>
             </div>
           ))}
@@ -137,11 +137,11 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
         <div
           style={{
             padding: "12px 20px",
-            borderRadius: "var(--sai-radio-tile)",
-            background: "var(--sai-color-relleno)",
+            borderRadius: "var(--sai-r-lg)",
+            background: "var(--sai-crema-honda)",
           }}
         >
-          <b style={{ display: "block", fontWeight: "var(--sai-tipo-peso-titulo)", color: "var(--sai-color-tinta)", marginBottom: 8 }}>
+          <b style={{ display: "block", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)", marginBottom: 8 }}>
             Los seis niveles
           </b>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
@@ -149,16 +149,16 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
               <LevelSymbol key={n} level={n as 0} size={22} />
             ))}
           </div>
-          <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)" }}>
+          <span style={{ fontSize: "var(--sai-txt-sm)" }}>
             El disco se llena conforme dominas el tema. Vacío es sin practicar;
             lleno es que lo resuelves bien y seguido.
           </span>
         </div>
 
-        <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)" }}>
+        <p style={{ margin: "20px 0 0", fontSize: "var(--sai-txt-sm)" }}>
           Con el plan gratis recibes unos reactivos por tema y cinco por ronda.
           El banco completo son {PREGUNTAS} preguntas y {masDe(CASOS_CLINICOS)} casos
-          clínicos, y se desbloquea con un código desde <b style={{ fontWeight: "var(--sai-tipo-peso-titulo)" }}>Cuenta</b>.
+          clínicos, y se desbloquea con un código desde <b style={{ fontWeight: "var(--sai-peso-normal)" }}>Cuenta</b>.
         </p>
       </Modal>
       </div>

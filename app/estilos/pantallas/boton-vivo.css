@@ -38,23 +38,23 @@
   grid-template-columns: auto;
   place-items: center;
   border: 1px solid;
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
-  font-family: var(--sai-tipo-familia);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-cuerpo);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  font-family: var(--sai-fuente);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-normal);
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 
   border-color: color-mix(in srgb,
-    var(--sai-color-tinta) calc(var(--vivo) * 100%),
-    var(--sai-color-borde));
+    var(--sai-tinta) calc(var(--vivo) * 100%),
+    var(--sai-filete-fuerte));
   transition:
-    border-color var(--sai-tiempo-entrada) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
+    border-color var(--sai-medio) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
 }
 
 /* Las dos etiquetas comparten celda de rejilla, así que el botón mide lo que
@@ -67,8 +67,8 @@
   white-space: nowrap;
   pointer-events: none;
   transition:
-    transform var(--sai-tiempo-entrada) var(--sai-curva),
-    opacity var(--sai-tiempo-entrada) var(--sai-curva);
+    transform var(--sai-medio) var(--sai-curva),
+    opacity var(--sai-medio) var(--sai-curva);
 }
 
 .sai-vivo-reposo {
@@ -85,7 +85,7 @@
      es naranja claro en los dos, así que de noche la etiqueta quedaba crema
      sobre naranja — 2.06:1, ilegible, en el botón que cobra. La explicación
      completa está en «ajustes.css», bloque «La tinta que va ENCIMA del fuego». */
-  color: var(--sai-color-accion-texto);
+  color: var(--sai-lienzo);
   transform: translateX(calc((1 - var(--vivo)) * var(--vivo-desliz)));
   opacity: var(--vivo);
 }
@@ -106,20 +106,20 @@
      referencia se lea como el objeto más vivo de la pantalla. Medido con la
      etiqueta encima: 10.23:1 en el extremo oscuro y 6.54:1 en el claro; manda
      el peor y pasa AA de sobra. */
-  background: var(--sai-color-accion-relleno);
+  background: var(--sai-tinta);
   left: calc((1 - var(--vivo)) * var(--vivo-punto));
   top: calc((1 - var(--vivo)) * (50% - 4px));
   width: calc(8px + var(--vivo) * (100% - 8px));
   height: calc(8px + var(--vivo) * (100% - 8px));
-  border-radius: calc(999px + var(--vivo) * (var(--sai-radio-pildora) - 999px));
+  border-radius: calc(999px + var(--vivo) * (var(--sai-r-pastilla) - 999px));
   transform: scale(calc(1 + var(--vivo) * 0.7));
   transition:
-    left var(--sai-tiempo-entrada) var(--sai-curva),
-    top var(--sai-tiempo-entrada) var(--sai-curva),
-    width var(--sai-tiempo-entrada) var(--sai-curva),
-    height var(--sai-tiempo-entrada) var(--sai-curva),
-    border-radius var(--sai-tiempo-entrada) var(--sai-curva),
-    transform var(--sai-tiempo-entrada) var(--sai-curva);
+    left var(--sai-medio) var(--sai-curva),
+    top var(--sai-medio) var(--sai-curva),
+    width var(--sai-medio) var(--sai-curva),
+    height var(--sai-medio) var(--sai-curva),
+    border-radius var(--sai-medio) var(--sai-curva),
+    transform var(--sai-medio) var(--sai-curva);
 }
 
 /**
@@ -154,9 +154,9 @@
 
 .sai-vivo:disabled {
   cursor: default;
-  background: var(--sai-color-relleno);
+  background: var(--sai-crema-honda);
   border-color: transparent;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 .sai-vivo:disabled .sai-vivo-fondo { display: none; }
 
@@ -175,8 +175,8 @@
  */
 .sai-vivo[data-ocupado=si] { --vivo: 1; cursor: progress; }
 .sai-vivo[data-ocupado=si]:disabled {
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
 }
 .sai-vivo[data-ocupado=si]:disabled .sai-vivo-fondo { display: block; }
 
@@ -222,16 +222,16 @@
      así que el filo llega al relleno en la misma curva y no se ve un contorno
      más claro alrededor del negro. */
   border-color: color-mix(in srgb,
-    var(--sai-color-tinta) calc(55% + var(--vivo) * 45%),
-    var(--sai-color-papel));
+    var(--sai-tinta) calc(55% + var(--vivo) * 45%),
+    var(--sai-lienzo));
 }
 
 .sai-vivo-tinta .sai-vivo-fondo {
-  background: var(--sai-color-tinta);
+  background: var(--sai-tinta);
   transform: scale(calc(var(--vivo) * 1.7));
 }
 .sai-vivo-tinta .sai-vivo-entra {
-  color: var(--sai-color-papel);
+  color: var(--sai-lienzo);
   /*
    * EL PESO NO CAMBIA.
    *

@@ -19,78 +19,78 @@
   z-index: 70;
   display: grid;
   place-items: center;
-  padding: var(--sai-esp-24);
-  font-family: var(--sai-tipo-familia);
+  padding: var(--sai-e-6);
+  font-family: var(--sai-fuente);
 }
 .sai-cambio-tapa {
   position: absolute;
   inset: 0;
-  background: var(--sai-color-velo);
+  background: var(--sai-velo);
 }
 .sai-cambio-caja {
   position: relative;
   width: min(420px, 100%);
-  background: var(--sai-color-papel);
-  border-radius: var(--sai-radio-card);
+  background: var(--sai-lienzo);
+  border-radius: var(--sai-r-lg);
   box-shadow: var(--sai-sombra-3);
-  padding: var(--sai-esp-32);
+  padding: var(--sai-e-7);
   box-sizing: border-box;
 }
 .sai-cambio-titulo {
   margin: 0;
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  color: var(--sai-tinta);
   text-wrap: balance;
 }
 .sai-cambio-texto {
-  margin: var(--sai-esp-12) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-texto-medio);
+  margin: var(--sai-e-3) 0 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
 }
-.sai-cambio-texto strong { color: var(--sai-color-tinta); font-weight: var(--sai-tipo-peso-titulo); }
+.sai-cambio-texto strong { color: var(--sai-tinta); font-weight: var(--sai-peso-normal); }
 
 /* Terracota y no rojo: v3.6 no tiene rojo, y esto es atención, no alarma — el
    avance no se ha perdido, solo no ha subido todavía. */
 .sai-cambio-aviso {
-  margin: var(--sai-esp-12) 0 0;
+  margin: var(--sai-e-3) 0 0;
   padding: 12px 14px;
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-atencion-050);
-  border: 1px solid var(--sai-color-atencion-600);
-  color: var(--sai-color-atencion-900);
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-aviso-suave);
+  border: 1px solid var(--sai-aviso);
+  color: var(--sai-aviso-texto);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
 }
 
 .sai-cambio-botones {
-  margin-top: var(--sai-esp-32);
+  margin-top: var(--sai-e-7);
   display: flex;
-  gap: var(--sai-esp-12);
+  gap: var(--sai-e-3);
 }
 .sai-cambio-no,
 .sai-cambio-si {
   flex: 1;
   min-height: var(--sai-tactil);
-  border-radius: var(--sai-radio-pildora);
+  border-radius: var(--sai-r-pastilla);
   font-family: inherit;
-  font-size: var(--sai-tipo-cuerpo);
+  font-size: var(--sai-txt-md);
   cursor: pointer;
 }
 /* «No» primero y sobrio; «Sí» a la derecha y en lima. El orden importa: la
    salida cómoda queda donde cae el pulgar que dudó. */
 .sai-cambio-no {
-  border: 1px solid var(--sai-color-borde);
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
+  border: 1px solid var(--sai-filete-fuerte);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
 }
 /* La lima solo rellena —da 1.25:1 contra blanco— con la tinta oscura encima,
    medida a 10.96:1. */
 .sai-cambio-si {
   border: 0;
-  background: var(--sai-color-accion-relleno);
-  color: var(--sai-color-accion-texto);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
 }
 .sai-cambio-no:disabled, .sai-cambio-si:disabled { opacity: .6; cursor: default; }
 .sai-cambio-no:focus-visible,

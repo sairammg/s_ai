@@ -198,13 +198,13 @@ export function ConfigurarAsistente({
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>{n} de {TOTAL}</div>
       <h2 style={{
         margin: detalle ? "0 0 4px" : "0 0 12px",
-        fontSize: "var(--sai-tipo-titulo)", fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-        letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)",
+        fontSize: "var(--sai-txt-xl)", fontWeight: "var(--sai-peso-ligero)" as unknown as number,
+        letterSpacing: "var(--sai-track-cerrado)", color: "var(--sai-tinta)",
       }}>
         {titulo}
       </h2>
       {detalle && (
-        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
           {detalle}
         </p>
       )}
@@ -276,10 +276,10 @@ export function ConfigurarAsistente({
     <div style={{
       marginTop: 20,
       paddingLeft: 20,
-      borderLeft: "2px solid var(--sai-color-inferido-600)",
+      borderLeft: "2px solid var(--sai-pizarra)",
     }}>
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>así te va a contestar</div>
-      <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-texto-medio)" }}>
+      <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-2)" }}>
         {ejemplo(estilo, largo, nombre, tutor)}
       </p>
     </div>
@@ -318,12 +318,12 @@ export function ConfigurarAsistente({
               key={i}
               className="sai-perfil-tramo"
               style={{
-                width: 20, height: 4, borderRadius: "var(--sai-radio-pildora)",
+                width: 20, height: 4, borderRadius: "var(--sai-r-pastilla)",
                 background: i < paso
-                  ? "var(--sai-color-tinta)"
-                  : "color-mix(in srgb, var(--sai-color-tinta) 32%, transparent)",
+                  ? "var(--sai-tinta)"
+                  : "color-mix(in srgb, var(--sai-tinta) 32%, transparent)",
                 // La curva y la duración del sistema, no «.28s ease».
-                transition: "background var(--sai-tiempo-profundidad) var(--sai-curva)",
+                transition: "background var(--sai-lento) var(--sai-curva)",
               }}
             />
           ))}
@@ -377,7 +377,7 @@ export function ConfigurarAsistente({
                     />
                   ))}
                 </div>
-                <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
+                <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
                   Pinta el resplandor del fondo y nada más. Los colores que significan
                   algo —correcto, atención, lo que infirió la IA— no se mueven.
                 </p>
@@ -482,7 +482,7 @@ export function ConfigurarAsistente({
                   onChange={(e) => setNotas(e.currentTarget.value)}
                 />
                 {aviso && (
-                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-atencion-900)" }}>
+                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-aviso-texto)" }}>
                     {aviso}
                   </p>
                 )}
@@ -528,7 +528,7 @@ export function ConfigurarAsistente({
         </Card>
 
         {paso < 6 && (
-          <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+          <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
             Puedes cambiar todo esto después, en Cuenta.
           </p>
         )}

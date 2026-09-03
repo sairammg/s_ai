@@ -1,11 +1,11 @@
 /**
- * Píldora de 52px. Una acción principal por pantalla, en lima.
+ * Píldora de acción. Una principal por pantalla, en tinta sólida.
  * El botón nombra la acción: «Comprobar respuesta», nunca «Continuar».
  */
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primaria (lima) · secundaria (papel con filo) · seleccionada (tinte 050 con filo) · texto (enlace) */
-  variant?: 'primaria' | 'secundaria' | 'seleccionada' | 'texto';
-  /** grande 52 · medio 44 · chico 38 */
+  /** primaria (tinta) · secundaria (línea) · seleccionada (crema con filete) · texto (salida) · vidrio (sobre malla honda) */
+  variant?: 'primaria' | 'secundaria' | 'seleccionada' | 'texto' | 'vidrio';
+  /** grande 48 · medio 44 · chico 34 (con área táctil de 44) */
   size?: 'grande' | 'medio' | 'chico';
   /** Apagado al 38%. La razón se escribe al lado, nunca se adivina. */
   disabled?: boolean;

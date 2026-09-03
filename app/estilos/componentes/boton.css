@@ -1,53 +1,69 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   BOTÓN
+   BOTÓN · dirección nueva
    ───────────────────────────────────────────────────────────────────────────
-   Antes vivía entero en `style={{}}` dentro de `Button.jsx`, con el hover en
-   estado de React (`onMouseEnter` → `useState`). Tres consecuencias que no
-   eran teóricas:
+   El aspecto es el del paquete: tinta sólida para la acción, línea para la
+   secundaria, fantasma para la salida, y vidrio para lo que va encima de una
+   malla honda. Con el reflejo especular que sigue al puntero por `--gx/--gy`.
 
-     · En un teléfono NO HAY `mouseenter`. El hover no existía en móvil, y tras
-       un toque el estado se quedaba encendido hasta tocar otra cosa.
-     · Los colores estaban escritos a mano: #25292B, #D6DBDE, #F1F3F4. Ninguno
-       era token, así que el modo nocturno no los alcanzaba.
-     · Como el color iba en línea, la única forma de ajustarlo desde fuera era
-       `!important` — y el comentario de `ajustes.css` lo decía con esas
-       palabras. Al bajar los estilos aquí, esos `!important` sobran.
+   Lo que NO se copió es la forma de nombrar las variantes. El paquete usa
+   `.sai-boton--primario`; este componente emite `data-variante="primaria"`
+   desde la Fase 2 y lo citan unas cincuenta llamadas repartidas por la app.
+   Cambiar el aspecto no obliga a cambiar el API, así que los selectores se
+   escriben contra el atributo y las llamadas siguen sirviendo.
 
-   Los estados van en CSS y bajo `@media (hover: hover)`, que es lo que hace
-   que un dedo y un ratón se comporten distinto sin una línea de JavaScript.
+   Se conservan tres cosas del sistema anterior porque no son estética:
+     · el área táctil de 44 en el tamaño chico, con un pseudo-elemento;
+     · el relevo de etiqueta (`revelar`), que Sairam pidió conservar;
+     · `@media (hover: hover)`, que es lo que impide que en un teléfono el
+       hover se quede pegado tras un toque.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .sai-boton {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sai-esp-8);
+  gap: var(--sai-e-2);
   box-sizing: border-box;
   border: 0;
-  border-radius: var(--sai-radio-pildora);
-  font-family: var(--sai-tipo-familia);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: -0.01em;
+  border-radius: var(--sai-r-md);
+  font-family: var(--sai-fuente);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-normal);
   white-space: nowrap;
   cursor: pointer;
-  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva),
-    box-shadow var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
+    background var(--sai-medio) var(--sai-curva),
+    border-color var(--sai-medio) var(--sai-curva),
+    color var(--sai-medio) var(--sai-curva);
 }
 
-.sai-boton:active:not(:disabled) { transform: scale(0.98); }
+/* ── El reflejo especular ─────────────────────────────────────────────────
+   Lo alimenta `--gx/--gy` desde `Button.jsx`. Es CSS puro: no compite con
+   motion, que sólo mueve el botón entero. */
+.sai-boton::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(38% 60% at var(--gx, 50%) var(--gy, 0%),
+              var(--sai-reflejo, rgba(255, 255, 255, .28)), transparent 70%);
+  transition: opacity var(--sai-medio) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-boton:hover::before { opacity: 1; }
+}
 
 /* ── Tamaños ──────────────────────────────────────────────────────────────
-   Los tres altos del contrato de v3.6 se conservan: 52 · 44 · 38. El chico
-   mide 38 de alto porque va en filas densas, pero su ÁREA TÁCTIL llega a 44
-   con un pseudo-elemento invisible: el dedo tiene su objetivo sin que la fila
-   se infle. Es la regla de los 44 px cumplida sin rediseñar la fila. */
-.sai-boton[data-tamano="grande"] { min-height: 52px; padding: 0 30px; font-size: var(--sai-tipo-cuerpo); }
-.sai-boton[data-tamano="medio"]  { min-height: 44px; padding: 0 22px; font-size: var(--sai-tipo-cuerpo-s); }
-.sai-boton[data-tamano="chico"]  { min-height: 38px; padding: 0 var(--sai-esp-16); font-size: var(--sai-tipo-cuerpo-s); }
+   El chico mide 34 de alto, como en el paquete, pero su ÁREA TÁCTIL llega a
+   44 con un pseudo-elemento invisible: el dedo tiene su objetivo sin que la
+   fila se infle. */
+.sai-boton[data-tamano="grande"] { min-height: 48px; padding: 0 var(--sai-e-6); font-size: var(--sai-txt-base); }
+.sai-boton[data-tamano="medio"]  { min-height: 44px; padding: 0 var(--sai-e-5); font-size: var(--sai-txt-sm); }
+.sai-boton[data-tamano="chico"]  { min-height: 34px; padding: 0 var(--sai-e-4); font-size: var(--sai-txt-sm); border-radius: var(--sai-r-sm); }
 
 .sai-boton[data-tamano="chico"]::after {
   content: "";
@@ -57,131 +73,115 @@
   transform: translateY(-50%);
 }
 
+.sai-boton[data-ancho="completo"] { width: 100%; }
+
 /* ── Primaria · la acción que avanza ──────────────────────────────────────
-   Relleno lima, texto tinta: 14.20:1. La lima da 1.25 contra papel, así que
-   solo puede rellenar — y encima solo aguanta el oscuro.
-   Una por pantalla. El botón nombra la acción: «Comprobar respuesta», nunca
-   «Continuar». */
+   Tinta sólida con texto en lienzo. Una por pantalla. */
 .sai-boton[data-variante="primaria"] {
-  background: var(--sai-color-accion-relleno);
-  color: var(--sai-color-accion-texto);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
+  box-shadow: var(--sai-brillo-interior), 0 6px 16px rgba(13, 13, 12, .16);
 }
 
-/* ── Secundaria · papel con filo ───────────────────────────────────────── */
+/* ── Secundaria · línea ───────────────────────────────────────────────── */
 .sai-boton[data-variante="secundaria"] {
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
-  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete-fuerte);
+  color: var(--sai-tinta);
+  --sai-reflejo: rgba(13, 13, 12, .05);
 }
 
-/* ── Texto · la salida ─────────────────────────────────────────────────────
-   «Atrás», «Ahorita no», «Ver todo». Va en el 600 de la familia de acción,
-   que da 5.64 sobre papel: pasa AA como texto, cosa que el corte de v3.6 no
-   hacía aunque medio paquete lo usara igual. */
+/* ── Texto · la salida ────────────────────────────────────────────────────
+   «Atrás», «Ahorita no», «Ver todo». */
 .sai-boton[data-variante="texto"] {
   background: transparent;
-  color: var(--sai-color-accion-600);
-  padding-inline: var(--sai-esp-8);
-  font-weight: var(--sai-tipo-peso-cuerpo);
+  color: var(--sai-tinta-2);
+  font-weight: var(--sai-peso-ligero);
+  --sai-reflejo: rgba(13, 13, 12, .04);
 }
 
 /* ── Seleccionada · la opción elegida ─────────────────────────────────────
-   Antes era una orilla en degradado de tres paradas sobre un relleno de
-   papel, con un `<span>` interior para simularla. Ahora es lo que siempre
-   quiso decir: el tinte de la familia con su filo y su texto.
-   Y el estado no lo dice SOLO el color — también el peso. */
+   El paquete no traía esta variante. Se resuelve con su propio vocabulario:
+   la crema con el filete fuerte, que es como marca la opción elegida en
+   `caso.css`. El estado no lo dice sólo el color — también el filete. */
 .sai-boton[data-variante="seleccionada"] {
-  background: var(--sai-color-accion-050);
-  color: var(--sai-color-accion-900);       /* 7.06 sobre su 050 */
-  box-shadow: inset 0 0 0 1px var(--sai-color-accion-600);
+  background: var(--sai-crema);
+  color: var(--sai-tinta);
+  box-shadow: inset 0 0 0 1px var(--sai-filete-fuerte);
+}
+
+/* ── Vidrio · sobre malla honda ───────────────────────────────────────── */
+.sai-boton[data-variante="vidrio"] {
+  color: var(--sai-sobre-malla);
+  background: rgba(255, 255, 255, .14);
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  border-radius: var(--sai-r-pastilla);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 22px rgba(10, 40, 30, .22);
+  --sai-reflejo: rgba(255, 255, 255, .6);
+}
+/* Sobre malla honda, el sólido se invierte: lienzo con texto tinta. */
+.sobre-malla .sai-boton[data-variante="primaria"] {
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  box-shadow: 0 8px 22px rgba(10, 40, 30, .28);
 }
 
 /* ── Apagado ──────────────────────────────────────────────────────────────
-   Sin sombra y sin movimiento. La razón por la que está apagado se escribe al
-   lado; nunca se adivina. */
+   La razón por la que está apagado se escribe al lado; nunca se adivina. */
 .sai-boton:disabled {
-  background: var(--sai-color-relleno);
-  color: var(--sai-color-apagado);
+  opacity: .32;
+  pointer-events: none;
   box-shadow: none;
-  cursor: default;
-  transform: none;
 }
-.sai-boton[data-variante="texto"]:disabled { background: transparent; }
 
-/* ── Hover · SOLO donde hay cursor ────────────────────────────────────────
-   Ésta es la línea que arregla el bug de móvil: con `hover: hover` un
-   teléfono nunca entra aquí, así que no hay estado que se quede pegado. */
+/* ── Hover · SOLO donde hay cursor ───────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {
-  .sai-boton[data-variante="primaria"]:hover:not(:disabled) {
-    background: var(--sai-color-accion-relleno-alta);
-  }
-  .sai-boton[data-variante="secundaria"]:hover:not(:disabled) {
-    box-shadow: inset 0 0 0 1px var(--sai-color-apagado);
-  }
-  .sai-boton[data-variante="texto"]:hover:not(:disabled) {
-    color: var(--sai-color-accion-900);
-    background: var(--sai-color-accion-050);
-  }
-  .sai-boton[data-variante="seleccionada"]:hover:not(:disabled) {
-    box-shadow: inset 0 0 0 2px var(--sai-color-accion-600);
-  }
+  .sai-boton[data-variante="secundaria"]:hover:not(:disabled) { background: var(--sai-crema); }
+  .sai-boton[data-variante="texto"]:hover:not(:disabled) { color: var(--sai-tinta); }
+  .sai-boton[data-variante="seleccionada"]:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--sai-tinta); }
+  .sai-boton[data-variante="vidrio"]:hover:not(:disabled) { background: rgba(255, 255, 255, .26); }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-boton { transition: none; }
-  .sai-boton:active:not(:disabled) { transform: none; }
-}
-
-/* ── Ancho completo ───────────────────────────────────────────────────────
-   Un botón que llena su columna. Lo pide cualquier formulario apilado, y en
-   `/entrar` son seis seguidos. Hasta la migración del login la única forma de
-   conseguirlo era una utilidad de Tailwind sobre el botón del sistema
-   anterior; ahora es una prop del componente. */
-.sai-boton[data-ancho="completo"] { width: 100%; }
 
 /* ── El relevo de etiqueta ────────────────────────────────────────────────
    `Button` pinta la etiqueta DOS veces cuando lleva `revelar`: la de reposo y
-   una copia con flecha que entra al pasar el cursor. Las dos comparten celda
-   de rejilla, y eso es lo único que impide que caigan en flujo normal y el
-   botón diga «Entrar Entrar →».
-
-   La rejilla hace además que el botón mida lo que mide la etiqueta MÁS ancha
-   —la que trae flecha— y no cambie de tamaño al encenderse. */
+   una copia con flecha que entra al pasar el cursor. Comparten celda de
+   rejilla, y eso es lo único que impide que caigan en flujo normal y el botón
+   diga «Entrar Entrar →». */
 .sai-boton[data-relevo="si"] {
   display: grid;
   grid-template-columns: auto;
   place-items: center;
-  overflow: hidden;
 }
 .sai-boton-quieta,
 .sai-boton-entra {
   grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
-  gap: var(--sai-esp-8);
+  gap: var(--sai-e-2);
   white-space: nowrap;
   pointer-events: none;
   transition:
-    transform var(--sai-tiempo-entrada) var(--sai-curva),
-    opacity var(--sai-tiempo-entrada) var(--sai-curva);
+    transform var(--sai-medio) var(--sai-curva),
+    opacity var(--sai-medio) var(--sai-curva);
 }
-/* En reposo la copia espera fuera, a la derecha. */
-.sai-boton-entra { transform: translateX(var(--sai-esp-24)); opacity: 0; }
+.sai-boton-entra { transform: translateX(var(--sai-e-5)); opacity: 0; }
 
 @media (hover: hover) and (pointer: fine) {
-  .sai-boton[data-relevo="si"]:hover .sai-boton-quieta { transform: translateX(calc(var(--sai-esp-24) * -1)); opacity: 0; }
+  .sai-boton[data-relevo="si"]:hover .sai-boton-quieta { transform: translateX(calc(var(--sai-e-5) * -1)); opacity: 0; }
   .sai-boton[data-relevo="si"]:hover .sai-boton-entra  { transform: none; opacity: 1; }
 }
-/* En táctil no hay cursor, así que el relevo se dispara al pulsar: sin esto el
-   efecto sencillamente no existe en un teléfono. Y con el teclado, porque si
-   solo respondiera al cursor quien navega con tabulador vería un botón muerto. */
+/* En táctil no hay cursor: el relevo se dispara al pulsar. Y con el teclado,
+   porque si sólo respondiera al cursor quien navega con tabulador vería un
+   botón muerto. */
 .sai-boton[data-relevo="si"]:active .sai-boton-quieta,
-.sai-boton[data-relevo="si"]:focus-visible .sai-boton-quieta { transform: translateX(calc(var(--sai-esp-24) * -1)); opacity: 0; }
+.sai-boton[data-relevo="si"]:focus-visible .sai-boton-quieta { transform: translateX(calc(var(--sai-e-5) * -1)); opacity: 0; }
 .sai-boton[data-relevo="si"]:active .sai-boton-entra,
 .sai-boton[data-relevo="si"]:focus-visible .sai-boton-entra  { transform: none; opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
+  .sai-boton, .sai-boton::before,
   .sai-boton-quieta, .sai-boton-entra { transition: none; }
-  /* Sin movimiento la copia sobra: se queda solo la etiqueta en reposo. */
   .sai-boton-entra { display: none; }
 }

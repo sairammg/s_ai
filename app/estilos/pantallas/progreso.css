@@ -29,12 +29,12 @@
   flex-direction: column;
   /* Aire de la plantilla: 44 dentro, no 20. Es la diferencia entre una ficha y
      una tarjeta. */
-  padding: var(--sai-esp-48);
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-papel);
+  padding: var(--sai-e-8);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
   /* Sobre el fondo blanco el relleno gris solo aporta dE 2.42: el filo pone
      los otros 11.28. Sin él la tarjeta no existe. */
-  box-shadow: 0 0 0 1px var(--sai-color-filo);
+  box-shadow: 0 0 0 1px var(--sai-filete);
   box-sizing: border-box;
   min-width: 0;
 }
@@ -43,25 +43,25 @@
 .sai-cifras {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: var(--sai-esp-24);
-  margin-top: var(--sai-esp-32);
-  padding-top: var(--sai-esp-32);
-  border-top: 1px solid var(--sai-color-filo);
+  gap: var(--sai-e-6);
+  margin-top: var(--sai-e-7);
+  padding-top: var(--sai-e-7);
+  border-top: 1px solid var(--sai-filete);
 }
 .sai-tile-cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .sai-tile-numero {
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-dato);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-2xl);
   /* Peso 300: los datos de esta app van ligeros. Un número en el peso del
      display deja de leerse como dato y compite con los titulares. */
-  font-weight: var(--sai-tipo-peso-dato);
-  letter-spacing: var(--sai-tipo-interletra-dato);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
-.sai-tile-unidad { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); font-variant-numeric: tabular-nums; }
-.sai-tile-pie { margin-top: 8px; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-s-interlinea); color: var(--sai-color-apagado); }
+.sai-tile-unidad { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); font-variant-numeric: tabular-nums; }
+.sai-tile-pie { margin-top: 8px; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-3); }
 
 /* El juicio al lado del número. Los tres tonos salen del vocabulario que ya
    existe: menta es «verificado», terracota es «atención», el neutro no dice
@@ -69,23 +69,23 @@
 .sai-chip {
   display: inline-flex; align-items: center;
   height: 24px; padding: 0 8px; border-radius: 999px;
-  font-size: var(--sai-tipo-eyebrow);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-eyebrow);
+  font-size: var(--sai-txt-xs);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-normal);
   text-transform: uppercase; white-space: nowrap;
 }
-.sai-chip[data-tono=neutro]   { background: var(--sai-color-relleno);       color: var(--sai-color-texto-medio); }
-.sai-chip[data-tono=bien]     { background: var(--sai-color-verificado-050);     color: var(--sai-color-verificado-900); }
-.sai-chip[data-tono=atencion] { background: var(--sai-color-atencion-050); color: var(--sai-color-atencion-900); }
+.sai-chip[data-tono=neutro]   { background: var(--sai-crema-honda);       color: var(--sai-tinta-2); }
+.sai-chip[data-tono=bien]     { background: var(--sai-exito-suave);     color: var(--sai-exito-texto); }
+.sai-chip[data-tono=atencion] { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
 
-.sai-bento-vacio { margin: 12px 0 0; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-s-interlinea); color: var(--sai-color-apagado); }
+.sai-bento-vacio { margin: 12px 0 0; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-3); }
 
 /* ── La lista de temas ──────────────────────────────────────────────────── */
-.sai-tema-fila { padding-block: var(--sai-esp-12); }
-.sai-tema-fila + .sai-tema-fila { border-top: 1px solid var(--sai-color-filo); }
+.sai-tema-fila { padding-block: var(--sai-e-3); }
+.sai-tema-fila + .sai-tema-fila { border-top: 1px solid var(--sai-filete); }
 
 @media (max-width: 640px) {
-  .sai-tile { padding: var(--sai-esp-24); }
+  .sai-tile { padding: var(--sai-e-6); }
 }
 
 /* ── El camino de hoy ───────────────────────────────────────────────────── */
@@ -100,9 +100,9 @@
   align-items: stretch;
 }
 .sai-camino-reloj {
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
   padding-top: 12px;
   text-align: right;
 }
@@ -113,39 +113,39 @@
    Iba en «azul-300», que además era un corte decorativo sin oficio.
    (Y sí, las comillas aquí son angulares: esto es una plantilla literal y una
    comilla invertida la cerraría a media hoja.) */
-.sai-camino-barra { border-radius: 999px; background: var(--sai-color-accion-600); }
-.sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-color-atencion-600); }
+.sai-camino-barra { border-radius: 999px; background: var(--sai-tinta-2); }
+.sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-aviso); }
 
 .sai-camino-cuerpo {
   padding: 12px 20px;
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-relleno);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema-honda);
   min-width: 0;
 }
 .sai-camino-cabeza { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .sai-camino-nombre {
-  font-size: var(--sai-tipo-cuerpo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-md);
+  font-weight: var(--sai-peso-normal);
+  color: var(--sai-tinta);
 }
 .sai-camino-dura {
   margin-left: auto;
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 .sai-camino-porque {
   margin: 0 0 8px;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
 }
 .sai-camino-lista {
   margin: 0;
   padding-left: 20px;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-texto-medio);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
 }
 
 /* En el teléfono el reloj se sube encima: 72 px de columna fija más la barra

@@ -66,7 +66,7 @@ export function DomainMap({ axes = [], values = [], kinds = [], className = '', 
             una forma bonita y con ellos el 44 % se lee como «cerca de la
             mitad». Van en `borde` y no en `filo` — el filo es el separador más
             tenue del sistema y aquí desaparecía. */}
-        <g fill="none" stroke="var(--sai-color-borde)" strokeWidth="1">
+        <g fill="none" stroke="var(--sai-filete-fuerte)" strokeWidth="1">
           {[0.25, 0.5, 0.75, 1].map((k) => <polygon key={k} points={anillo(R * k)} />)}
           <path d={Array.from({ length: 6 }, (_, i) => `M${CX} ${CY} L${punto(i, R).join(' ')}`).join(' ')} />
         </g>
@@ -75,8 +75,8 @@ export function DomainMap({ axes = [], values = [], kinds = [], className = '', 
           {/* El relleno sale de la familia de acción y del acento de señal: dos
               cortes 050 del sistema, no tres azules escritos a mano. */}
           <linearGradient id={`relleno${id}`} x1="0.12" y1="0" x2="0.88" y2="1">
-            <stop offset="0" stopColor="var(--sai-color-senal-600)" stopOpacity=".28" />
-            <stop offset="1" stopColor="var(--sai-color-accion-600)" stopOpacity=".22" />
+            <stop offset="0" stopColor="var(--sai-cielo)" stopOpacity=".28" />
+            <stop offset="1" stopColor="var(--sai-tinta-2)" stopOpacity=".22" />
           </linearGradient>
         </defs>
 
@@ -84,12 +84,12 @@ export function DomainMap({ axes = [], values = [], kinds = [], className = '', 
         <polygon
           points={forma}
           fill="none"
-          stroke="var(--sai-color-tinta)"
+          stroke="var(--sai-tinta)"
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
 
-        <g stroke="var(--sai-color-papel)" strokeWidth="2.5">
+        <g stroke="var(--sai-lienzo)" strokeWidth="2.5">
           {values.map((v, i) => {
             const [x, y] = punto(i, (v / 100) * R);
             const sinDatos = (kinds[i] ?? 'motor') === 'sinDatos';
@@ -99,7 +99,7 @@ export function DomainMap({ axes = [], values = [], kinds = [], className = '', 
                 cx={x}
                 cy={y}
                 r="6"
-                fill={sinDatos ? 'var(--sai-color-apagado)' : 'var(--sai-color-tinta)'}
+                fill={sinDatos ? 'var(--sai-tinta-3)' : 'var(--sai-tinta)'}
               />
             );
           })}

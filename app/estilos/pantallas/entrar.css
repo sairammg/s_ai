@@ -36,12 +36,12 @@
      verticalmente empuja los campos fuera de la ventana justo cuando más
      contenido tiene. */
   justify-content: flex-start;
-  padding: clamp(var(--sai-esp-32), 9vh, var(--sai-esp-96))
-           var(--sai-esp-16)
-           var(--sai-esp-64);
-  background: var(--sai-color-superficie);
-  color: var(--sai-color-tinta);
-  font-family: var(--sai-tipo-familia);
+  padding: clamp(var(--sai-e-7), 9vh, var(--sai-e-10))
+           var(--sai-e-4)
+           var(--sai-e-9);
+  background: var(--sai-marco);
+  color: var(--sai-tinta);
+  font-family: var(--sai-fuente);
 }
 
 .sai-entrar-columna {
@@ -60,7 +60,7 @@
 .sai-entrar-cabecera {
   text-align: center;
   max-width: 44ch;
-  margin: 0 auto var(--sai-esp-32);
+  margin: 0 auto var(--sai-e-7);
 }
 
 /* Interlínea NEGATIVA —el renglón mide menos que la letra—, que es lo que hace
@@ -69,30 +69,30 @@
   margin: 0;
   font-size: clamp(34px, 6vw, 44px);
   line-height: 0.95;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
   display: flex;
   justify-content: center;
 }
 
 .sai-entrar-entrada {
-  margin: var(--sai-esp-16) auto 0;
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-texto-medio);
+  margin: var(--sai-e-4) auto 0;
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
 }
 
 /* ── La caja ──────────────────────────────────────────────────────────────
-   Tarjeta del sistema: `papel` con el filo de `--sai-sombra-0`. El filo hace
+   Tarjeta del sistema: `papel` con el filo de `--sai-filete-dentro`. El filo hace
    el trabajo que el relleno no puede — sobre el marco gris, el blanco de la
    tarjeta aporta poco por sí solo. */
 .sai-entrar-caja {
   box-sizing: border-box;
   display: grid;
-  gap: var(--sai-esp-24);
-  background: var(--sai-color-papel);
-  box-shadow: var(--sai-sombra-0);
-  border-radius: var(--sai-radio-card);
-  padding: var(--sai-esp-32) var(--sai-esp-24);
+  gap: var(--sai-e-6);
+  background: var(--sai-lienzo);
+  box-shadow: var(--sai-filete-dentro);
+  border-radius: var(--sai-r-lg);
+  padding: var(--sai-e-7) var(--sai-e-6);
 }
 
 /* El aire entre piezas lo pone la rejilla de la caja, no un margen por rama.
@@ -100,7 +100,7 @@
 .sai-entrar-caja form,
 .sai-entrar-caja .sai-entrar-grupo {
   display: grid;
-  gap: var(--sai-esp-16);
+  gap: var(--sai-e-4);
   margin: 0;
 }
 
@@ -109,13 +109,13 @@
    lateral de la tarjeta con un margen negativo. */
 .sai-entrar-pie {
   margin: 0;
-  border-top: 1px solid var(--sai-color-filo);
-  padding: var(--sai-esp-24) var(--sai-esp-24) 0;
-  margin-inline: calc(var(--sai-esp-24) * -1);
+  border-top: 1px solid var(--sai-filete);
+  padding: var(--sai-e-6) var(--sai-e-6) 0;
+  margin-inline: calc(var(--sai-e-6) * -1);
   text-align: center;
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-weight: var(--sai-tipo-peso-dato);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-fino);
+  color: var(--sai-tinta-3);
 }
 
 /* La línea que dice con qué cuenta ya estás dentro: centrada, como los dos
@@ -132,10 +132,10 @@
 .sai-entrar-conmutador {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--sai-esp-4);
-  padding: var(--sai-esp-4);
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-superficie);
+  gap: var(--sai-e-1);
+  padding: var(--sai-e-1);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-marco);
 }
 
 /* ── Las salidas ──────────────────────────────────────────────────────────
@@ -150,7 +150,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--sai-esp-8);
+  gap: var(--sai-e-2);
 }
 
 /* El hueco mientras `/auth/recuperar` comprueba si la sesión del correo sigue
@@ -164,9 +164,9 @@
    DESPUÉS de cada carácter, también del último. */
 .sai-entrar-codigo input {
   text-align: center;
-  font-size: var(--sai-tipo-display-m);
-  font-weight: var(--sai-tipo-peso-dato);
-  font-variant-numeric: var(--sai-tipo-cifras);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-fino);
+  font-variant-numeric: var(--sai-cifras);
   letter-spacing: 0.32em;
   text-indent: 0.32em;
 }
@@ -175,11 +175,11 @@
    A 390 la tarjeta pierde relleno, y su pie tiene que perder exactamente lo
    mismo para que el filo siga llegando al borde. */
 @media (max-width: 480px) {
-  .sai-entrar { padding-bottom: var(--sai-esp-48); }
-  .sai-entrar-caja { padding: var(--sai-esp-24) var(--sai-esp-16); }
+  .sai-entrar { padding-bottom: var(--sai-e-8); }
+  .sai-entrar-caja { padding: var(--sai-e-6) var(--sai-e-4); }
   .sai-entrar-pie {
-    padding-inline: var(--sai-esp-16);
-    margin-inline: calc(var(--sai-esp-16) * -1);
+    padding-inline: var(--sai-e-4);
+    margin-inline: calc(var(--sai-e-4) * -1);
   }
-  .sai-entrar-codigo input { font-size: var(--sai-tipo-titulo); }
+  .sai-entrar-codigo input { font-size: var(--sai-txt-xl); }
 }

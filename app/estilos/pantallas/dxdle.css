@@ -15,29 +15,29 @@
 /* ── HOJA_DX ──────────────────────────────────────────────── */
 /* ── El veredicto ───────────────────────────────────────────────────────── */
 .sai-dx-veredicto {
-  margin: var(--sai-esp-48) 0 0;
-  padding-top: var(--sai-esp-32);
-  border-top: 1px solid var(--sai-color-filo);
-  font-size: var(--sai-tipo-cuerpo-l);
-  color: var(--sai-color-apagado);
+  margin: var(--sai-e-8) 0 0;
+  padding-top: var(--sai-e-7);
+  border-top: 1px solid var(--sai-filete);
+  font-size: var(--sai-txt-lg);
+  color: var(--sai-tinta-3);
 }
-.sai-dx-veredicto b { font-weight: var(--sai-tipo-peso-titulo); color: var(--sai-color-tinta); }
+.sai-dx-veredicto b { font-weight: var(--sai-peso-normal); color: var(--sai-tinta); }
 
 /* ── El tratamiento ─────────────────────────────────────────────────────── */
-.sai-dx-tto { margin: 0 0 var(--sai-esp-24); padding: 0; list-style: none; display: grid; gap: var(--sai-esp-8); }
+.sai-dx-tto { margin: 0 0 var(--sai-e-6); padding: 0; list-style: none; display: grid; gap: var(--sai-e-2); }
 .sai-dx-casilla {
   min-height: var(--sai-tactil);
   display: flex;
   align-items: center;
-  padding: 0 var(--sai-esp-24);
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-papel);
-  font-size: var(--sai-tipo-cuerpo);
-  color: var(--sai-color-apagado);
+  padding: 0 var(--sai-e-6);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  font-size: var(--sai-txt-md);
+  color: var(--sai-tinta-3);
 }
 .sai-dx-casilla[data-hecho="si"] {
-  background: var(--sai-color-accion-relleno);
-  color: var(--sai-color-accion-texto);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
 }
 /* El renglón por decir: se ve que falta uno, no cuál. Es una raya y no unos
    puntos suspensivos porque los puntos insinúan largo y una raya no dice nada
@@ -47,24 +47,24 @@
   width: 96px;
   height: 2px;
   border-radius: 999px;
-  background: var(--sai-color-filo);
+  background: var(--sai-filete);
 }
 
 
 .sai-dx-trampa {
-  margin: var(--sai-esp-32) 0 0;
-  padding: var(--sai-esp-12) var(--sai-esp-24);
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-atencion-050);
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-atencion-900);
+  margin: var(--sai-e-7) 0 0;
+  padding: var(--sai-e-3) var(--sai-e-6);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-aviso-suave);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-aviso-texto);
 }
-.sai-dx-trampa b { font-weight: var(--sai-tipo-peso-titulo); }
+.sai-dx-trampa b { font-weight: var(--sai-peso-normal); }
 
 .sai-dx-manana {
-  margin: var(--sai-esp-24) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  margin: var(--sai-e-6) 0 0;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 

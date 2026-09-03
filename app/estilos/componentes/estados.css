@@ -14,12 +14,12 @@
    Sin brillo, sin pulso, sin animación. Tiene la forma y el ancho de lo que
    va a llegar, para que nada salte al aparecer: un esqueleto que se mueve
    llama más la atención que el contenido que está tapando. */
-.sai-esqueleto { display: flex; flex-direction: column; gap: var(--sai-esp-12); }
+.sai-esqueleto { display: flex; flex-direction: column; gap: var(--sai-e-3); }
 .sai-esqueleto-linea {
   height: var(--sai-esqueleto-alto, 13px);
   width: calc(var(--sai-esqueleto-ancho, 100) * 1%);
-  border-radius: var(--sai-radio-campo);
-  background: var(--sai-color-relleno);
+  border-radius: var(--sai-r-md);
+  background: var(--sai-crema-honda);
 }
 
 /* ── Vacío ────────────────────────────────────────────────────────────────
@@ -31,21 +31,21 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--sai-esp-24);
-  padding: var(--sai-esp-48) var(--sai-esp-32);
-  font-family: var(--sai-tipo-familia);
+  gap: var(--sai-e-6);
+  padding: var(--sai-e-8) var(--sai-e-7);
+  font-family: var(--sai-fuente);
 }
 .sai-vacio-titulo {
-  font-size: var(--sai-tipo-titulo-s);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-lg);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  color: var(--sai-tinta);
 }
 .sai-vacio-cuerpo {
-  margin-top: var(--sai-esp-8);
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-apagado);
+  margin-top: var(--sai-e-2);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
   max-width: 38ch;
 }
 
@@ -54,24 +54,24 @@
    signo de admiración. La pista nunca contiene la operación. */
 .sai-respuesta {
   display: flex;
-  gap: var(--sai-esp-12);
-  padding: var(--sai-esp-24);
-  border-radius: var(--sai-radio-tile);
-  font-family: var(--sai-tipo-familia);
-  background: var(--sai-color-verificado-050);
-  color: var(--sai-color-verificado-900);
+  gap: var(--sai-e-3);
+  padding: var(--sai-e-6);
+  border-radius: var(--sai-r-lg);
+  font-family: var(--sai-fuente);
+  background: var(--sai-exito-suave);
+  color: var(--sai-exito-texto);
 }
 .sai-respuesta-icono { flex: none; margin-top: 2px; color: currentColor; }
-.sai-respuesta-texto { font-size: var(--sai-tipo-cuerpo); line-height: var(--sai-tipo-cuerpo-interlinea); }
-.sai-respuesta-pista { margin-top: var(--sai-esp-8); font-size: var(--sai-tipo-cuerpo-s); opacity: 0.82; }
+.sai-respuesta-texto { font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); }
+.sai-respuesta-pista { margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); opacity: 0.82; }
 
 .sai-respuesta[data-tono="revisar"] {
-  background: var(--sai-color-atencion-050);
-  color: var(--sai-color-atencion-900);
+  background: var(--sai-aviso-suave);
+  color: var(--sai-aviso-texto);
 }
 .sai-respuesta[data-tono="sistema"] {
-  background: var(--sai-color-relleno);
-  color: var(--sai-color-texto-medio);
+  background: var(--sai-crema-honda);
+  color: var(--sai-tinta-2);
 }
 
 /* ── Aviso ────────────────────────────────────────────────────────────────
@@ -81,41 +81,41 @@
 .sai-aviso {
   display: flex;
   align-items: center;
-  gap: var(--sai-esp-16);
-  padding: var(--sai-esp-16) var(--sai-esp-24);
-  border-radius: var(--sai-radio-tile);
-  font-family: var(--sai-tipo-familia);
-  background: var(--sai-color-senal-050);
-  color: var(--sai-color-senal-900);
+  gap: var(--sai-e-4);
+  padding: var(--sai-e-4) var(--sai-e-6);
+  border-radius: var(--sai-r-lg);
+  font-family: var(--sai-fuente);
+  background: var(--sai-cielo-suave);
+  color: var(--sai-cielo-texto);
 }
-.sai-aviso[data-pegado="si"] { border-radius: 0 0 var(--sai-radio-tile) var(--sai-radio-tile); }
-.sai-aviso[data-tono="aviso"]  { background: var(--sai-color-atencion-050); color: var(--sai-color-atencion-900); }
-.sai-aviso[data-tono="neutro"] { background: var(--sai-color-superficie); color: var(--sai-color-texto-medio); }
+.sai-aviso[data-pegado="si"] { border-radius: 0 0 var(--sai-r-lg) var(--sai-r-lg); }
+.sai-aviso[data-tono="aviso"]  { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
+.sai-aviso[data-tono="neutro"] { background: var(--sai-marco); color: var(--sai-tinta-2); }
 
 .sai-aviso-punto {
   flex: none;
   width: 7px;
   height: 7px;
-  border-radius: var(--sai-radio-pildora);
+  border-radius: var(--sai-r-pastilla);
   background: currentColor;
   opacity: 0.7;
 }
-.sai-aviso-texto { font-size: var(--sai-tipo-cuerpo-s); }
+.sai-aviso-texto { font-size: var(--sai-txt-sm); }
 .sai-aviso-accion {
   margin-left: auto;
   flex: none;
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-8);
+  padding: 0 var(--sai-e-2);
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-weight: var(--sai-tipo-peso-titulo);
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-normal);
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-  border-radius: var(--sai-radio-campo);
+  border-radius: var(--sai-r-md);
 }
 
 /* ── Cifra ────────────────────────────────────────────────────────────────
@@ -123,27 +123,27 @@
    lo que tiene al lado. Coma para los miles, punto para los decimales —
    convención mexicana, sin excepción por locale. */
 .sai-cifra {
-  font-family: var(--sai-tipo-familia);
-  font-variant-numeric: var(--sai-tipo-cifras);
-  font-size: var(--sai-cifra-tamano, var(--sai-tipo-titulo));
-  font-weight: var(--sai-tipo-peso-dato);
-  letter-spacing: var(--sai-tipo-interletra-dato);
+  font-family: var(--sai-fuente);
+  font-variant-numeric: var(--sai-cifras);
+  font-size: var(--sai-cifra-tamano, var(--sai-txt-xl));
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
 }
 .sai-cifra[data-chica="si"] {
-  font-weight: var(--sai-tipo-peso-cuerpo);
-  letter-spacing: var(--sai-tipo-interletra-cuerpo);
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: var(--sai-track-normal);
 }
-.sai-cifra[data-estado="ausente"] { color: var(--sai-color-apagado); }
-.sai-cifra[data-estado="inferido"] { color: var(--sai-color-inferido-900); }
-.sai-cifra[data-estado="fuera"]   { color: var(--sai-color-atencion-900); }
+.sai-cifra[data-estado="ausente"] { color: var(--sai-tinta-3); }
+.sai-cifra[data-estado="inferido"] { color: var(--sai-pizarra-texto); }
+.sai-cifra[data-estado="fuera"]   { color: var(--sai-aviso-texto); }
 
 /* La unidad NUNCA baja de 12 px. Se calculaba como
    `Math.max(11.5, size * 0.44)`, o sea que su suelo era 11.5 — por debajo del
    mínimo del sistema, y encima decimal. */
 .sai-cifra-unidad {
-  margin-left: var(--sai-tipo-unidad-separacion);
-  font-size: max(var(--sai-tipo-eyebrow), 0.44em);
-  font-weight: var(--sai-tipo-peso-cuerpo);
+  margin-left: var(--sai-unidad-separacion);
+  font-size: max(var(--sai-txt-xs), 0.44em);
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: normal;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }

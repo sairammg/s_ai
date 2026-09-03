@@ -94,10 +94,10 @@ export function Opciones({
                     display: "flex",
                     alignItems: "center",
                     gap: 8,
-                    fontSize: "var(--sai-tipo-cuerpo-s)",
+                    fontSize: "var(--sai-txt-sm)",
                     color: acertada
-                      ? "var(--sai-color-verificado-900)"
-                      : "var(--sai-color-atencion-900)",
+                      ? "var(--sai-exito-texto)"
+                      : "var(--sai-aviso-texto)",
                   }}
                 >
                   <Icon
@@ -105,8 +105,8 @@ export function Opciones({
                     size={16}
                     color={
                       acertada
-                        ? "var(--sai-color-verificado-600)"
-                        : "var(--sai-color-atencion-600)"
+                        ? "var(--sai-exito)"
+                        : "var(--sai-aviso)"
                     }
                   />
                   {acertada ? "correcta" : "tu elección"}

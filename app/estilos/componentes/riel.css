@@ -27,32 +27,32 @@
   .sai-riel {
     width: var(--sai-ancho-riel-abierto);
     align-items: stretch;
-    padding: var(--sai-esp-16) var(--sai-esp-12);
+    padding: var(--sai-e-4) var(--sai-e-3);
   }
-  .sai-riel-zonas { gap: var(--sai-esp-4); }
+  .sai-riel-zonas { gap: var(--sai-e-1); }
   .sai-riel-destino {
     width: 100%;
     height: 44px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: var(--sai-esp-12);
-    padding: 0 var(--sai-esp-12);
-    border-radius: var(--sai-radio-campo);
+    gap: var(--sai-e-3);
+    padding: 0 var(--sai-e-3);
+    border-radius: var(--sai-r-md);
   }
   .sai-riel-etiqueta {
     display: inline;
-    font-family: var(--sai-tipo-familia);
-    font-size: var(--sai-tipo-cuerpo-s);
-    font-weight: var(--sai-tipo-peso-titulo);
+    font-family: var(--sai-fuente);
+    font-size: var(--sai-txt-sm);
+    font-weight: var(--sai-peso-normal);
     white-space: nowrap;
   }
   /* Con rótulo, la zona puesta ya no necesita un círculo de tinta lleno: el
      nombre escrito dice dónde estás. Un bloque negro de 200 px de ancho pesa
      más que el contenido de la pantalla. */
   .sai-riel-destino[data-puesta="si"] {
-    background: var(--sai-color-accion-050);
-    color: var(--sai-color-accion-900);
+    background: var(--sai-crema);
+    color: var(--sai-tinta);
   }
 }
 
@@ -68,10 +68,10 @@
 .sai-movil-destino[data-secundario="si"] { display: none; }
 
 @media (max-width: 639px) {
-  .sai-movil { padding-inline: var(--sai-esp-8); }
+  .sai-movil { padding-inline: var(--sai-e-2); }
   .sai-movil-destino {
-    font-size: var(--sai-tipo-eyebrow);
-    gap: var(--sai-esp-4);
+    font-size: var(--sai-txt-xs);
+    gap: var(--sai-e-1);
   }
   .sai-movil-destino span {
     max-width: 100%;
@@ -89,10 +89,10 @@
   display: flex;
   align-items: stretch;
   height: var(--sai-alto-barra-movil);
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-papel);
-  box-shadow: var(--sai-sombra-0), var(--sai-sombra-2);
-  font-family: var(--sai-tipo-familia);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  box-shadow: var(--sai-filete-dentro), var(--sai-sombra-2);
+  font-family: var(--sai-fuente);
 }
 
 .sai-movil-destino {
@@ -103,18 +103,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--sai-esp-4);
+  gap: var(--sai-e-1);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   font: inherit;
-  font-size: var(--sai-tipo-eyebrow);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-xs);
+  color: var(--sai-tinta-3);
   list-style: none;
 }
 .sai-movil-destino::-webkit-details-marker { display: none; }
-.sai-movil-destino[data-puesta="si"] { color: var(--sai-color-accion-900); }
+.sai-movil-destino[data-puesta="si"] { color: var(--sai-tinta); }
 
 /* EL RÓTULO SE PINTA SIEMPRE, no solo bajo el activo.
    Con ocho destinos no cabía y por eso solo se enseñaba el del activo — pero
@@ -132,34 +132,34 @@
 .sai-movil-mas { flex: 1; min-width: 0; position: relative; display: flex; }
 .sai-movil-menu {
   position: absolute;
-  bottom: calc(100% + var(--sai-esp-8));
+  bottom: calc(100% + var(--sai-e-2));
   right: 0;
   min-width: 200px;
-  padding: var(--sai-esp-8);
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-papel);
-  box-shadow: var(--sai-sombra-0), var(--sai-sombra-2);
+  padding: var(--sai-e-2);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  box-shadow: var(--sai-filete-dentro), var(--sai-sombra-2);
 }
 .sai-movil-menu-fila {
   display: flex;
   align-items: center;
-  gap: var(--sai-esp-12);
+  gap: var(--sai-e-3);
   width: 100%;
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-12);
+  padding: 0 var(--sai-e-3);
   border: 0;
-  border-radius: var(--sai-radio-campo);
+  border-radius: var(--sai-r-md);
   background: none;
   cursor: pointer;
   font: inherit;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-texto-medio);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
   text-align: left;
 }
 .sai-movil-menu-fila[aria-current="page"] {
-  background: var(--sai-color-accion-050);
-  color: var(--sai-color-accion-900);
+  background: var(--sai-crema);
+  color: var(--sai-tinta);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-movil-menu-fila:hover { background: var(--sai-color-relleno); }
+  .sai-movil-menu-fila:hover { background: var(--sai-crema-honda); }
 }

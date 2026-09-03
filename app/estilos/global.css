@@ -17,6 +17,8 @@
 @import "./componentes/barra-progreso.css";
 @import "./componentes/estados.css";
 @import "./componentes/campo.css";
+@import "./componentes/caso.css";
+@import "./componentes/franja.css";
 @import "./componentes/hoja-tabla.css";
 @import "./componentes/controles.css";
 @import "./componentes/riel.css";
@@ -102,7 +104,7 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 3px solid var(--sai-color-senal-600);
+    outline: 3px solid var(--sai-cielo);
     outline-offset: 2px;
   }
   .sai-num { font-variant-numeric: tabular-nums lining-nums; }
@@ -120,20 +122,20 @@
   box-sizing: border-box;
   padding: 0 22px;
   border: 0;
-  border-radius: var(--sai-radio-campo);
-  background: var(--sai-color-relleno);
-  font-family: var(--sai-tipo-familia);
+  border-radius: var(--sai-r-md);
+  background: var(--sai-crema-honda);
+  font-family: var(--sai-fuente);
   font-size: 15px;
-  letter-spacing: var(--sai-tipo-interletra-cuerpo);
-  color: var(--sai-color-tinta);
-  transition: box-shadow var(--sai-tiempo-hover) var(--sai-curva),
-    background var(--sai-tiempo-hover) var(--sai-curva);
+  letter-spacing: var(--sai-track-normal);
+  color: var(--sai-tinta);
+  transition: box-shadow var(--sai-rapido) var(--sai-curva),
+    background var(--sai-rapido) var(--sai-curva);
 }
-.sai-campo::placeholder { color: var(--sai-color-apagado); }
+.sai-campo::placeholder { color: var(--sai-tinta-3); }
 .sai-campo:focus,
 .sai-campo:focus-visible {
   outline: none;
-  background: var(--sai-color-papel);
+  background: var(--sai-lienzo);
   box-shadow: var(--sai-sombra-foco);
 }
 
@@ -165,7 +167,7 @@
 .sai-columnas {
   display: grid;
   grid-template-columns: var(--sai-ancho-panel) minmax(0, 1fr);
-  gap: var(--sai-esp-24);
+  gap: var(--sai-e-6);
   align-items: start;
 }
 
@@ -196,15 +198,15 @@
   width: 100%;
   max-width: var(--sai-ancho-contenido);
   margin: 0 auto;
-  padding: var(--sai-esp-32) var(--sai-esp-24) var(--sai-esp-96);
+  padding: var(--sai-e-7) var(--sai-e-6) var(--sai-e-10);
   box-sizing: border-box;
 }
 
 .sai-contenido,
 .sai-lateral {
-  background: var(--sai-color-papel);
-  border-radius: var(--sai-radio-card);
-  padding: var(--sai-esp-32);
+  background: var(--sai-lienzo);
+  border-radius: var(--sai-r-lg);
+  padding: var(--sai-e-7);
   box-sizing: border-box;
 }
 
@@ -218,18 +220,18 @@
    el margen de página baja a 12 y el relleno de la tarjeta a 20, y el ancho
    útil vuelve a 311. */
 @media (max-width: 640px) {
-  .sai-lienzo-main { padding-inline: var(--sai-esp-12); }
+  .sai-lienzo-main { padding-inline: var(--sai-e-3); }
   .sai-contenido,
-  .sai-lateral { padding: var(--sai-esp-24); }
+  .sai-lateral { padding: var(--sai-e-6); }
 }
 
 @media (max-width: 480px) {
   .sai-contenido,
   .sai-lateral {
-    padding: var(--sai-esp-12);
+    padding: var(--sai-e-3);
     /* Casi a sangre: a este ancho, una esquina de 28 px se come el sitio del
        texto de la primera y la última línea. */
-    border-radius: var(--sai-radio-tile);
+    border-radius: var(--sai-r-lg);
   }
 }
 /* ── EL PIE ────────────────────────────────────────────────────────────────
@@ -242,11 +244,11 @@
    reparto podría comerse la línea cuando la ventana es baja. */
 .sai-pie {
   flex: none;
-  border-top: 1px solid var(--sai-color-borde);
-  padding: var(--sai-esp-24) var(--sai-esp-24) 72px;
+  border-top: 1px solid var(--sai-filete-fuerte);
+  padding: var(--sai-e-6) var(--sai-e-6) 72px;
   text-align: center;
-  font-size: var(--sai-tipo-eyebrow);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-xs);
+  color: var(--sai-tinta-3);
 }
 
 .sai-zonas { display: flex; }
@@ -259,7 +261,7 @@
   .sai-columnas { grid-template-columns: 1fr; }
   /* Apilado, el `order` la pondría ENCIMA del contenido: entre la barra y lo
      que el alumno vino a hacer. Se devuelve al final. */
-  .sai-columnas > .sai-lateral { order: 2; margin-top: var(--sai-esp-24); }
+  .sai-columnas > .sai-lateral { order: 2; margin-top: var(--sai-e-6); }
   .sai-columnas > .sai-contenido { order: 1; }
   .sai-zonas { display: none; }
   /* La barra inferior es `fixed`: lo que se pegue abajo tiene que reservarle
@@ -288,10 +290,10 @@
  * logotipo invisible. Aquí sale del token, así que cambia con el modo.
  */
 .sai-encabezado {
-  background: color-mix(in srgb, var(--sai-color-superficie) 86%, transparent);
+  background: color-mix(in srgb, var(--sai-marco) 86%, transparent);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--sai-color-borde);
+  border-bottom: 1px solid var(--sai-filete-fuerte);
 }
 
 /* La sangría de las secciones de Cuenta alinea el contenido bajo el título en
@@ -366,7 +368,7 @@
      no la barra misma. */
   .sai-movil {
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--sai-color-papel);
+    background: var(--sai-lienzo);
   }
 }
 
@@ -377,41 +379,23 @@
    ya no está es peor que no tener mando. */
 
 /* ── Las opciones de un reactivo ────────────────────────────────────────────
-   El hover y el toque no se pueden escribir en un estilo en línea, y sin ellos
-   cuatro opciones sin resolver se sienten muertas: nada responde hasta que ya
-   contestaste, que es tarde. */
-.sai-opcion {
-  transition:
-    border-color var(--sai-tiempo-hover) var(--sai-curva),
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
-}
+   Se fueron de aquí: `componentes/caso.css` —la hoja de la dirección nueva—
+   define `.sai-opcion` entera, con su letra en mono, sus tres estados
+   (elegida · correcta · fallada) y su veredicto a la derecha. Tener las dos
+   dejaba el mismo selector escrito en dos archivos, que es exactamente lo que
+   este sistema existe para evitar.
 
-@media (hover: hover) and (pointer: fine) {
-  .sai-opcion:not(:disabled):hover {
-    border-color: var(--sai-color-borde);
-    background: var(--sai-color-superficie-alta);
-  }
-}
-
-.sai-opcion:not(:disabled):active { transform: scale(.995); }
-
-/* Resuelta, la que no era ni la correcta ni la elegida se apaga: lo que ya no
-   está en juego deja de pedir atención. */
-.sai-opcion:disabled:not([data-estado]) { opacity: .62; }
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-opcion { transition: none; }
-  .sai-opcion:not(:disabled):active { transform: none; }
-}
+   Lo único que la hoja nueva no traía y aquí sí importaba se movió con ellas:
+   el apagado de la opción que ya no está en juego, y el bloque de movimiento
+   reducido. */
 
 /* Las sugerencias no tenían ningún estado: la lista se veía como texto suelto
    sobre papel y nada indicaba cuál se iba a elegir. */
-.sai-sugerencia { transition: background var(--sai-tiempo-hover) var(--sai-curva); }
+.sai-sugerencia { transition: background var(--sai-rapido) var(--sai-curva); }
 @media (hover: hover) and (pointer: fine) {
-  .sai-sugerencia:hover { background: var(--sai-color-relleno); }
+  .sai-sugerencia:hover { background: var(--sai-crema-honda); }
 }
-.sai-sugerencia:focus-visible { background: var(--sai-color-relleno); }
+.sai-sugerencia:focus-visible { background: var(--sai-crema-honda); }
 @media (prefers-reduced-motion: reduce) { .sai-sugerencia { transition: none; } }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -425,7 +409,7 @@
    flashcards; aquí sube a regla del sistema y usa el token en vez de un
    `.3s` escrito a mano. */
 [role="progressbar"] > div {
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+  transition: width var(--sai-lento) var(--sai-curva);
 }
 
 /* ── Lo tocable responde ───────────────────────────────────────────────────
@@ -436,18 +420,18 @@
    tercera vez que aparece el mismo patrón en este proyecto. */
 .sai-tocable {
   transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva),
-    box-shadow var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
+    background var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva),
+    box-shadow var(--sai-rapido) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
 }
 
 @media (hover: hover) and (pointer: fine) {
   /* El activo no se ilumina al pasar el cursor: ya está encendido, y
      encenderlo más sugiere que se puede activar dos veces. */
   .sai-tocable:not(:disabled):not([aria-pressed="true"]):not([aria-current="page"]):hover {
-    background: var(--sai-color-relleno);
-    color: var(--sai-color-tinta);
+    background: var(--sai-crema-honda);
+    color: var(--sai-tinta);
   }
 }
 
@@ -458,12 +442,12 @@
    cursor y el `:active` es la única señal que el alumno va a recibir. */
 .sai-movil-destino {
   transition:
-    color var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
+    color var(--sai-rapido) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
 }
 .sai-movil-destino:active { transform: scale(.94); }
 .sai-movil-destino > span {
-  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+  transition: background var(--sai-rapido) var(--sai-curva);
 }
 
 /* ── Los modales entran ────────────────────────────────────────────────────
@@ -474,8 +458,8 @@
 @keyframes sai-velo  { from { opacity: 0 } to { opacity: 1 } }
 @keyframes sai-modal { from { opacity: 0; transform: translateY(12px) scale(.985) } to { opacity: 1; transform: none } }
 
-.sai-velo { animation: sai-velo var(--sai-tiempo-entrada) var(--sai-curva) both; }
-.sai-velo > * { animation: sai-modal var(--sai-tiempo-profundidad) var(--sai-curva) both; }
+.sai-velo { animation: sai-velo var(--sai-medio) var(--sai-curva) both; }
+.sai-velo > * { animation: sai-modal var(--sai-lento) var(--sai-curva) both; }
 
 /* ── Cada reactivo entra ───────────────────────────────────────────────────
    Contrarreloj ya lo resolvía con un `key` que fuerza el remontaje. Aquí ese
@@ -483,7 +467,7 @@
    el 80% del tiempo: hoy la viñeta nueva, las opciones nuevas y el acuse que
    se va ocurren todos en el mismo fotograma. */
 @keyframes sai-reactivo-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-.sai-reactivo { animation: sai-reactivo-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
+.sai-reactivo { animation: sai-reactivo-entra var(--sai-medio) var(--sai-curva) both; }
 
 /* ── El acuse de acierto o fallo ───────────────────────────────────────────
    Es el momento emocional de la app —el alumno acaba de contestar— y se
@@ -492,11 +476,11 @@
 @keyframes sai-acuse-entra { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 @keyframes sai-acuse-bien  { 0% { transform: scale(.985) } 55% { transform: scale(1.012) } 100% { transform: scale(1) } }
 
-.sai-acuse { animation: sai-acuse-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
+.sai-acuse { animation: sai-acuse-entra var(--sai-medio) var(--sai-curva) both; }
 .sai-acuse[data-tono="correcto"] {
   animation:
-    sai-acuse-entra var(--sai-tiempo-entrada) var(--sai-curva) both,
-    sai-acuse-bien var(--sai-tiempo-profundidad) var(--sai-curva) var(--sai-tiempo-entrada) both;
+    sai-acuse-entra var(--sai-medio) var(--sai-curva) both,
+    sai-acuse-bien var(--sai-lento) var(--sai-curva) var(--sai-medio) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -560,7 +544,7 @@
     /* Los 96 px de abajo eran aire para rebasar el final del documento. Ya no
        hay documento que rebasar: el contenido termina donde termina la
        ventana, y ese aire sería un hueco muerto permanente. */
-    padding-bottom: var(--sai-esp-24);
+    padding-bottom: var(--sai-e-6);
   }
 
   /* `stretch` y no `start`: las dos columnas tienen que llegar al fondo para
@@ -577,14 +561,14 @@
     /* La barra de desplazamiento es cromo, no contenido: fina y en el gris del
        sistema, para que no compita con lo que se está leyendo. */
     scrollbar-width: thin;
-    scrollbar-color: var(--sai-color-borde) transparent;
+    scrollbar-color: var(--sai-filete-fuerte) transparent;
   }
 
   /* El pie deja de ser un párrafo al final de una página larga y pasa a ser
      una franja fija. Los 72 px de abajo reservaban el sitio de la barra móvil,
      que a este ancho ni existe: sostenerlos aquí sería gastar el 14 % del alto
      de la ventana en aire bajo una sola línea. */
-  .sai-pie { padding: var(--sai-esp-12) var(--sai-esp-24); }
+  .sai-pie { padding: var(--sai-e-3) var(--sai-e-6); }
 }
 
 /* El filo que separa Cuenta de las seis zonas en la barra del teléfono. En el
@@ -592,7 +576,7 @@
    fondo— pero aquí la fila reparte el ancho a partes iguales y no hay hueco
    que dar. Un filo dice lo mismo con un píxel. */
 .sai-movil-cuenta {
-  border-left: 1px solid var(--sai-color-filo) !important;
+  border-left: 1px solid var(--sai-filete) !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

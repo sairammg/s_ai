@@ -17,8 +17,8 @@
   @keyframes sai-fc-entra-atras    { from { opacity: 0; transform: translate3d(-20px,0,0) } to { opacity: 1; transform: none } }
   @keyframes sai-fc-revela         { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
 
-  .sai-fc-entrada[data-direccion=adelante] { animation: sai-fc-entra-adelante var(--sai-tiempo-entrada) var(--sai-curva) both }
-  .sai-fc-entrada[data-direccion=atras]    { animation: sai-fc-entra-atras var(--sai-tiempo-entrada) var(--sai-curva) both }
+  .sai-fc-entrada[data-direccion=adelante] { animation: sai-fc-entra-adelante var(--sai-medio) var(--sai-curva) both }
+  .sai-fc-entrada[data-direccion=atras]    { animation: sai-fc-entra-atras var(--sai-medio) var(--sai-curva) both }
 
   /* La explicación asienta un instante después de que se pulsa «Voltear». El
      retraso es el token de presión, que es el escalón más corto que hay: sin
@@ -28,7 +28,7 @@
      rotación, ese ancestro dejó de existir y la animación se habría quedado
      muerta sin que nada lo dijera. */
   .sai-fc-revela {
-    animation: sai-fc-revela var(--sai-tiempo-entrada) var(--sai-curva) var(--sai-tiempo-presion) both;
+    animation: sai-fc-revela var(--sai-medio) var(--sai-curva) var(--sai-rapido) both;
   }
 
   /* Aquí vivían las filas del índice, con su entrada escalonada y su filo al
@@ -48,24 +48,24 @@
 .sai-carta-avance {
   height: 2px;
   border-radius: 999px;
-  background: var(--sai-color-filo);
+  background: var(--sai-filete);
   overflow: hidden;
   margin-bottom: 72px;
 }
 .sai-carta-avance > span {
   display: block;
   height: 100%;
-  background: var(--sai-color-tinta);
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+  background: var(--sai-tinta);
+  transition: width var(--sai-lento) var(--sai-curva);
 }
 
 .sai-carta-cuerpo {
-  max-width: var(--sai-tipo-medida);
+  max-width: var(--sai-medida);
   margin-inline: auto;
 }
 
 /* ── EL ANCHO LO FIJA LA COLUMNA, NO CADA PÁRRAFO ─────────────────────────
-   «ajustes.css» capa todo <p> del contenido a «--sai-tipo-medida» (58ch). Es
+   «ajustes.css» capa todo <p> del contenido a «--sai-medida» (58ch). Es
    la regla correcta para nueve pantallas que no tienen columna propia — pero
    aquí sí la hay, y como «ch» se mide sobre la letra de CADA párrafo, el
    resultado eran tres anchos distintos apilados: la pregunta a 615 px, la
@@ -80,20 +80,20 @@
 
 .sai-carta-tema {
   margin: 0 0 20px;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
-.sai-carta-asesino { color: var(--sai-color-atencion-900); font-weight: var(--sai-tipo-peso-titulo); }
+.sai-carta-asesino { color: var(--sai-aviso-texto); font-weight: var(--sai-peso-normal); }
 
 /* La pregunta manda: aquí no hay viñeta que leer antes, la pregunta ES el
    texto. Por eso sube a titulo y no se queda en cuerpo. */
 .sai-carta-pregunta {
   margin: 0;
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  line-height: var(--sai-tipo-titulo-interlinea);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  line-height: var(--sai-alto-apretado);
+  color: var(--sai-tinta);
 }
 
 /* La revelación. La pregunta se queda arriba a la vista: lo que enseña una
@@ -101,16 +101,16 @@
 .sai-carta-revela { margin-top: 32px; }
 .sai-carta-respuesta {
   margin: 0;
-  font-size: var(--sai-tipo-cuerpo-l);
-  line-height: var(--sai-tipo-cuerpo-l-interlinea);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-lg);
+  line-height: var(--sai-alto-lectura);
+  font-weight: var(--sai-peso-normal);
+  color: var(--sai-tinta);
 }
 .sai-carta-exp {
   margin: 12px 0 0;
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
 }
 /* La trampa es una CAJA con fondo, no un párrafo suelto: si se queda a la
    medida de su propia letra, el relleno de color acaba antes que el texto de
@@ -118,13 +118,13 @@
 .sai-carta-trampa {
   margin: 20px 0 0;
   padding: 12px 20px;
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-atencion-050);
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-atencion-900);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-aviso-suave);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-aviso-texto);
 }
-.sai-carta-trampa b { font-weight: var(--sai-tipo-peso-titulo); }
+.sai-carta-trampa b { font-weight: var(--sai-peso-normal); }
 
 .sai-carta-acciones {
   display: flex;
@@ -135,9 +135,9 @@
 
 .sai-carta-conteo {
   margin: 32px 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 
 @media (max-width: 640px) {

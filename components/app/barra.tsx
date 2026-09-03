@@ -85,8 +85,8 @@ export function BarraEstudio({
             <span
               className="sai-barra-ancha"
               style={{
-                fontSize: "var(--sai-tipo-cuerpo)",
-                color: "var(--sai-color-tinta)",
+                fontSize: "var(--sai-txt-md)",
+                color: "var(--sai-tinta)",
                 whiteSpace: "nowrap",
               }}
             >
@@ -124,8 +124,8 @@ export function BarraEstudio({
           <div
             className="sai-barra-valor"
             style={{
-              fontSize: "var(--sai-tipo-cuerpo)",
-              color: "var(--sai-color-tinta)",
+              fontSize: "var(--sai-txt-md)",
+              color: "var(--sai-tinta)",
               fontVariantNumeric: "tabular-nums",
               whiteSpace: "nowrap",
             }}
@@ -140,8 +140,8 @@ export function BarraEstudio({
           <div
             className="sai-barra-valor"
             style={{
-              fontSize: "var(--sai-tipo-cuerpo)",
-              color: "var(--sai-color-tinta)",
+              fontSize: "var(--sai-txt-md)",
+              color: "var(--sai-tinta)",
               fontVariantNumeric: "tabular-nums",
               whiteSpace: "nowrap",
             }}

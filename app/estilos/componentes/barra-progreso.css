@@ -21,33 +21,33 @@
    en un sistema que no los usa. Lo que carga el dato es el ANCHO.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.sai-barra-progreso { font-family: var(--sai-tipo-familia); }
+.sai-barra-progreso { font-family: var(--sai-fuente); }
 
 .sai-barra-progreso-cabecera {
   display: flex;
   justify-content: space-between;
-  gap: var(--sai-esp-16);
-  margin-bottom: var(--sai-esp-8);
-  font-size: var(--sai-tipo-cuerpo-s);
+  gap: var(--sai-e-4);
+  margin-bottom: var(--sai-e-2);
+  font-size: var(--sai-txt-sm);
 }
 .sai-barra-progreso-nombre {
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--sai-color-texto-medio);
+  color: var(--sai-tinta-2);
 }
 .sai-barra-progreso-valor {
   flex: none;
   white-space: nowrap;
-  font-variant-numeric: var(--sai-tipo-cifras);
-  color: var(--sai-color-apagado);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta-3);
 }
 
 .sai-barra-progreso-pista {
   height: var(--sai-alto-barra, 6px);
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-relleno);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
   overflow: hidden;
 }
 
@@ -57,8 +57,8 @@
   width: calc(var(--sai-avance, 0) * 1%);
   height: 100%;
   border-radius: inherit;
-  background: var(--sai-color-verificado-600);
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+  background: var(--sai-exito);
+  transition: width var(--sai-lento) var(--sai-curva);
 }
 
 @media (prefers-reduced-motion: reduce) {

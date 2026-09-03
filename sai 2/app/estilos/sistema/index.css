@@ -1,0 +1,22 @@
+@import "./color.css";
+@import "./tipografia.css";
+@import "./espacio.css";
+@import "./movimiento.css";
+@import "./elevacion.css";
+@import "./nocturno.css";
+
+/* base */
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--sai-marco);
+  color:var(--sai-tinta);
+  font-family:var(--sai-fuente);
+  font-weight:var(--sai-peso-normal);
+  font-size:var(--sai-txt-base);
+  line-height:var(--sai-alto-normal);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p{margin:0;font-weight:var(--sai-peso-ligero)}
+:focus-visible{outline:2px solid var(--sai-tinta);outline-offset:2px;border-radius:var(--sai-r-sm)}
+.sobre-malla :focus-visible{outline-color:var(--sai-sobre-malla)}

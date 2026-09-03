@@ -20,56 +20,68 @@
 
 .sai-campo-bloque { display: block; }
 
+/* El rótulo DEJA DE SER VERSALITA. La dirección nueva no tiene mayúsculas
+   forzadas en ninguna parte, y su `.sai-etiqueta` va en caja baja, tinta-2 y
+   sin interletra abierta. */
 .sai-campo-rotulo {
   display: block;
-  margin-bottom: var(--sai-esp-8);
-  font-size: var(--sai-tipo-eyebrow);
-  letter-spacing: var(--sai-tipo-interletra-eyebrow);
-  text-transform: uppercase;
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-apagado);
+  margin-bottom: 7px;
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta-2);
 }
 .sai-campo-rotulo small {
-  margin-left: var(--sai-esp-4);
+  margin-left: var(--sai-e-1);
   font-size: inherit;
-  text-transform: none;
-  letter-spacing: normal;
-  font-weight: var(--sai-tipo-peso-cuerpo);
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta-3);
 }
 
 /* ── La caja ─────────────────────────────────────────────────────────────
-   Relleno gris en reposo, papel al enfocar: es lo que la hace leerse como un
-   hueco donde se escribe y no como un bloque más apilado. */
+   LA DIRECCIÓN NUEVA LA INVIERTE: antes era relleno gris en reposo y papel al
+   enfocar; ahora es lienzo con un filete, siempre, y lo que cambia al enfocar
+   es el filete —que sube a tinta— más el anillo. Es lo que hace el `.sai-campo`
+   del paquete, y encaja con su regla de que sobre blanco la separación la
+   carga el filete y no el relleno.
+
+   `--sai-campo-alto` sigue existiendo porque el compositor del chat lo usa
+   para crecer con el texto; su valor por omisión baja de 52 a 48. */
 .sai-campo-caja {
   display: flex;
   align-items: center;
-  gap: var(--sai-esp-12);
+  gap: var(--sai-e-3);
   box-sizing: border-box;
-  min-height: var(--sai-campo-alto, 52px);
-  padding: 0 var(--sai-esp-24);
-  border-radius: var(--sai-radio-campo);
-  background: var(--sai-color-relleno);
+  min-height: var(--sai-campo-alto, 48px);
+  padding: 0 15px;
+  border-radius: var(--sai-r-md);
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete-fuerte);
   transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    box-shadow var(--sai-tiempo-hover) var(--sai-curva);
+    border-color var(--sai-rapido) var(--sai-curva),
+    box-shadow var(--sai-rapido) var(--sai-curva);
 }
 .sai-campo-caja:focus-within {
-  background: var(--sai-color-papel);
+  border-color: var(--sai-tinta);
   box-shadow: var(--sai-sombra-foco);
 }
-.sai-campo-caja[data-error="si"] {
-  background: var(--sai-color-papel);
-  box-shadow: inset 0 0 0 1px var(--sai-color-atencion-600);
-}
+.sai-campo-caja[data-error="si"] { border-color: var(--sai-error); }
 .sai-campo-caja[data-error="si"]:focus-within {
-  box-shadow: inset 0 0 0 1px var(--sai-color-atencion-600), var(--sai-sombra-foco);
+  border-color: var(--sai-error);
+  box-shadow: 0 0 0 4px var(--sai-error-suave);
+}
+
+/* La variante suave: crema sin filete. Para los campos que van DENTRO de una
+   tarjeta blanca, donde un filete más sería una raya de sobra. */
+.sai-campo-caja[data-suave="si"] {
+  background: var(--sai-crema);
+  border-color: transparent;
 }
 
 /* El área larga crece: no centra su contenido ni fija el alto. */
 .sai-campo-caja[data-largo="si"] {
   display: block;
   min-height: 96px;
-  padding: var(--sai-esp-16) var(--sai-esp-24);
+  padding: var(--sai-e-4) var(--sai-e-6);
 }
 
 /* EL INPUT LLENA LA CAJA.
@@ -89,38 +101,38 @@
   outline: none;
   background: transparent;
   resize: none;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  letter-spacing: var(--sai-tipo-interletra-cuerpo);
-  color: var(--sai-color-tinta);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  letter-spacing: var(--sai-track-normal);
+  color: var(--sai-tinta);
 }
 .sai-campo-caja input::placeholder,
-.sai-campo-caja textarea::placeholder { color: var(--sai-color-apagado); }
+.sai-campo-caja textarea::placeholder { color: var(--sai-tinta-3); }
 
 /* ── La ayuda y el error ─────────────────────────────────────────────────
    La ayuda SIEMPRE está visible: una ayuda que solo aparece al fallar llega
    tarde. El error la sustituye, no se apila con ella. */
 .sai-campo-ayuda {
-  margin-top: var(--sai-esp-8);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  margin-top: var(--sai-e-2);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 .sai-campo-error {
   display: flex;
-  gap: var(--sai-esp-8);
+  gap: var(--sai-e-2);
   align-items: baseline;
-  margin-top: var(--sai-esp-8);
-  font-size: var(--sai-tipo-cuerpo-s);
+  margin-top: var(--sai-e-2);
+  font-size: var(--sai-txt-sm);
   line-height: 1.5;
-  color: var(--sai-color-atencion-900);
+  color: var(--sai-error-texto);
 }
 .sai-campo-error::before {
   content: "";
   flex: none;
   width: 6px;
   height: 6px;
-  border-radius: var(--sai-radio-pildora);
+  border-radius: var(--sai-r-pastilla);
   background: currentColor;
   transform: translateY(-1px);
 }
@@ -131,13 +143,13 @@
 .sai-campo-cuenta {
   flex: none;
   margin-left: auto;
-  padding-left: var(--sai-esp-12);
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-variant-numeric: var(--sai-tipo-cifras);
-  color: var(--sai-color-apagado);
+  padding-left: var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta-3);
 }
 
-.sai-campo-lupa { flex: none; color: var(--sai-color-apagado); display: flex; }
+.sai-campo-lupa { flex: none; color: var(--sai-tinta-3); display: flex; }
 
 /* ── El contador de pasos ────────────────────────────────────────────────
    Para cantidades chicas y discretas: hasta 20. El valor se puede editar a
@@ -145,24 +157,24 @@
 .sai-contador {
   display: flex;
   align-items: center;
-  gap: var(--sai-esp-8);
+  gap: var(--sai-e-2);
   box-sizing: border-box;
   max-width: 260px;
   height: 60px;
-  padding: 0 var(--sai-esp-8);
-  border-radius: var(--sai-radio-campo);
-  background: var(--sai-color-relleno);
+  padding: 0 var(--sai-e-2);
+  border-radius: var(--sai-r-md);
+  background: var(--sai-crema-honda);
 }
 .sai-contador-valor {
   flex: 1;
   text-align: center;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-titulo-s);
-  font-variant-numeric: var(--sai-tipo-cifras);
-  color: var(--sai-color-tinta);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-lg);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
 }
 .sai-contador-unidad {
-  margin-left: var(--sai-esp-4);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  margin-left: var(--sai-e-1);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }

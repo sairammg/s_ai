@@ -19,24 +19,24 @@
 .sai-caso-avance {
   height: 2px;
   border-radius: 999px;
-  background: var(--sai-color-filo);
+  background: var(--sai-filete);
   overflow: hidden;
   margin-bottom: 72px;
 }
 .sai-caso-avance > span {
   display: block;
   height: 100%;
-  background: var(--sai-color-tinta);
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+  background: var(--sai-tinta);
+  transition: width var(--sai-lento) var(--sai-curva);
 }
 
 .sai-caso-cuerpo {
-  max-width: var(--sai-tipo-medida);
+  max-width: var(--sai-medida);
   margin-inline: auto;
 }
 
 /* ── EL ANCHO LO FIJA LA COLUMNA, NO CADA PÁRRAFO ─────────────────────────
-   «ajustes.css» capa todo <p> del contenido a «--sai-tipo-medida» (58ch). Es
+   «ajustes.css» capa todo <p> del contenido a «--sai-medida» (58ch). Es
    la regla correcta para las pantallas que no tienen columna propia — pero
    aquí sí la hay, y como «ch» se mide sobre la letra de CADA párrafo, el
    resultado eran anchos distintos apilados: la viñeta a uno, la pregunta a
@@ -50,37 +50,37 @@
 
 .sai-caso-tema {
   margin: 0 0 20px;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
-.sai-caso-asesino { color: var(--sai-color-atencion-900); font-weight: var(--sai-tipo-peso-titulo); }
+.sai-caso-asesino { color: var(--sai-aviso-texto); font-weight: var(--sai-peso-normal); }
 
 /* La viñeta manda: es el texto que contiene la respuesta. Sube de cuerpo a
    cuerpo-l porque ya no compite con nada — se fueron la tarjeta, el distintivo
    y el contador. */
 .sai-caso-vineta {
   margin: 0;
-  font-size: var(--sai-tipo-cuerpo-l);
-  line-height: var(--sai-tipo-cuerpo-l-interlinea);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-lg);
+  line-height: var(--sai-alto-lectura);
+  color: var(--sai-tinta);
 }
 
 /* La pregunta no compite con la viñeta: no es más texto que leer, es el
    cambio de tarea —de leer a responder. */
 .sai-caso-pregunta {
   margin: 32px 0 32px;
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  line-height: var(--sai-tipo-titulo-interlinea);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  line-height: var(--sai-alto-apretado);
+  color: var(--sai-tinta);
 }
 
 .sai-caso-conteo {
   margin: 32px 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 
 @media (max-width: 640px) {

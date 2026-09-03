@@ -19,13 +19,13 @@
 .sai-agenda {
   max-width: 1000px;
   margin-inline: auto;
-  font-family: var(--sai-tipo-familia);
+  font-family: var(--sai-fuente);
 }
 
 .sai-agenda-cuerpo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
-  gap: var(--sai-esp-48);
+  gap: var(--sai-e-8);
   align-items: start;
 }
 .sai-agenda-columna, .sai-agenda-lado { min-width: 0; }
@@ -39,14 +39,14 @@
   border-top: 0;
 }
 
-.sai-agenda-cabecera { margin-bottom: var(--sai-esp-32); }
+.sai-agenda-cabecera { margin-bottom: var(--sai-e-7); }
 .sai-agenda-titulo {
-  margin: var(--sai-esp-8) 0 0;
-  font-size: var(--sai-tipo-display-m);
+  margin: var(--sai-e-2) 0 0;
+  font-size: var(--sai-txt-2xl);
   font-weight: 500;
   line-height: .95;
   letter-spacing: -.03em;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
 
 /* ── El mes ─────────────────────────────────────────────────────────────── */
@@ -54,17 +54,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sai-esp-12);
-  margin-bottom: var(--sai-esp-24);
+  gap: var(--sai-e-3);
+  margin-bottom: var(--sai-e-6);
 }
 .sai-agenda-mes-nombre {
   margin: 0;
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  color: var(--sai-tinta);
 }
-.sai-agenda-mandos { display: flex; gap: var(--sai-esp-4); }
+.sai-agenda-mandos { display: flex; gap: var(--sai-e-1); }
 /* 44×44 y no 18×20: son los únicos controles de la pantalla y el mínimo
    táctil es 44. */
 .sai-agenda-mando {
@@ -76,13 +76,13 @@
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
-  color: var(--sai-color-texto-medio);
-  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+  color: var(--sai-tinta-2);
+  transition: background var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-mando:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
+  .sai-agenda-mando:hover { background: var(--sai-crema); color: var(--sai-tinta); }
 }
-.sai-agenda-mando:active { background: var(--sai-color-relleno); }
+.sai-agenda-mando:active { background: var(--sai-crema-honda); }
 
 /* La rejilla del mes se mudó a «mes.tsx»: la comparten esta pantalla y
    el panel lateral, y dos copias de un calendario se separan en cuanto
@@ -91,38 +91,38 @@
 /* ── El pie ─────────────────────────────────────────────────────────────── */
 .sai-agenda .sai-agenda-cuenta {
   max-width: none;
-  margin: var(--sai-esp-32) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  margin: var(--sai-e-7) 0 0;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 
 .sai-agenda-leyenda {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sai-esp-24);
-  margin-top: var(--sai-esp-8);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  gap: var(--sai-e-6);
+  margin-top: var(--sai-e-2);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 .sai-agenda-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
 .sai-agenda-muestra { width: 10px; height: 10px; border-radius: 999px; }
-.sai-agenda-muestra[data-tipo="hoy"] { background: var(--sai-color-tinta); }
-.sai-agenda-muestra[data-tipo="punto"] { width: 5px; height: 5px; background: var(--sai-color-senal-600); }
+.sai-agenda-muestra[data-tipo="hoy"] { background: var(--sai-tinta); }
+.sai-agenda-muestra[data-tipo="punto"] { width: 5px; height: 5px; background: var(--sai-cielo); }
 
 /* ── Los bloques de abajo ───────────────────────────────────────────────── */
 /* Separados por un filo y no metidos en tarjetas: es la misma gramática que
    Cuenta y que el panel. */
 .sai-agenda-bloque {
-  margin-top: var(--sai-esp-48);
-  padding-top: var(--sai-esp-32);
-  border-top: 1px solid var(--sai-color-filo);
+  margin-top: var(--sai-e-8);
+  padding-top: var(--sai-e-7);
+  border-top: 1px solid var(--sai-filete);
 }
 .sai-agenda-sub {
-  margin: 0 0 var(--sai-esp-24);
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  color: var(--sai-color-tinta);
+  margin: 0 0 var(--sai-e-6);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  color: var(--sai-tinta);
 }
 
 /* ── Lo que viene ───────────────────────────────────────────────────────── */
@@ -136,22 +136,22 @@
 .sai-agenda-evento {
   display: grid;
   gap: 2px;
-  padding: var(--sai-esp-12) 0;
+  padding: var(--sai-e-3) 0;
 }
-.sai-agenda-evento + .sai-agenda-evento { border-top: 1px solid var(--sai-color-filo); }
+.sai-agenda-evento + .sai-agenda-evento { border-top: 1px solid var(--sai-filete); }
 .sai-agenda-evento-fecha {
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 /* La pastilla de color va a la IZQUIERDA del nombre, con el mismo tono que el
    aro de su día en la rejilla: es lo que une la lista con el mes. */
 .sai-agenda-evento-nombre {
   position: relative;
-  padding-left: var(--sai-esp-12);
-  font-size: var(--sai-tipo-cuerpo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
+  padding-left: var(--sai-e-3);
+  font-size: var(--sai-txt-md);
+  font-weight: var(--sai-peso-normal);
+  color: var(--sai-tinta);
 }
 .sai-agenda-evento-nombre::before {
   content: "";
@@ -162,20 +162,20 @@
   height: 1em;
   border-radius: 999px;
 }
-.sai-agenda-evento[data-tipo="meta"] .sai-agenda-evento-nombre::before { background: var(--sai-color-senal-600); }
-.sai-agenda-evento[data-tipo="parcial"] .sai-agenda-evento-nombre::before { background: var(--sai-color-atencion-600); }
+.sai-agenda-evento[data-tipo="meta"] .sai-agenda-evento-nombre::before { background: var(--sai-cielo); }
+.sai-agenda-evento[data-tipo="parcial"] .sai-agenda-evento-nombre::before { background: var(--sai-aviso); }
 /* Los del alumno en apagado: los dos calculados son fechas del curso y los
    suyos son suyos. Distinguirlos por color y no por rótulo evita una etiqueta
    «mío» en cada renglón de una columna de 320 px. */
-.sai-agenda-evento[data-tipo="mio"] .sai-agenda-evento-nombre::before { background: var(--sai-color-apagado); }
+.sai-agenda-evento[data-tipo="mio"] .sai-agenda-evento-nombre::before { background: var(--sai-tinta-3); }
 
 /* El aspa aparece con el cursor y siempre en táctil, donde no hay cursor que
    la revele. Ocupa su sitio desde el principio: si apareciera al pasar por
    encima, el nombre se movería justo cuando vas a leerlo. */
-.sai-agenda-evento { position: relative; padding-right: var(--sai-esp-48); }
+.sai-agenda-evento { position: relative; padding-right: var(--sai-e-8); }
 .sai-agenda-quitar {
   position: absolute;
-  top: var(--sai-esp-8);
+  top: var(--sai-e-2);
   right: 0;
   display: grid;
   place-items: center;
@@ -185,9 +185,9 @@
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
   opacity: 1;
-  transition: color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva);
+  transition: color var(--sai-rapido) var(--sai-curva), background var(--sai-rapido) var(--sai-curva);
 }
 /* EL ASPA YA NO SE ESCONDE TRAS EL CURSOR.
    Estaba en «opacity: 0» hasta pasar por encima, que es lo elegante y lo que
@@ -196,7 +196,7 @@
    que existe pero no se ve, para el que lo usa no existe. Se queda apagado y
    visible, y se enciende al acercarse. */
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-quitar:hover { background: var(--sai-color-superficie-alta); color: var(--sai-color-tinta); }
+  .sai-agenda-quitar:hover { background: var(--sai-crema); color: var(--sai-tinta); }
 }
 
 /* ── Añadir ───────────────────────────────────────────────────────────────
@@ -210,91 +210,91 @@
 .sai-agenda-anadir {
   display: inline-flex;
   align-items: center;
-  gap: var(--sai-esp-8);
-  margin-top: var(--sai-esp-16);
+  gap: var(--sai-e-2);
+  margin-top: var(--sai-e-4);
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-24);
+  padding: 0 var(--sai-e-6);
   border: 0;
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-accion-relleno);
-  color: var(--sai-color-accion-texto);        /* 14.20 sobre la lima */
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);        /* 14.20 sobre la lima */
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-weight: var(--sai-tipo-peso-titulo);
-  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-normal);
+  transition: background var(--sai-rapido) var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-anadir:hover { background: var(--sai-color-accion-relleno-alta); }
+  .sai-agenda-anadir:hover { background: var(--sai-tinta); }
 }
 
 .sai-agenda-forma {
   display: grid;
-  gap: var(--sai-esp-12);
-  margin-top: var(--sai-esp-24);
-  padding-top: var(--sai-esp-24);
-  border-top: 1px solid var(--sai-color-filo);
+  gap: var(--sai-e-3);
+  margin-top: var(--sai-e-6);
+  padding-top: var(--sai-e-6);
+  border-top: 1px solid var(--sai-filete);
 }
 .sai-agenda-campo { display: grid; gap: 6px; }
 
 /* El día elegido, en texto. No es un control: se cambia tocando el mes. */
 .sai-agenda-elegido { display: grid; gap: 2px; }
 .sai-agenda-elegido strong {
-  font-size: var(--sai-tipo-cuerpo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-md);
+  font-weight: var(--sai-peso-normal);
+  color: var(--sai-tinta);
 }
 .sai-agenda-pista {
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 .sai-agenda-etiqueta {
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 .sai-agenda-forma input {
   box-sizing: border-box;
   width: 100%;
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-12);
-  border: 1px solid var(--sai-color-filo);
-  border-radius: var(--sai-radio-tile);
-  background: var(--sai-color-superficie);
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo);
-  color: var(--sai-color-tinta);
+  padding: 0 var(--sai-e-3);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-marco);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-md);
+  color: var(--sai-tinta);
 }
 /* El foco lleva el acento SÓLIDO: la 1.4.11 pide 3:1 para el indicador y un
    borde translúcido sobre campo blanco no llega. */
 .sai-agenda-forma input:focus-visible {
-  border-color: var(--sai-color-senal-600);
+  border-color: var(--sai-cielo);
   box-shadow: var(--sai-sombra-foco);
   outline: none;
 }
 
-.sai-agenda-forma-pie { display: flex; gap: var(--sai-esp-8); }
+.sai-agenda-forma-pie { display: flex; gap: var(--sai-e-2); }
 .sai-agenda-guardar {
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-24);
+  padding: 0 var(--sai-e-6);
   border: 0;
   border-radius: 999px;
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  background: var(--sai-color-accion-relleno);
-  color: var(--sai-color-accion-texto);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
 }
 .sai-agenda-guardar:disabled { opacity: .5; cursor: default; }
 .sai-agenda-cancelar {
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-12);
+  padding: 0 var(--sai-e-3);
   border: 0;
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-texto-medio);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
 }
 /* El nombre editable es un botón, pero tiene que leerse como el texto que era:
    sin fondo, sin borde, alineado a la izquierda y con el mismo tipo. Lo único
@@ -302,12 +302,12 @@
 .sai-agenda-editar {
   display: block;
   width: 100%;
-  padding: 0 0 0 var(--sai-esp-12);
+  padding: 0 0 0 var(--sai-e-3);
   border: 0;
   background: transparent;
   text-align: left;
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
+  font-family: var(--sai-fuente);
 }
 @media (hover: hover) and (pointer: fine) {
   .sai-agenda-editar:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -319,23 +319,23 @@
 .sai-agenda-borrar {
   min-height: var(--sai-tactil);
   margin-left: auto;
-  padding: 0 var(--sai-esp-12);
+  padding: 0 var(--sai-e-3);
   border: 0;
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-atencion-900);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-aviso-texto);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-agenda-borrar:hover { background: var(--sai-color-atencion-050); }
+  .sai-agenda-borrar:hover { background: var(--sai-aviso-suave); }
 }
 
 .sai-agenda-evento-pie {
-  padding-left: var(--sai-esp-12);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  padding-left: var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 
 /* ── El reparto ─────────────────────────────────────────────────────────── */
@@ -343,34 +343,34 @@
   display: flex;
   gap: 3px;
   height: 8px;
-  margin-bottom: var(--sai-esp-24);
+  margin-bottom: var(--sai-e-6);
 }
 .sai-agenda-tramo { border-radius: 999px; min-width: 3px; }
-.sai-agenda-tramo[data-tramo="temario"] { background: var(--sai-color-tinta); }
+.sai-agenda-tramo[data-tramo="temario"] { background: var(--sai-tinta); }
 /* El repaso en relleno y no en acento: el acento ya es el hito de acabar el
    temario, y usarlo aquí para otra cosa lo gasta. */
-.sai-agenda-tramo[data-tramo="repaso"] { background: var(--sai-color-relleno); box-shadow: inset 0 0 0 1px var(--sai-color-filo); }
+.sai-agenda-tramo[data-tramo="repaso"] { background: var(--sai-crema-honda); box-shadow: inset 0 0 0 1px var(--sai-filete); }
 
-.sai-agenda-reparto { display: flex; gap: var(--sai-esp-48); }
+.sai-agenda-reparto { display: flex; gap: var(--sai-e-8); }
 .sai-agenda-parte { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .sai-agenda-parte-num {
-  font-size: var(--sai-tipo-dato);
+  font-size: var(--sai-txt-2xl);
   font-weight: 300;
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
 .sai-agenda-parte-pie {
   flex-basis: 100%;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 
 .sai-agenda .sai-agenda-nota {
   max-width: none;
-  margin: var(--sai-esp-24) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
+  margin: var(--sai-e-6) 0 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
 }
 
 /* Por debajo de 900 no caben dos columnas sin dejar el mes en 300 px: se
@@ -378,9 +378,9 @@
 @media (max-width: 900px) {
   .sai-agenda-cuerpo { grid-template-columns: 1fr; gap: 0; }
   .sai-agenda-lado > .sai-agenda-bloque:first-child {
-    margin-top: var(--sai-esp-48);
-    padding-top: var(--sai-esp-32);
-    border-top: 1px solid var(--sai-color-filo);
+    margin-top: var(--sai-e-8);
+    padding-top: var(--sai-e-7);
+    border-top: 1px solid var(--sai-filete);
   }
 }
 

@@ -17,9 +17,9 @@
   @keyframes sai-cr-golpe { 0% { transform: scale(1) } 40% { transform: scale(1.16) } 100% { transform: scale(1) } }
   @keyframes sai-cr-tiembla { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
 
-  .sai-cr-reactivo { animation: sai-cr-entra var(--sai-tiempo-entrada) var(--sai-curva) both }
-  .sai-cr-racha[data-sube=si] { animation: sai-cr-golpe var(--sai-tiempo-profundidad) var(--sai-curva) }
-  .sai-cr-tarjeta[data-fallo=si] { animation: sai-cr-tiembla var(--sai-tiempo-profundidad) var(--sai-curva) }
+  .sai-cr-reactivo { animation: sai-cr-entra var(--sai-medio) var(--sai-curva) both }
+  .sai-cr-racha[data-sube=si] { animation: sai-cr-golpe var(--sai-lento) var(--sai-curva) }
+  .sai-cr-tarjeta[data-fallo=si] { animation: sai-cr-tiembla var(--sai-lento) var(--sai-curva) }
 
 
   @media (prefers-reduced-motion: reduce) {

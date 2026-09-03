@@ -68,12 +68,12 @@ export function Hilos() {
   }
 
   if (hilos === null) {
-    return <p style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>Cargando…</p>;
+    return <p style={{ fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>Cargando…</p>;
   }
 
   if (!hilos.length) {
     return (
-      <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-apagado)" }}>
+      <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
         Todavía no le has pedido nada a la IA. Cuando falles un reactivo, el botón
         «explícamelo de otra forma» abre la conversación — y se guarda aquí.
       </p>
@@ -83,7 +83,7 @@ export function Hilos() {
   return (
     <>
       {aviso && (
-        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-atencion-900)" }}>{aviso}</p>
+        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-aviso-texto)" }}>{aviso}</p>
       )}
       {hilos.map((h) => {
         const activo = abierto === h.id;
@@ -98,28 +98,28 @@ export function Hilos() {
                 background: "none", border: "none", padding: 0, cursor: "pointer",
               }}
             >
-              <span style={{ display: "block", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: "var(--sai-tipo-cuerpo-interlinea)", color: "var(--sai-color-tinta)" }}>
+              <span style={{ display: "block", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta)" }}>
                 {h.pregunta.length > 120 ? `${h.pregunta.slice(0, 120)}…` : h.pregunta}
               </span>
-              <span style={{ display: "block", marginTop: 4, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+              <span style={{ display: "block", marginTop: 4, fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
                 {[h.tema, cuando(h.actualizado_en), `${vueltas} ${vueltas === 1 ? "respuesta" : "respuestas"}`]
                   .filter(Boolean).join(" · ")}
               </span>
             </button>
 
             {activo && (
-              <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--sai-color-filo)" }}>
+              <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--sai-filete)" }}>
                 {h.turnos.map((t, i) => (
                   <p
                     key={i}
                     style={{
                       margin: i ? "12px 0 0" : 0,
-                      fontSize: "var(--sai-tipo-cuerpo-s)",
-                      lineHeight: "var(--sai-tipo-cuerpo-interlinea)",
+                      fontSize: "var(--sai-txt-sm)",
+                      lineHeight: "var(--sai-alto-normal)",
                       whiteSpace: "pre-wrap",
-                      color: t.rol === "alumno" ? "var(--sai-color-texto-medio)" : "var(--sai-color-tinta)",
+                      color: t.rol === "alumno" ? "var(--sai-tinta-2)" : "var(--sai-tinta)",
                       paddingLeft: t.rol === "alumno" ? 12 : 0,
-                      borderLeft: t.rol === "alumno" ? "2px solid var(--sai-color-filo)" : undefined,
+                      borderLeft: t.rol === "alumno" ? "2px solid var(--sai-filete)" : undefined,
                     }}
                   >
                     {/* Sin negritas ni cursivas aquí a propósito: esto es el
@@ -134,7 +134,7 @@ export function Hilos() {
                        tres elementos piden ~229. Sin el salto, la `Card` los
                        recorta —es `overflow: hidden`— y «Cancelar» desaparece. */
                     <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-                      <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-texto-medio)" }}>
+                      <span style={{ fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-2)" }}>
                         ¿Borrarla? No se recupera.
                       </span>
                       <Button variant="secundaria" size="chico" onClick={() => void borrar(h.id)}>

@@ -28,47 +28,47 @@
 
      Se conservan solo los alias locales `--sai-e*`, que son los nombres cortos
      que usan las clases `.dp-*` de esta página. */
-  --sai-e1: var(--sai-esp-4);
-  --sai-e2: var(--sai-esp-8);
-  --sai-e3: var(--sai-esp-12);
-  --sai-e4: var(--sai-esp-16);
-  --sai-e5: var(--sai-esp-24);
-  --sai-e6: var(--sai-esp-32);
-  --sai-e7: var(--sai-esp-48);
-  --sai-e8: var(--sai-esp-64);
-  --sai-e9: var(--sai-esp-96);
+  --sai-e1: var(--sai-e-1);
+  --sai-e2: var(--sai-e-2);
+  --sai-e3: var(--sai-e-3);
+  --sai-e4: var(--sai-e-4);
+  --sai-e5: var(--sai-e-6);
+  --sai-e6: var(--sai-e-7);
+  --sai-e7: var(--sai-e-8);
+  --sai-e8: var(--sai-e-9);
+  --sai-e9: var(--sai-e-10);
 
-  --sai-accion: var(--sai-color-accion-600);
-  --sai-accion-050: var(--sai-color-accion-050);
-  --sai-accion-fuerte: var(--sai-color-accion-900);
-  --sai-accion-relleno: var(--sai-color-accion-relleno);
-  --sai-accion-relleno-alta: var(--sai-color-accion-relleno-alta);
-  --sai-accion-texto: var(--sai-color-accion-texto);
-  --sai-atencion: var(--sai-color-atencion-600);
-  --sai-papel: var(--sai-color-papel);
-  --sai-superficie: var(--sai-color-superficie);
-  --sai-superficie-alta: var(--sai-color-superficie-alta);
-  --sai-relleno: var(--sai-color-relleno);
-  --sai-filo: var(--sai-color-filo);
-  --sai-borde: var(--sai-color-borde);
-  --sai-texto: var(--sai-color-tinta);
-  --sai-texto-suave: var(--sai-color-texto-medio);
-  --sai-texto-tenue: var(--sai-color-apagado);
-  --sai-familia: var(--sai-tipo-familia);
-  --sai-r-control: var(--sai-radio-campo);
-  --sai-r-tarjeta: var(--sai-radio-card);
-  --sai-r-hoja: var(--sai-radio-hoja);
-  --sai-r-pildora: var(--sai-radio-pildora);
-  --sai-sombra-0: inset 0 0 0 1px var(--sai-color-filo);
-  --sai-t-hover: var(--sai-tiempo-hover);
-  --sai-t-presion: var(--sai-tiempo-presion);
+  --sai-accion: var(--sai-tinta-2);
+  --sai-accion-050: var(--sai-crema);
+  --sai-accion-fuerte: var(--sai-tinta);
+  --sai-accion-relleno: var(--sai-tinta);
+  --sai-accion-relleno-alta: var(--sai-tinta);
+  --sai-accion-texto: var(--sai-lienzo);
+  --sai-atencion: var(--sai-aviso);
+  --sai-papel: var(--sai-lienzo);
+  --sai-superficie: var(--sai-marco);
+  --sai-superficie-alta: var(--sai-crema);
+  --sai-relleno: var(--sai-crema-honda);
+  --sai-filo: var(--sai-filete);
+  --sai-borde: var(--sai-filete-fuerte);
+  --sai-texto: var(--sai-tinta);
+  --sai-texto-suave: var(--sai-tinta-2);
+  --sai-texto-tenue: var(--sai-tinta-3);
+  --sai-familia: var(--sai-fuente);
+  --sai-r-control: var(--sai-r-md);
+  --sai-r-tarjeta: var(--sai-r-lg);
+  --sai-r-hoja: var(--sai-r-hoja);
+  --sai-r-pildora: var(--sai-r-pastilla);
+  --sai-filete-dentro: inset 0 0 0 1px var(--sai-filete);
+  --sai-t-hover: var(--sai-rapido);
+  --sai-t-presion: var(--sai-rapido);
 
   font-family: var(--sai-familia);
   color: var(--sai-texto-suave);
   background: var(--sai-superficie);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-  font-size: var(--sai-tipo-cuerpo);
+  font-size: var(--sai-txt-md);
 }
 
 .dp *,
@@ -213,13 +213,13 @@
 .dp-tarjeta {
   background: var(--sai-papel);
   border-radius: var(--sai-r-tarjeta);
-  box-shadow: var(--sai-sombra-0);
+  box-shadow: var(--sai-filete-dentro);
   padding: var(--sai-e6);
 }
 .dp-tile {
   background: var(--sai-superficie-alta);
   border-radius: var(--sai-r-control);
-  box-shadow: var(--sai-sombra-0);
+  box-shadow: var(--sai-filete-dentro);
   padding: var(--sai-e5);
 }
 
@@ -397,8 +397,8 @@
    —fondo hondo, texto encima— en los dos modos. Es el mismo fallo que tenía la
    ficha elegida de la rueda, y por la misma razón. */
 .dp-cuenta {
-  background: var(--sai-color-banda);
-  color: var(--sai-color-sobre-banda);
+  background: var(--sai-noche);
+  color: var(--sai-sobre-noche);
   border-radius: var(--sai-r-tarjeta);
   padding: var(--sai-e5);
 }
@@ -412,7 +412,7 @@
 .dp-kit h2 { margin: 0 0 var(--sai-e5); }
 .dp-fila { display: flex; flex-wrap: wrap; gap: var(--sai-e3); align-items: center; }
 .dp-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--sai-e3); }
-.dp-muestra { border-radius: var(--sai-r-control); overflow: hidden; box-shadow: var(--sai-sombra-0); }
+.dp-muestra { border-radius: var(--sai-r-control); overflow: hidden; box-shadow: var(--sai-filete-dentro); }
 .dp-muestra-color { height: 64px; background: var(--muestra); }
 .dp-muestra-pie { padding: var(--sai-e3); background: var(--sai-papel); }
 .dp-arriba { margin-top: var(--sai-e3); }

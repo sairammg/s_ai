@@ -1,33 +1,27 @@
+'use client';
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 
 /**
- * Píldora. Una acción principal por pantalla.
+ * Píldora de acción. Una principal por pantalla.
  * El botón nombra la acción: «Comprobar respuesta», nunca «Continuar».
  *
- * ── QUÉ CAMBIÓ EN LA FASE 2 ───────────────────────────────────────────────
- * Los estilos bajaron a `app/estilos/componentes/boton.css`. Antes vivían aquí
- * en `style={{}}`, con el hover y el press en estado de React. Eso significaba
- * que en un teléfono —donde no existe `mouseenter`— el hover no se disparaba
- * nunca y, tras un toque, el estado se quedaba encendido. Ahora lo resuelve
- * `@media (hover: hover)`, sin una línea de JavaScript y sin dos `useState`
- * por botón.
+ * ── LO QUE TRAJO LA DIRECCIÓN NUEVA ───────────────────────────────────────
+ * Dos cosas, y las dos del paquete de Sairam:
  *
- * La API no se movió: mismas props, mismos nombres, mismo `.d.ts`. Las 50
- * llamadas repartidas por la app siguen funcionando sin tocarlas.
+ *   · EL HOVER CON MOTION. Es lo único que el `MIGRACION.md` pedía conservar
+ *     explícitamente del sistema anterior: sube un píxel al pasar el cursor y
+ *     se hunde al pulsar, con un muelle. Va con `whileHover`/`whileTap` de
+ *     `motion/react` y NO con estado de React — que es como estaba antes de la
+ *     Fase 2 y por lo que en un teléfono el hover se quedaba encendido tras un
+ *     toque. `useReducedMotion` lo apaga entero.
  *
- * `primaria` pasa a ser la LIMA. Antes era tinta y la lima se conseguía con
- * `className="sai-accion"`, que existía solo para poder alcanzar con
- * `!important` unos colores escritos en línea. Al bajar los estilos, esa clase
- * y sus dos `!important` sobran.
+ *   · EL REFLEJO ESPECULAR que sigue al puntero. El componente solo escribe
+ *     dos variables CSS con la posición relativa del cursor; el degradado lo
+ *     pinta `boton.css`. Así no compite con motion, que mueve el botón entero.
  *
- * ── QUÉ AÑADIÓ LA MIGRACIÓN DE /entrar ────────────────────────────────────
- * Dos props, las dos apagadas por omisión, que vienen del botón que montaba el
- * login y que al borrarlo se habrían perdido:
- *
- *   · `ancho="completo"` — un botón que llena su columna. El login apila seis,
- *     y hasta ahora la única forma de conseguirlo era una utilidad de Tailwind.
- *   · `revelar` — el relevo de etiqueta: la de reposo se desliza y sale, y una
- *     copia con flecha entra desde la derecha.
+ * El API no se movió: mismas props, mismos nombres, mismo `.d.ts`. Las
+ * cincuenta llamadas repartidas por la app siguen funcionando sin tocarlas.
  */
 export function Button({
   variant = 'primaria',
@@ -36,17 +30,32 @@ export function Button({
   revelar = false,
   disabled = false,
   className = '',
+  onPointerMove,
   children,
   ...rest
 }) {
+  const quieto = useReducedMotion();
+
+  /* El reflejo necesita saber dónde está el cursor DENTRO del botón, y eso no
+     se puede expresar en CSS: se escribe en el propio elemento para que la
+     regla de `::before` lo lea. */
+  function seguirPuntero(e) {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--gx', `${((e.clientX - r.left) / r.width) * 100}%`);
+    el.style.setProperty('--gy', `${((e.clientY - r.top) / r.height) * 100}%`);
+    onPointerMove?.(e);
+  }
+
   /* El relevo necesita la etiqueta DOS VECES en el documento, así que se
      resuelve aquí y no en CSS: `::after` con `content` solo sabe leer un
      atributo, nunca el contenido real, y se rompería con cualquier etiqueta
-     que no sea texto plano. Por eso mismo la condición es explícita — un botón
-     con un icono dentro se queda sin efecto en vez de partirse. */
+     que no sea texto plano. Por eso la condición es explícita — un botón con
+     un icono dentro se queda sin efecto en vez de partirse. */
   const conRelevo = revelar && !disabled && typeof children === 'string';
+
   return (
-    <button
+    <motion.button
       type="button"
       disabled={disabled}
       data-variante={variant}
@@ -54,6 +63,10 @@ export function Button({
       data-ancho={ancho}
       data-relevo={conRelevo ? 'si' : undefined}
       className={`sai-boton ${className}`.trim()}
+      onPointerMove={seguirPuntero}
+      whileHover={quieto || disabled ? undefined : { y: -1 }}
+      whileTap={quieto || disabled ? undefined : { scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.6 }}
       {...rest}
     >
       {conRelevo ? (
@@ -71,6 +84,6 @@ export function Button({
       ) : (
         children
       )}
-    </button>
+    </motion.button>
   );
 }

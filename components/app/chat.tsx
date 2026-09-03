@@ -63,9 +63,9 @@ function TextoVivo({ texto, vivo }: { texto: string; vivo: boolean }) {
         // La estela solo mientras escribe: al terminar, todo es tinta plena.
         const desde = vivo ? Math.max(0, ultima - ESTELA * 2) : Infinity;
         const estilo: React.CSSProperties = {
-          animation: "sai-palabra var(--sai-tiempo-entrada) var(--sai-curva) both",
-          color: i >= desde ? "var(--sai-color-apagado)" : "var(--sai-color-tinta)",
-          transition: "color var(--sai-tiempo-hover) var(--sai-curva)",
+          animation: "sai-palabra var(--sai-medio) var(--sai-curva) both",
+          color: i >= desde ? "var(--sai-tinta-3)" : "var(--sai-tinta)",
+          transition: "color var(--sai-rapido) var(--sai-curva)",
           fontWeight: fuerte ? 500 : undefined,
         };
         return <span key={i} className="sai-chat-palabra" style={estilo}>{p}</span>;
@@ -318,7 +318,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           </div>
         )}
         {aviso && (
-          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-atencion-900)" }}>{aviso}</p>
+          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-aviso-texto)" }}>{aviso}</p>
         )}
         <div ref={fin} />
       </div>
@@ -340,7 +340,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
           // La misma columna que el hilo. Con el hilo a 58ch y el campo a lo
           // ancho del armazón, la pantalla se leía como dos piezas distintas
           // apiladas en vez de como un cuaderno con su renglón para escribir.
-          maxWidth: "var(--sai-tipo-medida)",
+          maxWidth: "var(--sai-medida)",
           marginInline: "auto",
         }}
       >
@@ -364,16 +364,16 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
         <div
           style={{
             display: "flex", alignItems: "flex-end", gap: 8,
-            padding: "8px 8px 8px 20px", borderRadius: "var(--sai-radio-card)",
-            background: "var(--sai-color-papel)",
+            padding: "8px 8px 8px 20px", borderRadius: "var(--sai-r-lg)",
+            background: "var(--sai-lienzo)",
             // El foco se pinta en el contenedor porque el textarea va sin
             // borde ni contorno: sin esto, quien navega con teclado no sabía
             // cuándo estaba dentro del campo. Es lo mismo que hace TextField.
-            border: `1px solid ${enfocado ? "var(--sai-color-borde)" : "var(--sai-color-filo)"}`,
+            border: `1px solid ${enfocado ? "var(--sai-filete-fuerte)" : "var(--sai-filete)"}`,
             // La sombra sale del sistema y no de un rgba inventado: el que
             // había usaba un azul que no está en la paleta.
             boxShadow: enfocado ? "var(--sai-sombra-foco)" : "var(--sai-sombra-2)",
-            transition: "box-shadow var(--sai-tiempo-hover) var(--sai-curva), border-color var(--sai-tiempo-hover) var(--sai-curva)",
+            transition: "box-shadow var(--sai-rapido) var(--sai-curva), border-color var(--sai-rapido) var(--sai-curva)",
           }}
         >
           <textarea
@@ -411,9 +411,9 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             {escribiendo ? (
               <span
                 style={{
-                  width: 12, height: 12, borderRadius: "var(--sai-radio-pildora)",
-                  background: "var(--sai-color-papel)",
-                  animation: "sai-palabra var(--sai-tiempo-hover) var(--sai-curva) both",
+                  width: 12, height: 12, borderRadius: "var(--sai-r-pastilla)",
+                  background: "var(--sai-lienzo)",
+                  animation: "sai-palabra var(--sai-rapido) var(--sai-curva) both",
                 }}
               />
             ) : (
@@ -428,7 +428,7 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
             )}
           </button>
         </div>
-        <p style={{ margin: "8px 4px 0", fontSize: "var(--sai-tipo-eyebrow)", color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "8px 4px 0", fontSize: "var(--sai-txt-xs)", color: "var(--sai-tinta-3)" }}>
           Generado con IA. Si algo no cuadra con tu clase, gana tu clase.
           {restantes != null && ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes}.`}
         </p>

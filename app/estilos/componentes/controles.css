@@ -20,58 +20,58 @@
    sin su panel le promete al lector de pantalla una relación que no existe. */
 .sai-segmentado {
   display: inline-flex;
-  gap: var(--sai-esp-4);
-  padding: var(--sai-esp-4);
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-relleno);
-  font-family: var(--sai-tipo-familia);
+  gap: var(--sai-e-1);
+  padding: var(--sai-e-1);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+  font-family: var(--sai-fuente);
 }
 .sai-segmentado button {
   display: flex;
   align-items: center;
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-16);
+  padding: 0 var(--sai-e-4);
   border: 0;
-  border-radius: var(--sai-radio-pildora);
+  border-radius: var(--sai-r-pastilla);
   background: transparent;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
   font: inherit;
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-weight: var(--sai-tipo-peso-titulo);
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-normal);
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva);
+    background var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva);
 }
 .sai-segmentado button[aria-pressed="true"] {
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
   box-shadow: var(--sai-sombra-1);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-segmentado button:not([aria-pressed="true"]):hover { color: var(--sai-color-tinta); }
+  .sai-segmentado button:not([aria-pressed="true"]):hover { color: var(--sai-tinta); }
 }
 
 /* Variante subrayada: para cuando el segmentado encabeza una pantalla entera y
    una píldora pesaría demasiado. */
 .sai-segmentado[data-variante="subrayado"] {
   display: flex;
-  gap: var(--sai-esp-32);
+  gap: var(--sai-e-7);
   padding: 0;
   border-radius: 0;
   background: none;
-  border-bottom: 1px solid var(--sai-color-borde);
+  border-bottom: 1px solid var(--sai-filete-fuerte);
 }
 .sai-segmentado[data-variante="subrayado"] button {
   min-height: var(--sai-tactil);
-  padding: 0 0 var(--sai-esp-12);
+  padding: 0 0 var(--sai-e-3);
   border-radius: 0;
-  font-size: var(--sai-tipo-cuerpo);
+  font-size: var(--sai-txt-md);
 }
 .sai-segmentado[data-variante="subrayado"] button[aria-pressed="true"] {
   background: none;
-  box-shadow: inset 0 -2px 0 var(--sai-color-tinta);
+  box-shadow: inset 0 -2px 0 var(--sai-tinta);
 }
 
 /* ── Ficha ────────────────────────────────────────────────────────────────
@@ -80,34 +80,34 @@
 .sai-ficha {
   display: inline-flex;
   align-items: center;
-  gap: var(--sai-esp-8);
+  gap: var(--sai-e-2);
   min-height: var(--sai-tactil);
-  padding: var(--sai-esp-12) var(--sai-esp-16);
+  padding: var(--sai-e-3) var(--sai-e-4);
   border: 0;
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-relleno);
-  color: var(--sai-color-texto-medio);
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+  color: var(--sai-tinta-2);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
   letter-spacing: -0.012em;
   cursor: pointer;
-  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+  transition: background var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva);
 }
 /* Selección única: tinta plena. */
 .sai-ficha[aria-pressed="true"]:not([data-multiple="si"]) {
-  background: var(--sai-color-tinta);
-  color: var(--sai-color-papel);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
 }
 /* Selección múltiple: tinte y palomita. Cinco filtros puestos como cinco
    bloques negros se leen como una pared, no como cinco elecciones. */
 .sai-ficha[aria-pressed="true"][data-multiple="si"] {
-  background: var(--sai-color-accion-050);
-  color: var(--sai-color-accion-900);
-  box-shadow: inset 0 0 0 1px var(--sai-color-accion-600);
+  background: var(--sai-crema);
+  color: var(--sai-tinta);
+  box-shadow: inset 0 0 0 1px var(--sai-tinta-2);
 }
 .sai-ficha:disabled { opacity: 0.5; cursor: default; }
 @media (hover: hover) and (pointer: fine) {
-  .sai-ficha:not([aria-pressed="true"]):not(:disabled):hover { background: var(--sai-color-borde); }
+  .sai-ficha:not([aria-pressed="true"]):not(:disabled):hover { background: var(--sai-filete-fuerte); }
 }
 
 /* ── Interruptor ──────────────────────────────────────────────────────────
@@ -116,14 +116,14 @@
 .sai-interruptor {
   display: flex;
   align-items: center;
-  gap: var(--sai-esp-12);
+  gap: var(--sai-e-3);
   min-height: var(--sai-tactil);
   padding: 0;
   border: 0;
   background: none;
   text-align: left;
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
+  font-family: var(--sai-fuente);
 }
 .sai-interruptor:disabled { opacity: 0.5; cursor: default; }
 
@@ -133,11 +133,11 @@
   width: 52px;
   height: 32px;
   padding: 4px;
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-borde);
-  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-filete-fuerte);
+  transition: background var(--sai-rapido) var(--sai-curva);
 }
-.sai-interruptor[aria-checked="true"] .sai-interruptor-pista { background: var(--sai-color-accion-600); }
+.sai-interruptor[aria-checked="true"] .sai-interruptor-pista { background: var(--sai-tinta-2); }
 
 /* La perilla se mueve con `transform`, no con `justify-content`.
    `justify-content` NO es animable: con él la transición solo animaba el color
@@ -147,14 +147,14 @@
   display: block;
   width: 24px;
   height: 24px;
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-papel);
-  transition: transform var(--sai-tiempo-hover) var(--sai-curva);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  transition: transform var(--sai-rapido) var(--sai-curva);
 }
 .sai-interruptor[aria-checked="true"] .sai-interruptor-perilla { transform: translateX(20px); }
 
-.sai-interruptor-texto { font-size: var(--sai-tipo-cuerpo); color: var(--sai-color-tinta); }
-.sai-interruptor-nota { color: var(--sai-color-apagado); }
+.sai-interruptor-texto { font-size: var(--sai-txt-md); color: var(--sai-tinta); }
+.sai-interruptor-nota { color: var(--sai-tinta-3); }
 
 @media (prefers-reduced-motion: reduce) {
   .sai-interruptor-pista, .sai-interruptor-perilla, .sai-segmentado button, .sai-ficha { transition: none; }
@@ -173,18 +173,18 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--sai-esp-24);
+  gap: var(--sai-e-6);
   flex-wrap: wrap;
-  margin-bottom: var(--sai-esp-32);
+  margin-bottom: var(--sai-e-7);
 }
-.sai-titular-texto { display: flex; flex-direction: column; gap: var(--sai-esp-8); min-width: 0; }
+.sai-titular-texto { display: flex; flex-direction: column; gap: var(--sai-e-2); min-width: 0; }
 /* Una línea de contexto, a la medida de lectura. Si necesita dos, el título no
    está diciendo lo que debe. */
-.sai-titular-contexto { max-width: var(--sai-tipo-medida); }
+.sai-titular-contexto { max-width: var(--sai-medida); }
 .sai-titular-accion { flex: none; }
 
 @media (max-width: 639px) {
-  .sai-titular { margin-bottom: var(--sai-esp-24); }
+  .sai-titular { margin-bottom: var(--sai-e-6); }
   .sai-titular-accion { width: 100%; }
   .sai-titular-accion > * { width: 100%; }
 }
@@ -192,11 +192,11 @@
 /* ── La cifra ─────────────────────────────────────────────────────────────
    `.sai-dato-fila` y `.sai-dato-unidad` viven en `sistema/tipografia.css`,
    que es donde vive la escala. Aquí solo el bloque que las envuelve. */
-.sai-dato-bloque { display: flex; flex-direction: column; gap: var(--sai-esp-4); min-width: 0; }
+.sai-dato-bloque { display: flex; flex-direction: column; gap: var(--sai-e-1); min-width: 0; }
 
 /* El buscador del temario, separado de la rueda. Iba en línea con `marginBottom: 20`. */
-.sai-temario-buscador { margin-bottom: var(--sai-esp-16); }
+.sai-temario-buscador { margin-bottom: var(--sai-e-4); }
 
 /* La promesa del producto, bajo el arco de dominio. Centrada porque el arco lo
    está: alineada a la izquierda quedaría colgando de nada. */
-.sai-promesa { text-align: center; margin-top: var(--sai-esp-8); }
+.sai-promesa { text-align: center; margin-top: var(--sai-e-2); }

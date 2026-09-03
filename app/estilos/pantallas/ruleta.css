@@ -17,10 +17,10 @@
 .sai-car {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-  border-radius: var(--sai-radio-card);
+  border-radius: var(--sai-r-lg);
   overflow: hidden;
-  box-shadow: 0 0 0 1px var(--sai-color-filo);
-  font-family: var(--sai-tipo-familia);
+  box-shadow: 0 0 0 1px var(--sai-filete);
+  font-family: var(--sai-fuente);
   /* El «touch-action» se fue A LA RUEDA. Aquí bloqueaba el desplazamiento
      vertical de TODA la caja —cabecera, tarjeta y botones incluidos—, y en el
      paso 2, donde ni siquiera hay rueda, dejaba la página sin poder bajar. */
@@ -44,9 +44,9 @@
      desplazar. */
   touch-action: pan-x;
   cursor: grab;
-  background: var(--sai-color-banda);
+  background: var(--sai-noche);
   min-height: 420px;
-  padding: var(--sai-esp-32);
+  padding: var(--sai-e-7);
 
 }
 
@@ -88,36 +88,36 @@
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  padding: var(--sai-esp-24) var(--sai-esp-24) var(--sai-esp-12);
+  padding: var(--sai-e-6) var(--sai-e-6) var(--sai-e-3);
 }
 .sai-car-paso-que {
-  font-size: var(--sai-tipo-cuerpo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-md);
+  color: var(--sai-tinta);
 }
 
 .sai-car-paso-pie {
   display: flex;
-  gap: var(--sai-esp-12);
-  padding: var(--sai-esp-24);
+  gap: var(--sai-e-3);
+  padding: var(--sai-e-6);
 }
 .sai-car-paso-boton {
   flex: 1;
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-24);
-  border: 1px solid var(--sai-color-borde);
-  border-radius: var(--sai-radio-pildora);
-  background: var(--sai-color-papel);
-  color: var(--sai-color-tinta);
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo);
+  padding: 0 var(--sai-e-6);
+  border: 1px solid var(--sai-filete-fuerte);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-md);
   cursor: pointer;
 }
 /* La lima solo RELLENA: contra blanco da 1.25:1, así que nunca es trazo ni
    texto. Encima va la tinta oscura del sistema, medida a 10.96:1. */
 .sai-car-paso-boton-fuerte {
   border-color: transparent;
-  background: var(--sai-color-accion-relleno);
-  color: var(--sai-color-accion-texto);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
 }
 .sai-car-paso-boton:disabled { opacity: .55; cursor: default; }
 .sai-car-paso-boton:focus-visible {
@@ -128,41 +128,41 @@
 /* ── «¿Estás listo?» ──────────────────────────────────────────────────── */
 .sai-car-listo {
   text-align: center;
-  padding: var(--sai-esp-48) var(--sai-esp-24);
+  padding: var(--sai-e-8) var(--sai-e-6);
 }
 .sai-car-listo-titulo {
   margin: 8px 0 0;
-  font-size: var(--sai-tipo-display-m);
-  font-weight: var(--sai-tipo-peso-display);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta);
 }
 .sai-car-listo-que {
   margin: 8px 0 0;
-  font-size: var(--sai-tipo-cuerpo);
-  color: var(--sai-color-texto-medio);
+  font-size: var(--sai-txt-md);
+  color: var(--sai-tinta-2);
 }
 /* La cifra manda en la pantalla porque es lo único que está pasando. Tabular
    para que el 3, el 2 y el 1 no muevan nada al sucederse. */
 .sai-car-cuenta-atras {
-  margin: var(--sai-esp-32) 0;
+  margin: var(--sai-e-7) 0;
   font-size: clamp(72px, 26vw, 128px);
-  font-weight: var(--sai-tipo-peso-dato);
-  letter-spacing: var(--sai-tipo-interletra-dato);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
 
 .sai-car-velo {
   position: absolute;
   left: 0;
   right: 0;
-  height: var(--sai-esp-64);
+  height: var(--sai-e-9);
   pointer-events: none;
   z-index: 2;
 }
-.sai-car-velo-arriba { top: 0; background: linear-gradient(to bottom, var(--sai-color-banda), transparent); }
-.sai-car-velo-abajo  { bottom: 0; background: linear-gradient(to top, var(--sai-color-banda), transparent); }
+.sai-car-velo-arriba { top: 0; background: linear-gradient(to bottom, var(--sai-noche), transparent); }
+.sai-car-velo-abajo  { bottom: 0; background: linear-gradient(to top, var(--sai-noche), transparent); }
 
 /* EL ARO. Un círculo del diámetro de la rueda, con el eje fuera del panel por
    la izquierda: solo entra su canto derecho, que es justo por donde pasan las
@@ -170,7 +170,7 @@
 .sai-car-aro {
   position: absolute;
   top: 50%;
-  left: var(--sai-esp-32);
+  left: var(--sai-e-7);
   width: calc(var(--sai-car-radio) * 2);
   height: calc(var(--sai-car-radio) * 2);
   margin-top: calc(var(--sai-car-radio) * -1);
@@ -180,7 +180,7 @@
      presencia. Con 25 da 2.03 sobre negro, que es lo mismo que daba con 22
      sobre el verde (1.99). Es adorno —va «aria-hidden»— así que no tiene
      mínimo que cumplir; lo que se conserva es que se vea igual que antes. */
-  border: 1px dashed color-mix(in srgb, var(--sai-color-sobre-banda) 25%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--sai-sobre-noche) 25%, transparent);
   pointer-events: none;
 }
 
@@ -191,7 +191,7 @@
   inset: 0;
   display: grid;
   place-items: center start;
-  padding-inline: var(--sai-esp-32);
+  padding-inline: var(--sai-e-7);
 
   /* ── LAS FICHAS SE DISUELVEN, NO SE CORTAN ──────────────────────────────
      El eje de la rueda queda FUERA del panel, a la izquierda, así que una
@@ -224,29 +224,29 @@
   grid-area: 1 / 1;
   display: flex;
   align-items: center;
-  gap: var(--sai-esp-8);
+  gap: var(--sai-e-2);
   /* Sin tope de ancho: una ficha que se retira hacia el eje sale del
      panel por la izquierda, y recortarla ahí la partiría a media palabra.
      El panel ya recorta con su «overflow: hidden». */
   max-width: none;
   height: var(--sai-tactil);
   white-space: nowrap;
-  padding: 0 var(--sai-esp-24);
+  padding: 0 var(--sai-e-6);
   border-radius: 999px;
   /* 40 % y no 24: sobre la banda, el filo al 24 daba 2.12:1 y el mínimo de un
      objeto gráfico es 3. Al 40 son 3.47. */
-  border: 1px solid color-mix(in srgb, var(--sai-color-sobre-banda) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sai-sobre-noche) 40%, transparent);
   background: transparent;
   cursor: pointer;
   text-align: left;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: color-mix(in srgb, var(--sai-color-sobre-banda) 70%, transparent);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  color: color-mix(in srgb, var(--sai-sobre-noche) 70%, transparent);
   -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    border-color var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva);
+    background var(--sai-rapido) var(--sai-curva),
+    border-color var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva);
 }
 .sai-car-ficha[data-fuera="si"] { pointer-events: none; }
 .sai-car-ficha-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -258,7 +258,7 @@
   height: 6px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px currentColor;
-  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+  transition: background var(--sai-rapido) var(--sai-curva);
 }
 
 /* ── LA FICHA ELEGIDA VA EN BLANCO, NO EN LIMA ────────────────────────────
@@ -276,8 +276,8 @@
    encendida» sin tocar el acento. Texto en tinta, 17.82:1 — más contraste que
    el que tenía con la lima. */
 .sai-car-ficha[data-activa="si"] {
-  background: var(--sai-color-sobre-banda);
-  border-color: var(--sai-color-sobre-banda);
+  background: var(--sai-sobre-noche);
+  border-color: var(--sai-sobre-noche);
   /* EL TEXTO VA EN `banda`, NO EN `tinta`.
      Con `tinta` esto era blanco sobre blanco EN NOCTURNO: la tinta se invierte
      con el modo —de #14181D a #F2F4F6— pero el relleno de la ficha es
@@ -288,15 +288,15 @@
      lo que va encima. Una ficha rellena de `sobre-banda` es esa pareja al
      revés, así que su texto es `banda` — oscuro en los dos modos, que es lo
      que hace falta sobre un relleno claro en los dos modos. */
-  color: var(--sai-color-banda);
-  font-weight: var(--sai-tipo-peso-titulo);
+  color: var(--sai-noche);
+  font-weight: var(--sai-peso-normal);
 }
 .sai-car-ficha[data-activa="si"] .sai-car-punto { background: currentColor; }
 
 @media (hover: hover) and (pointer: fine) {
   .sai-car-ficha:not([data-activa="si"]):hover {
-    border-color: color-mix(in srgb, var(--sai-color-sobre-banda) 64%, transparent);
-    color: var(--sai-color-sobre-banda);
+    border-color: color-mix(in srgb, var(--sai-sobre-noche) 64%, transparent);
+    color: var(--sai-sobre-noche);
   }
 }
 
@@ -304,9 +304,9 @@
 .sai-car-baraja {
   display: grid;
   grid-template-rows: 1fr auto;
-  gap: var(--sai-esp-24);
-  padding: var(--sai-esp-32);
-  background: var(--sai-color-papel);
+  gap: var(--sai-e-6);
+  padding: var(--sai-e-7);
+  background: var(--sai-lienzo);
 }
 
 .sai-car-escena {
@@ -320,91 +320,91 @@
   grid-area: 1 / 1;
   width: min(420px, 100%);
   box-sizing: border-box;
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-superficie);
-  box-shadow: 0 0 0 1px var(--sai-color-filo), var(--sai-sombra-3);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-marco);
+  box-shadow: 0 0 0 1px var(--sai-filete), var(--sai-sombra-3);
 }
 
 /* ── La cara ────────────────────────────────────────────────────────────── */
-.sai-car-cara { padding: var(--sai-esp-32); }
+.sai-car-cara { padding: var(--sai-e-7); }
 .sai-car-cinta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sai-esp-8);
-  margin-bottom: var(--sai-esp-24);
+  gap: var(--sai-e-2);
+  margin-bottom: var(--sai-e-6);
 }
 /* El énfasis del asesino es TIPOGRÁFICO y no cromático: terracota es color de
    estado y vive en el acuse de respuesta. Un tema que pesa x1.6 es una
    prioridad, no un error del alumno. */
 .sai-car-asesino {
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-normal);
+  color: var(--sai-tinta);
 }
 
 .sai-car-titulo {
   margin: 0;
-  font-size: var(--sai-tipo-display-m);
+  font-size: var(--sai-txt-2xl);
   font-weight: 500;
   line-height: .95;
   letter-spacing: -.03em;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
   text-wrap: balance;
 }
 .sai-car-sub {
-  margin: var(--sai-esp-12) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
+  margin: var(--sai-e-3) 0 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
 }
 
 .sai-car-cifras {
   display: flex;
-  gap: var(--sai-esp-48);
-  margin: var(--sai-esp-32) 0;
-  padding: var(--sai-esp-24) 0;
-  border-block: 1px solid var(--sai-color-filo);
+  gap: var(--sai-e-8);
+  margin: var(--sai-e-7) 0;
+  padding: var(--sai-e-6) 0;
+  border-block: 1px solid var(--sai-filete);
 }
 .sai-car-cifra { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
 .sai-car-num {
-  font-size: var(--sai-tipo-dato);
+  font-size: var(--sai-txt-2xl);
   font-weight: 300;
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
+  color: var(--sai-tinta);
 }
-.sai-car-uni { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+.sai-car-uni { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 .sai-car-pie {
   flex-basis: 100%;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
 }
 
-.sai-car-acciones { display: flex; flex-wrap: wrap; gap: var(--sai-esp-8); }
-.sai-car-vacio { margin: 0; font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); }
+.sai-car-acciones { display: flex; flex-wrap: wrap; gap: var(--sai-e-2); }
+.sai-car-vacio { margin: 0; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
 .sai-car-boton {
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-esp-24);
+  padding: 0 var(--sai-e-6);
   border: 0;
   border-radius: 999px;
   cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  background: var(--sai-color-accion-relleno);
-  color: var(--sai-color-accion-texto);
-  transition: transform var(--sai-tiempo-presion) var(--sai-curva);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
+  transition: transform var(--sai-rapido) var(--sai-curva);
 }
 .sai-car-boton-sobrio {
-  background: var(--sai-color-superficie);
-  color: var(--sai-color-tinta);
-  box-shadow: inset 0 0 0 1px var(--sai-color-borde);
+  background: var(--sai-marco);
+  color: var(--sai-tinta);
+  box-shadow: inset 0 0 0 1px var(--sai-filete-fuerte);
 }
 @media (hover: hover) and (pointer: fine) { .sai-car-boton:hover { transform: translateY(-1px); } }
 .sai-car-boton:active { transform: translateY(0) scale(.995); }
 
 /* ── Los mandos ─────────────────────────────────────────────────────────── */
-.sai-car-mandos { display: flex; align-items: center; justify-content: center; gap: var(--sai-esp-12); }
+.sai-car-mandos { display: flex; align-items: center; justify-content: center; gap: var(--sai-e-3); }
 .sai-car-mando {
   display: grid;
   place-items: center;
@@ -414,16 +414,16 @@
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
-  color: var(--sai-color-texto-medio);
-  transition: background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva);
+  color: var(--sai-tinta-2);
+  transition: background var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine) {
-  .sai-car-mando:hover { background: var(--sai-color-superficie); color: var(--sai-color-tinta); }
+  .sai-car-mando:hover { background: var(--sai-marco); color: var(--sai-tinta); }
 }
 .sai-car-cuenta {
-  font-size: var(--sai-tipo-cuerpo-s);
+  font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
+  color: var(--sai-tinta-3);
 }
 
 /* La región viva no se ve, pero tiene que existir en el árbol para que el
@@ -455,10 +455,10 @@
      La rueda no lo sufría porque su «overflow: hidden» ya le pone el mínimo a
      cero; la baraja es «visible» y sí arrastraba su ancho mínimo. */
   .sai-car { grid-template-columns: minmax(0, 1fr); }
-  .sai-car-rueda { min-height: 260px; padding: var(--sai-esp-24); }
-  .sai-car-pista { padding-inline: var(--sai-esp-24); }
-  .sai-car-velo { height: var(--sai-esp-48); }
-  .sai-car-baraja { padding: var(--sai-esp-24); }
+  .sai-car-rueda { min-height: 260px; padding: var(--sai-e-6); }
+  .sai-car-pista { padding-inline: var(--sai-e-6); }
+  .sai-car-velo { height: var(--sai-e-8); }
+  .sai-car-baraja { padding: var(--sai-e-6); }
   .sai-car-escena { min-height: 0; }
 }
 
