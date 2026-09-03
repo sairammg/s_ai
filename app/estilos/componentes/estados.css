@@ -22,33 +22,6 @@
   background: var(--sai-crema-honda);
 }
 
-/* ── Vacío ────────────────────────────────────────────────────────────────
-   Una frase que describe el estado, otra que dice por dónde seguir, y UNA
-   sola acción. Nunca en «vacío con filtros»: ahí sí hay datos, están
-   filtrados, y decir «no hay nada» sería mentir. */
-.sai-vacio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--sai-e-6);
-  padding: var(--sai-e-8) var(--sai-e-7);
-  font-family: var(--sai-fuente);
-}
-.sai-vacio-titulo {
-  font-size: var(--sai-txt-lg);
-  font-weight: var(--sai-peso-normal);
-  letter-spacing: var(--sai-track-cerrado);
-  color: var(--sai-tinta);
-}
-.sai-vacio-cuerpo {
-  margin-top: var(--sai-e-2);
-  font-size: var(--sai-txt-md);
-  line-height: var(--sai-alto-normal);
-  color: var(--sai-tinta-3);
-  max-width: 38ch;
-}
-
 /* ── Respuesta ────────────────────────────────────────────────────────────
    Nombra el error o nombra lo que estuvo bien. Nunca «incorrecto», nunca un
    signo de admiración. La pista nunca contiene la operación. */
