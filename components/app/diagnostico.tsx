@@ -4,6 +4,7 @@ import * as React from "react";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso, AVISO_PROGRESO, type Progreso as Registro } from "@/lib/progreso";
 import { comprobarRespuesta, motivoDeError, EstadoFallo, type MotivoFallo } from "@/components/app/fallo";
+import { Skeleton } from "@/components/sai";
 import { DiagnosticoEnCurso } from "@/components/app/diagnostico-curso";
 import { PREGUNTAS, TEMAS, SEGUNDOS_POR_PREGUNTA } from "@/lib/diagnostico";
 
@@ -42,13 +43,22 @@ export function Diagnostico({
      es lo que alimenta esta pantalla, y separarlos habría dejado el resultado
      en un sitio y la manera de conseguirlo en otro. */
   const [corriendo, setCorriendo] = React.useState(false);
+
+  /* Hasta que el progreso está dentro no se decide qué pantalla es ésta.
+     Sin esto, quien lleva diecinueve temas medidos veía un instante la oferta
+     de «Hagamos el diagnóstico» —la de quien no ha contestado nada— y encima
+     con las cifras grandes. El registro arranca vacío y `filas` con él. */
+  const [listo, setListo] = React.useState(false);
   const [registro, setRegistro] = React.useState<Registro>({});
   const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
   const [fallo, setFallo] = React.useState<MotivoFallo | null>(null);
 
   const cargar = React.useCallback(() => {
     setFallo(null);
-    cargarProgreso().then(() => setRegistro(leerProgreso())).catch(() => {});
+    cargarProgreso()
+      .then(() => setRegistro(leerProgreso()))
+      .catch(() => {})
+      .finally(() => setListo(true));
     fetch("/api/contenido")
       .then(comprobarRespuesta)
       .then((r) => r.json())
@@ -96,6 +106,14 @@ export function Diagnostico({
     return (
       <div className="wide">
         <EstadoFallo motivo={fallo} que="tu diagnóstico" onReintentar={cargar} />
+      </div>
+    );
+  }
+
+  if (!listo) {
+    return (
+      <div className="wide" style={{ display: "grid", gap: 12 }}>
+        <Skeleton /><Skeleton /><Skeleton />
       </div>
     );
   }

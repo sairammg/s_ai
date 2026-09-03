@@ -61,6 +61,11 @@ export function DiagnosticoEnCurso({
 
   const [aciertos, setAciertos] = React.useState(0);
   const [saltadas, setSaltadas] = React.useState(0);
+  /* Los temas que de VERDAD quedaron medidos, que son los de las preguntas
+     contestadas y no los de la ronda. Con tres contestadas y diecisiete
+     saltadas el cierre decía «6 temas medidos», que es justo la clase de cifra
+     inventada que esta app no se permite. */
+  const [medidos, setMedidos] = React.useState<string[]>([]);
   const [fallos, setFallos] = React.useState<{ q: string; porque: string }[]>([]);
   const arranque = React.useRef<number | null>(null);
 
@@ -131,6 +136,8 @@ export function DiagnosticoEnCurso({
       porque: opcion.why ?? correcta?.why,
     });
 
+    setMedidos((t) => (t.includes(pregunta.tema) ? t : [...t, pregunta.tema]));
+
     if (acerto) setAciertos((n) => n + 1);
     else {
       setFallos((f) => [...f, {
@@ -182,7 +189,6 @@ export function DiagnosticoEnCurso({
     const minutos = arranque.current
       ? Math.max(1, Math.round((Date.now() - arranque.current) / 60000))
       : null;
-    const temas = [...new Set(ronda.map((p) => p.tema))];
 
     return (
       <div className="narrow">
@@ -193,7 +199,7 @@ export function DiagnosticoEnCurso({
           </h1>
           <p className="mute">
             {contestadas
-              ? `${temas.length} ${temas.length === 1 ? "tema medido" : "temas medidos"}, ${minutos} ${minutos === 1 ? "minuto" : "minutos"}. Tu dominio y tu plan de la semana ya están recalculados.`
+              ? `${medidos.length} ${medidos.length === 1 ? "tema medido" : "temas medidos"}, ${minutos} ${minutos === 1 ? "minuto" : "minutos"}. Tu dominio y tu plan de la semana ya están recalculados.`
               : "No se contestó ninguna pregunta, así que no hay nada que medir todavía."}
           </p>
         </div>
@@ -233,7 +239,7 @@ export function DiagnosticoEnCurso({
 
   return (
     <div className="narrow">
-      <div className="case-head">
+      <div className="case-head diag-en-curso">
         <span className="pill">Pregunta {idx + 1} de {ronda.length}</span>
         <div className="case-prog"><i style={{ width: `${avance}%` }} /></div>
         <span className="tiny diag-reloj">

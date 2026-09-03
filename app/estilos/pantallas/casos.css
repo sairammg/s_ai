@@ -116,4 +116,13 @@
      apretados dejarían los botones por debajo de los 44. */
   .diag-pie .tiny { margin-right: 0; flex: 1 0 100%; }
   .diag-pie .btn { flex: 1; }
+
+  /* LA BARRA DE AVANCE SE VA. Medido a 390: la píldora (111), el reloj (80) y
+     «Pausar» (65) dejan SIETE píxeles para la barra, que a ese tamaño no es una
+     barra sino ruido. No se pierde nada — la píldora de al lado dice
+     «Pregunta 7 de 20», que es el mismo dato con más precisión.
+
+     Solo en el diagnóstico: los casos no llevan reloj ni botón, así que ahí la
+     barra sí tiene sitio y se queda. */
+  .diag-en-curso .case-prog { display: none; }
 }
