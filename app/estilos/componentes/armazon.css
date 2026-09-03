@@ -39,7 +39,10 @@
   font-weight:300;font-size:14.5px;letter-spacing:-.01em;color:var(--sai-sobre-noche-2);text-align:left;transition:.22s var(--sai-curva)}
 .nav button:hover,.nav button.on{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
 .nav .count{margin-left:auto;font-size:11.5px;font-weight:300;padding:2px 8px;border-radius:99px;background:rgba(243,242,237,.12);color:var(--sai-sobre-noche);font-variant-numeric:tabular-nums}
-.nav-label{font-size:12.5px;font-weight:300;color:rgba(243,242,237,.42);padding:20px 13px 8px}
+.nav-label{font-size:12.5px;font-weight:300;color:rgba(243,242,237,.55);padding:20px 13px 8px}
+/* .55 y no el .42 del prototipo: medido, .42 da 3.75:1 sobre la barra oscura y
+   esto es TEXTO —«Tu bloque»—, así que le toca el 4.5. Al .55 da 5.72 y sigue
+   leyéndose como un rótulo apagado. */
 .side-foot{margin-top:auto;padding-top:22px}
 .started{border-top:1px solid rgba(243,242,237,.12);padding-top:18px;margin-top:14px}
 .started .row{display:flex;align-items:baseline;gap:10px;font-size:13.5px;margin-bottom:10px}
@@ -144,6 +147,22 @@
   top: 50%;
   left: 50%;
   width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  transform: translate(-50%, -50%);
+}
+
+
+/* La píldora de plan (38 de alto), el avatar (36) y el botón de enviar del
+   compositor (34) llegan a 44 de área con el mismo pseudo-elemento invisible
+   que ya usan el resto de los controles chicos. Medido antes de escribirlo:
+   96×38, 36×36 y 34×34. */
+.plan-pill, .avatar, .send { position: relative; }
+.plan-pill::after, .avatar::after, .send::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--sai-tactil));
   height: var(--sai-tactil);
   transform: translate(-50%, -50%);
 }

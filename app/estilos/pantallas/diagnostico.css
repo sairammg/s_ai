@@ -13,13 +13,24 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ══════════  DIAGNÓSTICO / PROGRESO  ══════════ */
+/* ── LA MALLA CLARA, POR TOKEN Y NO LITERAL ───────────────────────────────
+   El prototipo escribe aquí las cuatro paradas del degradado a mano. Copiado
+   así, de noche esta tarjeta se queda CLARA dentro de una app oscura: un
+   rectángulo de 30 px de relleno en amarillo y verde pastel en medio del
+   panel negro.
+
+   `sistema/color.css` ya trae `--sai-malla-clara` con EXACTAMENTE estos
+   valores, y `nocturno.css` ya trae su versión de noche —las mismas paradas al
+   .20 sobre un verde muy oscuro—. Estaba escrita y sin usar.
+
+   El `background-color` de debajo no es decorativo: es el color plano
+   equivalente, para cuando el degradado no llega a pintarse. Y el texto pasa a
+   los tokens de tinta, que se invierten con el modo — escrito a mano se
+   quedaba en negro sobre la malla oscura, medido a 1.04:1. */
 .hero-soft{border-radius:18px;padding:30px;position:relative;overflow:hidden;
-  background:
-    radial-gradient(46% 62% at 18% 26%, rgba(237,229,94,.55), transparent 66%),
-    radial-gradient(48% 60% at 74% 24%, rgba(122,196,232,.55), transparent 66%),
-    radial-gradient(56% 70% at 60% 92%, rgba(143,180,92,.55), transparent 72%),
-    linear-gradient(124deg,#F7F3D8,#EDEFD9 46%,#DFEAD8)}
-.hero-soft p{margin-top:8px;color:rgba(13,13,12,.68);max-width:48ch}
+  background-color:var(--sai-malla-clara-base);
+  background-image:var(--sai-malla-clara)}
+.hero-soft p{margin-top:8px;color:var(--sai-tinta-2);max-width:48ch}
 .hero-soft .btn{margin-top:20px}
 .topic{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--sai-filete)}
 .topic:last-child{border-bottom:0;padding-bottom:0}
@@ -34,9 +45,9 @@
 .stat .num{font-size:28px;display:block;line-height:1.1}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .day{text-align:center;padding:14px 0;border-radius:12px;background:var(--sai-marco);font-size:12.5px;color:var(--sai-tinta-3)}
-.day.on{background:var(--sai-exito-suave);color:#3F6F38}
+.day.on{background:var(--sai-exito-suave);color:var(--sai-exito-texto)}
 .day b{display:block;font-size:16px;font-weight:300;color:var(--sai-tinta);margin-top:4px}
-.day.on b{color:#3F6F38}
+.day.on b{color:var(--sai-exito-texto)}
 
 /* El pie de la tarjeta de la semana. El prototipo lo escribía en línea
    (`style="margin-top:14px"`); aquí va con nombre, como el resto. */

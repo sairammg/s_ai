@@ -121,10 +121,17 @@
 
   /* El velo del modal. El paquete no trae modales; la app tiene tres. */
   --sai-velo:rgba(13,13,12,.42);
+
+  /* El color plano de la malla clara: su parada central. Va debajo del
+     degradado para que la tarjeta tenga un fondo real —lo pide cualquier
+     medición de contraste, y lo agradece un navegador que no pinte el
+     `background-image`. */
+  --sai-malla-clara-base:#EDEFD9;
 }
 [data-modo="nocturno"]{
   --sai-cielo-texto:#8FC2E8;
   --sai-pizarra-texto:#A3B4CC;
   --sai-error-texto:#DFA0A0;
   --sai-velo:rgba(0,0,0,.62);
+  --sai-malla-clara-base:#1E241E;
 }

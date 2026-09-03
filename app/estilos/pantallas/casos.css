@@ -28,7 +28,7 @@
 .opt.wrong{border-color:var(--sai-rosa);background:var(--sai-error-suave)}
 .opt .verdict{margin-left:auto;flex:none;font-size:12.5px;opacity:0;transition:opacity .3s var(--sai-curva)}
 .opt.right .verdict,.opt.wrong .verdict{opacity:1}
-.opt.right .verdict{color:#3F6F38}.opt.wrong .verdict{color:var(--sai-rosa)}
+.opt.right .verdict{color:var(--sai-exito-texto)}.opt.wrong .verdict{color:var(--sai-error-texto)}
 .explain{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--sai-curva);margin-top:18px}
 .explain.open{grid-template-rows:1fr}
 .explain>div{overflow:hidden}

@@ -27,7 +27,7 @@
 .composer textarea::placeholder{color:var(--sai-tinta-3)}
 .composer-bot{display:flex;align-items:center;gap:8px;margin-top:6px}
 .model{display:flex;align-items:center;gap:8px;margin-left:auto;padding:7px 11px;border-radius:9px;font-family:var(--sai-mono);
-  font-size:11.5px;letter-spacing:.07em;color:var(--sai-tinta-2);transition:.25s var(--sai-curva)}
+  font-size:12px;letter-spacing:.07em;color:var(--sai-tinta-2);transition:.25s var(--sai-curva)}
 .model:hover{background:var(--sai-marco);color:var(--sai-tinta)}
 .send{width:34px;height:34px;border-radius:99px;display:grid;place-items:center;background:var(--sai-marco);color:var(--sai-tinta-3);transition:.25s var(--sai-curva)}
 .send.ready{background:var(--sai-tinta);color:var(--sai-lienzo)}
