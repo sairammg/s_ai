@@ -87,3 +87,6 @@
 .empty-acciones { display: flex; gap: 10px; justify-content: center; }
 /* La página entera del 404, que no vive dentro del panel de la app. */
 .pagina-suelta { min-height: 100svh; display: grid; place-items: center; padding: 26px 20px; background: var(--sai-marco); }
+/* La lista de pasos del estado vacío: alineada a la izquierda dentro de una
+   columna centrada, como en el catálogo. */
+.empty-pasos { padding: 0 20px; margin-top: 40px; text-align: left; }

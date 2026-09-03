@@ -11,6 +11,7 @@ import {
   Table,
 } from "@/components/sai";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
+import { Vacio } from "@/components/app/vacio";
 import { claveDia, racha } from "@/lib/agenda";
 import { AVISO_PROGRESO, leerDias, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
 import { Arco } from "@/components/app/arco";
@@ -189,11 +190,11 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
   if (general == null) {
     return (
-      <EmptyState
-        level={0}
-        title="Sin práctica todavía"
-        description="Tu dominio se arma con lo que resuelves. Abre un tema y contesta unos reactivos: aquí aparece en cuanto haya con qué medirlo."
-        action={<Button variant="secundaria" size="medio" onClick={onPracticar}>Ir al temario</Button>}
+      <Vacio
+        titulo="Aquí va a vivir tu progreso"
+        entrada="Todavía no has resuelto ningún caso. En cuanto termines la primera sesión, esta pantalla te muestra tus temas, tu racha y lo que fallaste."
+        intentos={0}
+        onEmpezar={onPracticar}
       />
     );
   }

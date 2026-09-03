@@ -57,6 +57,21 @@ export function Casos({
   const [elegida, setElegida] = React.useState<number | null>(null);
   const [comprobada, setComprobada] = React.useState(false);
 
+  /**
+   * LO QUE SE LLEVA LA SESIÓN, para el resumen del final.
+   *
+   * Dentro de una sesión SÍ se sabe qué falló y por qué: la opción elegida
+   * trae su `why` y la correcta el suyo. Eso no sobrevive al recargar —no se
+   * guarda en ninguna parte— pero para la pantalla de cierre basta, y es lo
+   * que la hace decir algo de verdad en vez de tres frases de ejemplo.
+   *
+   * El reloj arranca con la ronda y no con el montaje: cargar el banco tarda,
+   * y contar esa espera como estudio infla el número que el alumno lee.
+   */
+  const [fallos, setFallos] = React.useState<{ q: string; porque: string }[]>([]);
+  const [aciertos, setAciertos] = React.useState(0);
+  const arranque = React.useRef<number | null>(null);
+
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
@@ -76,6 +91,7 @@ export function Casos({
         setRecortada(rec);
         setCi(0);
         setIi(0);
+        arranque.current = Date.now();
         setFase("jugando");
       })
       .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
@@ -114,15 +130,28 @@ export function Casos({
   }
 
   function comprobar() {
-    if (elegida == null || comprobada || !caso) return;
+    if (elegida == null || comprobada || !caso || !inciso) return;
     setComprobada(true);
-    registrarIntento(caso.tema, !!orden[elegida].ok);
+    const ok = !!orden[elegida].ok;
+    registrarIntento(caso.tema, ok);
+    if (ok) setAciertos((n) => n + 1);
+    else {
+      const buena = orden.find((o) => o.ok);
+      setFallos((f) => [...f, {
+        q: inciso.q,
+        porque: orden[elegida].why
+          ?? (buena ? `La correcta era «${buena.t}». ${buena.why ?? ""}`.trim() : "Sin explicación en el banco."),
+      }]);
+    }
   }
 
   /** Saltar cuenta como intento fallado: el caso se vio y no se resolvió. */
   function saltar() {
-    if (!caso) return;
-    if (!comprobada) registrarIntento(caso.tema, false);
+    if (!caso || !inciso) return;
+    if (!comprobada) {
+      registrarIntento(caso.tema, false);
+      setFallos((f) => [...f, { q: inciso.q, porque: "Lo saltaste sin contestar." }]);
+    }
     siguiente();
   }
 
@@ -152,17 +181,61 @@ export function Casos({
   }
 
   if (fase === "fin" || !caso || !inciso) {
+    /* LA PANTALLA DE CIERRE del catálogo, con los datos de esta sesión.
+       Los minutos se redondean hacia arriba: una sesión de cincuenta segundos
+       que dice «0 minutos» se lee como que no contó. */
+    const total = aciertos + fallos.length;
+    const minutos = arranque.current
+      ? Math.max(1, Math.round((Date.now() - arranque.current) / 60000))
+      : null;
+
     return (
-      <EmptyState
-        level={100}
-        title={recortada ? "Probaste 5 casos" : "Terminaste la ronda"}
-        description={
-          recortada
-            ? "El plan gratis entrega cinco casos por ronda. El resto del banco está en el plan profundo."
-            : `Resolviste ${ronda.length} ${ronda.length === 1 ? "caso" : "casos"} de ${titulo}.`
-        }
-        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Volver al temario</Button>}
-      />
+      <div className="narrow cierre">
+        <div className="cierre-cabeza">
+          <span className="pill ok">Sesión terminada</span>
+          <h1 className="h-xl">
+            {total > 0 ? `${aciertos} de ${total} al primer intento` : "Terminaste la ronda"}
+          </h1>
+          <p className="mute">
+            {titulo}
+            {minutos != null && `, ${minutos} ${minutos === 1 ? "minuto" : "minutos"}`}.
+            {recortada && " El plan gratis entrega cinco casos por ronda; el resto del banco está en el plan profundo."}
+          </p>
+        </div>
+
+        <div className="grid3">
+          <div className="kpi"><span className="num">{aciertos}</span><p className="tiny">correctos</p></div>
+          <div className="kpi"><span className="num">{fallos.length}</span><p className="tiny">a repasar</p></div>
+          <div className="kpi"><span className="num">{minutos ?? "—"}</span><p className="tiny">minutos</p></div>
+        </div>
+
+        {fallos.length > 0 && (
+          <div className="card card-p22 card-sep">
+            <span className="h-sm">Lo que se fue a tu plan</span>
+            {fallos.map((f, i) => (
+              <div className="list-row" key={i}>
+                <span className="pill bad">falló</span>
+                <div className="b">
+                  <span>{f.q}</span>
+                  <p>{f.porque}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="cierre-acciones">
+          {/* «Preguntarle al tutor» del catálogo no está: desde aquí el tutor
+              no recibe el contexto de la sesión —no hay por dónde pasárselo—
+              y un botón que abre un chat en blanco después de fallar tres
+              casos es peor que no ofrecerlo. Dentro del caso sí existe, con
+              su contexto, que es donde sirve. */}
+          <button type="button" className="btn btn-line" onClick={onSalir}>Salir</button>
+          <button type="button" className="btn btn-dark" onClick={() => window.location.reload()}>
+            Otra sesión
+          </button>
+        </div>
+      </div>
     );
   }
 

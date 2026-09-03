@@ -4,6 +4,7 @@ import * as React from "react";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso, AVISO_PROGRESO, type Progreso as Registro } from "@/lib/progreso";
 import { comprobarRespuesta, motivoDeError, EstadoFallo, type MotivoFallo } from "@/components/app/fallo";
+import { Vacio } from "@/components/app/vacio";
 
 /**
  * DIAGNÓSTICO · portado de `docs/diseno/prototipos/sai-lab-app-chat.html`.
@@ -72,7 +73,21 @@ export function Diagnostico({ onPracticar }: { onPracticar: (tema?: string) => v
     );
   }
 
-  const floja = filas.length ? filas.reduce((a, b) => (b.pct < a.pct ? b : a)) : null;
+  /* Sin nada contestado no hay diagnóstico que enseñar: la lista vacía, el
+     hero sin tema y dos tarjetas explicando un cálculo que no se ha hecho se
+     leen como una pantalla rota. */
+  if (!filas.length) {
+    return (
+      <Vacio
+        titulo="Todavía no hay nada que medir"
+        entrada="El diagnóstico se arma con lo que contestas. En cuanto resuelvas unos casos, aquí aparece cada tema con su porcentaje y cuál conviene atacar primero."
+        intentos={0}
+        onEmpezar={() => onPracticar()}
+      />
+    );
+  }
+
+  const floja = filas.reduce((a, b) => (b.pct < a.pct ? b : a));
 
   return (
     <div className="wide">
@@ -87,7 +102,7 @@ export function Diagnostico({ onPracticar }: { onPracticar: (tema?: string) => v
 
       <div className="grid2">
         <div>
-          {floja && (
+          {(
             <div className="hero-soft">
               <h3 className="h-lg">{floja.tema}, {floja.pct}%</h3>
               <p>
