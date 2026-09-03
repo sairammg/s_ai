@@ -74,3 +74,16 @@
 .auth-lamina-pie{ margin-top: 12px; }
 /* El orbe del acceso mide 22, como en el catálogo. */
 .auth-form .orb { width: 22px; height: 22px; }
+.auth-espera { min-height: var(--sai-tactil); }
+/* La tarjeta de aviso del catálogo: crema dentro de la columna blanca. */
+.auth-nota { padding: 16px; margin-top: 22px; background: var(--sai-marco); }
+.auth-nota .tiny { line-height: 1.6; }
+
+/* ── El vacío del catálogo ────────────────────────────────────────────────
+   Lo usan el 404 y las pantallas sin datos. */
+.empty { max-width: 520px; margin: 0 auto; text-align: center; padding: 60px 0; }
+.empty .orb { width: 64px; height: 64px; margin: 0 auto 24px; }
+.empty p { margin: 12px auto 30px; max-width: 40ch; }
+.empty-acciones { display: flex; gap: 10px; justify-content: center; }
+/* La página entera del 404, que no vive dentro del panel de la app. */
+.pagina-suelta { min-height: 100svh; display: grid; place-items: center; padding: 26px 20px; background: var(--sai-marco); }
