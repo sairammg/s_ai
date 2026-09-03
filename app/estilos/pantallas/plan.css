@@ -67,3 +67,57 @@
 .titulo-tarjeta-s { margin-bottom: 10px; }
 .parrafo-tarjeta  { line-height: 1.6; margin-bottom: 16px; }
 .parrafo-final    { margin-bottom: 0; }
+
+/* ── El editor de notas ───────────────────────────────────────────────────
+   El prototipo pinta las notas sin editor: lista a la izquierda, cuerpo a la
+   derecha, y nada que se pueda tocar. Aquí las escribe el alumno, así que la
+   columna derecha es el editor — con las mismas medidas de `.note-body`, para
+   que leer y escribir se vean igual y no haya un salto al empezar a teclear. */
+.notas-cabeza { display: flex; align-items: flex-start; gap: var(--sai-e-4); }
+.notas-cabeza .btn { margin-left: auto; flex: none; }
+
+.nota-fila { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.nota-tema { width: auto; max-width: 260px; height: 34px; padding: 0 10px; border-radius: 9px; font-size: 13.5px; }
+.nota-estado { margin-left: auto; font-variant-numeric: var(--sai-cifras); }
+
+.nota-titulo {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: var(--sai-fuente);
+  font-size: 22px;
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: var(--sai-track-medio);
+  color: var(--sai-tinta);
+  margin-bottom: 6px;
+}
+.nota-titulo:focus { outline: none; }
+.nota-titulo::placeholder { color: var(--sai-tinta-3); }
+
+/* El cuerpo crece con la columna y no con el texto: una nota larga se
+   desplaza dentro de su caja en vez de estirar la página, que es lo que
+   permite tener la lista siempre a la vista. */
+.nota-cuerpo {
+  width: 100%;
+  min-height: 340px;
+  resize: vertical;
+  border: 0;
+  background: none;
+  font-family: var(--sai-fuente);
+  font-size: 15px;
+  font-weight: var(--sai-peso-ligero);
+  line-height: 1.7;
+  color: var(--sai-tinta-2);
+}
+.nota-cuerpo:focus { outline: none; }
+.nota-cuerpo::placeholder { color: var(--sai-tinta-3); }
+
+/* El foco se pinta en la CAJA y no en cada campo: los dos van sin borde para
+   que la nota se lea como una nota, y sin esto quien navega con teclado no
+   sabría dónde está parado. */
+.note-body:focus-within { border-color: var(--sai-filete-fuerte); }
+
+@media (max-width: 1000px) {
+  .notas-cabeza { flex-direction: column; }
+  .notas-cabeza .btn { margin-left: 0; }
+}

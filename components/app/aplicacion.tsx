@@ -8,6 +8,7 @@ import { Casos } from "@/components/app/casos";
 import { Progreso } from "@/components/app/progreso";
 import { Diagnostico } from "@/components/app/diagnostico";
 import { Fallado } from "@/components/app/fallado";
+import { Notas } from "@/components/app/notas";
 import { Panel } from "@/components/app/panel";
 import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
@@ -30,7 +31,7 @@ import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
-import type { Materia } from "@/lib/temario";
+import { TEMARIO, type Materia } from "@/lib/temario";
 
 /**
  * La app, sobre el sistema de diseño. Se monta en /app; la versión de HTML a
@@ -162,6 +163,16 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
 
   // Para el mensaje de WhatsApp del muro: el promedio simple de lo practicado.
   // El ponderado (asesinos ×1.6) vive en Progreso, que sí consulta el banco.
+  /* Los temas del banco, de las DOS materias y sin repetidos: una nota de
+     warfarina no sabe si eso era teoría o lab. Se calcula una vez —el temario
+     es estático— y no en cada render de Notas. */
+  const temasDelBanco = React.useMemo(() => {
+    const out = new Set<string>();
+    for (const id of Object.keys(TEMARIO) as Materia[])
+      for (const t of TEMARIO[id].topicos) for (const tema of t.temas) out.add(tema);
+    return [...out].sort((a, b) => a.localeCompare(b, "es"));
+  }, []);
+
   const abrirMuro = React.useCallback(() => setMuro(true), []);
   const resumen = React.useMemo(() => {
     const { general, filas } = calcularDominio(leerProgreso(), new Set<string>());
@@ -423,7 +434,11 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
     cuerpo = <Diagnostico onPracticar={(tema) => practicarTema(tema)} />;
   } else if (zona === "Lo fallado") {
     cuerpo = <Fallado onRepasar={(tema) => practicarTema(tema)} />;
-  } else if (zona === "Notas" || zona === "Plan semanal") {
+  } else if (zona === "Notas") {
+    /* Los temas del banco, para que la nota pueda colgar de uno. Se pasan las
+       DOS materias: una nota de warfarina no sabe si eso era teoría o lab. */
+    cuerpo = <Notas temas={temasDelBanco} />;
+  } else if (zona === "Plan semanal") {
     /* LAS DOS ZONAS QUE TODAVÍA NO TIENEN DATOS.
        El prototipo las trae dibujadas, pero ninguna de las dos se puede
        llenar con nada que la app guarde hoy: no hay tabla de notas ni de
@@ -435,9 +450,10 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         <div className="view-head">
           <h2 className="h-lg">{zona}</h2>
           <p>
-            {zona === "Notas"
-              ? "Todavía no hay dónde guardar notas. La pantalla está lista; falta la tabla y su ruta."
-              : "Todavía no hay dónde guardar el plan. La pantalla está lista; falta la tabla y su ruta."}
+            Todavía no hay dónde guardar el plan. La pantalla está lista; falta
+            la tabla, su ruta y decidir qué lo arma — el prototipo dice que «se
+            reordena solo cuando fallas algo», que es generación automática y no
+            un campo de texto.
           </p>
         </div>
       </div>
