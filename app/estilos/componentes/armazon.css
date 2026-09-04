@@ -174,3 +174,21 @@
   height: var(--sai-tactil);
   transform: translate(-50%, -50%);
 }
+
+/* ── La campana de avisos ─────────────────────────────────────────────────
+   Mismo tamaño y trato que el conmutador de tema que tiene al lado, para que
+   la esquina derecha no tenga dos gramáticas. */
+.campana {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 10px; color: var(--sai-tinta-2);
+  transition: .22s var(--sai-curva); position: relative;
+}
+.campana::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
+.campana:hover { background: var(--sai-crema); color: var(--sai-tinta); }
+/* El punto va ENCIMA del icono y no dentro del SVG: así no hereda el trazo ni
+   se escala con él, y sigue el color de acento de la app. */
+.campana.con-avisos::before {
+  content: ""; position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px; border-radius: 999px; background: var(--sai-ambar);
+  box-shadow: 0 0 0 2px var(--sai-lienzo);
+}

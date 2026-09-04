@@ -35,12 +35,15 @@ export function BarraSuperior({
   onTema,
   onCuenta,
   plan,
+  avisos = 0,
 }: {
   materia: Materia;
   /** Abrir una sesión de casos de ese tema. */
   onTema: (tema: string) => void;
   onCuenta: () => void;
   plan?: string | null;
+  /** Cuántos avisos sin leer. `0` apaga el punto. */
+  avisos?: number;
 }) {
   const { modo, setModo } = useModo();
   const [texto, setTexto] = React.useState("");
@@ -178,6 +181,23 @@ export function BarraSuperior({
               <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9 6.3 6.3M17.7 17.7l1.4 1.4M19.1 4.9 17.7 6.3M6.3 17.7l-1.4 1.4" />
             </svg>
           )}
+        </button>
+
+        {/* LA CAMPANA VUELVE. Se había quedado fuera en la migración porque no
+            había avisos que enseñar; ahora los hay, y sin ella la pestaña de
+            Ajustes no la encuentra nadie. El punto solo aparece con algo sin
+            leer, y el número va en la etiqueta y no dibujado: un globo con la
+            cifra encima de un icono de 18px no se lee. */}
+        <button
+          type="button"
+          className={`campana${avisos ? " con-avisos" : ""}`}
+          onClick={onCuenta}
+          aria-label={avisos ? `Avisos · ${avisos} sin leer` : "Avisos"}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+          </svg>
         </button>
 
         <button type="button" className="plan-pill" onClick={onCuenta}>

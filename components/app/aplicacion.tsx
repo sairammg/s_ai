@@ -10,6 +10,8 @@ import { Diagnostico } from "@/components/app/diagnostico";
 import { Fallado } from "@/components/app/fallado";
 import { Notas } from "@/components/app/notas";
 import { Plan } from "@/components/app/plan";
+import { armarAvisos, leerLeidos, fechaUltimoDiagnostico, sinLeer, AVISO_LEIDOS, type FalloPendiente } from "@/lib/avisos";
+import { diasDeSemana, type Tarea } from "@/lib/plan";
 import { Panel } from "@/components/app/panel";
 import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
@@ -29,7 +31,7 @@ import { CambiarMateria } from "@/components/app/cambiar-materia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
 import { Arranque, arranquePendiente } from "@/components/app/arranque";
 import { calcularDominio } from "@/lib/dominio";
-import { cargarProgreso, leerProgreso } from "@/lib/progreso";
+import { cargarProgreso, leerProgreso, leerDias, AVISO_PROGRESO } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -182,6 +184,53 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
     () => [...new Set(TEMARIO[materia].topicos.flatMap((t) => t.temas))],
     [materia],
   );
+
+  /*
+   * LA CUENTA DE LA CAMPANA.
+   *
+   * Se calcula aquí y no en la barra porque la barra se remonta con cada zona y
+   * pediría lo mismo cada vez. Aquí es una vez por sesión, y se rehace cuando
+   * el progreso cambia —que es cuando puede aparecer un fallo nuevo—.
+   *
+   * Son dos peticiones de más al arrancar y hay que decirlo: es el precio de
+   * que el punto NO mienta. Un punto calculado con lo que ya estaba cargado se
+   * equivocaría justo en el caso que importa, el del alumno que acaba de
+   * fallar algo en otro dispositivo.
+   */
+  const [avisos, setAvisos] = React.useState(0);
+  React.useEffect(() => {
+    let vivo = true;
+    const contar = () => {
+      const semana = diasDeSemana(0);
+      Promise.all([
+        fetch("/api/progreso?fallados=1").then((r) => (r.ok ? r.json() : { fallados: [] }))
+          .then((d: { fallados?: FalloPendiente[] }) => d.fallados ?? []).catch(() => []),
+        fetch(`/api/plan?dias=${semana.join(",")}`, { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : { tareas: [] }))
+          .then((d: { tareas?: Tarea[] }) => d.tareas ?? []).catch(() => []),
+      ]).then(([fallados, tareas]) => {
+        if (!vivo) return;
+        setAvisos(sinLeer(armarAvisos({
+          fallados, tareas, dias: leerDias(), progreso: leerProgreso(),
+          ultimoDiagnostico: fechaUltimoDiagnostico(), leidos: leerLeidos(),
+        })));
+      }).catch(() => {});
+    };
+    /* Marcar un aviso como leído NO vuelve a pedir nada: la pantalla que lo
+       marcó manda la cuenta nueva, porque ya la sabe. */
+    const desdeLaPantalla = (e: Event) => {
+      const n = (e as CustomEvent<number>).detail;
+      if (typeof n === "number") setAvisos(n);
+    };
+    contar();
+    window.addEventListener(AVISO_PROGRESO, contar);
+    window.addEventListener(AVISO_LEIDOS, desdeLaPantalla);
+    return () => {
+      vivo = false;
+      window.removeEventListener(AVISO_PROGRESO, contar);
+      window.removeEventListener(AVISO_LEIDOS, desdeLaPantalla);
+    };
+  }, []);
 
   const abrirMuro = React.useCallback(() => setMuro(true), []);
   const resumen = React.useMemo(() => {
@@ -489,6 +538,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
           setRecorrido(true);
         }}
         onAsistente={() => setConfigurar(true)}
+        onZona={irA}
       />
     );
   }
@@ -498,6 +548,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
     <>
     <Marco
       zona={zona}
+      avisos={avisos}
       onZona={irA}
       onTema={practicarTema}
       /* «Nueva sesión»: al Tutor con el hilo limpio. La clave del componente

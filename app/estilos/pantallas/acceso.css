@@ -151,3 +151,20 @@
    que poder leer. */
 .logro.bloqueado .h-sm { color: var(--sai-tinta-2); }
 .logro.bloqueado .tiny { color: var(--sai-tinta-3); }
+
+/* ── Avisos · pantalla 12 ─────────────────────────────────────────────────── */
+.avisos-cabeza { display: flex; align-items: center; gap: var(--sai-e-3); margin-bottom: var(--sai-e-4); }
+.avisos-cabeza .btn { margin-left: auto; }
+.avisos-cargando { display: grid; gap: 12px; }
+
+/* La fila es un botón: un aviso lleva a la pantalla que lo resuelve, y eso lo
+   tiene que poder hacer el teclado. Un `<div>` con `onClick` no lo hace. */
+.aviso { width: 100%; text-align: left; font: inherit; color: inherit; border-radius: 10px; }
+.aviso:hover { background: var(--sai-crema); }
+.aviso .b { min-width: 0; }
+.aviso .h-sm { display: block; }
+.aviso .p { display: block; font-size: 13.5px; color: var(--sai-tinta-2); margin-top: 4px; line-height: 1.5; }
+.aviso .tiny { white-space: nowrap; margin-left: auto; padding-left: var(--sai-e-3); }
+
+.dot { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-ambar); flex: none; margin-top: 7px; }
+.dot.off { background: var(--sai-filete-fuerte); }

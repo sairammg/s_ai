@@ -29,6 +29,8 @@ import {
 } from "@/lib/agenda";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
 import { resumen, logros, mapa, type Casilla } from "@/lib/logros";
+import { Avisos } from "@/components/app/avisos";
+import type { Zona } from "@/lib/zonas";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { Planes } from "@/components/app/planes";
 
@@ -62,7 +64,7 @@ type Estado = { auth: boolean; deep: boolean; email?: string; explicaciones?: nu
  */
 /* Las cinco pestañas del catálogo, menos «Notificaciones»: no hay
    notificaciones en esta app, ni tabla ni ruta que las genere. */
-const PESTANAS = ["Perfil", "Cuenta", "Estudio", "Plan", "Apariencia"] as const;
+const PESTANAS = ["Perfil", "Avisos", "Cuenta", "Estudio", "Plan", "Apariencia"] as const;
 type Pestana = (typeof PESTANAS)[number];
 
 function Seccion({
@@ -97,11 +99,14 @@ export function Cuenta({
   onMuro,
   onGuia,
   onAsistente,
+  onZona,
 }: {
   onMuro?: () => void;
   onGuia?: () => void;
   /** Abre el cuestionario del asistente, ya prellenado. */
   onAsistente?: () => void;
+  /** Los avisos llevan a la zona que resuelve cada uno. */
+  onZona?: (z: Zona) => void;
 }) {
   const { modo, setModo } = useModo();
   const { acento, setAcento } = useAcento();
@@ -339,6 +344,8 @@ export function Cuenta({
         </>
       )}
 
+
+      {pestana === "Avisos" && <Avisos onZona={onZona} />}
 
       {pestana === "Cuenta" && (
         <>

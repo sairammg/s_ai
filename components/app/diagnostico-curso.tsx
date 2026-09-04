@@ -10,6 +10,7 @@ import {
   type Pregunta,
 } from "@/lib/diagnostico";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
+import { marcarDiagnosticoHecho } from "@/lib/avisos";
 import { Skeleton } from "@/components/sai";
 
 /**
@@ -122,6 +123,12 @@ export function DiagnosticoEnCurso({
     if (idx >= ronda.length - 1) setFase("fin");
     else setIdx((i) => i + 1);
   }
+
+  /* Queda la fecha, y es lo único que este diagnóstico guarda aparte de los
+     intentos: sin ella el aviso «pasaron dos semanas del último» no tendría
+     contra qué contar y saldría para siempre. Va en el navegador, como los
+     temas palomeados: es una preferencia de recordatorio, no avance. */
+  React.useEffect(() => { if (fase === "fin") marcarDiagnosticoHecho(); }, [fase]);
 
   function siguiente() {
     if (!pregunta || elegida == null) return;

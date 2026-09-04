@@ -165,6 +165,7 @@ export function Marco({
   panel,
   banner,
   children,
+  avisos,
 }: {
   zona: Zona;
   onZona: (z: Zona) => void;
@@ -182,6 +183,8 @@ export function Marco({
   cuentas?: Partial<Record<Zona, number>>;
   /** El buscador de la barra abre una sesión de casos de ese tema. */
   onTema: (tema: string) => void;
+  /** Avisos sin leer, para el punto de la campana. */
+  avisos?: number;
   /** La columna lateral. Sin ella, el contenido ocupa el ancho entero. */
   panel?: React.ReactNode;
   banner?: React.ReactNode;
@@ -366,6 +369,7 @@ export function Marco({
             materia={materia}
             onTema={onTema}
             onCuenta={() => onZona("Cuenta")}
+            avisos={avisos}
             plan={plan}
           />
           {banner}
