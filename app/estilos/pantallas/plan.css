@@ -136,35 +136,172 @@
 .fail .body .h-sm { display: block; line-height: 1.4; }
 .fail .body .tiny { margin-top: 6px; }
 
-/* ── La tarea del plan, cuando se puede trabajar ──────────────────────────
-   El prototipo pinta `.task` como `<div>` con `cursor:pointer` y nada detrás.
-   Aquí las de HOY sí hacen algo —abren la práctica de ese tema o la cola de
-   fallos—, así que son `<button>` de verdad: un div que responde al ratón es
-   invisible para el teclado y para un lector de pantalla.
 
-   Un botón no hereda tipografía ni color, y por eso van explícitos. El alto
-   mínimo es la regla de los 44: la fila del prototipo mide 41. */
-.tarea-boton{
-  width:100%;
-  text-align:left;
-  background:none;
-  border:0;
-  font:inherit;
-  color:inherit;
-  min-height:var(--sai-tactil);
-  box-sizing:border-box;
-  border-radius:10px;
-  transition:background .22s var(--sai-curva);
+/* ═══════════════════════════════════════════════════════════════════════════
+   PLAN DE LA SEMANA · portado de `sai-lab-plan-semanal.html`.
+
+   Los valores son los del prototipo; lo que cambia son los nombres. Su hoja
+   declara su propia paleta —`--tinta`, `--crema`, `--pasto`— con los MISMOS
+   valores que ya tienen los tokens de la app, así que aquí se citan en vez de
+   repetirse. Comprobado uno a uno.
+
+   Las clases sí llevan prefijo `plan-`, al revés de lo que se hizo con el
+   catálogo anterior: `.tarea`, `.check`, `.dia` o `.mover` son palabras
+   demasiado comunes para soltarlas al espacio global de una app que ya tiene
+   445 clases, y dos de ellas —`.check` y `.dia`— ya existían.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.plan-panel { max-width: 1200px; }
+
+/* ── 1 · cabecera ── */
+.plan-cab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sai-e-6);
+  align-items: start;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--sai-filete);
 }
-.tarea-boton:hover{background:var(--sai-marco)}
+.plan-cab p { margin-top: 8px; color: var(--sai-tinta-2); max-width: 52ch; }
+.plan-cab-der { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sai-e-3); }
+.plan-semana { display: flex; align-items: center; gap: 4px; }
+.plan-rango { font-size: 14px; padding: 0 10px; min-width: 184px; text-align: center; }
+.plan-nav {
+  width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px;
+  color: var(--sai-tinta-2); transition: .22s var(--sai-curva); position: relative;
+}
+/* 32 a la vista, 44 al dedo — el extensor invisible de los botones chicos. */
+.plan-nav::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
+.plan-nav:hover { background: var(--sai-crema); color: var(--sai-tinta); }
+.plan-acciones { display: flex; gap: var(--sai-e-2); flex-wrap: wrap; justify-content: flex-end; }
 
-/* `.nm` y `.when` no traen tamaño propio en el prototipo: heredan el del
-   cuerpo. Dentro de un botón eso deja de pasar, así que se escribe una vez y
-   sirve para las dos formas de la fila —la pulsable y la de solo lectura—,
-   que es lo que las hace verse idénticas. */
-.task .nm{font-size:14.5px;line-height:1.45}
-.task .when{font-variant-numeric:var(--sai-cifras)}
+/* ── 2 · franja de resumen ── */
+.plan-franja {
+  display: flex; align-items: center; margin: 22px 0 6px;
+  border-radius: 18px; overflow: hidden; position: relative;
+  background: var(--sai-malla-clara-base);
+}
+.plan-capa { position: absolute; inset: -40%; filter: blur(48px); background: var(--sai-malla-clara); }
+.plan-franja > div { position: relative; z-index: 2; padding: 20px 24px; }
+.plan-avance { display: flex; align-items: center; gap: var(--sai-e-4); flex: 1; min-width: 260px; }
+.plan-aro { width: 54px; height: 54px; flex: none; }
+.plan-aro circle { fill: none; stroke-width: 4; }
+.plan-aro .f0 { stroke: var(--sai-filete-fuerte); }
+.plan-aro .f1 { stroke: var(--sai-tinta); stroke-linecap: round; transition: stroke-dashoffset .9s var(--sai-curva); }
+.plan-pc { font-size: 26px; font-weight: var(--sai-peso-ligero); letter-spacing: var(--sai-track-medio); line-height: 1.15; }
+.plan-dato { border-left: 1px solid var(--sai-filete); min-width: 132px; }
+.plan-dato .num { font-size: 26px; display: block; line-height: 1.1; font-weight: var(--sai-peso-ligero); font-variant-numeric: var(--sai-cifras); }
 
-/* El día que no es hoy se lee, no se toca. Sin esto el cursor de mano del
-   prototipo prometería un clic que no existe. */
-.plan-day div.task{cursor:default}
+.plan-aviso {
+  display: flex; align-items: center; gap: 10px; margin-top: 18px;
+  padding: 11px 15px; border-radius: 11px;
+  background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); font-size: 13.5px;
+}
+.plan-cargando { display: grid; gap: 12px; margin-top: 18px; }
+
+/* ── 3 · la semana en filas ── */
+.plan-lista { margin-top: 14px; }
+.plan-fila {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr) 96px;
+  gap: 18px; align-items: start; padding: 16px 14px;
+  border-radius: 14px; border-top: 1px solid var(--sai-filete);
+}
+.plan-fila:first-child { border-top: 0; }
+.plan-fila.hoy { background: var(--sai-crema); }
+.plan-dia { padding-top: 2px; }
+.plan-dia .n { font-size: 15px; text-transform: capitalize; }
+.plan-dia .f { font-size: 12.5px; color: var(--sai-tinta-3); margin-top: 2px; font-variant-numeric: var(--sai-cifras); }
+.plan-hoy-et {
+  display: inline-block; margin-top: 6px; font-size: 11.5px; padding: 2px 8px;
+  border-radius: 999px; background: var(--sai-tinta); color: var(--sai-lienzo);
+}
+.plan-tareas { display: flex; flex-wrap: wrap; gap: 9px; min-height: var(--sai-tactil); }
+.plan-der { text-align: right; padding-top: 4px; }
+.plan-der .m { font-size: 13px; color: var(--sai-tinta-2); font-variant-numeric: var(--sai-cifras); }
+.plan-mini { height: 3px; border-radius: 999px; background: var(--sai-crema-honda); overflow: hidden; margin-top: 8px; }
+.plan-mini i { display: block; height: 100%; border-radius: 999px; background: var(--sai-pasto); transition: width .6s var(--sai-curva); }
+
+/* ── la tarjeta de una tarea ── */
+.plan-tarea {
+  position: relative; display: flex; align-items: flex-start; gap: 10px;
+  width: 262px; padding: 11px 12px;
+  background: var(--sai-lienzo); border: 1px solid var(--sai-filete); border-radius: 12px;
+  transition: transform .25s var(--sai-curva), box-shadow .25s var(--sai-curva), opacity .25s var(--sai-curva);
+}
+.plan-tarea:hover { box-shadow: var(--sai-sombra-2); transform: translateY(-1px); }
+.plan-tarea.hecha { opacity: .72; }
+.plan-tarea.hecha .t { color: var(--sai-tinta-3); text-decoration: line-through; }
+
+.plan-check {
+  width: 19px; height: 19px; border-radius: 999px; border: 1.5px solid var(--sai-filete-fuerte);
+  flex: none; margin-top: 1px; display: grid; place-items: center;
+  color: transparent; transition: .25s var(--sai-curva); position: relative;
+}
+/* 19 a la vista y 44 al dedo. La palomita del prototipo es un `span`; aquí es
+   un botón de verdad, y un botón de 19px no se toca en un teléfono. */
+.plan-check::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
+.plan-tarea.hecha .plan-check { background: var(--sai-pasto); border-color: var(--sai-pasto); color: var(--sai-sobre-malla); }
+.plan-check:disabled { cursor: default; }
+
+.plan-cuerpo { flex: 1; min-width: 0; text-align: left; }
+.plan-cuerpo .t { font-size: 14px; line-height: 1.4; display: block; }
+.plan-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
+.plan-pt { width: 7px; height: 7px; border-radius: 999px; flex: none; display: block; }
+.plan-meta .min { font-size: 12px; color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
+.plan-origen { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--sai-crema); color: var(--sai-tinta-2); }
+.plan-origen.auto { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
+
+/* Los botones de mover salen al pasar el ratón EN EL PROTOTIPO. Aquí también
+   salen al enfocar con teclado: escondidos tras `:hover` a secas, mover una
+   tarea sin ratón era imposible, y es la única alternativa al arrastre. */
+.plan-mover { position: absolute; top: 7px; right: 7px; display: flex; gap: 2px; opacity: 0; transition: opacity .22s var(--sai-curva); }
+.plan-tarea:hover .plan-mover,
+.plan-tarea:focus-within .plan-mover { opacity: 1; }
+.plan-mover button { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: var(--sai-tinta-3); position: relative; }
+.plan-mover button::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
+.plan-mover button:hover { background: var(--sai-crema); color: var(--sai-tinta); }
+
+.plan-mas {
+  display: inline-flex; align-items: center; gap: 7px; height: var(--sai-tactil);
+  padding: 0 14px; border-radius: 12px; border: 1px dashed var(--sai-filete-fuerte);
+  color: var(--sai-tinta-2); font-size: 13.5px; transition: .22s var(--sai-curva);
+}
+.plan-mas:hover { border-style: solid; color: var(--sai-tinta); background: var(--sai-crema); }
+
+/* ── 4 · compositor ── */
+.plan-compositor {
+  display: flex; gap: 9px; align-items: center; flex-wrap: wrap;
+  margin-top: var(--sai-e-4); padding: var(--sai-e-4);
+  border: 1px solid var(--sai-filete); border-radius: 16px; background: var(--sai-crema);
+}
+.plan-compositor .field { height: var(--sai-tactil); width: auto; font-size: 13.5px; }
+.plan-compositor .plan-campo { flex: 1; min-width: 190px; }
+
+/* ── 5 · pie ── */
+.plan-pie { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--sai-e-4); margin-top: 26px; align-items: start; }
+
+/* ── el aviso ── */
+.plan-toast {
+  position: fixed; left: 50%; bottom: 26px; z-index: 40;
+  transform: translate(-50%, 20px); padding: 12px 20px; border-radius: 999px;
+  background: var(--sai-tinta); color: var(--sai-lienzo); font-size: 14px;
+  opacity: 0; pointer-events: none; transition: .4s var(--sai-curva);
+}
+.plan-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 980px) {
+  .plan-cab { grid-template-columns: 1fr; }
+  .plan-cab-der { align-items: flex-start; }
+  .plan-acciones { justify-content: flex-start; }
+  .plan-franja { flex-wrap: wrap; }
+  .plan-dato { border-left: 0; border-top: 1px solid var(--sai-filete); flex: 1; }
+  .plan-pie { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .plan-fila { grid-template-columns: 1fr; gap: 10px; }
+  .plan-der { text-align: left; }
+  .plan-tarea { width: 100%; }
+  /* Sin ratón no hay `:hover`, así que las flechas se quedan puestas: es la
+     única forma de mover una tarea en un teléfono. */
+  .plan-mover { opacity: 1; }
+}

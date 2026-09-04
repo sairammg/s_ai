@@ -464,15 +464,15 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
        DOS materias: una nota de warfarina no sabe si eso era teoría o lab. */
     cuerpo = <Notas temas={temasDelBanco} />;
   } else if (zona === "Plan semanal") {
-    /* El plan NO se guarda: se deriva del dominio en el momento. El porqué
-       está en `lib/plan.ts` — resumido, es que el prototipo promete «se
-       reordena solo cuando fallas algo», y eso solo es verdad si sale del
-       dominio en vivo. Por eso esta zona no necesitó tabla ni ruta nuevas. */
+    /* El plan SÍ se guarda, y el porqué del cambio está en `lib/plan.ts`: la
+       versión derivada no podía palomear a mano, ni mover una tarea, ni —la que
+       decidió— agendar repetición espaciada, porque no sabía CUÁNDO fallaste. */
     cuerpo = (
       <Plan
         temas={temasDeLaMateria}
         onPracticar={(tema) => practicarTema(tema)}
         onFallado={() => irA("Lo fallado")}
+        onDiagnostico={() => irA("Diagnóstico")}
       />
     );
   } else if (zona === "Progreso") {
