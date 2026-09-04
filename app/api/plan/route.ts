@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 /**
  * EL PLAN DE LA SEMANA, en la cuenta.
  *
- * GET    ?dias=a,b,…   las tareas de esos días. Con `reconciliar=1` y `agendar`
- *                      además agenda lo que falte (ver abajo).
+ * GET    ?dias=a,b,…   las tareas de esos días. Solo lee.
+ * PUT                  reconcilia: agenda lo que falte y devuelve la semana.
  * POST                 una tarea nueva. Las que manda el cliente son SIEMPRE
  *                      del alumno: `auto` no se acepta del cuerpo.
  * PATCH                palomear o mover de día.
@@ -49,10 +49,7 @@ type TareaNueva = {
  * desconocido, que es lo que es: `auto` se fuerza a `true` y el tipo tiene que
  * ser uno de los cinco.
  */
-function aAgendar(crudo: string | null): TareaNueva[] {
-  if (!crudo) return [];
-  let lista: unknown;
-  try { lista = JSON.parse(crudo); } catch { return []; }
+function aAgendar(lista: unknown): TareaNueva[] {
   if (!Array.isArray(lista)) return [];
   return lista.flatMap((x) => {
     const t = x as Partial<TareaNueva>;
@@ -78,52 +75,82 @@ export async function GET(req: NextRequest) {
   const dias = (req.nextUrl.searchParams.get("dias") ?? "").split(",").filter((d) => ES_DIA.test(d));
   if (!dias.length) return NextResponse.json({ error: "sin_dias" }, { status: 400 });
 
-  /* ── LA RECONCILIACIÓN ────────────────────────────────────────────────────
-     Solo la pide la pantalla para la semana EN CURSO, y agenda dos cosas: los
-     repasos de cada fallo pendiente —a dos días y a la semana, la mecánica que
-     el pie del panel promete— y un bloque de material donde no lo haya.
+  const { data, error } = await supabase
+    .from("plan_tareas")
+    .select(COLUMNAS)
+    .eq("user_id", user.id)
+    .eq("archivada", false)
+    .in("dia", dias)
+    .order("dia", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(TECHO);
 
-     Es idempotente por construcción y no por suerte: los repasos chocan contra
-     el índice único `(user_id, origen, dia)` y entran con `ignoreDuplicates`.
-     Sin eso, cada vez que el alumno abriera el plan le crecería una tarea. */
-  if (req.nextUrl.searchParams.get("reconciliar")) {
-    const nuevas = aAgendar(req.nextUrl.searchParams.get("agendar"));
-    if (nuevas.length) {
-      const filas = nuevas.slice(0, TECHO).map((t) => ({ ...t, user_id: user.id }));
-      const conOrigen = filas.filter((f) => f.origen);
-      const sinOrigen = filas.filter((f) => !f.origen);
+  if (error) return NextResponse.json({ error: "consulta", detalle: error.message }, { status: 500 });
+  return NextResponse.json({ tareas: data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
+}
 
-      /* Los repasos llevan origen y por tanto llave única: se pueden reintentar
-         cuantas veces haga falta. */
-      if (conOrigen.length) {
-        const { error } = await supabase
-          .from("plan_tareas")
-          .upsert(conOrigen, { onConflict: "user_id,origen,dia", ignoreDuplicates: true });
-        if (error) return NextResponse.json({ error: "repasos", detalle: error.message }, { status: 500 });
-      }
+/**
+ * RECONCILIAR: agenda lo que falte y devuelve la semana ya completa.
+ *
+ * Va en PUT y no en el GET, que es donde estaba y estaba mal por dos razones
+ * distintas: un GET no debería escribir nada, y el cuerpo viajaba como JSON
+ * dentro de la URL —337 caracteres con UN repaso, y una semana con veinte más
+ * el material se sale de lo que cualquier proxy garantiza—.
+ *
+ * PUT y no POST porque es idempotente por definición: correrlo dos veces deja
+ * la misma semana, y eso es justamente lo que hay que poder prometer.
+ *
+ * Agenda dos cosas: los repasos de cada fallo pendiente —a dos días y a la
+ * semana, la mecánica que el pie del panel promete— y un bloque de material
+ * donde no lo haya.
+ */
+export async function PUT(req: NextRequest) {
+  const supabase = createServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "no_auth" }, { status: 401 });
 
-      /* El material NO tiene llave única —dos bloques de casos el mismo día son
-         legítimos si el alumno los quiere—, así que el candado lo pone el
-         servidor: se descarta el día que ya tenga una tarea del sistema sin
-         origen. El cliente ya filtra, pero es él quien decide qué mandar y no
-         puede ser la única defensa contra que el plan crezca solo. */
-      if (sinOrigen.length) {
-        const { data: yaHay, error: e1 } = await supabase
-          .from("plan_tareas")
-          .select("dia")
-          .eq("user_id", user.id)
-          .eq("auto", true)
-          .is("origen", null)
-          .in("dia", sinOrigen.map((f) => f.dia));
-        if (e1) return NextResponse.json({ error: "material", detalle: e1.message }, { status: 500 });
+  let c: { dias?: unknown; agendar?: unknown };
+  try { c = await req.json(); } catch { return NextResponse.json({ error: "json_invalido" }, { status: 400 }); }
 
-        const ocupados = new Set((yaHay ?? []).map((f) => f.dia));
-        const libres = sinOrigen.filter((f) => !ocupados.has(f.dia));
-        if (libres.length) {
-          const { error } = await supabase.from("plan_tareas").insert(libres);
-          if (error) return NextResponse.json({ error: "material", detalle: error.message }, { status: 500 });
-        }
-      }
+  const dias = (Array.isArray(c?.dias) ? c.dias : []).filter(
+    (d): d is string => typeof d === "string" && ES_DIA.test(d),
+  );
+  if (!dias.length) return NextResponse.json({ error: "sin_dias" }, { status: 400 });
+
+  const nuevas = aAgendar(c?.agendar).slice(0, TECHO);
+  const filas = nuevas.map((t) => ({ ...t, user_id: user.id }));
+  const conOrigen = filas.filter((f) => f.origen);
+  const sinOrigen = filas.filter((f) => !f.origen);
+
+  /* Los repasos llevan origen y por tanto llave única: se pueden reintentar
+     cuantas veces haga falta y la semana no crece. */
+  if (conOrigen.length) {
+    const { error } = await supabase
+      .from("plan_tareas")
+      .upsert(conOrigen, { onConflict: "user_id,origen,dia", ignoreDuplicates: true });
+    if (error) return NextResponse.json({ error: "repasos", detalle: error.message }, { status: 500 });
+  }
+
+  /* El material NO tiene llave única —dos bloques de casos el mismo día son
+     legítimos si el alumno los quiere—, así que el candado lo pone el servidor:
+     se descarta el día que ya tenga una tarea del sistema sin origen. El cliente
+     ya filtra, pero es él quien decide qué mandar y no puede ser la única
+     defensa contra un plan que crece solo. */
+  if (sinOrigen.length) {
+    const { data: yaHay, error: e1 } = await supabase
+      .from("plan_tareas")
+      .select("dia")
+      .eq("user_id", user.id)
+      .eq("auto", true)
+      .is("origen", null)
+      .in("dia", sinOrigen.map((f) => f.dia));
+    if (e1) return NextResponse.json({ error: "material", detalle: e1.message }, { status: 500 });
+
+    const ocupados = new Set((yaHay ?? []).map((f) => f.dia));
+    const libres = sinOrigen.filter((f) => !ocupados.has(f.dia));
+    if (libres.length) {
+      const { error } = await supabase.from("plan_tareas").insert(libres);
+      if (error) return NextResponse.json({ error: "material", detalle: error.message }, { status: 500 });
     }
   }
 

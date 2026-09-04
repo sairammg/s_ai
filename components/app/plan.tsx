@@ -97,9 +97,16 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
         agendar = [...repasos, ...material];
       }
 
-      const url = `/api/plan?dias=${semana.join(",")}`
-        + (reconciliar ? `&reconciliar=1&agendar=${encodeURIComponent(JSON.stringify(agendar))}` : "");
-      const d = await fetch(url, { cache: "no-store" }).then(comprobarRespuesta).then((r) => r.json());
+      /* Reconciliar ESCRIBE, así que va en PUT con cuerpo y no en el GET: un
+         GET no debería tener efectos, y el JSON no cabe en una URL. */
+      const d = await (reconciliar
+        ? fetch("/api/plan", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dias: semana, agendar }),
+          })
+        : fetch(`/api/plan?dias=${semana.join(",")}`, { cache: "no-store" })
+      ).then(comprobarRespuesta).then((r) => r.json());
       setTareas(d.tareas ?? []);
     } catch (e) {
       setFallo(motivoDeError(e));

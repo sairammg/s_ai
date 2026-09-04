@@ -52,9 +52,20 @@ create index if not exists plan_tareas_semana
 -- Cada fallo agenda DOS repasos: uno a dos días y otro a la semana. Al abrir el
 -- plan se reconcilia, y sin esta llave única cada apertura crearía otro par.
 -- Con ella, el `on conflict do nothing` del servidor lo vuelve idempotente.
-create unique index if not exists plan_tareas_repaso_unico
-  on public.plan_tareas (user_id, origen, dia)
-  where origen is not null;
+--
+-- NO ES PARCIAL, y ese fue un error que costó una vuelta. La primera versión
+-- llevaba `where origen is not null` —parecía lo correcto, porque el material
+-- no tiene origen—, y Postgres rechaza el `ON CONFLICT` contra un índice
+-- parcial salvo que se repita el predicado, cosa que el cliente de Supabase no
+-- permite. Error exacto: «there is no unique or exclusion constraint matching
+-- the ON CONFLICT specification».
+--
+-- El predicado sobraba: Postgres trata los NULL como DISTINTOS en un índice
+-- único, así que las filas de material —todas con `origen` nulo— nunca chocan
+-- entre sí. El índice completo hace las dos cosas a la vez.
+drop index if exists public.plan_tareas_repaso_unico;
+create unique index if not exists plan_tareas_origen_unico
+  on public.plan_tareas (user_id, origen, dia);
 
 alter table public.plan_tareas enable row level security;
 
