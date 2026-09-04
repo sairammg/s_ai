@@ -71,7 +71,13 @@
   --sai-exito-texto:#3F6F38;
   --sai-aviso:#DE8C51;
   --sai-aviso-suave:rgba(222,140,81,.15);
-  --sai-aviso-texto:#A56A2C;
+  /* Medido contra el fondo COMPUESTO —el ámbar al 15 % sobre cada superficie—
+     y no contra la superficie desnuda, que es donde se coló el error: #A56A2C
+     daba 3.92 sobre lienzo, 3.57 sobre marco y 3.48 sobre crema, los tres por
+     debajo del 4.5 de AA. El comentario de `.pill.warn` afirmaba que este
+     ámbar «más oscuro» ya lo cumplía; no lo cumplía.
+     #8A5620 da 5.36 · 4.88 · 4.76. */
+  --sai-aviso-texto:#8A5620;
   --sai-error:#B25E5E;
   --sai-error-suave:rgba(178,94,94,.12);
 
