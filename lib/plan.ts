@@ -203,6 +203,7 @@ export function materialDeSemana({
   asesinos,
   dias,
   saltar = new Set<string>(),
+  desde = 0,
 }: {
   temas: string[];
   registro: Progreso;
@@ -211,6 +212,19 @@ export function materialDeSemana({
   dias: string[];
   /** Días que ya tienen material y no hay que tocar. */
   saltar?: Set<string>;
+  /**
+   * Por dónde empezar el orden de ataque.
+   *
+   * Existe para la PREVISIÓN de la rejilla. Sin él, las semanas +1, +2 y +3
+   * salían idénticas —el cursor arranca en cero cada vez— y la rejilla del
+   * bloque dejaba de decir nada: tres semanas iguales no son un bloque.
+   *
+   * Avanzarlo es además lo que de verdad va a pasar: cuando llegue la semana
+   * que viene, los temas de ésta ya estarán practicados y habrán bajado en el
+   * orden. La previsión no es exacta —los fallos de en medio la mueven— y por
+   * eso el panel la llama previsión.
+   */
+  desde?: number;
 }): TareaNueva[] {
   const orden = temas
     .map((tema) => ({ tema, p: prioridadTopico(dominio(registro, [tema]), asesinos.has(tema)) }))
@@ -218,7 +232,7 @@ export function materialDeSemana({
   if (!orden.length) return [];
 
   const salida: TareaNueva[] = [];
-  let cursor = 0;
+  let cursor = desde;
   for (const dia of dias) {
     if (saltar.has(dia)) continue;
     const { tema } = orden[cursor++ % orden.length];
@@ -260,4 +274,145 @@ export function resumenDe(tareas: Tarea[]): Resumen {
     minutosPendientes: tareas.filter((t) => !t.hecha).reduce((a, t) => a + t.minutos, 0),
     auto: tareas.filter((t) => t.auto).length,
   };
+}
+
+/* ── La rejilla del bloque ───────────────────────────────────────────────── */
+
+/** Las semanas que enseña la rejilla, relativas a la actual. */
+export const SEMANAS_BLOQUE = [-2, -1, 0, 1, 2, 3] as const;
+
+/** Un día de la rejilla: qué temas se tocaron o se van a tocar. */
+export type CeldaBloque = { clave: string; temas: string[] };
+
+export type FilaBloque = {
+  off: number;
+  /** `31–6`, la etiqueta corta de la izquierda. */
+  etiqueta: string;
+  dias: CeldaBloque[];
+  /** El tema que más aparece esa semana. */
+  foco: string | null;
+  /** De dónde salió: lo que HICISTE, lo que está agendado, o lo que se prevé. */
+  fuente: "hecho" | "agendado" | "previsto";
+};
+
+/**
+ * La rejilla «el bloque, semana por semana».
+ *
+ * Cada semana se llena de una fuente distinta, y esa es toda la honestidad de
+ * la pieza: el prototipo inventa las seis semanas con datos de ejemplo, y aquí
+ * no se puede porque tres de ellas todavía no han pasado.
+ *
+ *   pasadas   lo que DE VERDAD practicaste, tema por día. Sale de `porDia`, el
+ *             detalle que la ruta del progreso ya devuelve.
+ *   ésta      lo que está agendado en la tabla del plan.
+ *   futuras   lo que se agendaría hoy con tu dominio de ahora. Es una
+ *             PREVISIÓN, no una promesa: los repasos de lo que falles esta
+ *             semana todavía no existen, y por eso el panel lo dice con todas
+ *             sus letras cuando te paras en una semana por venir.
+ */
+export function bloqueDeSemanas({
+  porDia,
+  tareas,
+  temas,
+  registro,
+  asesinos,
+  hoy = new Date(),
+}: {
+  porDia: Record<string, Record<string, { intentos: number }>>;
+  /** Las tareas de la semana en curso, ya cargadas. */
+  tareas: Tarea[];
+  temas: string[];
+  registro: Progreso;
+  asesinos: Set<string>;
+  hoy?: Date;
+}): FilaBloque[] {
+  return SEMANAS_BLOQUE.map((off) => {
+    const semana = diasDeSemana(off, hoy);
+    const fuente: FilaBloque["fuente"] = off < 0 ? "hecho" : off === 0 ? "agendado" : "previsto";
+
+    let dias: CeldaBloque[];
+    if (fuente === "hecho") {
+      dias = semana.map((clave) => ({
+        clave,
+        temas: Object.keys(porDia[clave] ?? {}),
+      }));
+    } else if (fuente === "agendado") {
+      dias = semana.map((clave) => ({
+        clave,
+        temas: [...new Set(tareas.filter((t) => t.dia === clave && t.tema).map((t) => t.tema!))],
+      }));
+    } else {
+      /* Cada semana prevista arranca donde acabó la anterior: la +1 toma los
+         siete primeros del orden, la +2 los siete siguientes, y así. */
+      const previsto = materialDeSemana({
+        temas, registro, asesinos, dias: semana, desde: (off - 1) * semana.length,
+      });
+      dias = semana.map((clave) => ({
+        clave,
+        temas: previsto.filter((t) => t.dia === clave && t.tema).map((t) => t.tema!),
+      }));
+    }
+
+    const cuenta: Record<string, number> = {};
+    for (const d of dias) for (const t of d.temas) cuenta[t] = (cuenta[t] ?? 0) + 1;
+    const foco = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+
+    const l = lunesDe(off, hoy);
+    const f = new Date(l.getFullYear(), l.getMonth(), l.getDate() + 6);
+    return { off, etiqueta: `${l.getDate()}–${f.getDate()}`, dias, foco, fuente };
+  });
+}
+
+/* ── Lo que entró por fallar ─────────────────────────────────────────────── */
+
+export type EntradaPorFallo = {
+  clave: string;
+  tema: string;
+  /** El enunciado, recortado igual que el título del repaso. */
+  texto: string;
+  /** Cuándo quedó agendado, ya en palabras. `null` si no hay nada agendado. */
+  cuando: string | null;
+};
+
+const DIAS_SEMANA_ES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+/**
+ * Empareja cada fallo pendiente con el repaso que le tocó.
+ *
+ * Es la pieza que DEMUESTRA que la mecánica funciona: sin ella, «cada error
+ * programa un repaso a los dos días» es una frase en un pie de página que el
+ * alumno tiene que creerse. Con ella puede señalar el fallo y ver el día.
+ *
+ * Los que no tienen repaso agendado en la semana visible se dicen así —«la
+ * semana que viene»— en vez de callarse: un fallo sin fila haría pensar que se
+ * perdió.
+ */
+export function loQueEntroPorFallar(
+  fallados: Fallado[],
+  tareas: Tarea[],
+  hoy = new Date(),
+): EntradaPorFallo[] {
+  const claveHoy = claveDia(hoy);
+  return fallados.map((f) => {
+    const suyas = tareas
+      .filter((t) => t.origen === f.clave && !t.hecha)
+      .sort((a, b) => a.dia.localeCompare(b.dia));
+    const proxima = suyas.find((t) => t.dia >= claveHoy) ?? suyas[0];
+
+    let cuando: string | null = null;
+    if (proxima) {
+      const [a, m, d] = proxima.dia.split("-").map(Number);
+      const fecha = new Date(a, m - 1, d);
+      cuando = proxima.dia === claveHoy ? "hoy" : `el ${DIAS_SEMANA_ES[fecha.getDay()]}`;
+    } else {
+      cuando = "la semana que viene";
+    }
+
+    return {
+      clave: f.clave,
+      tema: f.tema,
+      texto: f.pregunta.replace(/\s+/g, " ").trim().slice(0, LARGO_TITULO),
+      cuando,
+    };
+  });
 }

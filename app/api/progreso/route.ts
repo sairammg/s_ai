@@ -25,8 +25,16 @@ type Fila = { tema: string; acierto: boolean; dia: string | null; cuenta_dominio
 /** Cuántos fallos pendientes se listan. Es una cola de revancha, no un archivo. */
 const TECHO_FALLADOS = 60;
 
-/** Cuántos días de detalle por tema se devuelven. El plan mira siete. */
-const DIAS_POR_TEMA = 8;
+/**
+ * Cuántos días de detalle por tema se devuelven.
+ *
+ * Eran ocho, que bastaban cuando el plan solo miraba su propia semana. La
+ * rejilla del bloque mira de dos semanas atrás a tres adelante, así que las
+ * pasadas necesitan veintiún días de historia; cuarenta y cinco deja margen sin
+ * que la respuesta crezca de verdad —son días con actividad, no días de
+ * calendario, y el alumno más constante practica uno al día—.
+ */
+const DIAS_POR_TEMA = 45;
 
 export async function GET(req: NextRequest) {
   const supabase = createServerClient();

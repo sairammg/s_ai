@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import {
-  diasDeSemana, lunesDe, masDias, materialDeSemana, repasosDe, resumenDe, tonoDe,
-  MINUTOS_DIAGNOSTICO, type Fallado, type Tarea, type TareaNueva, type TipoTarea,
+  bloqueDeSemanas, diasDeSemana, loQueEntroPorFallar, lunesDe, masDias,
+  materialDeSemana, repasosDe, resumenDe, tonoDe, MINUTOS_DIAGNOSTICO,
+  type EntradaPorFallo, type Fallado, type FilaBloque, type Tarea, type TareaNueva, type TipoTarea,
 } from "@/lib/plan";
 import { claveDia } from "@/lib/agenda";
-import { cargarProgreso, leerProgreso, AVISO_PROGRESO } from "@/lib/progreso";
+import { cargarProgreso, leerProgreso, leerPorDiaTema, AVISO_PROGRESO } from "@/lib/progreso";
 import { comprobarRespuesta, motivoDeError, EstadoFallo, type MotivoFallo } from "@/components/app/fallo";
 import { Skeleton } from "@/components/sai";
 
@@ -54,6 +55,11 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
   const [fallo, setFallo] = React.useState<MotivoFallo | null>(null);
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [componiendo, setComponiendo] = React.useState<string | null>(null);
+  /* Lo que alimenta las dos piezas del pie. Se guarda al cargar y no se vuelve
+     a pedir al cambiar de semana: la rejilla enseña SIEMPRE las mismas seis
+     semanas alrededor de hoy, no las de donde estés parado. */
+  const [fallados, setFallados] = React.useState<Fallado[]>([]);
+  const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
 
   /* Los días de la semana que se está viendo. Se calculan en el navegador: la
      semana del alumno depende de SU reloj, y el servidor va en UTC. */
@@ -69,14 +75,16 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
         /* Lo que DEBERÍA estar agendado, calculado aquí porque hacen falta el
            dominio y el reloj local. El servidor lo revalida y lo deduplica. */
         await cargarProgreso().catch(() => {});
-        const [fallados, contenido] = await Promise.all([
+        const [pendientes, contenido] = await Promise.all([
           fetch("/api/progreso?fallados=1").then(comprobarRespuesta).then((r) => r.json())
             .then((d: { fallados: Fallado[] }) => d.fallados ?? []).catch(() => [] as Fallado[]),
           fetch("/api/contenido").then(comprobarRespuesta).then((r) => r.json()),
         ]);
+        setFallados(pendientes);
+        setAsesinos(new Set<string>(contenido?.asesinos ?? []));
 
         const dentro = new Set(semana);
-        const repasos = fallados
+        const repasos = pendientes
           .flatMap((f) => repasosDe(f))
           /* Solo los que caen en esta semana. Los de la que viene se agendarán
              cuando llegue: escribirlos hoy llenaría el plan de tarjetas que el
@@ -195,6 +203,25 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
   const lista = tareas ?? [];
   const r = resumenDe(lista);
   const hoy = claveDia();
+  /*
+   * La rejilla necesita las tareas de LA SEMANA EN CURSO, no las de la que se
+   * está mirando: enseña siempre las mismas seis semanas alrededor de hoy.
+   *
+   * Y NO SE CALCULA HASTA QUE HAY DATOS, que es la parte que se me olvidó y
+   * costó un desajuste de hidratación —el tercero de esta pantalla—:
+   * `leerPorDiaTema()` y `leerProgreso()` leen `localStorage`, así que el
+   * servidor pinta las semanas pasadas sin un solo punto y el cliente las pinta
+   * llenas. React lo canta —«Expected server HTML to contain a matching <i> in
+   * <span>»— y tira la hidratación de la raíz entera.
+   *
+   * Con `tareas == null` hasta que la red contesta, servidor y primer pintado
+   * del cliente coinciden en no enseñar nada, que es la verdad de ese momento.
+   */
+  const listo = tareas != null;
+  const bloque = esActual && listo
+    ? bloqueDeSemanas({ porDia: leerPorDiaTema(), tareas: lista, temas, registro: leerProgreso(), asesinos })
+    : null;
+  const porFallar = esActual && listo ? loQueEntroPorFallar(fallados, lista) : null;
 
   return (
     <div className="wide plan-panel">
@@ -315,22 +342,35 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
       )}
 
       <div className="plan-pie">
-        <div className="card card-p22">
-          <h3 className="h-sm titulo-tarjeta-s">Cómo se arma</h3>
-          <p className="tiny parrafo-tarjeta parrafo-final">
-            Cada error programa un repaso a los dos días y otro a la semana. Lo
-            que tú agregas nunca se mueve solo: únicamente se reacomoda lo que
-            puso el sistema.
-          </p>
-        </div>
-        <div className="card card-p22">
-          <h3 className="h-sm titulo-tarjeta-s">El diagnóstico</h3>
-          <p className="tiny parrafo-tarjeta">
-            {MINUTOS_DIAGNOSTICO} minutos. Reordena el plan entero con tu dominio de ahora.
-          </p>
-          <button type="button" className="btn btn-line btn-bloque" onClick={onDiagnostico}>
-            Hacerlo
-          </button>
+        {bloque && <Bloque filas={bloque} offset={offset} onIr={setOffset} />}
+
+        <div>
+          {porFallar && (
+          <div className="card card-p22">
+            <h3 className="h-sm titulo-tarjeta-s">Lo que entró por fallar</h3>
+            {porFallar.length === 0 ? (
+              <p className="tiny parrafo-tarjeta parrafo-final">
+                Nada pendiente. Lo que fallaste ya lo volviste a acertar.
+              </p>
+            ) : (
+              <div className="plan-fallos">
+                {porFallar.map((e) => <FilaFallo key={e.clave} entrada={e} />)}
+              </div>
+            )}
+          </div>
+          )}
+
+          <div className="card card-p22 card-sep">
+            <h3 className="h-sm titulo-tarjeta-s">Cómo se arma</h3>
+            <p className="tiny parrafo-tarjeta">
+              Cada error programa un repaso a los dos días y otro a la semana. Lo
+              que tú agregas nunca se mueve solo: únicamente se reacomoda lo que
+              puso el sistema.
+            </p>
+            <button type="button" className="btn btn-line btn-bloque" onClick={onDiagnostico}>
+              Rehacer el diagnóstico · {MINUTOS_DIAGNOSTICO} min
+            </button>
+          </div>
         </div>
       </div>
 
@@ -484,6 +524,70 @@ function Compositor({ dia, dias, temas, onCancelar, onAgregar }: {
 
       <button type="button" className="btn btn-dark btn-sm" onClick={mandar}>Agregar</button>
       <button type="button" className="btn btn-line btn-sm" onClick={onCancelar}>Cancelar</button>
+    </div>
+  );
+}
+
+/**
+ * LA REJILLA DEL BLOQUE.
+ *
+ * Cada fila es una semana y cada celda un día, con hasta tres puntos de tema.
+ * Tocar una fila lleva a esa semana, que es lo que la convierte en navegación y
+ * no en adorno.
+ *
+ * Las tres fuentes se distinguen: lo pasado es lo que HICISTE, ésta es lo
+ * agendado, y las de adelante son PREVISIÓN. Se dice en el rótulo de la fila
+ * porque un punto de color no puede decirlo solo, y confundir «lo que hice» con
+ * «lo que haré» es el peor malentendido posible en esta rejilla.
+ */
+function Bloque({ filas, offset, onIr }: {
+  filas: FilaBloque[];
+  offset: number;
+  onIr: (off: number) => void;
+}) {
+  return (
+    <div className="card card-p22">
+      <h3 className="h-sm titulo-tarjeta-s">El bloque, semana por semana</h3>
+      <div className="plan-dias-cab" aria-hidden>
+        <span>Semana</span>
+        {["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <span key={i}>{d}</span>)}
+        <span>Foco</span>
+      </div>
+      {filas.map((f) => (
+        <button
+          type="button"
+          key={f.off}
+          className={`plan-sem${f.off === offset ? " on" : ""}`}
+          onClick={() => onIr(f.off)}
+          aria-current={f.off === offset ? "true" : undefined}
+          aria-label={`Semana del ${f.etiqueta}${f.foco ? `, foco en ${f.foco}` : ", sin nada"}. ${
+            f.fuente === "hecho" ? "Ya pasó." : f.fuente === "agendado" ? "Esta semana." : "Previsión."
+          }`}
+        >
+          <span className="et">{f.etiqueta}</span>
+          {f.dias.map((d) => (
+            <span className={`plan-celda${d.temas.length ? "" : " libre"}`} key={d.clave}>
+              {d.temas.slice(0, 3).map((t) => (
+                <i key={t} style={{ background: tonoDe(t) }} />
+              ))}
+            </span>
+          ))}
+          <span className="foco">
+            {f.fuente === "previsto" && <span className="plan-previsto">previsión · </span>}
+            {f.foco ?? "sin nada"}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function FilaFallo({ entrada }: { entrada: EntradaPorFallo }) {
+  return (
+    <div className="plan-fallo">
+      <span className="plan-pt" style={{ background: tonoDe(entrada.tema) }} aria-hidden />
+      <span className="t">{entrada.texto}</span>
+      <span className="tiny">repaso {entrada.cuando}</span>
     </div>
   );
 }
