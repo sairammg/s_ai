@@ -113,3 +113,41 @@
 .perfil-cabeza .tiny { margin-top: 4px; }
 .perfil-campo { max-width: 360px; margin-bottom: 16px; }
 .perfil-pie { margin-top: 7px; }
+
+/* ── PERFIL · la racha, el año y los logros · pantalla 15 ─────────────────── */
+
+.perfil-racha { margin-left: auto; text-align: right; }
+.perfil-racha .num { font-size: 34px; display: block; line-height: 1.1; }
+
+.tarjeta-ano { overflow-x: auto; }
+.tarjeta-ano .tiny { margin-top: 14px; }
+
+/* Siete de alto y fluyendo por columnas: cada columna una semana, cada fila un
+   día de la semana. Es la rejilla del prototipo, con una diferencia — allí las
+   casillas son fijas de 10px y aquí también, porque encogerlas para que quepan
+   en un teléfono las volvería ilegibles; la tarjeta se desplaza en su lugar. */
+.heat {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 10px);
+  gap: 3px;
+  margin-top: 16px;
+  width: max-content;
+}
+.heat i { width: 10px; height: 10px; border-radius: 2px; background: var(--sai-marco); }
+/* Los tres escalones del prototipo, con el verde del sistema en vez del literal
+   `rgba(95,158,82,...)` que traía. Es el MISMO color: `--sai-pasto` vale
+   exactamente ese verde, y así el día que cambie, cambia aquí también. */
+.heat i[data-nivel="1"] { background: color-mix(in srgb, var(--sai-pasto) 30%, var(--sai-marco)); }
+.heat i[data-nivel="2"] { background: color-mix(in srgb, var(--sai-pasto) 55%, var(--sai-marco)); }
+.heat i[data-nivel="3"] { background: color-mix(in srgb, var(--sai-pasto) 85%, var(--sai-marco)); }
+
+.logro { padding: 20px; }
+.logro .h-sm { display: block; margin-top: 12px; }
+.logro .tiny { margin-top: 5px; }
+/* El bloqueado se atenúa con el color del texto y NO con `opacity`: bajar la
+   opacidad de la tarjeta entera arrastra el filo y la píldora por debajo del
+   contraste mínimo, y un logro por conseguir sigue siendo información que hay
+   que poder leer. */
+.logro.bloqueado .h-sm { color: var(--sai-tinta-2); }
+.logro.bloqueado .tiny { color: var(--sai-tinta-3); }

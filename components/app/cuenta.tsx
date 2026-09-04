@@ -28,6 +28,7 @@ import {
   recordatorioICS,
 } from "@/lib/agenda";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
+import { resumen, logros, mapa, type Casilla } from "@/lib/logros";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { Planes } from "@/components/app/planes";
 
@@ -140,6 +141,15 @@ export function Cuenta({
   const [guardandoClave, setGuardandoClave] = React.useState(false);
   const [claveLista, setClaveLista] = React.useState<string | null>(null);
 
+  /* El año y los logros, derivados. Se calculan una vez al montar y no en cada
+     render: son un recorrido de seis meses de días y una pasada por los temas,
+     y esta pantalla se repinta con cada tecla del campo del nombre. */
+  const [ano, setAno] = React.useState<{
+    r: ReturnType<typeof resumen>;
+    casillas: Casilla[];
+    lista: ReturnType<typeof logros>;
+  } | null>(null);
+
   React.useEffect(() => {
     fetch("/api/me")
       .then((r) => r.json())
@@ -148,7 +158,13 @@ export function Cuenta({
     setPracticados(Object.keys(leerProgreso()).length);
     setMeta(leerMeta());
     setHora(leerHora());
-    setDiasSeguidos(racha(leerDias()));
+    const dias = leerDias();
+    const seguidos = racha(dias);
+    setDiasSeguidos(seguidos);
+
+    const progreso = leerProgreso();
+    const r = resumen(dias, progreso, seguidos);
+    setAno({ r, casillas: mapa(dias, leerMeta()), lista: logros(r, progreso) });
   }, []);
 
   /**
@@ -264,7 +280,48 @@ export function Cuenta({
               <span className="h-sm">{nombre.trim() || "Sin nombre"}</span>
               <p className="tiny">{yo.email ?? "Sin sesión"}</p>
             </div>
+            {/* La racha a la derecha, como en el catálogo. Es el número que el
+                alumno viene a mirar, y estaba solo en el panel. */}
+            <div className="perfil-racha">
+              <span className="num">{diasSeguidos}</span>
+              <p className="tiny">{diasSeguidos === 1 ? "día seguido" : "días seguidos"}</p>
+            </div>
           </div>
+
+          {ano && ano.r.sesiones > 0 && (
+            <>
+              <div className="card card-p22 tarjeta-ano">
+                <span className="h-sm">Tu año</span>
+                <MapaAno casillas={ano.casillas} />
+                <p className="tiny">
+                  {ano.r.sesiones}{" "}
+                  {ano.r.sesiones === 1 ? "día practicado" : "días practicados"}
+                  {ano.r.desde ? ` desde ${ano.r.desde}` : ""}.{" "}
+                  {/* EN PASADO SOLO SI YA PASÓ. Con siete días seguidos ahora
+                      mismo, «tu mejor racha FUE de 7 días» suena a que se
+                      acabó — y es la que está corriendo. La frase para ese caso
+                      es la que el propio catálogo usa en su aviso de racha. */}
+                  {ano.r.mejor <= 1
+                    ? "Todavía no encadenas dos días."
+                    : ano.r.mejor === ano.r.actual
+                      ? `Es tu racha más larga hasta ahora.`
+                      : `Tu mejor racha fue de ${ano.r.mejor} días${ano.r.mesMejor ? `, en ${ano.r.mesMejor}` : ""}.`}
+                </p>
+              </div>
+
+              <div className="grid3 card-sep">
+                {ano.lista.map((l) => (
+                  <div className={`card logro${l.hecho ? "" : " bloqueado"}`} key={l.clave}>
+                    <span className={`pill${l.hecho ? " ok" : ""}`}>
+                      {l.hecho ? "logro" : "bloqueado"}
+                    </span>
+                    <p className="h-sm">{l.titulo}</p>
+                    <p className="tiny">{l.detalle}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
           <div className="perfil-campo">
             <label className="label" htmlFor="perfil-nombre">Nombre</label>
             <input
@@ -629,6 +686,38 @@ export function Cuenta({
         </>
       )}
 
+    </div>
+  );
+}
+
+/**
+ * EL MAPA DEL AÑO.
+ *
+ * Rejilla de siete de alto que fluye por columnas: cada columna es una semana y
+ * cada fila un día, que es lo que la hace legible de un vistazo.
+ *
+ * Va como UNA sola imagen para quien usa lector de pantalla, no como ciento
+ * ochenta celdas: oír «casilla, casilla, casilla» ciento ochenta veces no es
+ * accesible, es un castigo. La frase de abajo —«24 días practicados desde
+ * marzo»— ya da el dato completo en texto, así que el mapa aporta la forma y
+ * nada más. El `title` de cada casilla queda para quien pasa el ratón.
+ */
+function MapaAno({ casillas }: { casillas: Casilla[] }) {
+  const practicados = casillas.filter((c) => c.intentos > 0).length;
+  return (
+    <div
+      className="heat"
+      role="img"
+      aria-label={`Mapa de los últimos seis meses: ${practicados} ${practicados === 1 ? "día practicado" : "días practicados"}.`}
+    >
+      {casillas.map((c) => (
+        <i
+          key={c.clave}
+          data-nivel={c.nivel}
+          aria-hidden
+          title={`${c.clave} · ${c.intentos} ${c.intentos === 1 ? "reactivo" : "reactivos"}`}
+        />
+      ))}
     </div>
   );
 }
