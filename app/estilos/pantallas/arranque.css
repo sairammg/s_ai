@@ -125,3 +125,27 @@
   .sai-arranque-opcion:hover, .sai-arranque-opcion:active { transform: none; }
 }
 
+
+/* ── La pregunta del año trae SEIS opciones, no dos o tres ────────────────
+   Sin pie y en dos columnas caben sin alargar la pantalla; con la columna
+   única de las demás preguntas, seis tarjetas obligaban a desplazarse justo
+   en el paso donde el alumno todavía no sabe cuántos faltan. */
+.sai-arranque-opciones[data-corta="si"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sai-e-3);
+}
+.sai-arranque-opciones[data-corta="si"] .sai-arranque-opcion {
+  /* Sin pie, la tarjeta de las otras preguntas mide 132 y una sola palabra
+     dentro la deja pareciendo una caja vacía. 64 es el alto de fila del
+     sistema: por encima del mínimo táctil de 44 y del mismo aire que las
+     filas de opción del resto de la app. */
+  min-height: 64px;
+  padding: var(--sai-e-4) var(--sai-e-5);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+@media (max-width: 460px) {
+  .sai-arranque-opciones[data-corta="si"] { grid-template-columns: 1fr; }
+}

@@ -64,6 +64,16 @@ type Estado = { auth: boolean; deep: boolean; email?: string; explicaciones?: nu
  */
 /* Las cinco pestañas del catálogo, menos «Notificaciones»: no hay
    notificaciones en esta app, ni tabla ni ruta que las genere. */
+/** Los años, con los mismos valores que acepta la base. */
+const ANIOS = [
+  { v: "1", t: "Primer año" },
+  { v: "2", t: "Segundo año" },
+  { v: "3", t: "Tercer año" },
+  { v: "4", t: "Cuarto año" },
+  { v: "5", t: "Quinto año" },
+  { v: "internado", t: "Internado" },
+] as const;
+
 const PESTANAS = ["Perfil", "Avisos", "Cuenta", "Estudio", "Plan", "Apariencia"] as const;
 type Pestana = (typeof PESTANAS)[number];
 
@@ -149,6 +159,12 @@ export function Cuenta({
   /* El año y los logros, derivados. Se calculan una vez al montar y no en cada
      render: son un recorrido de seis meses de días y una pasada por los temas,
      y esta pantalla se repinta con cada tecla del campo del nombre. */
+  /* El año del alta. Se puede cambiar aquí porque el alta no vuelve a salir, y
+     un dato que solo se contesta una vez y no se puede corregir es una trampa
+     —el alumno cambia de año todos los agostos—. */
+  const [anio, setAnio] = React.useState<string>("");
+  const [anioGuardado, setAnioGuardado] = React.useState(true);
+
   const [ano, setAno] = React.useState<{
     r: ReturnType<typeof resumen>;
     casillas: Casilla[];
@@ -160,6 +176,10 @@ export function Cuenta({
       .then((r) => r.json())
       .then(setYo)
       .catch(() => setYo({ auth: false, deep: false }));
+    fetch("/api/perfil")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.perfil?.anio) setAnio(d.perfil.anio); })
+      .catch(() => {});
     setPracticados(Object.keys(leerProgreso()).length);
     setMeta(leerMeta());
     setHora(leerHora());
@@ -283,7 +303,13 @@ export function Cuenta({
             <span className="orb" aria-hidden />
             <div>
               <span className="h-sm">{nombre.trim() || "Sin nombre"}</span>
-              <p className="tiny">{yo.email ?? "Sin sesión"}</p>
+              {/* La línea que el catálogo pone bajo el nombre. Sin escuela: hay
+                  un solo temario, así que decirla no distingue a nadie. */}
+              <p className="tiny">
+                {ANIOS.find((a) => a.v === anio)?.t}
+                {anio ? " · " : ""}
+                {yo.email ?? "Sin sesión"}
+              </p>
             </div>
             {/* La racha a la derecha, como en el catálogo. Es el número que el
                 alumno viene a mirar, y estaba solo en el panel. */}
@@ -337,6 +363,32 @@ export function Cuenta({
               placeholder="Como te dicen en clase"
             />
             <p className="tiny perfil-pie">Es como te saluda el tutor al abrir la app.</p>
+          </div>
+
+          <div className="perfil-campo">
+            <label className="label" htmlFor="perfil-anio">Año que cursas</label>
+            <select
+              id="perfil-anio"
+              className="field"
+              value={anio}
+              onChange={(e) => {
+                setAnio(e.target.value);
+                setAnioGuardado(false);
+                void fetch("/api/perfil", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ anio: e.target.value }),
+                })
+                  .then((r) => setAnioGuardado(r.ok))
+                  .catch(() => setAnioGuardado(false));
+              }}
+            >
+              <option value="">Sin decir</option>
+              {ANIOS.map((a) => <option key={a.v} value={a.v}>{a.t}</option>)}
+            </select>
+            <p className="tiny perfil-pie">
+              {anioGuardado ? "Sale bajo tu nombre." : "Guardando…"}
+            </p>
           </div>
           <button type="button" className="btn btn-dark" disabled={guardandoNombre} onClick={guardarNombre}>
             {guardandoNombre ? "Guardando…" : nombreGuardado ? "Guardado" : "Guardar cambios"}

@@ -341,13 +341,17 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   if (saludo && !configurar) {
     return (
       <Arranque
-        onListo={({ materia: m, verGuia }) => {
-          // La materia elegida se aplica de una vez: es la única de las tres
-          // respuestas que cambia lo que se ve en el siguiente segundo.
+        onListo={({ materia: m, verGuia, verDiagnostico }) => {
+          // La materia elegida se aplica de una vez: es la única respuesta que
+          // cambia lo que se ve en el siguiente segundo.
           setMateria(m);
           // La guía se pide aquí y no se deja al efecto de `guiaPendiente`:
           // ese ya corrió al montar, antes de que existiera esta respuesta.
           if (verGuia) setGuia(true);
+          /* El diagnóstico manda sobre la guía: quien acaba de decir que sí
+             quiere empezar a contestar, no ver cuatro pantallas antes. La guía
+             sigue pendiente y sale sola al volver. */
+          if (verDiagnostico) irA("Diagnóstico");
           setSaludo(false);
         }}
       />
