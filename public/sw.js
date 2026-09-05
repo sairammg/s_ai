@@ -37,7 +37,7 @@
    siguiente persona la sesión de la anterior.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-const CACHE = "sai-v1";
+const CACHE = "sai-v2";
 
 /** Lo único de `/api/` que se guarda. */
 const API_CACHEABLE = "/api/contenido";
@@ -93,15 +93,30 @@ self.addEventListener("fetch", (e) => {
         }
         return red;
       } catch {
-        const guardada = await caches.match(e.request);
+        /* `ignoreSearch` NO es un detalle: sin él la cadena de consulta parte
+           el caché en pedazos. Se guardó `/app/casos?sw=1788…` y al abrir
+           `/app/casos` a secas no había coincidencia, así que el service worker
+           se quedaba sin nada que servir y salía la página de error — con la
+           copia buena guardada al lado. Comprobado con el servidor parado.
+
+           Es seguro aquí porque ninguna de las rutas que se guardan usa la
+           cadena para decidir qué devuelve: `/api/contenido` no lee parámetros
+           y las páginas de la app tampoco —la zona va en la ruta—. */
+        const guardada = await caches.match(e.request, { ignoreSearch: true });
         if (guardada) return guardada;
 
-        /* Una navegación sin nada guardado: se intenta la portada de la app,
-           que es lo que casi seguro sí está. Si tampoco, cae al error del
+        /* Una navegación sin nada guardado: se intenta cualquier página de la
+           app, que es lo que casi seguro sí está —la app entera se pinta en el
+           cliente, así que sirve cualquiera—. Si tampoco, cae al error del
            navegador, que al menos dice la verdad. */
         if (e.request.mode === "navigate") {
-          const app = await caches.match("/app");
-          if (app) return app;
+          const c = await caches.open(CACHE);
+          for (const req of await c.keys()) {
+            if (new URL(req.url).pathname.startsWith("/app")) {
+              const copia = await c.match(req);
+              if (copia) return copia;
+            }
+          }
         }
         throw new Error("sin red y sin copia");
       }
