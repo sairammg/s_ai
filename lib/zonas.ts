@@ -48,6 +48,7 @@ export const ZONAS = [
   "Progreso",
   "Lo fallado",
   "Juegos",
+  "Mesa",
 ] as const;
 
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
@@ -76,6 +77,7 @@ export const RUTA_DE_ZONA: Record<Zona, string> = {
   Progreso: "progreso",
   "Lo fallado": "fallado",
   Juegos: "juegos",
+  Mesa: "mesa",
   Cuenta: "cuenta",
 };
 
@@ -122,4 +124,4 @@ export const ZONAS_MOVIL = ["Tutor", "Casos", "Progreso", "Lo fallado"] as const
  * que estar — sin ella, canjear el código que llega por WhatsApp seguiría sin
  * tener puerta en el teléfono, que es como se paga esto.
  */
-export const ZONAS_MAS = ["Diagnóstico", "Notas", "Plan semanal", "Juegos", "Cuenta"] as const satisfies readonly Zona[];
+export const ZONAS_MAS = ["Diagnóstico", "Notas", "Plan semanal", "Juegos", "Mesa", "Cuenta"] as const satisfies readonly Zona[];

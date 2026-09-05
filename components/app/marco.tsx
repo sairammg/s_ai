@@ -128,6 +128,15 @@ const ICONOS: Record<Zona, (p: IconoProps) => JSX.Element> = {
     </svg>
   ),
   /* Ajustes, en el pie del riel. */
+  /* La mesa: tres personas. Mismo trazo de 1.6 que sus hermanas del riel, y sin
+     `strokeLinecap` porque solo Diagnóstico y Progreso lo llevan. */
+  Mesa: ({ size = 18 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5" />
+      <path d="M16.5 5.6a3 3 0 0 1 0 5.8M18.5 15.3c1.9.6 3 2.2 3 4.7" />
+    </svg>
+  ),
   Cuenta: ({ size = 18 }) => (
     <svg {...caja(size)}>
       <circle cx="12" cy="12" r="3" />

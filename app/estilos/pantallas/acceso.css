@@ -168,3 +168,31 @@
 
 .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-ambar); flex: none; margin-top: 7px; }
 .dot.off { background: var(--sai-filete-fuerte); }
+
+/* ── Mesa de estudio · pantalla 16 ────────────────────────────────────────── */
+.mesa-invitar { display: flex; gap: var(--sai-e-3); align-items: center; flex-wrap: wrap; }
+.mesa-invitar .field { flex: 1; min-width: 240px; }
+.mesa-nota, .mesa-vacio { color: var(--sai-tinta-2); }
+.mesa-vacio { padding: var(--sai-e-4) 0; }
+.mesa-aviso { margin-top: var(--sai-e-3); color: var(--sai-tinta-2); }
+
+.mesa-miembro {
+  display: flex; align-items: center; gap: var(--sai-e-3);
+  padding: 14px 0; border-bottom: 1px solid var(--sai-filete);
+}
+.mesa-miembro:last-child { border-bottom: 0; }
+.mesa-miembro .b { flex: 1; min-width: 0; }
+/* El correo puede ser largo y no se parte en cualquier sitio: se corta con
+   puntos suspensivos antes que empujar la píldora fuera de la fila. */
+.mesa-miembro .b > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mesa-miembro .av {
+  width: 34px; height: 34px; border-radius: 999px; flex: none;
+  background: var(--sai-malla-clara-base);
+}
+
+@media (max-width: 640px) {
+  /* El correo, su estado y el botón no caben en una línea de teléfono. */
+  .mesa-miembro { flex-wrap: wrap; }
+  .mesa-miembro .b { flex: 1 0 calc(100% - 46px); }
+  .mesa-miembro .btn { margin-left: auto; }
+}

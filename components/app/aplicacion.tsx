@@ -10,6 +10,7 @@ import { Diagnostico } from "@/components/app/diagnostico";
 import { Fallado } from "@/components/app/fallado";
 import { Notas } from "@/components/app/notas";
 import { Plan } from "@/components/app/plan";
+import { Mesa } from "@/components/app/mesa";
 import { armarAvisos, leerLeidos, fechaUltimoDiagnostico, sinLeer, AVISO_LEIDOS, type FalloPendiente } from "@/lib/avisos";
 import { diasDeSemana, type Tarea } from "@/lib/plan";
 import { Panel } from "@/components/app/panel";
@@ -556,6 +557,8 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         onDiagnostico={() => irA("Diagnóstico")}
       />
     );
+  } else if (zona === "Mesa") {
+    cuerpo = <Mesa />;
   } else if (zona === "Progreso") {
     cuerpo = <Progreso onPracticar={() => irA("Casos")} />;
   } else {
