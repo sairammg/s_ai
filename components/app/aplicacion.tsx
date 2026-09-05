@@ -80,6 +80,10 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   const [juego, setJuego] = React.useState<Juego | null>(null);
   /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
   const [perfil, setPerfil] = React.useState<Perfil | null | undefined>(undefined);
+  /* Va PEGADO a `perfil` y no donde se usa: el efecto del recorrido lo lee, y
+     ese efecto está más arriba en el archivo. Declararlo abajo lo dejaba fuera
+     de sus dependencias y leído desde una zona muerta temporal. */
+  const [perfilFallo, setPerfilFallo] = React.useState(false);
   const [configurar, setConfigurar] = React.useState(false);
   /** «Ahorita no». Dura lo que dure la sesión: sin perfil, vuelve a ofrecerse. */
   const [pospuesto, setPospuesto] = React.useState(false);
@@ -100,7 +104,9 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
    * Cuatro pantallas en el primer segundo de uso. Parece que algo se rompió.
    */
   React.useEffect(() => {
-    if (perfil === undefined) return;
+    // `undefined` es «todavía no sé»; con el fallo marcado ya se sabe que no
+    // se va a saber, y el recorrido no tiene por qué quedarse esperando.
+    if (perfil === undefined && !perfilFallo) return;
     /*
      * EL RECORRIDO VA PRIMERO, Y LA GUÍA SOLO SI YA SE VIO.
      *
@@ -116,7 +122,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
      */
     if (recorridoPendiente()) setRecorrido(true);
     else if (guiaPendiente()) setGuia(true);
-  }, [perfil]);
+  }, [perfil, perfilFallo]);
 
   /**
    * El arranque NO depende del perfil de la IA.
@@ -146,12 +152,34 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   // Si la consulta falla, no se lanza nada. Un cuestionario que aparece por un
   // error de red delante de alguien que ya lo contestó se siente roto, y el
   // costo de no lanzarlo es que configure después desde Cuenta.
+  /*
+   * EL COMENTARIO DE ARRIBA DECÍA LA VERDAD Y EL CÓDIGO HACÍA LO CONTRARIO.
+   *
+   * «Si la consulta falla, no se lanza nada» — pero el `catch` ponía
+   * `setPerfil(null)`, y `null` es justo lo que abre el cuestionario. Con la
+   * red caída se veía en un segundo: la app arrancaba del caché del service
+   * worker y lo primero que enseñaba era el asistente de seis pasos, que
+   * además no se puede guardar sin red.
+   *
+   * Es el mismo defecto que la fase 5 corrigió en cinco pantallas —«decían
+   * que el tema no tenía contenido cuando lo que había caído era el wifi»— y
+   * que aquí sobrevivió porque solo se ve sin conexión.
+   *
+   * Ahora un fallo deja el perfil en DESCONOCIDO, que no es lo mismo que
+   * vacío: no se lanza el cuestionario, y el recorrido sí puede seguir su
+   * camino en vez de quedarse esperando para siempre a una respuesta que no
+   * va a llegar.
+   */
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/perfil-ia", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        // Un 401 o un 500 tampoco significan «no tiene perfil».
+        if (!r.ok) throw new Error("no_ok");
+        return r.json();
+      })
       .then((d) => { if (vivo) setPerfil(d ? d.perfil : null); })
-      .catch(() => { if (vivo) setPerfil(null); });
+      .catch(() => { if (vivo) setPerfilFallo(true); });
     return () => { vivo = false; };
   }, []);
 
