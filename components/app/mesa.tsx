@@ -4,6 +4,7 @@ import * as React from "react";
 import { comprobarRespuesta, motivoDeError, EstadoFallo, type MotivoFallo } from "@/components/app/fallo";
 import { Skeleton } from "@/components/sai";
 import { LUGARES } from "@/lib/mesa";
+import { sitio } from "@/lib/sitio";
 
 /**
  * MESA DE ESTUDIO · pantalla 16 del catálogo.
@@ -194,6 +195,7 @@ export function Mesa() {
             <span className={`pill${m.estado === "activo" ? "" : " warn"}`}>
               {m.estado === "activo" ? "activo" : "pendiente"}
             </span>
+            {estado.soyCreador && m.estado === "pendiente" && <Avisar email={m.email} />}
             {estado.soyCreador && (
               <button type="button" className="btn btn-line btn-sm" disabled={ocupado}
                 onClick={() => borrar(`/api/mesa?mesa=${estado.mesa!.id}&email=${encodeURIComponent(m.email)}`, "Fuera de la mesa")}>
@@ -252,9 +254,64 @@ export function Mesa() {
   function invitar() {
     const e = correo.trim();
     if (!e) return;
-    accion({ accion: "invitar", mesa: estado!.mesa!.id, email: e }, "Invitación mandada")
+    accion({ accion: "invitar", mesa: estado!.mesa!.id, email: e }, "Invitación creada. Avísale tú: la app no manda correos.")
       .then(() => setCorreo(""));
   }
+}
+
+/**
+ * AVISARLE A QUIEN INVITASTE.
+ *
+ * ── Por qué esto no manda un correo ───────────────────────────────────────
+ *
+ * Porque esta app NO PUEDE mandar correos, y conviene decirlo en vez de
+ * fingirlo: cero dependencias de correo, cero código de envío. El Resend que
+ * hay configurado vive dentro de Supabase, como SMTP de los correos de acceso
+ * —el enlace mágico y el código—, y por ahí no se puede mandar un mensaje
+ * nuestro. Para eso haría falta una clave de Resend en la app y un dominio
+ * verificado.
+ *
+ * Así que la invitación EXISTE —está en la tabla desde que se pulsó Invitar— y
+ * lo que falta es avisarle a la persona. Eso se hace por donde estos alumnos
+ * ya se avisan todo, que es WhatsApp; la propia app cobra por ahí.
+ *
+ * El mensaje nombra el CORREO EXACTO, y eso importa: la invitación está atada
+ * a ese correo, así que entrar con otro no sirve de nada. Un enlace suelto que
+ * dejara pasar a cualquiera rompería «solo el creador invita».
+ */
+function Avisar({ email }: { email: string }) {
+  const [copiado, setCopiado] = React.useState(false);
+  const texto =
+    `Te invité a mi mesa de estudio en s.ai lab. Entra a ${sitio()}/app/mesa ` +
+    `con tu correo ${email} y acepta la invitación.`;
+
+  return (
+    <>
+      <a
+        className="btn btn-line btn-sm"
+        href={`https://wa.me/?text=${encodeURIComponent(texto)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        WhatsApp
+      </a>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(texto);
+            setCopiado(true);
+            window.setTimeout(() => setCopiado(false), 2000);
+          } catch {
+            // Sin permiso de portapapeles queda WhatsApp, que no lo necesita.
+          }
+        }}
+      >
+        {copiado ? "Copiado" : "Copiar"}
+      </button>
+    </>
+  );
 }
 
 /**
