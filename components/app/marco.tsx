@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Icon } from "@/components/sai";
 import { BarraSuperior } from "@/components/app/barra-superior";
+import { Conexion } from "@/components/app/conexion";
 import { TEMARIO, type Materia } from "@/lib/temario";
 import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
 
@@ -372,6 +373,7 @@ export function Marco({
             avisos={avisos}
             plan={plan}
           />
+          <Conexion />
           {banner}
         </header>
 

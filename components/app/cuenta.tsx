@@ -30,6 +30,7 @@ import {
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
 import { resumen, logros, mapa, type Casilla } from "@/lib/logros";
 import { Avisos } from "@/components/app/avisos";
+import { limpiarCache } from "@/components/app/conexion";
 import type { Zona } from "@/lib/zonas";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { Planes } from "@/components/app/planes";
@@ -414,7 +415,13 @@ export function Cuenta({
             <Button
               variant="secundaria"
               size="medio"
-              onClick={() => { window.location.href = "/auth/salir"; }}
+              onClick={() => {
+                /* El banco que el service worker guardó para poder estudiar sin
+                   señal es contenido de PAGO, y no puede quedarse en el disco
+                   de una laptop prestada después de salir. */
+                limpiarCache();
+                window.location.href = "/auth/salir";
+              }}
             >
               <GlifoSalir size={18} />
               Cerrar sesión

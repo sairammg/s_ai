@@ -120,3 +120,25 @@
   letter-spacing: normal;
   color: var(--sai-tinta-3);
 }
+
+/* ── Sin conexión · pantalla 17 ───────────────────────────────────────────
+   Franja y no pantalla: con el banco guardado el alumno puede seguir, y
+   taparle la sesión le quitaría justo lo que sí funciona. */
+.sin-conexion {
+  display: flex; align-items: center; gap: var(--sai-e-3);
+  flex-wrap: wrap; padding: 10px var(--sai-e-5);
+  background: var(--sai-aviso-suave); color: var(--sai-aviso-texto);
+  border-bottom: 1px solid var(--sai-filete);
+}
+.sin-conexion p { font-size: 13.5px; flex: 1; min-width: 220px; line-height: 1.5; }
+/* Sin regla de peso para el `<b>`: `texto.css` ya lo pone en 400 a propósito
+   —la Bold se retiró de las fuentes servidas y el navegador la sintetizaría—.
+   Aquí destaca por color y por ser lo primero de la línea. */
+.sin-conexion-punto {
+  width: 8px; height: 8px; border-radius: 999px; flex: none;
+  background: var(--sai-aviso-texto);
+}
+@media (max-width: 640px) {
+  .sin-conexion { padding: 10px var(--sai-e-4); }
+  .sin-conexion .btn { flex: 1; }
+}
