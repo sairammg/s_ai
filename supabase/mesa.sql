@@ -103,7 +103,18 @@ drop policy if exists "mesa: ver"      on public.mesas;
 drop policy if exists "mesa: crear"    on public.mesas;
 drop policy if exists "mesa: editar"   on public.mesas;
 drop policy if exists "mesa: borrar"   on public.mesas;
-create policy "mesa: ver"    on public.mesas for select using (public.es_miembro(id, auth.uid()));
+-- El creador se comprueba EN LÍNEA y no a través de `es_miembro`. Dos motivos,
+-- y el primero costó encontrarlo:
+--
+--   1. `es_miembro` es `stable`, así que usa el snapshot del inicio de la
+--      sentencia y NO ve la fila que esa misma sentencia está insertando. Con
+--      la política pasando solo por la función, un `insert().select()` fallaba
+--      con «new row violates row-level security policy» —un mensaje que apunta
+--      al INSERT cuando el que falla es el SELECT de vuelta—.
+--   2. Es más rápido: el caso común —tu propia mesa— se resuelve sin llamar a
+--      la función ni tocar `mesa_miembros`.
+create policy "mesa: ver"    on public.mesas for select
+  using (creador_id = auth.uid() or public.es_miembro(id, auth.uid()));
 create policy "mesa: crear"  on public.mesas for insert with check (auth.uid() = creador_id);
 -- Editar y borrar SOLO el creador: es la primera decisión de Sairam.
 create policy "mesa: editar" on public.mesas for update using (auth.uid() = creador_id);

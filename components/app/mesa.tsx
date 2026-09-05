@@ -3,6 +3,7 @@
 import * as React from "react";
 import { comprobarRespuesta, motivoDeError, EstadoFallo, type MotivoFallo } from "@/components/app/fallo";
 import { Skeleton } from "@/components/sai";
+import { LUGARES } from "@/lib/mesa";
 
 /**
  * MESA DE ESTUDIO · pantalla 16 del catálogo.
@@ -138,7 +139,7 @@ export function Mesa() {
 
   const miembros = estado.miembros ?? [];
   const mazos = estado.mazos ?? [];
-  const lugares = estado.lugares ?? 12;
+  const lugares = estado.lugares ?? LUGARES;
   // El creador ocupa lugar aunque no tenga fila en miembros.
   const ocupados = miembros.length + 1;
 
@@ -240,7 +241,9 @@ export function Mesa() {
         )}
       </div>
 
-      {!estado.soyCreador && (
+      {estado.soyCreador ? (
+        <Disolver mesa={estado.mesa.id} ocupado={ocupado} onDisolver={borrar} />
+      ) : (
         <SalirDeLaMesa mesa={estado.mesa.id} ocupado={ocupado} onSalir={borrar} />
       )}
     </div>
@@ -292,6 +295,50 @@ function SalirDeLaMesa({ mesa, ocupado, onSalir }: {
         <button type="button" className="btn btn-dark" disabled={ocupado}
           onClick={() => onSalir(`/api/mesa?mesa=${mesa}&llevarse=1`, "Saliste y te llevaste tus mazos.")}>
           Llevármelos
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * DISOLVER, que es lo que le toca al creador.
+ *
+ * No puede «salir» de su propia mesa, así que sin esto se quedaba con un grupo
+ * que no había forma de deshacer. Va en dos pasos y diciendo lo que se lleva
+ * por delante: es la única acción de esta pantalla que borra el trabajo de
+ * otros, y por eso es la que más tiene que avisar.
+ */
+function Disolver({ mesa, ocupado, onDisolver }: {
+  mesa: number;
+  ocupado: boolean;
+  onDisolver: (url: string, exito: string) => void;
+}) {
+  const [preguntando, setPreguntando] = React.useState(false);
+
+  if (!preguntando) {
+    return (
+      <button type="button" className="btn btn-line boton-suelto" onClick={() => setPreguntando(true)}>
+        Disolver la mesa
+      </button>
+    );
+  }
+
+  return (
+    <div className="card card-p22 card-sep">
+      <h3 className="h-sm titulo-tarjeta-s">¿Disolver la mesa?</h3>
+      <p className="tiny parrafo-tarjeta">
+        Se van la mesa, sus invitaciones y TODOS los mazos, también los que
+        armaron los demás. Las copias que alguien ya hizo se quedan con quien
+        las copió. No se puede deshacer.
+      </p>
+      <div className="cierre-acciones">
+        <button type="button" className="btn btn-line" onClick={() => setPreguntando(false)}>
+          Mejor no
+        </button>
+        <button type="button" className="btn btn-dark" disabled={ocupado}
+          onClick={() => onDisolver(`/api/mesa?mesa=${mesa}&disolver=1`, "Mesa disuelta")}>
+          Disolver
         </button>
       </div>
     </div>

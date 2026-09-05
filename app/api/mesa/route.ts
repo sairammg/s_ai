@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
+import { LUGARES, CASOS_POR_MAZO } from "@/lib/mesa";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,12 +27,6 @@ export const dynamic = "force-dynamic";
  * llame a la API con su propia herramienta. Si las dos discrepan, manda la
  * base — y eso es lo correcto.
  */
-
-/** Lugares por mesa, incluido quien la creó. Es el número del catálogo. */
-export const LUGARES = 12;
-
-/** Máximo de casos por mazo. */
-const CASOS_POR_MAZO = 60;
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -110,13 +105,28 @@ export async function POST(req: NextRequest) {
     case "crear": {
       const nombre = typeof c.nombre === "string" && c.nombre.trim()
         ? c.nombre.trim().slice(0, 80) : "Mesa de estudio";
-      const { data, error } = await supabase
-        .from("mesas")
-        .insert({ creador_id: user.id, nombre })
-        .select("id, creador_id, nombre")
-        .single();
+      /*
+       * SIN `.select()`, Y NO ES UN CAPRICHO.
+       *
+       * `insert().select()` hace que PostgREST devuelva la fila nueva, y para
+       * devolverla la pasa por la política de SELECT — que es
+       * `es_miembro(id, auth.uid())`. Esa función está declarada `stable`, así
+       * que trabaja con el snapshot del INICIO de la sentencia y no puede ver
+       * la fila que esa misma sentencia acaba de insertar. Devuelve falso, la
+       * fila no pasa el SELECT, y PostgREST lo reporta como «new row violates
+       * row-level security policy» — un mensaje que apunta al INSERT cuando el
+       * que falla es el SELECT de vuelta.
+       *
+       * Costó un rato encontrarlo: las políticas estaban bien y los permisos
+       * también. Se vio al probar el insert SIN el `.select()`, que pasó.
+       *
+       * La pantalla recarga después de crear, así que la fila de vuelta no
+       * hacía falta. La mejora de la política —dejar que el creador vea su
+       * propia mesa sin pasar por la función— está en `supabase/mesa.sql`.
+       */
+      const { error } = await supabase.from("mesas").insert({ creador_id: user.id, nombre });
       if (error) return NextResponse.json({ error: "crear", detalle: error.message }, { status: 500 });
-      return NextResponse.json({ mesa: data });
+      return NextResponse.json({ ok: true });
     }
 
     case "invitar": {
@@ -243,6 +253,18 @@ export async function DELETE(req: NextRequest) {
   if (Number.isInteger(mazo) && mazo > 0) {
     const { error } = await supabase.from("mazos").delete().eq("id", mazo).eq("autor_id", user.id);
     if (error) return NextResponse.json({ error: "borrar_mazo", detalle: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  }
+
+  /* DISOLVER LA MESA. Solo el creador, y la política de la base lo comprueba
+     otra vez. Hacía falta: el creador no puede «salir» —es suya— así que sin
+     esto se quedaba con una mesa que no había forma de deshacer. Se lleva por
+     delante miembros y mazos, que es lo que dice el `on delete cascade`. */
+  if (p.get("disolver")) {
+    const id = Number(p.get("mesa"));
+    if (!Number.isInteger(id)) return NextResponse.json({ error: "mesa_invalida" }, { status: 400 });
+    const { error } = await supabase.from("mesas").delete().eq("id", id).eq("creador_id", user.id);
+    if (error) return NextResponse.json({ error: "disolver", detalle: error.message }, { status: 500 });
     return NextResponse.json({ ok: true });
   }
 
