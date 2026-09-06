@@ -192,3 +192,37 @@
   width: 7px; height: 7px; border-radius: 999px; background: var(--sai-ambar);
   box-shadow: 0 0 0 2px var(--sai-lienzo);
 }
+
+/* ══════════  EL TELÉFONO  ═════════════════════════════════════════════════
+   Este archivo se portó de un prototipo de ESCRITORIO y llevaba CERO consultas
+   de medio. Eso no se notaba porque `ajustes.css` ya escondía el riel bajo 900
+   px… salvo que no lo conseguía: `.sai-riel{display:none}` y `.side{display:
+   flex}` pesan lo mismo —una clase— y `armazon.css` se importa DESPUÉS. La
+   regla de esconder perdía en silencio, sin error y sin aviso.
+
+   Encima, `pantallas/plan.css` —última de la lista de importaciones— traía el
+   `@media` del prototipo y le devolvía a `.side` un `flex-direction:row`. El
+   resultado en el teléfono era la barra oscura tendida a lo ancho, saliéndose
+   por la derecha, MÁS la barra inferior debajo. En todas las zonas.
+
+   Así que el teléfono se resuelve aquí, en el archivo que declara las clases.
+   Es la única forma de que no vuelva a perder: dos reglas de la misma
+   especificidad en el mismo archivo, y manda la de abajo.
+
+   900 y no los 1000 del prototipo: 900 es el corte que ya usan `global.css` y
+   `ajustes.css` para sacar la barra inferior. Con 1000, entre 900 y 1000 no
+   había NINGUNA navegación —el riel ya escondido y la barra todavía sin
+   salir—. ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  /* El riel entero. Abajo manda `.sai-movil`, que ya existía. */
+  .side { display: none; }
+
+  /* El buscador deja de medir `min(420px, 46vw)` —179 px en un iPhone— y se
+     queda con lo que sobra en la fila. */
+  .search { width: auto; flex: 1; min-width: 0; }
+
+  /* La píldora del plan se va, y no se pierde nada: su `onClick` es
+     `onCuenta`, el MISMO que el del avatar que tiene pegado a la derecha. Dos
+     controles al mismo sitio en una fila donde no cabe ninguno de sobra. */
+  .bar .right .plan-pill { display: none; }
+}

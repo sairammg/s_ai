@@ -852,7 +852,12 @@
    ancho para repetir lo que la barra de abajo ya hace. */
 @media (max-width: 900px) {
   .sai-armazon { flex-direction: column; }
-  .sai-riel { display: none; }
+  /* Aquí estaba `.sai-riel { display: none; }`, y NO servía: el riel lleva
+     también la clase `.side`, que `componentes/armazon.css` declara con
+     `display:flex`. Misma especificidad —una clase— y ese archivo se importa
+     después, así que ganaba él. La regla llevaba meses escrita, se leía como
+     verdad en este mismo comentario, y el riel se seguía dibujando en el
+     teléfono. Ahora vive al final de `armazon.css`, donde no puede perder. */
 }
 
 /* ══ TEMARIO A TRES COLUMNAS ═══════════════════════════════════════════════

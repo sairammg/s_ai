@@ -38,20 +38,39 @@
 .note-body p{font-size:15px;line-height:1.7;color:var(--sai-tinta-2);margin-top:14px}
 .note-body .k{font-family:var(--sai-mono);font-size:11.5px;letter-spacing:.08em;color:var(--sai-tinta-3)}
 
+/* ── EL TELÉFONO ──────────────────────────────────────────────────────────
+   Aquí había ONCE reglas más, y nueve no eran de esta pantalla: `.app`,
+   `.side`, `.side-top`, `.side-foot`, `.workspace`, `.new-chat`, `.nav`,
+   `.nav-label`, `.panel`, `.search` y `.plan-pill` son el ARMAZÓN, la barra
+   lateral y el encabezado que se ven en las quince zonas.
+
+   Vinieron con el porte literal del prototipo. Allí el archivo era una página
+   suelta y `.side` era SU barra; aquí `.side` es la barra de toda la app. Y
+   como esta hoja se importa la última —línea 73 de `global.css`—, le ganaba a
+   la regla que esconde el riel en el teléfono.
+
+   El resultado, medido a 500 px: el riel seguía dibujado, tendido en
+   horizontal, con la franja oscura de 938 px atravesando la pantalla y las
+   zonas saliéndose por la derecha. Y debajo, la barra inferior haciendo lo
+   mismo. Dos navegaciones a la vez, en TODAS las zonas.
+
+   Lo que sí es de aquí se queda: las cuatro rejillas. Y `.cards`, `.stats`,
+   `.grid2` y `.notes` también las usan Tutor, Progreso, Diagnóstico y Notas,
+   así que estas cuatro líneas les sirven igual.
+
+   El armazón en el teléfono vive ahora en `componentes/armazon.css`, que es
+   el archivo que declara esas clases. */
 @media (max-width:1000px){
-  .app{grid-template-columns:1fr;height:auto}
-  .side{flex-direction:row;align-items:center;gap:10px;overflow-x:auto;padding:12px}
-  .side-top,.workspace,.side-foot,.nav-label{display:none}
-  .new-chat{margin:0;width:auto;white-space:nowrap}
-  .nav{flex-direction:row}
-  .nav button{white-space:nowrap}
   .cards,.stats{grid-template-columns:1fr 1fr}
   .grid2,.notes{grid-template-columns:1fr}
-  .panel{padding:28px 18px}
-  .search{width:100%}
-  .bar .right .plan-pill{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+
+/* Y aquí un `*{transition-duration:.01ms!important;animation:none!important}`
+   que también venía del prototipo. El suelo de movimiento reducido ya existe
+   al final de `global.css`, es más fino —apaga la duración pero deja llegar
+   `transitionend`, que hay código esperando— y gana igual. Una regla
+   universal con `!important` dentro de la hoja de UNA pantalla no es su
+   sitio. */
 
 /* ── Las medidas que el prototipo escribía EN LÍNEA ───────────────────────
    Su marcado lleva `style="padding:22px"`, `style="margin-top:18px"` y demás.
