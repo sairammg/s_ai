@@ -1,0 +1,89 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   REACTIVO
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `reactivo.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA_CASO ──────────────────────────────────────────────── */
+.sai-caso { position: relative; }
+
+/* La línea de avance: 2 px, sin números, pegada al ancho completo. */
+.sai-caso-avance {
+  height: 2px;
+  border-radius: 999px;
+  background: var(--sai-filete);
+  overflow: hidden;
+  margin-bottom: 72px;
+}
+.sai-caso-avance > span {
+  display: block;
+  height: 100%;
+  background: var(--sai-tinta);
+  transition: width var(--sai-lento) var(--sai-curva);
+}
+
+.sai-caso-cuerpo {
+  max-width: var(--sai-medida);
+  margin-inline: auto;
+}
+
+/* ── EL ANCHO LO FIJA LA COLUMNA, NO CADA PÁRRAFO ─────────────────────────
+   «ajustes.css» capa todo <p> del contenido a «--sai-medida» (58ch). Es
+   la regla correcta para las pantallas que no tienen columna propia — pero
+   aquí sí la hay, y como «ch» se mide sobre la letra de CADA párrafo, el
+   resultado eran anchos distintos apilados: la viñeta a uno, la pregunta a
+   otro y el conteo a un tercero. Un borde derecho roto en una columna de
+   lectura se lee como descuido.
+
+   La especificidad sube a dos clases a propósito: empatada con «.sai-contenido
+   p» ganaría solo por orden de documento, y eso es un empate que se pierde el
+   día que alguien mueva un import. */
+.sai-caso .sai-caso-cuerpo p { max-width: none; }
+
+.sai-caso-tema {
+  margin: 0 0 20px;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
+}
+.sai-caso-asesino { color: var(--sai-aviso-texto); font-weight: var(--sai-peso-normal); }
+
+/* La viñeta manda: es el texto que contiene la respuesta. Sube de cuerpo a
+   cuerpo-l porque ya no compite con nada — se fueron la tarjeta, el distintivo
+   y el contador. */
+.sai-caso-vineta {
+  margin: 0;
+  font-size: var(--sai-txt-lg);
+  line-height: var(--sai-alto-lectura);
+  color: var(--sai-tinta);
+}
+
+/* La pregunta no compite con la viñeta: no es más texto que leer, es el
+   cambio de tarea —de leer a responder. */
+.sai-caso-pregunta {
+  margin: 32px 0 32px;
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  line-height: var(--sai-alto-apretado);
+  color: var(--sai-tinta);
+}
+
+.sai-caso-conteo {
+  margin: 32px 0 0;
+  font-size: var(--sai-txt-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-tinta-3);
+}
+
+@media (max-width: 640px) {
+  .sai-caso-avance { margin-bottom: 44px; }
+}
+

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
+import { claveHilo } from "@/lib/hilo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,10 +22,58 @@ const TECHO = 5000;
 
 type Fila = { tema: string; acierto: boolean; dia: string | null; cuenta_dominio: boolean };
 
-export async function GET() {
+/** Cuántos fallos pendientes se listan. Es una cola de revancha, no un archivo. */
+const TECHO_FALLADOS = 60;
+
+/**
+ * Cuántos días de detalle por tema se devuelven.
+ *
+ * Eran ocho, que bastaban cuando el plan solo miraba su propia semana. La
+ * rejilla del bloque mira de dos semanas atrás a tres adelante, así que las
+ * pasadas necesitan veintiún días de historia; cuarenta y cinco deja margen sin
+ * que la respuesta crezca de verdad —son días con actividad, no días de
+ * calendario, y el alumno más constante practica uno al día—.
+ */
+const DIAS_POR_TEMA = 45;
+
+export async function GET(req: NextRequest) {
   const supabase = createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "no_auth" }, { status: 401 });
+
+  /* ── LOS FALLOS PENDIENTES ───────────────────────────────────────────────
+     Con `?fallados=1`, igual que `/api/hilos?pregunta=`: la misma ruta con un
+     parámetro, en vez de una ruta nueva para leer la misma tabla.
+
+     PENDIENTE quiere decir que el ÚLTIMO intento de ese reactivo falló. No
+     «alguna vez lo fallaste»: un caso que fallaste en septiembre y acertaste
+     ayer no tiene ninguna revancha pendiente, y dejarlo en la lista convierte
+     la pantalla en un reproche en vez de en una cola de trabajo.
+
+     Se resuelve leyendo los intentos CON DETALLE del más nuevo al más viejo y
+     quedándose con la primera aparición de cada llave: la primera que sale es
+     por definición la más reciente. */
+  if (req.nextUrl.searchParams.get("fallados")) {
+    const { data, error } = await supabase
+      .from("intentos")
+      .select("clave, pregunta, tema, acierto, eligio, correcta, porque, creado_en")
+      .eq("user_id", user.id)
+      .not("clave", "is", null)
+      .order("creado_en", { ascending: false })
+      .limit(TECHO);
+    if (error) {
+      return NextResponse.json({ error: "consulta", detalle: error.message }, { status: 500 });
+    }
+    const vistos = new Set<string>();
+    const fallados = [];
+    for (const f of data ?? []) {
+      if (vistos.has(f.clave)) continue;
+      vistos.add(f.clave);
+      if (!f.acierto) fallados.push(f);
+      if (fallados.length >= TECHO_FALLADOS) break;
+    }
+    return NextResponse.json({ fallados });
+  }
 
   const { data, error } = await supabase
     .from("intentos")
@@ -40,6 +89,15 @@ export async function GET() {
 
   const temas: Record<string, { intentos: number; aciertos: number }> = {};
   const dias: Record<string, { intentos: number; aciertos: number }> = {};
+  /* POR DÍA **Y** TEMA. Es lo que el plan semanal necesita para llenar sus
+     palomitas: «10 casos de antiarrítmicos» solo se puede dar por hecha si se
+     sabe cuántos reactivos de ESE tema se resolvieron ESE día, y ni `temas`
+     —que son totales— ni `dias` —que no distinguen tema— lo dicen.
+
+     No cuesta una consulta más: las mismas filas que ya se están recorriendo
+     traen `tema` y `dia`. Se recorta al final a los últimos días, que es todo
+     lo que el plan mira. */
+  const porDia: Record<string, Record<string, { intentos: number; aciertos: number }>> = {};
 
   for (const f of (data ?? []) as Fila[]) {
     // Las flashcards son autoevaluación: cuentan para el día, no para el
@@ -64,16 +122,57 @@ export async function GET() {
       const d = (dias[f.dia] ??= { intentos: 0, aciertos: 0 });
       d.intentos++;
       if (f.acierto) d.aciertos++;
+
+      // El plan mide trabajo resuelto, así que aquí NO entran las flashcards:
+      // ya quedaron fuera arriba, con el resto de lo que no cuenta al dominio.
+      const pt = ((porDia[f.dia] ??= {})[f.tema] ??= { intentos: 0, aciertos: 0 });
+      pt.intentos++;
+      if (f.acierto) pt.aciertos++;
     }
   }
 
+  /* Solo los últimos días. La clave es `YYYY-MM-DD`, así que ordenarla como
+     texto la ordena como fecha, y el plan nunca mira más atrás que hoy. */
+  const recientes = Object.keys(porDia).sort().slice(-DIAS_POR_TEMA);
+  const porDiaRecorte = Object.fromEntries(recientes.map((d) => [d, porDia[d]]));
+
   return NextResponse.json(
-    { temas, dias, total: data?.length ?? 0, techo: TECHO },
+    { temas, dias, porDia: porDiaRecorte, total: data?.length ?? 0, techo: TECHO },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }
 
-type Entrada = { tema?: unknown; acierto?: unknown; dia?: unknown; importado?: unknown; cuentaDominio?: unknown };
+type Entrada = {
+  tema?: unknown; acierto?: unknown; dia?: unknown; importado?: unknown; cuentaDominio?: unknown;
+  detalle?: { pregunta?: unknown; eligio?: unknown; correcta?: unknown; porque?: unknown };
+};
+
+/** Topes del detalle. Una viñeta clínica es larga; su explicación, también. */
+const MAX_PREGUNTA = 2000;
+const MAX_OPCION = 500;
+const MAX_PORQUE = 2000;
+
+/**
+ * Saca el detalle por reactivo de una entrada de la cola, ya recortado.
+ *
+ * Devuelve las cinco columnas en nulo cuando no viene detalle: así una entrada
+ * antigua de la cola —guardada antes de que estas columnas existieran— se
+ * inserta igual que siempre en vez de reventar el lote entero.
+ */
+function detalleDe(x: Entrada) {
+  const d = x.detalle;
+  const pregunta = typeof d?.pregunta === "string" ? d.pregunta.trim() : "";
+  if (!pregunta) return { clave: null, pregunta: null, eligio: null, correcta: null, porque: null };
+  const texto = (v: unknown, max: number) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+  return {
+    clave: claveHilo(pregunta),
+    pregunta: pregunta.slice(0, MAX_PREGUNTA),
+    eligio: texto(d?.eligio, MAX_OPCION),
+    correcta: texto(d?.correcta, MAX_OPCION),
+    porque: texto(d?.porque, MAX_PORQUE),
+  };
+}
 
 export async function POST(req: NextRequest) {
   const supabase = createServerClient();
@@ -104,6 +203,12 @@ export async function POST(req: NextRequest) {
       // que es el comportamiento que había antes de existir esta columna.
       cuenta_dominio: x.cuentaDominio !== false,
       importado: !!x.importado,
+      /* EL DETALLE DEL REACTIVO, cuando quien lo registró lo conoce.
+         La llave la calcula el SERVIDOR y no el navegador: `claveHilo` usa
+         `crypto` de node, y tener dos implementaciones del mismo md5 es tener
+         dos que algún día dejan de coincidir. Es además la misma llave que ya
+         usa `hilos_ia`, así que un reactivo se llama igual en las dos tablas. */
+      ...detalleDe(x),
     }));
 
   if (!filas.length) return NextResponse.json({ error: "sin_intentos" }, { status: 400 });

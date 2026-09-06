@@ -8,8 +8,8 @@ export function Tooltip({ side = 'right', children, style, ...rest }) {
   return (
     <span role="tooltip" style={{
       position: 'relative', display: 'inline-block', padding: '8px 12px', borderRadius: 'var(--sai-radio-xs)',
-      background: 'rgba(14,17,19,.92)', color: 'var(--sai-color-papel)',
-      fontFamily: 'var(--sai-tipo-familia)', fontSize: 12.5, letterSpacing: '-.008em', ...style
+      background: 'rgba(14,17,19,.92)', color: 'var(--sai-lienzo)',
+      fontFamily: 'var(--sai-fuente)', fontSize: 12.5, letterSpacing: '-.008em', ...style
     }} {...rest}>
       {children}
       <span style={{ position: 'absolute', width: 8, height: 8, background: 'rgba(14,17,19,.92)', ...flecha }} />

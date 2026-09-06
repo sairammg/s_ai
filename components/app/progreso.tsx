@@ -11,8 +11,11 @@ import {
   Table,
 } from "@/components/sai";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
-import { AVISO_PROGRESO, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
+import { Vacio } from "@/components/app/vacio";
+import { claveDia, racha } from "@/lib/agenda";
+import { AVISO_PROGRESO, leerDias, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
 import { Arco } from "@/components/app/arco";
+import { TituloSeccion } from "@/components/app/titular";
 import { TEMARIO } from "@/lib/temario";
 import { BotonVivo } from "@/components/app/boton-vivo";
 
@@ -30,150 +33,6 @@ import { BotonVivo } from "@/components/app/boton-vivo";
  *
  * Sin comillas invertidas en el contenido: esto es una plantilla literal.
  */
-const HOJA_BENTO = `
-/* ══ PROGRESO, EN EL LENGUAJE DE LA PLANTILLA ═══════════════════════════════
-   Antes esto era un mosaico de seis columnas donde cada pieza declaraba cuánto
-   ocupaba. Funcionaba, pero es un tablero, y la plantilla no tiene tableros:
-   tiene tarjetas anchas, una por renglón, con mucho aire dentro.
-
-   El cambio no es solo de forma. En el mosaico la jerarquía la daba el TAMAÑO
-   —lo ancho manda—, y aquí todas miden igual, así que la jerarquía la da el
-   ORDEN: primero cuánto llevas, luego dónde flojeas, después qué hacer. Se lee
-   de arriba abajo, que es como se lee una página. */
-.sai-bento { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
-
-.sai-tile {
-  display: flex;
-  flex-direction: column;
-  /* Aire de la plantilla: 44 dentro, no 20. Es la diferencia entre una ficha y
-     una tarjeta. */
-  padding: var(--sai-espacio-6);
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-papel);
-  /* Sobre el fondo blanco el relleno gris solo aporta dE 2.42: el filo pone
-     los otros 11.28. Sin él la tarjeta no existe. */
-  box-shadow: 0 0 0 1px var(--sai-color-filo);
-  box-sizing: border-box;
-  min-width: 0;
-}
-
-/* ── Las tres cifras, dentro de la tarjeta de dominio ────────────────────── */
-.sai-cifras {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: var(--sai-espacio-4);
-  margin-top: var(--sai-espacio-5);
-  padding-top: var(--sai-espacio-5);
-  border-top: 1px solid var(--sai-color-filo);
-}
-.sai-tile-cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.sai-tile-numero {
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-dato);
-  /* Peso 300: los datos de esta app van ligeros. Un número en el peso del
-     display deja de leerse como dato y compite con los titulares. */
-  font-weight: var(--sai-tipo-peso-dato);
-  letter-spacing: var(--sai-tipo-interletra-dato);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-color-tinta);
-}
-.sai-tile-unidad { font-size: var(--sai-tipo-cuerpo-s); color: var(--sai-color-apagado); font-variant-numeric: tabular-nums; }
-.sai-tile-pie { margin-top: 8px; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-s-interlinea); color: var(--sai-color-apagado); }
-
-/* El juicio al lado del número. Los tres tonos salen del vocabulario que ya
-   existe: menta es «verificado», terracota es «atención», el neutro no dice
-   nada. No es una paleta nueva para esta pantalla. */
-.sai-chip {
-  display: inline-flex; align-items: center;
-  height: 24px; padding: 0 8px; border-radius: 999px;
-  font-size: var(--sai-tipo-eyebrow);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-eyebrow);
-  text-transform: uppercase; white-space: nowrap;
-}
-.sai-chip[data-tono=neutro]   { background: var(--sai-color-relleno);       color: var(--sai-color-texto-medio); }
-.sai-chip[data-tono=bien]     { background: var(--sai-color-menta-050);     color: var(--sai-color-menta-900); }
-.sai-chip[data-tono=atencion] { background: var(--sai-color-terracota-050); color: var(--sai-color-terracota-900); }
-
-.sai-bento-vacio { margin: 12px 0 0; font-size: var(--sai-tipo-cuerpo-s); line-height: var(--sai-tipo-cuerpo-s-interlinea); color: var(--sai-color-apagado); }
-
-/* ── La lista de temas ──────────────────────────────────────────────────── */
-.sai-tema-fila { padding-block: var(--sai-espacio-3); }
-.sai-tema-fila + .sai-tema-fila { border-top: 1px solid var(--sai-color-filo); }
-
-@media (max-width: 640px) {
-  .sai-tile { padding: var(--sai-espacio-4); }
-}
-
-/* ── El camino de hoy ───────────────────────────────────────────────────── */
-.sai-camino { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
-.sai-camino-paso {
-  display: grid;
-  /* Tres columnas: el reloj, la barra y el cuerpo. El reloj lleva ancho fijo
-     para que todos los tiempos queden en la misma vertical — con ancho
-     automático, «empieza» y «+120 min» desalinean la columna entera. */
-  grid-template-columns: 72px 4px 1fr;
-  gap: 12px;
-  align-items: stretch;
-}
-.sai-camino-reloj {
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
-  padding-top: 12px;
-  text-align: right;
-}
-/* La barra de color de la referencia. Aquí el color SIGNIFICA: terracota es
-   el paso de prioridad alta —donde estás fallando— y el acento los demás. No
-   son colores de adorno por bloque como en el original. */
-.sai-camino-barra { border-radius: 999px; background: var(--sai-color-azul-300); }
-.sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-color-terracota-600); }
-
-.sai-camino-cuerpo {
-  padding: 12px 20px;
-  border-radius: var(--sai-radio-fila);
-  background: var(--sai-color-relleno);
-  min-width: 0;
-}
-.sai-camino-cabeza { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.sai-camino-nombre {
-  font-size: var(--sai-tipo-cuerpo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
-}
-.sai-camino-dura {
-  margin-left: auto;
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado);
-}
-.sai-camino-porque {
-  margin: 0 0 8px;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
-}
-.sai-camino-lista {
-  margin: 0;
-  padding-left: 20px;
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-texto-medio);
-}
-
-/* En el teléfono el reloj se sube encima: 72 px de columna fija más la barra
-   dejan el cuerpo en menos de 200 px, y ahí las viñetas se parten palabra por
-   palabra. */
-@media (max-width: 640px) {
-  .sai-camino-paso { grid-template-columns: 4px 1fr; }
-  .sai-camino-reloj {
-    grid-column: 1 / -1;
-    text-align: left;
-    padding-top: 0;
-  }
-}
-`;
 
 /**
  * Cuántos temas EXISTEN en el banco, entre las dos materias.
@@ -201,30 +60,6 @@ const UNIVERSO_TEMAS = (() => {
   return t.size;
 })();
 
-function Cifra({
-  rotulo, valor, unidad, pie, chip, tono = "neutro",
-}: {
-  rotulo: string;
-  valor: string;
-  /** La unidad, pequeña y pegada a la cifra: «39 %», «52 min». */
-  unidad?: string;
-  pie: string;
-  /** El juicio al lado del número: «excelente», «hay que verlo». */
-  chip?: string;
-  tono?: "neutro" | "bien" | "atencion";
-}) {
-  return (
-    <div className="sai-tile">
-      <div className="sai-eyebrow">{rotulo}</div>
-      <div className="sai-tile-cifra">
-        <span className="sai-tile-numero">{valor}</span>
-        {unidad ? <span className="sai-tile-unidad">{unidad}</span> : null}
-        {chip ? <span className="sai-chip" data-tono={tono}>{chip}</span> : null}
-      </div>
-      <div className="sai-tile-pie">{pie}</div>
-    </div>
-  );
-}
 
 /**
  * s-result / s-dash: el diagnóstico, pero con lo que el alumno resolvió de
@@ -331,11 +166,11 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
   if (general == null) {
     return (
-      <EmptyState
-        level={0}
-        title="Sin práctica todavía"
-        description="Tu dominio se arma con lo que resuelves. Abre un tema y contesta unos reactivos: aquí aparece en cuanto haya con qué medirlo."
-        action={<Button variant="secundaria" size="medio" onClick={onPracticar}>Ir al temario</Button>}
+      <Vacio
+        titulo="Aquí va a vivir tu progreso"
+        entrada="Todavía no has resuelto ningún caso. En cuanto termines la primera sesión, esta pantalla te muestra tus temas, tu racha y lo que fallaste."
+        intentos={0}
+        onEmpezar={onPracticar}
       />
     );
   }
@@ -343,155 +178,128 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
   // El mapa tiene seis ejes fijos: los seis temas con más práctica.
   const ejes = filas.slice().sort((a, b) => b.intentos - a.intentos).slice(0, 6);
 
-  /**
-   * Los rótulos de los ejes se recortan.
+  /*
+   * LOS RÓTULOS YA NO SE RECORTAN.
    *
-   * El svg del paquete dibuja el texto DENTRO de su `viewBox`, así que un
-   * nombre largo no se envuelve ni se encoge: se sale y desaparece por el
-   * borde. En pantalla se leía «OGÍA GENERAL» y «RDIOVASCULAR» — parecía un
-   * fallo de render, y de hecho lo era.
+   * Aquí vivía un `rotuloEje` que cortaba el nombre a 18 caracteres por la
+   * última palabra que cupiera: «Sistema nervioso…», «Reposición de…». No era
+   * una decisión de diseño, era una servidumbre del SVG — un `<text>` no se
+   * envuelve, así que un nombre largo se salía del `viewBox` y desaparecía.
    *
-   * Se corta por la última palabra que quepa, no a mitad de palabra: «Sistema
-   * nervioso…» se entiende, «Sistema nervios…» se lee como una errata.
+   * En la Fase 2 los rótulos del mapa pasaron a ser HTML, que se envuelve
+   * solo. Así que el recorte sobra y los temas se llaman como se llaman.
    */
-  const rotuloEje = (t: string) => {
-    if (t.length <= 18) return t;
-    const palabras = t.split(" ");
-    let corto = palabras[0];
-    for (const p of palabras.slice(1)) {
-      if ((corto + " " + p).length > 18) break;
-      corto += " " + p;
-    }
-    return corto + "\u2026";
-  };
+
   const faltan = 6 - ejes.length;
 
   const resueltos = filas.reduce((a, f) => a + f.intentos, 0);
   const correctos = filas.reduce((a, f) => a + f.aciertos, 0);
   const rojos = filas.filter((f) => f.estado === "atencion").length;
 
+  /* Las cuatro cifras de la cabecera del prototipo. Tres salen de datos que la
+     app ya guarda; la cuarta NO, y por eso cambia:
+
+       · días de racha        → `racha()`, que ya existía
+       · casos este mes       → suma de `leerDias()` del mes en curso
+       · aciertos al primero  → el dominio general ponderado
+       · MIN POR SESIÓN       → esto la app no lo mide. No hay reloj de sesión
+         en ninguna parte, y ponerle un número inventado a una cifra que el
+         alumno va a leer como suya es peor que cambiarla. En su sitio va
+         «temas medidos», que sí se sabe y también sitúa. */
+  const dias: Record<string, { intentos: number; aciertos: number }> = leerDias();
+  const hoy = new Date();
+  const prefijo = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+  const esteMes = Object.entries(dias)
+    .filter(([k]) => k.startsWith(prefijo))
+    .reduce((a, [, d]) => a + d.intentos, 0);
+  const diasDeRacha = racha(dias, hoy);
+
+  /* La semana del prototipo: lunes a domingo, con los intentos de cada día. */
+  const semana = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7) + i);
+    const clave = claveDia(d);
+    return { letra: ["L", "M", "M", "J", "V", "S", "D"][i], n: dias[clave]?.intentos ?? 0 };
+  });
+  const enLaSemana = semana.reduce((a, d) => a + d.n, 0);
+  const sinSesion = semana.filter((d) => d.n === 0).length;
+
 
 
   return (
-    <>
-      <style dangerouslySetInnerHTML={{ __html: HOJA_BENTO }} />
+    <div className="wide">
+      <div className="view-head">
+        <h2 className="h-lg">Progreso</h2>
+        <p>
+          {rojos > 0
+            ? `${rojos} ${rojos === 1 ? "tema está" : "temas están"} por debajo del 50 %. Son los que conviene atacar primero.`
+            : "Ningún tema por debajo del 50 %. Ahora toca subir los que traes a medias."}
+        </p>
+      </div>
 
-      {/*
-        UNA TARJETA POR RENGLÓN, y el orden hace de jerarquía.
-        En el mosaico anterior mandaba el TAMAÑO —lo ancho pesaba más—, pero
-        aquí todas las tarjetas miden igual, así que quien ordena es la
-        SECUENCIA: cuánto llevas, dónde flojeas, qué hacer. Se lee de arriba
-        abajo, que es como se lee una página.
-      */}
-      <div className="sai-bento">
-
-        {/* 1 · Cuánto llevas. El arco manda y las tres cifras lo acompañan
-               DENTRO de la misma tarjeta: son la misma pregunta contada de dos
-               maneras, y separarlas en cuatro tarjetas las volvía cuatro temas. */}
-        <div className="sai-tile">
-          <div className="sai-eyebrow">tu dominio</div>
-          <div style={{ display: "grid", placeItems: "center", marginTop: 20 }}>
-            <Arco valor={general} etiqueta="de lo que has resuelto" />
-          </div>
-
-          <div className="sai-cifras">
-            <Cifra
-              rotulo="resueltos"
-              valor={String(resueltos)}
-              pie={`${correctos} correctos`}
-              chip={resueltos ? `${Math.round((correctos / resueltos) * 100)} % de acierto` : undefined}
-              tono={resueltos && correctos / resueltos >= 0.7 ? "bien" : "neutro"}
-            />
-            <Cifra
-              rotulo="temas con dato"
-              valor={String(filas.length)}
-              unidad={`/ ${UNIVERSO_TEMAS}`}
-              pie="temas del banco, entre las dos materias"
-            />
-            <Cifra
-              rotulo="foco rojo"
-              valor={String(rojos)}
-              pie="por debajo del 50 %"
-              chip={rojos ? "hay que verlos" : "ninguno"}
-              tono={rojos ? "atencion" : "bien"}
-            />
-          </div>
+      <div className="stats">
+        <div className="stat">
+          <span className="num">{diasDeRacha}</span>
+          <p className="tiny">{diasDeRacha === 1 ? "día de racha" : "días de racha"}</p>
         </div>
-
-        {/* 2 · Dónde flojeas. */}
-        <div className="sai-tile">
-          <div className="sai-eyebrow">por tema</div>
-          {ejes.length >= 3 ? (
-            <DomainMap
-              // El radar se capa y se centra. El paquete le pone `minWidth: 470`
-              // al svg y sin tope se estira a todo el ancho: los rótulos de los
-              // ejes se salían y se leía «OGÍA GENERAL».
-              // Y `overflow: visible` es la clave, no el ancho: un <svg> recorta
-              // por su `viewBox` según la hoja del navegador, así que los ejes
-              // laterales —los que menos sitio tienen— desaparecían por el
-              // borde. Dejándolo desbordar, el texto se pinta entero dentro de
-              // la tarjeta, que tiene relleno de sobra.
-              style={{
-                minWidth: 0,
-                marginTop: 20,
-                maxWidth: 460,
-                marginInline: "auto",
-                display: "block",
-                overflow: "visible",
-              }}
-              axes={[
-                ...ejes.map((f) => rotuloEje(f.tema)),
-                ...Array.from({ length: Math.max(0, faltan) }, () => "\u2014"),
-              ]}
-              values={[
-                ...ejes.map((f) => f.pct),
-                ...Array.from({ length: Math.max(0, faltan) }, () => 0),
-              ]}
-              kinds={[
-                ...ejes.map(() => "motor" as const),
-                ...Array.from({ length: Math.max(0, faltan) }, () => "sinDatos" as const),
-              ]}
-            />
-          ) : (
-            <p className="sai-bento-vacio">
-              Con tres temas practicados aparece aquí el diagnóstico por eje.
-              Llevas {ejes.length}.
-            </p>
-          )}
+        <div className="stat">
+          <span className="num">{esteMes}</span>
+          <p className="tiny">respuestas este mes</p>
         </div>
-
-        {/* 3 · El detalle, tema por tema. Iba suelto sobre el fondo, sin
-               tarjeta: la única parte de la pantalla que no estaba contenida. */}
-        <div className="sai-tile">
-          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tema por tema</div>
-          {filas.map((f) => (
-            <div className="sai-tema-fila" key={f.tema}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-                <span style={{ fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-tinta)" }}>{f.tema}</span>
-                {f.asesino && <span className="sai-eyebrow">preguntable · ×1.6</span>}
-                <span style={{ marginLeft: "auto" }}>
-                  <Badge tone={TONO[f.estado]} dot plain>{PALABRA[f.estado]}</Badge>
-                </span>
-              </div>
-              <ProgressBar value={f.pct} valueLabel={`${f.pct} %`} height={6} />
-            </div>
-          ))}
+        <div className="stat">
+          <span className="num">{general}%</span>
+          <p className="tiny">de dominio ponderado</p>
+        </div>
+        <div className="stat">
+          <span className="num">{filas.length}</span>
+          <p className="tiny">temas medidos</p>
         </div>
       </div>
 
-      {/* El mes se fue a su propio destino, «Calendario», en el riel. Aquí
-          competía con el dominio ponderado y el mapa de estudio, y era lo
-          único de esta pantalla que se mira todos los días en vez de una vez
-          por semana. */}
+      <div className="grid2">
+        <div>
+          <div className="card card-p22">
+            <h3 className="h-sm titulo-tarjeta">Esta semana</h3>
+            <div className="week">
+              {semana.map((d, i) => (
+                <div key={i} className={`day${d.n > 0 ? " on" : ""}`}>
+                  {d.letra}<b>{d.n}</b>
+                </div>
+              ))}
+            </div>
+            <p className="tiny semana-pie">
+              {enLaSemana} {enLaSemana === 1 ? "respuesta" : "respuestas"} en siete días
+              {sinSesion === 0
+                ? ", sin saltarte ninguno."
+                : sinSesion === 7
+                  ? "."
+                  : `. ${sinSesion} ${sinSesion === 1 ? "día" : "días"} sin sesión.`}
+            </p>
+          </div>
 
-      {/* Mapa de estudio con IA: el plan de ataque sobre el dominio real. */}
-      <div className="sai-tile" style={{ marginBottom: 12 }}>
+          <div className="card card-p22 card-sep">
+            <h3 className="h-sm titulo-tarjeta">Dominio por tema</h3>
+            <div>
+              {filas.map((f) => (
+                <div key={f.tema} className={`topic${f.estado === "atencion" ? " weak" : ""}`}>
+                  <span>{f.tema}</span>
+                  <span className="pc">{f.pct}%</span>
+                  <div className="bar"><i style={{ width: `${f.pct}%` }} /></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          {/* Mapa de estudio con IA: el plan de ataque sobre el dominio real. */}
+          <div className="card card-p22">
         {/* El titular sube al peso de título. En 400 competía con el cuerpo y
             la tarjeta no tenía cabeza. */}
-        <h2 style={{ margin: 0, fontSize: "var(--sai-tipo-titulo)", fontWeight: "var(--sai-tipo-peso-titulo)" as unknown as number, letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)" }}>
+        <h2 style={{ margin: 0, fontSize: "var(--sai-txt-xl)", fontWeight: "var(--sai-peso-normal)" as unknown as number, letterSpacing: "var(--sai-track-cerrado)", color: "var(--sai-tinta)" }}>
           Mapa de estudio
         </h2>
-        <p style={{ margin: "8px 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "8px 0 20px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
           Qué atacar primero, con tu dominio de ahora.
         </p>
 
@@ -508,11 +316,11 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
 
         {mapa && (
           <>
-            <p style={{ margin: "0 0 4px", fontSize: "var(--sai-tipo-cuerpo-l)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+            <p style={{ margin: "0 0 4px", fontSize: "var(--sai-txt-lg)", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>
               {mapa.titular}
             </p>
             {fuente === "fallback" && (
-              <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
+              <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
                 Plan determinista: la IA no respondió y este se arma con tus números.
               </p>
             )}
@@ -540,7 +348,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
                     <div className="sai-camino-cuerpo">
                       <div className="sai-camino-cabeza">
                         <span className="sai-camino-nombre">{paso.concepto}</span>
-                        <span className="sai-chip" data-tono={paso.prioridad === "alta" ? "atencion" : "neutro"}>
+                        <span className={`pill${paso.prioridad === "alta" ? " warn" : ""}`}>
                           {paso.prioridad}
                         </span>
                         <span className="sai-camino-dura">{paso.tiempo_sugerido_min} min</span>
@@ -554,33 +362,36 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
                 );
               })}
             </ol>
-            <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>{mapa.cierre}</p>
+            <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>{mapa.cierre}</p>
           </>
         )}
       </div>
 
-      {/* La rejilla de cuatro columnas pide ~390 px y a 360 quedan 312. Sin
-          este envoltorio empuja el `body` y saca desplazamiento horizontal en
-          TODA la página, no solo en la tabla. Es el mismo remedio que ya usa
-          el tablero del farmadle. */}
-      <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-      <Table
-        dense
-        columns={[
-          { key: "tema", label: "Tema" },
-          { key: "aciertos", label: "Aciertos", align: "right" },
-          { key: "intentos", label: "Intentos", align: "right" },
-          { key: "dominio", label: "Dominio", align: "right" },
-        ]}
-        rows={filas.map((f) => ({
-          id: f.tema,
-          tema: f.tema,
-          aciertos: f.aciertos,
-          intentos: f.intentos,
-          dominio: `${f.pct} %`,
-        }))}
-      />
+
+          {/* EL RADAR SE QUEDA, y ocupa el sitio que en el prototipo tenía «Lo
+              que se movió» — «+18 · Antibióticos · 2 sem». Esa tarjeta necesita
+              instantáneas históricas del dominio para poder restar dos fechas,
+              y la app guarda solo el acumulado: no hay de dónde sacar el «+18».
+              El radar cuenta lo mismo que ella —dónde estás fuerte y dónde no—
+              con datos que sí existen. */}
+          <div className="card card-p22 card-sep">
+            <h3 className="h-sm titulo-tarjeta">Por eje</h3>
+            {ejes.length >= 3 ? (
+              <DomainMap
+                className="sai-radar-progreso"
+                axes={[...ejes.map((f) => f.tema), ...Array.from({ length: Math.max(0, faltan) }, () => "\u2014")]}
+                values={[...ejes.map((f) => f.pct), ...Array.from({ length: Math.max(0, faltan) }, () => 0)]}
+                kinds={[...ejes.map(() => "motor" as const), ...Array.from({ length: Math.max(0, faltan) }, () => "sinDatos" as const)]}
+              />
+            ) : (
+              <p className="tiny">
+                Con tres temas practicados aparece aquí el diagnóstico por eje.
+                Llevas {ejes.length}.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

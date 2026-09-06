@@ -153,10 +153,10 @@ export function Pomodoro() {
             minWidth: 96,
             padding: "0 20px",
             border: 0,
-            borderRadius: "var(--sai-radio-pildora)",
+            borderRadius: "var(--sai-r-pastilla)",
             cursor: "pointer",
-            fontFamily: "var(--sai-tipo-familia)",
-            fontSize: "var(--sai-tipo-cuerpo-s)",
+            fontFamily: "var(--sai-fuente)",
+            fontSize: "var(--sai-txt-sm)",
             fontVariantNumeric: "tabular-nums",
             // Detener no es la acción que avanza, así que sale de la tinta
             // plena y se calla — la misma regla que el resto de la app.
@@ -164,9 +164,9 @@ export function Pomodoro() {
             // acciones que avanzan. Corriendo se apaga a relleno: detener no
             // es la acción que avanza, y un botón que grita mientras el
             // cronómetro corre compite con lo que el alumno está estudiando.
-            background: corriendo ? "var(--sai-color-relleno)" : "var(--sai-degradado-accion)",
-            color: corriendo ? "var(--sai-color-texto-medio)" : "var(--sai-color-sobre-fuego)",
-            transition: "background var(--sai-tiempo-hover) var(--sai-curva)",
+            background: corriendo ? "var(--sai-crema-honda)" : "var(--sai-tinta)",
+            color: corriendo ? "var(--sai-tinta-2)" : "var(--sai-lienzo)",
+            transition: "background var(--sai-rapido) var(--sai-curva)",
           }}
         >
           {montado && corriendo ? mmss(restante) : "Iniciar"}

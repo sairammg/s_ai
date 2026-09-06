@@ -4,6 +4,7 @@ import * as React from "react";
 import { guardarMeta } from "@/lib/agenda";
 import { marcarGuiaVista } from "@/components/app/guia";
 import type { Materia } from "@/lib/temario";
+import { MINUTOS_DIAGNOSTICO } from "@/lib/plan";
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -34,6 +35,27 @@ import type { Materia } from "@/lib/temario";
  * semestre vas?», «¿para qué parcial estudias?». La app no hace nada distinto
  * con esas respuestas, así que preguntarlas es cobrarle tiempo al alumno a
  * cambio de nada.
+ *
+ * ── LO QUE CAMBIÓ DESPUÉS, Y POR QUÉ ENTRAN DOS MÁS ───────────────────────
+ *
+ * El catálogo trae un alta de tres pantallas (05, 06, 07) que pregunta escuela,
+ * año y para qué se usa. Dos de esas tres son literalmente las que este archivo
+ * rechazó arriba, y la regla sigue en pie. Pero dos cosas cambiaron:
+ *
+ *   EL AÑO ya cambia algo: la cabecera de Perfil lo enseña —«Cuarto año»— y
+ *   estaba vacía justamente porque no había dónde guardarlo. Ahora entra.
+ *
+ *   EL DIAGNÓSTICO existe. La pantalla 07 promete «sales con tus temas
+ *   ordenados por urgencia y el plan de la semana ya armado», y hasta esta
+ *   semana eso era mentira: no había diagnóstico cronometrado ni plan. Ahora
+ *   las dos cosas son ciertas, así que ofrecerlo al final es la pregunta que
+ *   más cambia de todas.
+ *
+ * SIGUEN FUERA la escuela —hay un solo temario, el de la UANL, así que la
+ * respuesta no puede cambiar nada— y «¿para qué lo usas?», porque no hay
+ * contenido de ENARM que ofrecer distinto. Sus columnas existen en la base y
+ * nadie las escribe; el día que haya dos temarios, la pregunta se gana su
+ * sitio sola.
  *
  * ── Por qué una pregunta por pantalla ─────────────────────────────────────
  *
@@ -76,6 +98,22 @@ const PREGUNTAS: { clave: string; pregunta: string; opciones: Opcion[] }[] = [
     ],
   },
   {
+    clave: "anio",
+    pregunta: "¿En qué año vas?",
+    /* Los SEIS sueltos y no agrupados en rangos, aunque tres tarjetas se leyeran
+       más rápido: el año se enseña luego bajo tu nombre en Perfil, y guardar
+       «3.º y 4.º» obligaría a elegir uno de los dos para pintarlo. Enseñarle a
+       alguien de cuarto que va en tercero es peor que una tarjeta de más. */
+    opciones: [
+      { valor: "1", titulo: "Primer año", pie: "" },
+      { valor: "2", titulo: "Segundo año", pie: "" },
+      { valor: "3", titulo: "Tercer año", pie: "" },
+      { valor: "4", titulo: "Cuarto año", pie: "" },
+      { valor: "5", titulo: "Quinto año", pie: "" },
+      { valor: "internado", titulo: "Internado", pie: "" },
+    ],
+  },
+  {
     clave: "guia",
     pregunta: "¿Ya conoces la app?",
     opciones: [
@@ -92,13 +130,28 @@ const PREGUNTAS: { clave: string; pregunta: string; opciones: Opcion[] }[] = [
       { valor: "20", titulo: "20", pie: "Vas contra el reloj y lo sabes." },
     ],
   },
+  {
+    /* La 07 del catálogo, con sus cifras de verdad. Va la ÚLTIMA porque es la
+       única que abre otra pantalla: preguntarla antes dejaría el resto del
+       cuestionario a medias detrás del diagnóstico. */
+    clave: "diagnostico",
+    pregunta: "¿Hacemos el diagnóstico?",
+    opciones: [
+      {
+        valor: "si",
+        titulo: `Sí, ${MINUTOS_DIAGNOSTICO} minutos`,
+        pie: "Sales con tus temas ordenados por urgencia y el plan de la semana armado.",
+      },
+      { valor: "no", titulo: "Ahora no", pie: "Puedes hacerlo cuando quieras desde Diagnóstico." },
+    ],
+  },
 ];
 
 export function Arranque({
   onListo,
 }: {
-  /** Devuelve lo elegido: la materia con la que abrir y si hay que mostrar la guía. */
-  onListo: (r: { materia: Materia; verGuia: boolean }) => void;
+  /** Lo elegido: con qué materia abrir, si toca la guía y si quiere el diagnóstico. */
+  onListo: (r: { materia: Materia; verGuia: boolean; verDiagnostico: boolean }) => void;
 }) {
   const [paso, setPaso] = React.useState(0);
   const [resp, setResp] = React.useState<Record<string, string>>({});
@@ -125,13 +178,25 @@ export function Arranque({
     // saltara ahora, volvería a salir en la siguiente carga.
     if (!verGuia) marcarGuiaVista();
 
+    /* El año y el sello del alta van a la CUENTA, no al navegador: el año es
+       quién eres y tiene que seguirte al celular. Se manda sin esperar —si
+       falla, el alta no se repite y el año se puede poner en Perfil—. */
+    void fetch("/api/perfil", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ anio: nuevas.anio, alta: true }),
+    }).catch(() => {});
+
     marcarHecho();
-    onListo({ materia: (nuevas.materia as Materia) ?? "teoria", verGuia });
+    onListo({
+      materia: (nuevas.materia as Materia) ?? "teoria",
+      verGuia,
+      verDiagnostico: nuevas.diagnostico === "si",
+    });
   }
 
   return (
     <div className="sai-arranque">
-      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
       {/* Los puntos: cuántas preguntas faltan. Tres puntos dicen «esto se
           acaba enseguida» mejor que cualquier frase, y ocupan nada. */}
@@ -147,7 +212,7 @@ export function Arranque({
       <div className="sai-arranque-caja" key={p.clave}>
         <h1 className="sai-arranque-pregunta">{p.pregunta}</h1>
 
-        <div className="sai-arranque-opciones" role="group" aria-label={p.pregunta}>
+        <div className="sai-arranque-opciones" data-corta={p.opciones.every((o) => !o.pie) ? "si" : undefined}>
           {p.opciones.map((o) => (
             <button
               key={o.valor}
@@ -156,7 +221,9 @@ export function Arranque({
               onClick={() => elegir(o.valor)}
             >
               <span className="sai-arranque-titulo">{o.titulo}</span>
-              <span className="sai-arranque-pie">{o.pie}</span>
+              {/* Sin pie no se pinta la línea: un hueco vacío bajo el título
+                  deja las tarjetas del año más altas de lo que necesitan. */}
+              {o.pie && <span className="sai-arranque-pie">{o.pie}</span>}
             </button>
           ))}
         </div>
@@ -175,116 +242,3 @@ export function Arranque({
   );
 }
 
-const HOJA = `
-.sai-arranque {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 44px;
-  padding: 44px 20px;
-  box-sizing: border-box;
-  background: var(--sai-color-superficie);
-}
-
-/* ── Los puntos ─────────────────────────────────────────────────────────── */
-.sai-arranque-puntos { display: flex; gap: 8px; }
-.sai-arranque-puntos span {
-  width: 6px; height: 6px; border-radius: 999px;
-  background: var(--sai-color-filo);
-  transition: background var(--sai-tiempo-entrada) var(--sai-curva);
-}
-.sai-arranque-puntos span[data-puesto="si"] { background: var(--sai-color-tinta); }
-
-/* ── La caja ────────────────────────────────────────────────────────────── */
-.sai-arranque-caja { width: 100%; max-width: 620px; text-align: center; }
-@media (prefers-reduced-motion: no-preference) {
-  .sai-arranque-caja { animation: sai-arranque-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
-}
-@keyframes sai-arranque-entra {
-  from { opacity: 0; transform: translateY(8px) }
-  to   { opacity: 1; transform: none }
-}
-
-.sai-arranque-pregunta {
-  margin: 0 0 44px;
-  font-family: var(--sai-tipo-familia);
-  font-size: clamp(30px, 5vw, 44px);
-  /* Peso 500 e interlínea NEGATIVA, como el resto de titulares: el renglón
-     mide menos que la letra y la frase se lee como un bloque. */
-  font-weight: 500;
-  line-height: .95;
-  letter-spacing: -.03em;
-  color: var(--sai-color-tinta);
-  text-wrap: balance;
-}
-
-/* ── Las opciones ───────────────────────────────────────────────────────── */
-/* Auto-ajuste y no un número fijo de columnas: hay preguntas de dos opciones y
-   una de tres, y con «repeat(2, …)» la de tres partía en dos filas desiguales. */
-.sai-arranque-opciones {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: 12px;
-}
-.sai-arranque-opcion {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  /* Alto mínimo generoso: son la única cosa que hay que tocar en la pantalla,
-     y el encargo era que no se viera saturada. */
-  min-height: 132px;
-  padding: 24px 20px;
-  border: 0;
-  border-radius: var(--sai-radio-card);
-  background: var(--sai-color-papel);
-  box-shadow: 0 0 0 1px var(--sai-color-filo);
-  cursor: pointer;
-  text-align: left;
-  font-family: var(--sai-tipo-familia);
-  transition:
-    transform var(--sai-tiempo-hover) var(--sai-curva),
-    box-shadow var(--sai-tiempo-hover) var(--sai-curva);
-}
-@media (hover: hover) and (pointer: fine) {
-  .sai-arranque-opcion:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0 0 2px var(--sai-color-azul-600), var(--sai-sombra-2);
-  }
-}
-.sai-arranque-opcion:active { transform: translateY(0) scale(.995); }
-
-.sai-arranque-titulo {
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  color: var(--sai-color-tinta);
-}
-.sai-arranque-pie {
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-apagado);
-}
-
-.sai-arranque-atras {
-  margin-top: 32px;
-  min-height: 44px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  cursor: pointer;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
-}
-@media (hover: hover) and (pointer: fine) {
-  .sai-arranque-atras:hover { color: var(--sai-color-tinta); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-arranque-caja, .sai-arranque-opcion, .sai-arranque-puntos span { animation: none; transition: none; }
-  .sai-arranque-opcion:hover, .sai-arranque-opcion:active { transform: none; }
-}
-`;

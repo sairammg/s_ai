@@ -6,7 +6,7 @@ import { BotonVivo } from "@/components/app/boton-vivo";
 import { Acomoda, Aparece, ProveedorMovimiento } from "@/components/app/movimiento";
 import { Fila, Grupo } from "@/components/app/seleccion";
 import { useModo } from "@/components/app/shell";
-import { useAcento, ACENTOS, MuestraAcento, EstilosAcento } from "@/components/app/apariencia";
+import { useAcento, ACENTOS, MuestraAcento } from "@/components/app/apariencia";
 
 /**
  * «Déjalo a tu manera»: la configuración que contesta el alumno al entrar.
@@ -198,13 +198,13 @@ export function ConfigurarAsistente({
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>{n} de {TOTAL}</div>
       <h2 style={{
         margin: detalle ? "0 0 4px" : "0 0 12px",
-        fontSize: "var(--sai-tipo-titulo)", fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-        letterSpacing: "var(--sai-tipo-interletra-titulo)", color: "var(--sai-color-tinta)",
+        fontSize: "var(--sai-txt-xl)", fontWeight: "var(--sai-peso-ligero)" as unknown as number,
+        letterSpacing: "var(--sai-track-cerrado)", color: "var(--sai-tinta)",
       }}>
         {titulo}
       </h2>
       {detalle && (
-        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
           {detalle}
         </p>
       )}
@@ -276,10 +276,10 @@ export function ConfigurarAsistente({
     <div style={{
       marginTop: 20,
       paddingLeft: 20,
-      borderLeft: "2px solid var(--sai-color-lavanda-600)",
+      borderLeft: "2px solid var(--sai-pizarra)",
     }}>
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>así te va a contestar</div>
-      <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-texto-medio)" }}>
+      <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-2)" }}>
         {ejemplo(estilo, largo, nombre, tutor)}
       </p>
     </div>
@@ -318,12 +318,12 @@ export function ConfigurarAsistente({
               key={i}
               className="sai-perfil-tramo"
               style={{
-                width: 20, height: 4, borderRadius: 999,
+                width: 20, height: 4, borderRadius: "var(--sai-r-pastilla)",
                 background: i < paso
-                  ? "var(--sai-color-tinta)"
-                  : "color-mix(in srgb, var(--sai-color-tinta) 32%, transparent)",
+                  ? "var(--sai-tinta)"
+                  : "color-mix(in srgb, var(--sai-tinta) 32%, transparent)",
                 // La curva y la duración del sistema, no «.28s ease».
-                transition: "background var(--sai-tiempo-profundidad) var(--sai-curva)",
+                transition: "background var(--sai-lento) var(--sai-curva)",
               }}
             />
           ))}
@@ -377,8 +377,7 @@ export function ConfigurarAsistente({
                     />
                   ))}
                 </div>
-                <EstilosAcento />
-                <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+                <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
                   Pinta el resplandor del fondo y nada más. Los colores que significan
                   algo —correcto, atención, lo que infirió la IA— no se mueven.
                 </p>
@@ -483,7 +482,7 @@ export function ConfigurarAsistente({
                   onChange={(e) => setNotas(e.currentTarget.value)}
                 />
                 {aviso && (
-                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
+                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-aviso-texto)" }}>
                     {aviso}
                   </p>
                 )}
@@ -529,46 +528,12 @@ export function ConfigurarAsistente({
         </Card>
 
         {paso < 6 && (
-          <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
+          <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
             Puedes cambiar todo esto después, en Cuenta.
           </p>
         )}
       </div>
 
-      <style dangerouslySetInnerHTML={{ __html: `
-
-        /* La pista apagada: existe siempre, se enciende al seleccionar. */
-
-        /**
-         * El efecto de cursor: un ENSAYO de lo que va a pasar.
-         *
-         * Antes era un resplandor que seguía al puntero por dentro de la
-         * opción. Se veía bonito y no decía nada — decoración que además
-         * obligaba a escuchar cada píxel que se movía el ratón.
-         *
-         * Ahora, al pasar por encima, la opción enseña su marca a media tinta:
-         * el punto si es de una sola, la palomita si son varias. Es el mismo
-         * dibujo que va a quedarse al hacer clic, así que el hover no adorna,
-         * ENSEÑA — y de paso resuelve por segunda vía la pregunta de «¿puedo
-         * elegir más de una?», ahora antes incluso de tocar.
-         *
-         * El filo se afila a la vez, que es el gesto que ya usan las filas del
-         * temario y las opciones de un reactivo. Misma casa, mismo idioma.
-         */
-        @media (hover: hover) and (pointer: fine) {
-          /* Ya seleccionada, el hover no la atenúa: se queda entera. */
-        }
-
-        /* El toque responde en táctil, que es donde no hay cursor que dé señal. */
-
-        /* Es la primera pantalla que ve un alumno nuevo: cada paso entra
-           animado, la barra de avance crece y cada opción transiciona. Sin
-           esto, quien pidió menos movimiento en su sistema recibía justo lo
-           contrario en su primer minuto con la app. */
-        @media (prefers-reduced-motion: reduce) {
-          .sai-perfil-paso { animation: none !important }
-        }
-      ` }} />
     </main>
     </ProveedorMovimiento>
   );

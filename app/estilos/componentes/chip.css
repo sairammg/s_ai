@@ -1,0 +1,85 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHIP · filtra, no reporta estado
+   ───────────────────────────────────────────────────────────────────────────
+   Lo que reporta estado es el Distintivo. Si un chip se pinta como un estado,
+   el alumno deja de saber si «Diuréticos» es un filtro que puso él o una
+   etiqueta que le puso el sistema.
+
+   Dos arreglos además de bajar los estilos:
+     · El tamaño era 13.5 px — un decimal fuera de la escala, y de aquí salían
+       los «13.5» que se veían en el DOM. Ahora es `cuerpo-s`, 14.
+     · Era un `<span>` con `onClick`: sin foco, sin teclado, sin `:active`.
+       Ahora, cuando es interactivo, es un `<button>` de verdad.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-e-2);
+  box-sizing: border-box;
+  position: relative;
+  min-height: 36px;
+  padding: 0 var(--sai-e-4);
+  border: 0;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+  color: var(--sai-tinta-2);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  letter-spacing: -0.012em;
+  text-align: left;
+  transition:
+    background var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva),
+    box-shadow var(--sai-rapido) var(--sai-curva);
+}
+
+/* Botón: puntero y área táctil. El alto visible se queda en 36 para que las
+   filas de chips no se inflen, pero el objetivo del dedo llega a 44. */
+button.sai-chip { cursor: pointer; }
+button.sai-chip::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: var(--sai-tactil);
+  transform: translateY(-50%);
+}
+
+.sai-chip[data-puesto="si"] {
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);          /* 17.82 */
+}
+
+/* En modo múltiple el elegido NO se rellena de tinta: llevaría a leer «cinco
+   filtros puestos» como cinco bloques negros. Se tiñe y se marca con su palomita. */
+.sai-chip[data-puesto="si"][data-multiple="si"] {
+  background: var(--sai-crema);
+  color: var(--sai-tinta);      /* 7.06 sobre su 050 */
+  box-shadow: inset 0 0 0 1px var(--sai-tinta-2);
+}
+
+.sai-chip[data-apagado="si"] {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
+}
+
+.sai-chip-quitar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: var(--sai-r-pastilla);
+  background: transparent;
+  color: var(--sai-tinta-3);
+  cursor: pointer;
+  font-size: var(--sai-txt-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.sai-chip:not([data-puesto="si"]):hover { background: var(--sai-filete-fuerte); }
+  .sai-chip-quitar:hover { background: var(--sai-filete-fuerte); color: var(--sai-tinta); }
+}

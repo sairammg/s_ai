@@ -33,7 +33,7 @@ export function Icon({ name, size = 23, strokeWidth = 1.35, color = 'currentColo
     <span style={{
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       width: circleSize, height: circleSize, borderRadius: '50%',
-      background: 'var(--sai-color-relleno)', flexShrink: 0, ...style
+      background: 'var(--sai-crema-honda)', flexShrink: 0, ...style
     }} {...rest}>{glifo}</span>
   );
 }

@@ -96,7 +96,6 @@ export function Farmadle({ onSalir }: { onSalir: () => void }) {
       onResolver={resolver}
       onSalir={onSalir}
     >
-      <style dangerouslySetInnerHTML={{ __html: HOJA_FD }} />
 
       <p className="sai-dx-veredicto" data-acierto={hecho?.acerto ? "si" : undefined}>
         {hecho?.acerto ? "Le atinaste: " : "Era: "}
@@ -145,43 +144,3 @@ export function Farmadle({ onSalir }: { onSalir: () => void }) {
  * Sin comillas invertidas: esto es una plantilla literal y una comilla
  * invertida la cerraría a media hoja. La convención son las angulares.
  */
-const HOJA_FD = `
-.sai-dx-veredicto {
-  margin: var(--sai-espacio-6) 0 var(--sai-espacio-5);
-  padding-top: var(--sai-espacio-5);
-  border-top: 1px solid var(--sai-color-filo);
-  font-size: var(--sai-tipo-cuerpo-l);
-  color: var(--sai-color-apagado);
-}
-.sai-dx-veredicto b { font-weight: var(--sai-tipo-peso-titulo); color: var(--sai-color-tinta); }
-
-/* La ficha: rótulo y dato en dos columnas, separados por un filo de un pelo.
-   La misma gramática que el resto de la app — ni tarjeta ni relleno. */
-.sai-fd-ficha { margin: 0; }
-.sai-fd-fila {
-  display: grid;
-  grid-template-columns: 14ch minmax(0, 1fr);
-  gap: var(--sai-espacio-3);
-  padding: var(--sai-espacio-3) 0;
-  border-top: 1px solid var(--sai-color-filo);
-}
-.sai-fd-fila dt {
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
-}
-.sai-fd-fila dd {
-  margin: 0;
-  font-size: var(--sai-tipo-cuerpo);
-  color: var(--sai-color-tinta);
-}
-
-.sai-dx-manana {
-  margin: var(--sai-espacio-4) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
-}
-
-@media (max-width: 480px) {
-  .sai-fd-fila { grid-template-columns: 1fr; gap: 2px; }
-}
-`;

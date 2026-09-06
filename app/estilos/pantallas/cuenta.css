@@ -1,0 +1,32 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CUENTA
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `cuenta.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA_CUENTA ──────────────────────────────────────────────── */
+/* El ancho lo pone ahora `.wide` del catálogo. */
+
+/* La sangría de 32 px existía para alinear el contenido con el título, que
+   empezaba después del glifo. Sin glifo no hay nada de lo que colgar. */
+.ajuste .sai-sangria-seccion { margin-left: 0; padding-left: 0; }
+
+
+
+/* ── LA SECCIÓN DE AJUSTES, EN TARJETA ────────────────────────────────────
+   Antes era un bloque separado del anterior por un filete y 34 px de aire, que
+   es lo que pide una columna de DIEZ secciones seguidas. Con el submenú del
+   catálogo por delante son dos o tres por pestaña, y a esa densidad la tarjeta
+   agrupa mejor: se ve dónde empieza y dónde acaba cada cosa sin contar líneas.
+   Las medidas —el relleno de 22 y el aire entre tarjetas— son las suyas. */
+.ajuste + .ajuste { margin-top: 18px; }
+.ajuste-desc { margin-top: 6px; max-width: 62ch; line-height: 1.6; }
+.ajuste-cuerpo { margin-top: 16px; }

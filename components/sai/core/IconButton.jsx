@@ -1,25 +1,32 @@
 import React from 'react';
 import { Icon } from './Icon.jsx';
 
-// Siempre circular: 56px con glifo de 26, 40px con glifo de 20.
-const GLIFO = { 56: 26, 40: 20, 38: 19, 44: 20, 34: 18 };
+/**
+ * Botón circular de un solo glifo.
+ *
+ * Fase 2: los estilos bajaron a `app/estilos/componentes/boton-icono.css`. El
+ * hover vivía en estado de React —así que no existía en un teléfono y se
+ * quedaba pegado tras un toque— y dos de sus colores estaban escritos a mano
+ * (#25292B y #D6DBDE), fuera de todo token y por tanto invisibles para el
+ * modo nocturno.
+ *
+ * `label` sigue siendo obligatorio de hecho: un botón con solo un icono y sin
+ * nombre accesible es un botón sin nombre para quien usa lector de pantalla.
+ */
+const GLIFO = { 56: 26, 44: 20, 40: 20, 38: 19, 34: 18 };
 
-export function IconButton({ name, size = 40, variant = 'secundaria', label, style, ...rest }) {
-  const [hover, setHover] = React.useState(false);
-  const [press, setPress] = React.useState(false);
-  const skins = {
-    primaria: { background: hover ? '#25292B' : 'var(--sai-color-tinta)', color: 'var(--sai-color-papel)', boxShadow: 'none' },
-    secundaria: { background: 'var(--sai-color-papel)', color: 'var(--sai-color-texto-medio)', boxShadow: `0 0 0 1px ${hover ? '#D6DBDE' : 'var(--sai-color-borde)'}` },
-    relleno: { background: 'var(--sai-color-relleno)', color: 'var(--sai-color-texto-medio)', boxShadow: 'none' }
-  };
-  const s = skins[variant];
+export function IconButton({ name, size = 40, variant = 'secundaria', label, className = '', style, ...rest }) {
   return (
-    <button aria-label={label} onMouseEnter={() => setHover(true)} onMouseLeave={() => { setHover(false); setPress(false); }}
-      onMouseDown={() => setPress(true)} onMouseUp={() => setPress(false)}
-      style={{ border: 0, width: size, height: size, borderRadius: 'var(--sai-radio-pildora)', cursor: 'pointer',
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0,
-        transition: 'background var(--sai-tiempo-hover) var(--sai-curva), box-shadow var(--sai-tiempo-hover) var(--sai-curva), transform var(--sai-tiempo-presion) var(--sai-curva)',
-        transform: press ? 'scale(.98)' : 'none', ...s, ...style }} {...rest}>
+    <button
+      type="button"
+      aria-label={label}
+      data-variante={variant}
+      className={`sai-boton-icono ${className}`.trim()}
+      /* El tamaño es un valor dinámico, así que entra como variable CSS y no
+         como declaración literal: es la única excepción que el sistema admite. */
+      style={{ "--sai-tamano": `${size}px`, ...style }}
+      {...rest}
+    >
       <Icon name={name} size={GLIFO[size] ?? Math.round(size * 0.48)} color="currentColor" />
     </button>
   );

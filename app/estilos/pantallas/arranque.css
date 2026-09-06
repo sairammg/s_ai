@@ -1,0 +1,151 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ARRANQUE
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `arranque.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+.sai-arranque {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  padding: 44px 20px;
+  box-sizing: border-box;
+  background: var(--sai-marco);
+}
+
+/* ── Los puntos ─────────────────────────────────────────────────────────── */
+.sai-arranque-puntos { display: flex; gap: 8px; }
+.sai-arranque-puntos span {
+  width: 6px; height: 6px; border-radius: 999px;
+  background: var(--sai-filete);
+  transition: background var(--sai-medio) var(--sai-curva);
+}
+.sai-arranque-puntos span[data-puesto="si"] { background: var(--sai-tinta); }
+
+/* ── La caja ────────────────────────────────────────────────────────────── */
+.sai-arranque-caja { width: 100%; max-width: 620px; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .sai-arranque-caja { animation: sai-arranque-entra var(--sai-medio) var(--sai-curva) both; }
+}
+@keyframes sai-arranque-entra {
+  from { opacity: 0; transform: translateY(8px) }
+  to   { opacity: 1; transform: none }
+}
+
+.sai-arranque-pregunta {
+  margin: 0 0 44px;
+  font-family: var(--sai-fuente);
+  font-size: clamp(30px, 5vw, 44px);
+  /* Peso 500 e interlínea NEGATIVA, como el resto de titulares: el renglón
+     mide menos que la letra y la frase se lee como un bloque. */
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--sai-tinta);
+  text-wrap: balance;
+}
+
+/* ── Las opciones ───────────────────────────────────────────────────────── */
+/* Auto-ajuste y no un número fijo de columnas: hay preguntas de dos opciones y
+   una de tres, y con «repeat(2, …)» la de tres partía en dos filas desiguales. */
+.sai-arranque-opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+.sai-arranque-opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Alto mínimo generoso: son la única cosa que hay que tocar en la pantalla,
+     y el encargo era que no se viera saturada. */
+  min-height: 132px;
+  padding: 24px 20px;
+  border: 0;
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  box-shadow: 0 0 0 1px var(--sai-filete);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sai-fuente);
+  transition:
+    transform var(--sai-rapido) var(--sai-curva),
+    box-shadow var(--sai-rapido) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-arranque-opcion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 2px var(--sai-cielo), var(--sai-sombra-2);
+  }
+}
+.sai-arranque-opcion:active { transform: translateY(0) scale(.995); }
+
+.sai-arranque-titulo {
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  color: var(--sai-tinta);
+}
+.sai-arranque-pie {
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+
+.sai-arranque-atras {
+  margin-top: 32px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-arranque-atras:hover { color: var(--sai-tinta); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-arranque-caja, .sai-arranque-opcion, .sai-arranque-puntos span { animation: none; transition: none; }
+  .sai-arranque-opcion:hover, .sai-arranque-opcion:active { transform: none; }
+}
+
+
+/* ── La pregunta del año trae SEIS opciones, no dos o tres ────────────────
+   Sin pie y en dos columnas caben sin alargar la pantalla; con la columna
+   única de las demás preguntas, seis tarjetas obligaban a desplazarse justo
+   en el paso donde el alumno todavía no sabe cuántos faltan. */
+.sai-arranque-opciones[data-corta="si"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sai-e-3);
+}
+.sai-arranque-opciones[data-corta="si"] .sai-arranque-opcion {
+  /* Sin pie, la tarjeta de las otras preguntas mide 132 y una sola palabra
+     dentro la deja pareciendo una caja vacía. 64 es el alto de fila del
+     sistema: por encima del mínimo táctil de 44 y del mismo aire que las
+     filas de opción del resto de la app. */
+  min-height: 64px;
+  padding: var(--sai-e-4) var(--sai-e-5);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+@media (max-width: 460px) {
+  .sai-arranque-opciones[data-corta="si"] { grid-template-columns: 1fr; }
+}

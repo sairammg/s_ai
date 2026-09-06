@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { Icon } from "@/components/sai";
-import { GlifoJuegos, GlifoCalendario, GlifoPractica, GlifoProgreso } from "@/components/app/glifos";
-import { BarraEstudio } from "@/components/app/barra";
-import { GlifoCuenta, GlifoFlashcards, GlifoTutor, GlifoTemario } from "@/components/app/glifos";
+import { BarraSuperior } from "@/components/app/barra-superior";
+import { Conexion } from "@/components/app/conexion";
 import { TEMARIO, type Materia } from "@/lib/temario";
+import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
 
 /**
  * El marco del producto, siguiendo `ui_kits/producto/AppShell.jsx`: papel plano,
@@ -36,20 +36,128 @@ import { TEMARIO, type Materia } from "@/lib/temario";
 /* «Juegos» entra entre Práctica y Tutor, y el sitio no es casual: el riel se
    lee como un recorrido —qué estudiar, cómo practicarlo, cómo jugarlo, a quién
    preguntarle— y meterlo al final lo habría dejado como un apéndice. */
-export const ZONAS = ["Temario", "Práctica", "Juegos", "Tutor", "Flashcards", "Calendario", "Progreso"] as const;
-export type Zona = (typeof ZONAS)[number] | "Cuenta";
+/* Las zonas, su tipo y sus direcciones viven en `lib/zonas.ts`: la página de
+   `/app` es un componente de SERVIDOR y necesita traducir el segmento de la
+   URL antes de pintar, mientras que este archivo es de cliente. Se reexportan
+   para no cambiar los imports de las pantallas que ya los traen de aquí. */
+export { ZONAS, ZONAS_MOVIL, RUTA_DE_ZONA, zonaDesdeRuta } from "@/lib/zonas";
+export type { Zona } from "@/lib/zonas";
 
 /** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
 
+function GlifoMas() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="4" cy="10" r="1.6" fill="currentColor" />
+      <circle cx="10" cy="10" r="1.6" fill="currentColor" />
+      <circle cx="16" cy="10" r="1.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LOS ICONOS DEL RIEL · portados literales del prototipo
+   ───────────────────────────────────────────────────────────────────────────
+   Copiados carácter por carácter de `docs/diseno/prototipos/sai-lab-app-chat.html`,
+   incluidos el trazo de 1.6 y los dos que llevan remate redondo (diagnóstico y
+   progreso). Lo único que cambia es `size`, para que el riel pueda pedirlos
+   más grandes que los 16 del prototipo.
+
+   ── ESTO REVIERTE UNA DECISIÓN ANTERIOR, Y CONVIENE SABERLO ───────────────
+
+   `components/app/glifos.tsx` guarda la petición de Sairam —«quiero iconos que
+   no parezcan de IA»— y la regla que salió de ella: remates RECTOS, uniones en
+   ÁNGULO, solo 0°, 90° y 45°, y el trazo subido a 1.8 porque «se ven muy
+   delgados». Aquel diagnóstico decía que el problema no era el trazo sino los
+   CONCEPTOS, y que un set con remate redondo «podría ser de una app de
+   contabilidad».
+
+   Estos son exactamente eso: Feather/Lucide con remate por omisión a 1.6.
+   Sairam los pidió con la captura del prototipo delante, así que mandan éstos.
+   `glifos.tsx` sigue en el repo, con su regla escrita, y lo usa la guía.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+type IconoProps = { size?: number };
+const caja = (size: number) => ({
+  width: size, height: size, viewBox: "0 0 24 24",
+  fill: "none", stroke: "currentColor", strokeWidth: 1.6,
+  "aria-hidden": true as const,
+});
+
+const ICONOS: Record<Zona, (p: IconoProps) => JSX.Element> = {
+  Tutor: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <path d="M20 15a3 3 0 0 1-3 3H8l-4 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z" />
+    </svg>
+  ),
+  Casos: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" />
+    </svg>
+  ),
+  "Diagnóstico": ({ size = 18 }) => (
+    <svg {...caja(size)} strokeLinecap="round">
+      <path d="M3 13h4l2-6 3 12 2.5-8 1.5 2h5" />
+    </svg>
+  ),
+  Notas: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+      <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19v5H6.5" />
+    </svg>
+  ),
+  "Plan semanal": ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" />
+    </svg>
+  ),
+  Progreso: ({ size = 18 }) => (
+    <svg {...caja(size)} strokeLinecap="round">
+      <path d="M4 19V9M10 19V4M16 19v-7M22 19H2" />
+    </svg>
+  ),
+  "Lo fallado": ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <path d="M12 20a8 8 0 1 0-8-8" /><path d="M4 12v4h4" />
+    </svg>
+  ),
+  Juegos: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <rect x="2" y="7" width="20" height="12" rx="4" />
+      <path d="M7 11v4M5 13h4M16 12h.01M18.5 14.5h.01" />
+    </svg>
+  ),
+  /* Ajustes, en el pie del riel. */
+  /* La mesa: tres personas. Mismo trazo de 1.6 que sus hermanas del riel, y sin
+     `strokeLinecap` porque solo Diagnóstico y Progreso lo llevan. */
+  Mesa: ({ size = 18 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5" />
+      <path d="M16.5 5.6a3 3 0 0 1 0 5.8M18.5 15.3c1.9.6 3 2.2 3 4.7" />
+    </svg>
+  ),
+  Cuenta: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
+    </svg>
+  ),
+};
+
+/** Ayuda no es una zona, así que va suelto. */
+function IconoAyuda({ size = 18 }: IconoProps) {
+  return (
+    <svg {...caja(size)}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3 2.4V14" /><path d="M12 17.5h.01" />
+    </svg>
+  );
+}
+
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
-  if (zona === "Temario") return <GlifoTemario size={size} />;
-  if (zona === "Práctica") return <GlifoPractica size={size} />;
-  if (zona === "Juegos") return <GlifoJuegos size={size} />;
-  if (zona === "Tutor") return <GlifoTutor size={size} />;
-  if (zona === "Flashcards") return <GlifoFlashcards size={size} />;
-  if (zona === "Calendario") return <GlifoCalendario size={size} />;
-  if (zona === "Progreso") return <GlifoProgreso size={size} />;
-  return <GlifoCuenta size={size} />;
+  const Icono = ICONOS[zona] ?? ICONOS.Cuenta;
+  return <Icono size={size} />;
 }
 
 
@@ -59,9 +167,15 @@ export function Marco({
   materia,
   onMateria,
   onFarmadle,
+  onNuevaSesion,
+  onAyuda,
+  onTema,
+  plan,
+  cuentas,
   panel,
   banner,
   children,
+  avisos,
 }: {
   zona: Zona;
   onZona: (z: Zona) => void;
@@ -69,12 +183,29 @@ export function Marco({
   onMateria: (m: Materia) => void;
   /** Atajo al juego del día desde la barra, esté donde esté el alumno. */
   onFarmadle?: () => void;
+  /** «Nueva sesión»: al Tutor con el hilo limpio. */
+  onNuevaSesion?: () => void;
+  /** El recorrido guiado, que ya existía en Cuenta. */
+  onAyuda?: () => void;
+  /** El nombre del plan del alumno, para la píldora. */
+  plan?: string | null;
+  /** Contadores por zona en el riel: «Casos 18», «Lo fallado 7». */
+  cuentas?: Partial<Record<Zona, number>>;
+  /** El buscador de la barra abre una sesión de casos de ese tema. */
+  onTema: (tema: string) => void;
+  /** Avisos sin leer, para el punto de la campana. */
+  avisos?: number;
   /** La columna lateral. Sin ella, el contenido ocupa el ancho entero. */
   panel?: React.ReactNode;
   banner?: React.ReactNode;
   /** El contenido de la zona activa. Ocupa el ancho entero. */
   children: React.ReactNode;
 }) {
+  /* El riel colapsado. Vive aquí y no en `aplicacion.tsx` porque es una
+     preferencia de la ventana, no del recorrido: cambiar de zona no debería
+     reabrirlo. */
+  const [cerrado, setCerrado] = React.useState(false);
+
   const materias = (Object.keys(TEMARIO) as Materia[]).map((id) => ({
     id,
     label: TEMARIO[id].nombre,
@@ -88,9 +219,9 @@ export function Marco({
     gap: 8,
     height: 34,
     padding: compacto ? "0 12px" : "0 14px",
-    borderRadius: "var(--sai-radio-xs)",
-    fontFamily: "var(--sai-tipo-familia)",
-    fontSize: "var(--sai-tipo-cuerpo)",
+    borderRadius: "var(--sai-r-md)",
+    fontFamily: "var(--sai-fuente)",
+    fontSize: "var(--sai-txt-md)",
     letterSpacing: "-.014em",
     cursor: "pointer",
     // Relleno del sistema, no un azul escrito a mano: en nocturno se invierte solo.
@@ -99,10 +230,10 @@ export function Marco({
     // cinco elementos; uno que se mueve se lee como el mismo elemento
     // cambiando de sitio, que es lo que de verdad pasa.
     background: "transparent",
-    color: zona === z ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
+    color: zona === z ? "var(--sai-tinta)" : "var(--sai-tinta-3)",
     position: "relative",
     zIndex: 1,
-    transition: "color var(--sai-tiempo-hover) var(--sai-curva)",
+    transition: "color var(--sai-rapido) var(--sai-curva)",
   });
 
   return (
@@ -125,50 +256,133 @@ export function Marco({
         3. En el teléfono el riel se esconde entero: ahí siguen mandando la
            barra inferior, que ya existía.
       */}
-      <aside className="sai-riel">
-        <nav className="sai-riel-zonas" aria-label="Secciones">
-          {ZONAS.map((z) => (
-            <button
-              key={z}
-              type="button"
-              className="sai-tocable sai-riel-destino"
-              data-puesta={zona === z ? "si" : undefined}
-              aria-current={zona === z ? "page" : undefined}
-              aria-label={z}
-              title={z}
-              onClick={() => onZona(z)}
-            >
-              <GlifoZona zona={z} size={20} />
-            </button>
+      <aside className="sai-riel side" data-cerrado={cerrado ? "si" : undefined}>
+        {/* ── LA CABECERA DEL RIEL ─────────────────────────────────────────
+            El orbe y la marca. En el prototipo hay además un botón de colapsar
+            que no hace nada; aquí sí colapsa, porque un riel de 264 px en una
+            pantalla de portátil se come una quinta parte del ancho útil y
+            merece la pena poder cerrarlo. */}
+        <div className="side-top">
+          <span className="logo"><span className="orb" aria-hidden />s_ai</span>
+          <button
+            type="button"
+            className="collapse"
+            aria-label={cerrado ? "Abrir el menú" : "Colapsar el menú"}
+            aria-expanded={!cerrado}
+            onClick={() => setCerrado((v) => !v)}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+              <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" />
+            </svg>
+          </button>
+        </div>
+
+        {/* El selector de materia. En el prototipo dice «Farmacología» y no se
+            puede tocar; aquí es el conmutador que ya existía en la barra. */}
+        <button
+          type="button"
+          className="workspace"
+          aria-label={`Materia: ${TEMARIO[materia].nombre}. Cambiar`}
+          onClick={() => {
+            const ids = Object.keys(TEMARIO) as Materia[];
+            const otra = ids[(ids.indexOf(materia) + 1) % ids.length];
+            if (otra !== materia) onMateria(otra);
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+          </svg>
+          {TEMARIO[materia].nombre}
+          <svg className="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        {/* «Nueva sesión» lleva al Tutor con el hilo limpio. En el prototipo no
+            hace nada; aquí es el gesto más frecuente de la pantalla de
+            entrada, así que se cablea. */}
+        <button type="button" className="new-chat" onClick={onNuevaSesion}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nueva sesión
+        </button>
+
+        <nav className="sai-riel-zonas nav" aria-label="Secciones">
+          {LISTA_ZONAS.map((z) => (
+            <React.Fragment key={z}>
+              {/* El rótulo de grupo del prototipo: parte la lista entre lo que
+                  haces ahora y cómo vas. */}
+              {ROTULOS_RIEL[z] && <div className="nav-label">{ROTULOS_RIEL[z]}</div>}
+              <button
+                type="button"
+                className="sai-tocable sai-riel-destino"
+                data-puesta={zona === z ? "si" : undefined}
+                aria-current={zona === z ? "page" : undefined}
+                title={z}
+                onClick={() => onZona(z)}
+              >
+                <GlifoZona zona={z} size={20} />
+                <span className="sai-riel-etiqueta">{z}</span>
+                {cuentas?.[z] != null && <span className="count">{cuentas[z]}</span>}
+              </button>
+            </React.Fragment>
           ))}
         </nav>
 
-        {/* Cuenta se separa del grupo y se va al fondo: no es un destino de
-            estudio, es donde se sale. Mezclarla con las cinco la convertía en
-            una sexta zona. */}
-        <button
-          type="button"
-          className="sai-tocable sai-riel-destino sai-riel-cuenta"
-          data-puesta={zona === "Cuenta" ? "si" : undefined}
-          aria-current={zona === "Cuenta" ? "page" : undefined}
-          aria-label="Cuenta y ajustes"
-          title="Cuenta y ajustes"
-          onClick={() => onZona("Cuenta")}
-        >
-          <GlifoCuenta size={20} />
-        </button>
+        {/* ── EL PIE DEL RIEL ──────────────────────────────────────────────
+            Ajustes y Ayuda, que en el prototipo son maqueta y aquí van a la
+            Cuenta y al recorrido guiado, que existen los dos.
+
+            Lo que NO se portó es el bloque «Primeros pasos 3/5» con su barra:
+            no hay ningún registro de progreso de alta en la app, y una barra
+            al 60 % que no mide nada es peor que no tenerla. */}
+        <div className="side-foot">
+          <nav className="nav" aria-label="Cuenta">
+            <button
+              type="button"
+              className="sai-tocable sai-riel-destino"
+              data-puesta={zona === "Cuenta" ? "si" : undefined}
+              aria-current={zona === "Cuenta" ? "page" : undefined}
+              onClick={() => onZona("Cuenta")}
+            >
+              <GlifoZona zona="Cuenta" size={20} />
+              <span className="sai-riel-etiqueta">Ajustes</span>
+            </button>
+            {onAyuda && (
+              <button type="button" className="sai-tocable sai-riel-destino" onClick={onAyuda}>
+                <IconoAyuda size={20} />
+                <span className="sai-riel-etiqueta">Ayuda</span>
+              </button>
+            )}
+          </nav>
+
+          <div className="started">
+            <button type="button" className="plan-btn" onClick={() => onZona("Cuenta")}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <rect x="3" y="8" width="18" height="12" rx="2" /><path d="M3 12h18M12 8v12" />
+              </svg>
+              {plan ?? "Tu plan"}
+            </button>
+          </div>
+        </div>
       </aside>
 
       <div className="sai-cuerpo">
-        <header className="sai-encabezado" style={{ position: "sticky", top: 0, zIndex: 20 }}>
-          <BarraEstudio
+        {/* La barra del prototipo sustituye a `BarraEstudio`. Lo que llevaba
+            aquella —materia, temas, cuenta al parcial, atajo al juego del día y
+            pomodoro— no se pierde: la materia sube al riel, la cuenta y el
+            calendario están en la franja del Tutor, y el juego del día tiene su
+            zona. `barra.tsx` sigue en el repo, sin usar. */}
+        <header className="sai-encabezado">
+          <BarraSuperior
             materia={materia}
-            materias={materias}
-            onMateria={(id) => onMateria(id as Materia)}
-            temas={TEMARIO[materia].topicos.length}
-            onFarmadle={onFarmadle}
+            onTema={onTema}
+            onCuenta={() => onZona("Cuenta")}
+            avisos={avisos}
+            plan={plan}
           />
-
+          <Conexion />
           {banner}
         </header>
 
@@ -177,7 +391,13 @@ export function Marco({
           en el teléfono estos 20 px de cada lado hay que recortarlos. Con la
           clase, la media query manda. */}
       <main className="sai-lienzo-main">
-        <div className="sai-columnas" data-zona={zona}>
+        {/* `data-con-panel` es lo que le dice a la hoja si hay dos pistas o una.
+            Sin él, una zona sin panel dejaba su contenido en la PISTA DEL
+            PANEL —260 px— y la pantalla entera se encajaba en una columna
+            estrecha. Es exactamente lo que advierte el comentario de
+            `.sai-columnas` en `global.css`, y volvió a pasar en cuanto una
+            zona dejó de traer panel. */}
+        <div className="sai-columnas" data-zona={zona} data-con-panel={panel ? "si" : undefined}>
         {/*
           DOS COLUMNAS: el contenido y la lateral.
 
@@ -208,14 +428,20 @@ export function Marco({
         </div>
       </main>
 
-      {/* EL PIE VA DENTRO DEL CUERPO.
-          Quedó como hijo directo del armazón, o sea hermano FLEX del riel: en
-          una fila, un tercer hijo se lleva su parte del ancho. Robaba ~360 px
-          —el contenido caía de 1431 a 1069— y su texto flotaba suelto a la
-          derecha, fuera de toda tarjeta. Dos síntomas, un solo fallo. */}
-      <footer className="sai-pie">
-        Tu nivel sale de lo que resuelves, no de un porcentaje inventado.
-      </footer>
+      {/*
+        EL PIE SE FUE, Y SU FRASE SE MUDÓ A PROGRESO.
+
+        Decía «Tu nivel sale de lo que resuelves, no de un porcentaje
+        inventado» en las OCHO zonas, todo el rato. Es una buena frase —es la
+        promesa del producto— pero repetida en Temario, en el Tutor y en el
+        Calendario deja de leerse a la tercera pantalla, y mientras tanto se
+        llevaba una franja de alto fijo en un teléfono donde el alto es lo
+        escaso.
+
+        Ahora vive en Progreso, debajo del dominio, que es el único sitio donde
+        contesta algo: ahí es donde el alumno ve un número y se pregunta de
+        dónde salió.
+      */}
       </div>
 
       {/* La barra del paquete dibuja cada destino como un `div` con `onClick`:
@@ -228,19 +454,20 @@ export function Marco({
           `apagado-claro` a `apagado` y el área de toque llega a los 44 px que
           pide el dedo — el original medía 56 de alto pero repartía el ancho
           entre cinco. */}
+      {/*
+        LA BARRA DEL TELÉFONO.
+
+        La del paquete dibujaba cada destino como un `div` con `onClick`: sin
+        `tabindex`, sin `role` y sin respuesta a Enter. Es el ÚNICO navegador de
+        la app en el teléfono, así que quien usa lector de pantalla o teclado no
+        podía cambiar de zona. Se compone con botones de verdad.
+
+        Cuatro destinos más «Más». Con las ocho zonas cada celda medía 48 px y
+        el rótulo del activo se cortaba a media palabra.
+      */}
       <nav className="sai-movil" aria-label="Secciones">
-        <div
-          style={{
-            height: "var(--sai-espacio-barra-inferior)",
-            borderRadius: "var(--sai-radio-tile)",
-            background: "var(--sai-color-papel)",
-            boxShadow: "var(--sai-sombra-0)",
-            display: "flex",
-            alignItems: "stretch",
-            fontFamily: "var(--sai-tipo-familia)",
-          }}
-        >
-          {ZONAS.map((z) => {
+        <div className="sai-movil-caja">
+          {ZONAS_MOVIL.map((z) => {
             const activa = zona === z;
             return (
               <button
@@ -249,115 +476,44 @@ export function Marco({
                 className="sai-movil-destino"
                 onClick={() => onZona(z)}
                 aria-current={activa ? "page" : undefined}
-                aria-label={z}
-                title={z}
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  minHeight: 44,
-                  border: 0,
-                  background: "none",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 4,
-                  padding: 0,
-                  fontFamily: "inherit",
-                  fontSize: "var(--sai-tipo-eyebrow)",
-                  color: activa ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
-                }}
+                data-puesta={activa ? "si" : undefined}
               >
-                {/*
-                  ICONO SIEMPRE, NOMBRE SOLO EN EL ACTIVO.
-
-                  Con cinco destinos cabía el nombre escrito bajo cada uno. Con
-                  seis, cada botón mide 62 px en un teléfono de 375 y ni
-                  «Flashcards» ni «Calendario» entran: se cortaban o se
-                  encimaban. Y quitar los seis nombres deja una fila de iconos
-                  sin etiqueta, que es justo lo que ya nos costó una vez con
-                  Cuenta.
-
-                  El nombre del activo es el único que hace falta: dice dónde
-                  estás. De los otros cinco, el icono más el `aria-label`
-                  bastan — y el que quiera comprobarlo lo toca, que es lo que
-                  iba a hacer de todas formas.
-                */}
                 <GlifoZona zona={z} size={20} />
-                <span
-                  style={{
-                    maxWidth: "100%",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    // El hueco se reserva siempre aunque el texto no esté: sin
-                    // esto, la fila entera cambia de alto al moverse de zona.
-                    visibility: activa ? "visible" : "hidden",
-                  }}
-                >
-                  {z}
-                </span>
+                <span>{z}</span>
               </button>
             );
           })}
 
           {/*
-            CUENTA TAMBIÉN EN EL TELÉFONO, Y NO ES UN EXTRA.
+            «MÁS»: Juegos, Flashcards, Calendario y Cuenta.
 
-            Estaba SOLO en el riel, y el riel no existe bajo 900 px. O sea que
-            desde un teléfono no había forma de llegar a Cuenta: ni ver el plan,
-            ni cerrar sesión, ni configurar cómo explica la IA — ni CANJEAR EL
-            CÓDIGO, que es como se paga esto. El alumno recibe su código por
-            WhatsApp, en el teléfono, y no tenía dónde meterlo.
-
-            Salió señalando botones para el recorrido guiado: el paso de Cuenta
-            se saltaba en móvil porque su control no existía. El recorrido no lo
-            causó, lo destapó.
-
-            Va separado de las seis zonas por lo mismo que en el riel: no es un
-            destino de estudio, es donde se sale. Aquí esa distinción no se
-            puede dibujar con un hueco —la fila reparte el ancho a partes
-            iguales— así que la lleva el filo de la izquierda.
+            Cuenta iba aparte y separada por un filo porque no es un destino de
+            estudio, es donde se sale. Aquí sigue siendo lo último de la lista,
+            que dice lo mismo sin gastar una celda — y sin ella, canjear el
+            código por WhatsApp seguiría sin tener puerta en el teléfono, que
+            es como se paga esto.
           */}
-          <button
-            type="button"
-            className="sai-movil-destino sai-movil-cuenta"
-            onClick={() => onZona("Cuenta")}
-            aria-current={zona === "Cuenta" ? "page" : undefined}
-            aria-label="Cuenta y ajustes"
-            title="Cuenta y ajustes"
-            style={{
-              flex: 1,
-              minWidth: 0,
-              minHeight: 44,
-              border: 0,
-              background: "none",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 4,
-              padding: 0,
-              fontFamily: "inherit",
-              fontSize: "var(--sai-tipo-eyebrow)",
-              color: zona === "Cuenta" ? "var(--sai-color-tinta)" : "var(--sai-color-apagado)",
-            }}
-          >
-            <GlifoCuenta size={20} />
-            <span
-              style={{
-                maxWidth: "100%",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                visibility: zona === "Cuenta" ? "visible" : "hidden",
-              }}
-            >
-              Cuenta
-            </span>
-          </button>
+          <details className="sai-movil-mas">
+            <summary className="sai-movil-destino" data-puesta={ZONAS_MAS.includes(zona as never) ? "si" : undefined}>
+              <GlifoMas />
+              <span>Más</span>
+            </summary>
+            <div className="sai-movil-menu" role="menu">
+              {ZONAS_MAS.map((z) => (
+                <button
+                  key={z}
+                  type="button"
+                  role="menuitem"
+                  className="sai-movil-menu-fila"
+                  onClick={() => onZona(z)}
+                  aria-current={zona === z ? "page" : undefined}
+                >
+                  <GlifoZona zona={z} size={20} />
+                  {z === "Cuenta" ? "Cuenta y ajustes" : z}
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
       </nav>
     </div>

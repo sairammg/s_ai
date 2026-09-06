@@ -1,0 +1,54 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FARMADLE
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `farmadle.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA_FD ──────────────────────────────────────────────── */
+.sai-dx-veredicto {
+  margin: var(--sai-e-8) 0 var(--sai-e-7);
+  padding-top: var(--sai-e-7);
+  border-top: 1px solid var(--sai-filete);
+  font-size: var(--sai-txt-lg);
+  color: var(--sai-tinta-3);
+}
+.sai-dx-veredicto b { font-weight: var(--sai-peso-normal); color: var(--sai-tinta); }
+
+/* La ficha: rótulo y dato en dos columnas, separados por un filo de un pelo.
+   La misma gramática que el resto de la app — ni tarjeta ni relleno. */
+.sai-fd-ficha { margin: 0; }
+.sai-fd-fila {
+  display: grid;
+  grid-template-columns: 14ch minmax(0, 1fr);
+  gap: var(--sai-e-3);
+  padding: var(--sai-e-3) 0;
+  border-top: 1px solid var(--sai-filete);
+}
+.sai-fd-fila dt {
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
+}
+.sai-fd-fila dd {
+  margin: 0;
+  font-size: var(--sai-txt-md);
+  color: var(--sai-tinta);
+}
+
+.sai-dx-manana {
+  margin: var(--sai-e-6) 0 0;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
+}
+
+@media (max-width: 480px) {
+  .sai-fd-fila { grid-template-columns: 1fr; gap: 2px; }
+}
+

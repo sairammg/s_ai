@@ -71,73 +71,73 @@ Si el contenido llega al navegador, ya no hay muro. El recorte se hace en
 **Falla cerrado**: si Supabase no responde, se entrega la versión free. Nunca
 la completa.
 
-### 2. Solo existen los tokens de v3.6
+### 2. Un solo sistema de tokens, y vive en `app/estilos/sistema/`
 
-`tailwind.config.ts` **reemplaza** la paleta y la escala de Tailwind, no las
-extiende. `bg-slate-800`, `p-[13px]` y `text-red-500` no compilan.
+Antes había **tres apilados por sobrescritura** —v3.6, luego SOAN, luego ZUNO—
+y los tokens del núcleo se redefinían **seis veces cada uno**: nadie podía
+saber qué valor ganaba sin ejecutar la cascada entera. En el rediseño de
+septiembre de 2026 se borraron los dos re-skins y quedó una capa.
 
-Vocabulario disponible:
+    app/estilos/sistema/tokens.css      los valores. Un valor, un nombre, un sitio
+    app/estilos/sistema/nocturno.css    los mismos nombres, de noche
+    app/estilos/sistema/tipografia.css  .sai-display / .sai-cuerpo / .sai-eyebrow…
 
-- Superficies: `bg-superficie`, `bg-superficie-alta`, `bg-papel`, `bg-relleno`
-- Texto: `text-tinta`, `text-texto-medio`, `text-apagado`, `text-apagado-claro`
-- Filos: `border-filo`, `border-borde`, `border-filo-fila`
-- Familias: `azul` (señal), `menta` (verificado, en rango), `lavanda` (inferido),
-  `terracota` (atención — **nunca alarma; v3.6 no tiene rojo**)
-- Radios: `rounded-xs|fila|lista|tile|card|campo|pildora`
-- Tipos: `text-cuerpo-s|cuerpo|cuerpo-l|titulo|dato|display-m|display-l|display-xl`
-- Pesos: `font-dato` (300), `font-cuerpo` (400), `font-display` (400), `font-titulo` (500)
-- Espacios: `p-1..p-10` (mapeados a la escala de v3.6, no a la de Tailwind)
+La guía completa, token por token y con «cuándo usarlo», está en
+`docs/diseno/03-tokens.md`.
 
-Si necesitas un valor que no existe, **no lo inventes**: pregunta.
+**Los ratios de contraste de esos archivos están calculados, no estimados.** Si
+mueves un valor, recalcula su comentario: un ratio escrito a mano envejece sin
+avisar y el siguiente que lo lea va a confiar en él.
 
-### 2c. Los 600 son trazo; los 900 son texto
+### 2b. Las cinco familias dicen un OFICIO, no un color
 
-Cada corte tiene su oficio y el comentario de `sai/color.css` lo dice con su
-ratio real medido: **600 para filos, puntos e iconos** —el mínimo de un objeto
-gráfico es 3:1— y **900 para texto**, que necesita 4.5:1.
+    accion      lo que avanza — el CTA y su familia
+    senal       enlaces, foco, referencias
+    verificado  correcto, en rango, comprobado contra el banco
+    inferido    lo dijo el modelo, no el banco
+    atencion    hay que mirarlo. Nunca alarma, nunca rojo puro
 
-Los 600 de la paleta cálida quedan entre 4.02 y 4.46 sobre papel: cumplen como
-trazo y **no** como texto. Los 900 van de 6.35 a 8.63 y cumplen de sobra.
+Se llamaban `azul`, `menta`, `lavanda`, `terracota` y `fuego`. El nombre nuevo
+es lo que impide usarlas mal: «azul-600» no te dice si sirve para un enlace o
+para un borde decorativo; «senal-600» sí.
 
-Los comentarios de ese archivo llegaron a mentir en 1.7 puntos porque se
-escribieron para la paleta fría y no se recalcularon al retemplarla. Si mueves
-un valor, **recalcula su comentario**: un ratio escrito a mano envejece sin
-avisar y el siguiente que lo lea confiará en él.
+**Las cinco pesan lo mismo a propósito.** Los cinco cortes 600 están a L\* 43.7,
+así que lo único que las separa es el tono — que es lo único que debe
+significar algo. El par más cercano queda a dE 29.8 en CIELAB.
 
-### 2b. Hay una desviación aprobada: la forma
+Cada corte tiene su oficio:
 
-`app/estilos/ajustes.css` sobrescribe los radios. El sistema dice «campo =
-recuadro de 28, botón = píldora»; Sairam pidió la convención de Instagram, con
-esquinas suaves en los dos. **No lo regreses a píldora**: es una decisión
-tomada, no un descuido.
+    050  relleno lavado. Nunca lleva texto de otra familia
+    600  trazo, icono Y texto. Mínimo 4.80 sobre las cuatro superficies claras
+    900  texto sobre su propio tinte. 7.06 sobre su 050
 
-Los valores vigentes, que ya no son los 12 originales — la escala subió un
-escalón entero al pasar al lienzo cálido:
+En v3.6 el 600 era solo trazo y medio paquete lo usaba como texto igual. Una
+regla que el 60 % del código no puede obedecer no es una regla: se arregló en
+el token, no en una nota al pie.
 
-    card / campo  28  ·  tile 24  ·  campo-lista 20
-    fila          16  ·  píldora 12  ·  xs 10
+### 2c. La lima solo rellena
 
-Se lee de fuera hacia adentro: 28 la card, 16 lo anidado, 12 lo que se toca.
-Lo que se pulsa es siempre lo menos redondo, así la jerarquía se lee sin
-leerla.
+`--sai-color-accion-relleno` (#D2F0A3) da **1.25:1 contra papel**. Eso no es una
+preferencia estética, es una restricción física: no puede ser trazo, ni texto,
+ni señal. Solo rellena, y solo con `--sai-color-accion-texto` encima (14.20).
 
-Se hace sobrescribiendo tokens, nunca editando `components/sai/`. Ese archivo
-también parcha el `#F2F5FB` que `Sidebar.jsx` trae escrito a mano y que en
-nocturno deja un bloque blanco ilegible — el arreglo de raíz va en la V3.7 del
-paquete.
+El trabajo de trazo y de texto lo hace `--sai-color-accion-600`, que sí llega.
+
+Y **la lima significa una sola cosa: la acción que avanza**. Usarla también para
+«esto es lo que tienes seleccionado» —como hacía la ficha de la rueda— la deja
+sin significar nada y la pantalla se queda sin acción evidente aunque tenga dos
+botones de color.
 
 ### 3. El color va en filos y trazos, no en rellenos
 
-Único momento cromático pleno: el botón principal, y el relleno de fuego del
-efecto de reaparición.
+Único momento cromático pleno: el botón principal.
 
 **Desviación aprobada: las tarjetas del índice de modos** (`modos.tsx`) van
-rellenas de color, de una referencia que pidió Sairam. Se sostiene porque usan
-los cortes **050** —lavados casi blancos— y nunca los 600: un 050 se lee como
-superficie, un 600 se lee como estado. Así el menta decorativo de una tarjeta
-no se confunde con el menta de «correcto», que sigue viviendo en trazos y en
-texto. Si algún día un relleno decorativo sube a 600, esa distinción se pierde
-y con ella el significado de las señales.
+rellenas de color. Se sostiene porque usan los cortes **050** —lavados casi
+blancos— y nunca los 600: un 050 se lee como superficie, un 600 se lee como
+estado. Así el verde decorativo de una tarjeta no se confunde con el
+`verificado` de «correcto». Si algún día un relleno decorativo sube a 600, esa
+distinción se pierde y con ella el significado de las señales.
 
 ### 4. El menisco es dato, no adorno
 
@@ -150,6 +150,98 @@ Si no hay datos, `pct` es `null` y la interfaz dice "sin practicar". Hubo 31
 valores quemados en el código; no vuelvan.
 
 ---
+
+## Reglas de UI
+
+Diez reglas, y cada una está aquí porque se rompió de verdad. Los números son
+medidos, no estimados. Si vas a escribir interfaz en este repo, esto es lo que
+no se negocia.
+
+**1 · Ningún valor literal. Todo sale de un token.**
+Color, tamaño, espacio, radio, sombra y duración. Si necesitas un valor que no
+existe, **propón el token, no el número**. Un `borderRadius: 14` escrito a mano
+es lo que hace que una pantalla se vea «casi» alineada sin que nadie sepa decir
+por qué.
+*Única excepción:* un valor realmente dinámico —el progreso de una barra, un
+tamaño que llega por prop—, y aun así como variable CSS:
+`style={{ "--sai-avance": 58 }}`, nunca `style={{ width: "58%" }}`.
+
+**2 · Nada de `<style>` en el cuerpo.**
+El CSS de un componente va en `app/estilos/componentes/`; el de una pantalla,
+en `app/estilos/pantallas/`. Había 30 etiquetas inyectándose al montar: además
+de viajar en el bundle de JavaScript, **el orden entre ellas dependía de en qué
+pantalla hubiera entrado el alumno primero**, así que quién ganaba un empate
+cambiaba entre sesiones.
+
+Quedan **dos**, las dos en `components/inicio/` —`landing.tsx` y
+`documento.tsx`—, que son las páginas públicas y no entraron en el rediseño. La
+app no tiene ninguna. Si mueves esas dos hojas, este párrafo se borra.
+
+**3 · Nada de `!important`.**
+Si crees que lo necesitas, tu regla está en la capa equivocada. Llegó a haber
+41, y una escalera de especificidad donde `ajustes.css` usaba `:root:root` para
+ganarle al paquete y `zuno.css` usaba `:root:root:root` para ganarle a
+`ajustes.css`.
+
+Quedan **15 declaraciones**. Eran 43 antes de migrar el login: `lienzo.css`
+tenía 28 ella sola, y todos existían por la misma razón —`components/ui/`
+escribía sus colores en clases de Tailwind, así que la única forma de
+alcanzarlos desde fuera era ganar en especificidad. Uno de los selectores era,
+literal, `button[class*="bg-[image"]`. Al montar el login sobre componentes que
+visten con tokens no quedó nada que pisar. **Es el patrón: si necesitas
+`!important`, el problema está en cómo se estiló lo de abajo.**
+
+**4 · Nada por debajo de 12 px.**
+Eyebrows incluidos. Toda la app usa **cinco tamaños y ninguno más**: 12, 14, 16,
+24 y 40. Se llegó a tener 13 px como dominante (85 nodos), 11 px en 29, y 14.5
+y 13.5 sueltos.
+Y no basta con escribirlo: un `<sup>` dentro de un eyebrow de 12 se renderiza a
+**9**, y un `<text>` de SVG a 15 dentro de un `viewBox` escalado se renderiza a
+**10.6**. Mídelo en el navegador.
+
+**5 · Todo lo que se toca mide 44 px.**
+Si el diseño pide una fila densa, el control puede *verse* más pequeño, pero su
+área tocable llega a 44 con un `::after` invisible. Los treinta días del
+calendario obligaron a ensanchar el panel de 260 a 320: siete columnas
+necesitan 7×44 = 308.
+
+**6 · El foco va en `outline`, nunca en `box-shadow`.**
+Una sombra la pisa cualquier componente que declare la suya —y varios la
+declaran, porque su filo *es* una sombra interior—. Con `:where()` para no pisar
+a nadie, la regla de foco perdía contra ellos y **la mitad de los botones no
+enseñaban dónde estabas parado**. `outline` no comparte propiedad con nada.
+
+**7 · El estado va en CSS, no en estado de React.**
+Nada de `onMouseEnter` + `useState` para pintar un hover. En un teléfono no
+existe `mouseenter`: el hover no se disparaba nunca y, tras un toque, se
+quedaba pegado. `@media (hover: hover)` lo resuelve sin una línea de JavaScript.
+Lo mismo el foco de un campo: `:focus-within`, que además cubre el foco que
+llega por autocompletado.
+
+**8 · Un apagado se apaga con color, no con opacidad.**
+`opacity: .28` atenúa también el icono de dentro y lo deja por debajo de
+cualquier mínimo de contraste. Un control deshabilitado tiene que seguir siendo
+legible: relleno gris y texto gris, no un fantasma.
+
+**9 · Una acción primaria por pantalla, y solo una.**
+Si hay dos elementos con el relleno de acción, no hay ninguno. Y si una pantalla
+no tiene acción —Cuenta, un menú de juegos— está bien que no la tenga: no le
+inventes una.
+
+**10 · Un fallo de red NO es un estado vacío.**
+Cinco pantallas caían en «no hay contenido» cuando lo que había fallado era la
+conexión, y mandaban al alumno a «probar otro tema» en vez de a reintentar. Usa
+`components/app/fallo.tsx`, que además distingue **sesión vencida** de **red**:
+son dos problemas distintos con dos salidas distintas, y ofrecer el botón
+equivocado cuesta el doble justo cuando ya está molesto.
+Y en el `fetch`, `comprobarRespuesta` en vez de `r.ok ? r.json() : null` — con
+el ternario, un 401 ni siquiera llega al `catch`.
+
+### El kit
+
+`/diseno/preview` enseña todos los componentes base juntos, con sus estados.
+Está detrás del candado de sesión. Si añades un componente, añádelo ahí: es
+donde se ve el vocabulario completo en treinta segundos.
 
 ## Componentes
 
@@ -166,12 +258,23 @@ import { Button, Card, LevelSymbol, Banner } from "@/components/sai";
 
 Importando sin extensión, TypeScript resuelve el `.d.ts` y webpack el `.jsx`.
 
-**Nunca edites nada dentro de `components/sai/`.** Si un contrato se queda
-corto — le pasó a `Chip`, que no declara `onClick` aunque el `.jsx` lo
-propague — compón encima. Así el paquete se vuelve a copiar cuando salga la
-V3.7 sin perder nada. La especificación completa está en
-`docs/sistema-diseno.md`; el paquete original, en
-`~/Downloads/s.ai design system webapp/`.
+**Esa regla se retiró en septiembre de 2026, y conviene saber por qué.**
+
+Decía «nunca edites nada dentro de `components/sai/`», para poder volver a
+copiar el paquete cuando saliera la V3.7. La vía llevaba tiempo cerrada:
+`ajustes.css` lo parcheaba con 909 líneas y dos re-skins encima, así que el
+paquete original ya no era recuperable en la práctica. Y mantenerla obligaba a
+conservar tres cosas que estaban rompiendo la app — estilos en línea, hover en
+estado de React y tamaños decimales.
+
+Se absorbió. Los contratos que se quedaban cortos —`Chip` sin `onClick`,
+`DomainMap` sin `className`, `ProgressBar` sin nombre accesible— se arreglaron
+en su `.d.ts` en vez de rodearse.
+
+De los 40 quedan **22**: los otros 18 no los usaba ninguna pantalla. Están en
+el historial de git. La especificación de la V3.6 sigue en
+`docs/sistema-diseno.md` como referencia histórica; lo que rige ahora es
+`docs/diseno/`.
 
 ### Las pantallas: `components/app/`
 
@@ -190,8 +293,10 @@ cuenta.tsx       plan, canje y salida
 muro.tsx         el modal de pago
 ```
 
-`components/ui/` es el sistema propio anterior; solo lo usa `/`. Cuando el
-login se migre al sistema de diseño, esa carpeta se elimina.
+`components/ui/` ya no existe. Era el sistema propio anterior y solo lo montaba
+el acceso; se fue cuando `/entrar` y `/auth/recuperar` pasaron al sistema de
+diseño. Con ella se fueron `lienzo.css` y las cuatro familias de Tailwind con
+nombre de color (`azul`, `menta`, `lavanda`, `terracota`).
 
 ### La lógica, separada de la vista
 
@@ -244,7 +349,14 @@ Las dos de Telegram son para el aviso de `/api/lead`. Sin ellas el formulario
 sigue funcionando —el lead se guarda en `leads` igual— pero nadie se entera de
 que llegó hasta que alguien mire la tabla.
 
-## EL DOMINIO PRINCIPAL NO SIRVE ESTE REPO
+## EL DOMINIO PRINCIPAL — ESTO YA NO ES CIERTO
+
+> **Corregido el 1 de septiembre de 2026.** Lo que sigue describe cómo estaban
+> las cosas antes del cambio de infraestructura. Comprobado con la propia receta
+> de más abajo: **las dos rutas devuelven `_next/static`**, o sea que el apex ya
+> sirve este repo. Se conserva el texto porque explica el porqué del rewrite de
+> `/app-clasico` y de dónde salieron `/privacidad`, `/terminos` y `/api/lead`.
+
 
 `app.sailab.com.mx` es esta aplicación. `sailab.com.mx` y `www` son **otra
 cosa**: una app FastAPI que sirve una copia congelada de la landing vieja —la

@@ -1,27 +1,131 @@
 @import "./tokens.css";
 @import "./ajustes.css";
-@import "./lienzo.css";
+
+/* ── La capa de componentes ───────────────────────────────────────────────
+   Un archivo por componente compartido. Va DESPUÉS de `ajustes.css` a
+   propósito: mientras ese archivo siga teniendo CSS de componente sin
+   repartir, el orden de importación es lo único que decide quién gana, y
+   quiero que gane lo nuevo. Cuando `ajustes.css` quede vacío —fases 2 y 3—
+   esto pasa a `@layer` y el orden deja de depender de la posición. */
+@import "./componentes/boton.css";
+@import "./componentes/boton-icono.css";
+@import "./componentes/chip.css";
+@import "./componentes/distintivo.css";
+@import "./componentes/tarjeta.css";
+@import "./componentes/chat.css";
+@import "./componentes/radar.css";
+@import "./componentes/barra-progreso.css";
+@import "./componentes/estados.css";
+@import "./componentes/campo.css";
+@import "./componentes/caso.css";
+@import "./componentes/franja.css";
+@import "./componentes/hoja-tabla.css";
+@import "./componentes/controles.css";
+@import "./componentes/riel.css";
+
+/* ── LAS HOJAS DEL PROTOTIPO ──────────────────────────────────────────────
+   Van al final de la capa de componentes a propósito: mientras queden
+   pantallas sin portar, las dos generaciones conviven y tiene que ganar la
+   nueva. Cuando la última pantalla esté portada, las de arriba se borran. */
+@import "./componentes/armazon.css";
+@import "./componentes/comunes.css";
+
+/* ── La capa de pantallas ─────────────────────────────────────────────────
+   Una hoja por pantalla, migradas en la Fase 3 desde las 30 etiquetas <style>
+   que se inyectaban al montar cada componente.
+
+   Eso traía tres problemas: el CSS viajaba en el bundle de JavaScript en vez
+   de en una hoja que el navegador pueda cachear aparte; el orden entre unas y
+   otras dependía de en qué pantalla hubiera entrado el alumno primero —o sea
+   que quién ganaba un empate cambiaba entre sesiones—; y una consulta de medio
+   no podía alcanzarlas desde fuera.
+
+   Van DESPUÉS de `componentes/` a propósito: una pantalla puede ajustar un
+   componente, no al revés. Cuando `ajustes.css` quede vacío, este orden pasa a
+   `@layer` y deja de depender de la posición. */
+@import "./pantallas/acceso.css";
+@import "./pantallas/apariencia.css";
+@import "./pantallas/arranque.css";
+@import "./pantallas/bienvenida.css";
+@import "./pantallas/boton-vivo.css";
+@import "./pantallas/cambiar-materia.css";
+@import "./pantallas/chat.css";
+@import "./pantallas/contrarreloj.css";
+@import "./pantallas/cuenta.css";
+@import "./pantallas/dxdle.css";
+@import "./pantallas/entrar.css";
+@import "./pantallas/farmadle.css";
+@import "./pantallas/flashcards.css";
+@import "./pantallas/juego-pistas.css";
+@import "./pantallas/juegos.css";
+@import "./pantallas/movimiento.css";
+@import "./pantallas/pensando.css";
+@import "./pantallas/perfil-ia.css";
+@import "./pantallas/planes.css";
+@import "./pantallas/progreso.css";
+@import "./pantallas/reactivo.css";
+@import "./pantallas/recorrido.css";
+@import "./pantallas/ruleta.css";
+@import "./pantallas/seleccion.css";
+@import "./pantallas/tutor.css";
+@import "./pantallas/casos.css";
+@import "./pantallas/diagnostico.css";
+@import "./pantallas/plan.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  * { @apply border-filo; }
-  body {
-    @apply bg-superficie text-texto-medio font-sans text-cuerpo;
-    -webkit-font-smoothing: antialiased;
-  }
+  /* ── AQUÍ VIVÍA EL BUG MÁS CARO DE LA MIGRACIÓN ──────────────────────────
+     Había un `body { @apply bg-superficie text-texto-medio font-sans
+     text-cuerpo }`, y esas cuatro utilidades salían de `tailwind.config.ts`,
+     que apuntaba a los tokens del sistema ANTERIOR. Al cambiar el vocabulario,
+     `var(--sai-color-texto-medio)` dejó de existir: una variable indefinida
+     hace inválida la declaración entera, así que `color` caía al valor
+     heredado —NEGRO PURO— y `font-family` al serif del navegador.
+
+     En modo claro no se veía: el negro y la tinta se diferencian en nada. En
+     nocturno el titular de la pantalla quedaba negro sobre negro, a 1.14:1.
+
+     Se va entero. El `body` lo define `sistema/base.css`, que es su sitio, y
+     así hay un solo lugar donde se dice de qué color es el texto de la app.
+     `tailwind.config.ts` pasa al vocabulario nuevo — y comprobado a grep, la
+     app no usa NI UNA utilidad de Tailwind: Tailwind se queda solo por su
+     `preflight`, que es el reinicio de estilos del navegador. */
+
   /**
-   * Un solo anillo de foco en todo el sistema — literalmente uno.
+   * UN SOLO ANILLO DE FOCO, Y AHORA CON `outline` EN VEZ DE `box-shadow`.
    *
-   * Los campos del sistema (TextField, SearchField, AnswerField) ya lo dibujan
-   * en su contenedor, con el radio de campo. Cuando esta regla también lo
-   * pintaba sobre el <input> de adentro, salían dos rectángulos encimados con
-   * radios distintos. Aquí solo quedan enlaces y botones, que el sistema no
-   * cubre.
+   * ── EL BUG QUE ESTO ARREGLA ─────────────────────────────────────────────
+   * La regla iba con `:where()`, que tiene especificidad CERO a propósito para
+   * no pisar a nadie. El problema es que entonces cualquier componente que
+   * declare su propia `box-shadow` le gana — y varios la declaran, porque su
+   * filo ES una sombra interior.
+   *
+   * Medido: el botón secundario enfocado con el teclado devolvía
+   * `box-shadow: rgb(220,224,229) 0 0 0 1px inset` y nada más. O sea que quien
+   * navega con teclado no veía DÓNDE estaba parado en la mitad de los botones
+   * de la app.
+   *
+   * `outline` no comparte propiedad con nada, así que ningún componente puede
+   * pisarlo sin querer. Además sigue el radio del elemento en los navegadores
+   * actuales, así que se ve redondo donde el control es redondo.
+   *
+   * El color es `senal-600`, que da 5.65 sobre papel, 4.81 sobre relleno,
+   * 4.50 sobre la lima y 3.16 sobre la banda oscura de la rueda: pasa el
+   * mínimo de 3:1 que pide la 1.4.11 en las cinco superficies del sistema, así
+   * que un solo color sirve en toda la app.
+   *
+   * Los campos siguen pintando además su anillo interior en el contenedor: ahí
+   * el borde forma parte de la forma del campo y se lee como «estás dentro».
    */
-  :where(a, button):focus-visible {
-    @apply outline-none shadow-foco rounded-pildora;
+  :where(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 3px solid var(--sai-cielo);
+    outline-offset: 2px;
   }
   .sai-num { font-variant-numeric: tabular-nums lining-nums; }
 }
@@ -32,28 +136,15 @@
  * no cubre (la respuesta del fármaco y el intento del farmadle), para que no
  * haya dos maneras de dibujar un campo.
  */
-.sai-campo {
-  width: 100%;
-  height: 52px;
-  box-sizing: border-box;
-  padding: 0 22px;
-  border: 0;
-  border-radius: var(--sai-radio-campo);
-  background: var(--sai-color-relleno);
-  font-family: var(--sai-tipo-familia);
-  font-size: 15px;
-  letter-spacing: var(--sai-tipo-interletra-cuerpo);
-  color: var(--sai-color-tinta);
-  transition: box-shadow var(--sai-tiempo-hover) var(--sai-curva),
-    background var(--sai-tiempo-hover) var(--sai-curva);
-}
-.sai-campo::placeholder { color: var(--sai-color-apagado-claro); }
-.sai-campo:focus,
-.sai-campo:focus-visible {
-  outline: none;
-  background: var(--sai-color-papel);
-  box-shadow: var(--sai-sombra-foco);
-}
+/* ── EL CAMPO SE UNIFICÓ ──────────────────────────────────────────────────
+   Aquí vivía `.sai-campo`: 52 px de alto, sin borde y con relleno crema. El
+   resto de la app usa `.field` del catálogo: 48 px, blanco y con filete. Los
+   dos existían a la vez, así que el buscador de fármacos de Repaso, el de
+   Dxdle y el de Juego de pistas tenían un campo visiblemente distinto al de
+   todas las demás pantallas — mismo gesto, dos formas.
+
+   Las tres pasan a `.field` y esta regla se va. */
+
 
 /* Marco de la app. Los componentes del sistema traen sus estilos en línea; lo
    único que no cabe ahí son las consultas de medio, así que el responsivo del
@@ -82,10 +173,23 @@
    después lo que lo acompaña. Lo que cambia es dónde se ve, no dónde se lee. */
 .sai-columnas {
   display: grid;
-  grid-template-columns: var(--sai-espacio-lateral) minmax(0, 1fr);
-  gap: var(--sai-espacio-4);
+  grid-template-columns: var(--sai-ancho-panel) minmax(0, 1fr);
+  gap: var(--sai-e-6);
   align-items: start;
+  /* El ancho de lectura vive AQUÍ y no en el panel: el panel llega al borde
+     del marco y lo que se centra dentro es su contenido. */
+  width: 100%;
+  max-width: var(--sai-ancho-contenido);
+  margin-inline: auto;
 }
+
+/* UNA SOLA PISTA CUANDO NO HAY PANEL.
+   Las dos pistas están escritas para «panel + contenido». Si la zona no trae
+   panel, el único hijo se coloca en la PRIMERA pista —la de 260 px— y la
+   pantalla entera se encaja en una columna estrecha, con los títulos montados
+   unos sobre otros. Es el mismo fallo que describe el comentario de arriba, y
+   volvió a aparecer en cuanto Calendario y Cuenta dejaron de traer panel. */
+.sai-columnas:not([data-con-panel]) { grid-template-columns: minmax(0, 1fr); }
 .sai-columnas > .sai-lateral { order: 1; }
 .sai-columnas > .sai-contenido { order: 2; }
 
@@ -102,19 +206,29 @@
    teléfono su relleno lateral tiene que encoger, y un estilo en línea no
    entiende de consultas de medio. */
 .sai-lienzo-main {
+  /* EL PANEL BLANCO de la dirección nueva. El contenido deja de flotar sobre
+     el fondo de la página y pasa a vivir dentro de una superficie con radio
+     grande, filete y nada más — la jerarquía la carga el radio, no la sombra.
+
+     El `max-width` se va de aquí y baja a `.sai-columnas`: el panel llega al
+     borde del marco y es su CONTENIDO el que se centra. Con el ancho puesto en
+     el panel, en una pantalla ancha quedaba una tarjeta blanca estrecha en
+     medio de un mar crema. */
   flex: 1;
   width: 100%;
-  max-width: var(--sai-espacio-columna);
-  margin: 0 auto;
-  padding: var(--sai-espacio-5) var(--sai-espacio-4) var(--sai-espacio-9);
   box-sizing: border-box;
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-xl);
+  padding: var(--sai-e-8) var(--sai-e-7);
+  overflow-y: auto;
 }
 
 .sai-contenido,
 .sai-lateral {
-  background: var(--sai-color-papel);
-  border-radius: var(--sai-radio-card);
-  padding: var(--sai-espacio-5);
+  background: var(--sai-lienzo);
+  border-radius: var(--sai-r-lg);
+  padding: var(--sai-e-7);
   box-sizing: border-box;
 }
 
@@ -128,18 +242,18 @@
    el margen de página baja a 12 y el relleno de la tarjeta a 20, y el ancho
    útil vuelve a 311. */
 @media (max-width: 640px) {
-  .sai-lienzo-main { padding-inline: var(--sai-espacio-3); }
+  .sai-lienzo-main { padding-inline: var(--sai-e-3); }
   .sai-contenido,
-  .sai-lateral { padding: var(--sai-espacio-4); }
+  .sai-lateral { padding: var(--sai-e-6); }
 }
 
 @media (max-width: 480px) {
   .sai-contenido,
   .sai-lateral {
-    padding: var(--sai-espacio-3);
+    padding: var(--sai-e-3);
     /* Casi a sangre: a este ancho, una esquina de 28 px se come el sitio del
        texto de la primera y la última línea. */
-    border-radius: var(--sai-radio-tile);
+    border-radius: var(--sai-r-lg);
   }
 }
 /* ── EL PIE ────────────────────────────────────────────────────────────────
@@ -152,11 +266,11 @@
    reparto podría comerse la línea cuando la ventana es baja. */
 .sai-pie {
   flex: none;
-  border-top: 1px solid var(--sai-color-borde);
-  padding: var(--sai-espacio-4) var(--sai-espacio-4) 72px;
+  border-top: 1px solid var(--sai-filete-fuerte);
+  padding: var(--sai-e-6) var(--sai-e-6) 72px;
   text-align: center;
-  font-size: var(--sai-tipo-eyebrow);
-  color: var(--sai-color-apagado-claro);
+  font-size: var(--sai-txt-xs);
+  color: var(--sai-tinta-3);
 }
 
 .sai-zonas { display: flex; }
@@ -169,7 +283,7 @@
   .sai-columnas { grid-template-columns: 1fr; }
   /* Apilado, el `order` la pondría ENCIMA del contenido: entre la barra y lo
      que el alumno vino a hacer. Se devuelve al final. */
-  .sai-columnas > .sai-lateral { order: 2; margin-top: var(--sai-espacio-4); }
+  .sai-columnas > .sai-lateral { order: 2; margin-top: var(--sai-e-6); }
   .sai-columnas > .sai-contenido { order: 1; }
   .sai-zonas { display: none; }
   /* La barra inferior es `fixed`: lo que se pegue abajo tiene que reservarle
@@ -178,7 +292,7 @@
      visible. */
   :root {
     --sai-hueco-inferior: calc(
-      var(--sai-espacio-barra-inferior) + 8px + env(safe-area-inset-bottom, 0px)
+      var(--sai-alto-barra-movil) + 8px + env(safe-area-inset-bottom, 0px)
     );
   }
 
@@ -198,10 +312,10 @@
  * logotipo invisible. Aquí sale del token, así que cambia con el modo.
  */
 .sai-encabezado {
-  background: color-mix(in srgb, var(--sai-color-superficie) 86%, transparent);
+  background: color-mix(in srgb, var(--sai-marco) 86%, transparent);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--sai-color-borde);
+  border-bottom: 1px solid var(--sai-filete-fuerte);
 }
 
 /* La sangría de las secciones de Cuenta alinea el contenido bajo el título en
@@ -235,12 +349,9 @@
   }
 }
 
-/* El hover de la fila de tema VIVÍA AQUÍ y ya no.
-   Pintaba `superficie-alta` con un filo interior de `borde`, y encima el
-   destacado tenía su propia rama para no aplanarse al pasar el cursor —todo
-   eso describía una TARJETA. La lista pasó a filas planas y sus estados viven
-   ahora en `HOJA_LISTA`, dentro de `components/app/temario.tsx`: un solo sitio
-   en vez de cuatro. */
+/* Aquí vivía el hover de la fila de tema del Temario. Se fue con la pantalla:
+   el Temario lo sustituyó el buscador de la barra y el orden del plan, así que
+   la lista de temas ya no existe en ninguna parte. */
 
 /* ══════════════════════════════════════════════════════════════════════════
    CELULAR — tres cosas que dejaban al alumno del teléfono fuera
@@ -276,7 +387,7 @@
      no la barra misma. */
   .sai-movil {
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--sai-color-papel);
+    background: var(--sai-lienzo);
   }
 }
 
@@ -287,41 +398,23 @@
    ya no está es peor que no tener mando. */
 
 /* ── Las opciones de un reactivo ────────────────────────────────────────────
-   El hover y el toque no se pueden escribir en un estilo en línea, y sin ellos
-   cuatro opciones sin resolver se sienten muertas: nada responde hasta que ya
-   contestaste, que es tarde. */
-.sai-opcion {
-  transition:
-    border-color var(--sai-tiempo-hover) var(--sai-curva),
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
-}
+   Se fueron de aquí: `componentes/caso.css` —la hoja de la dirección nueva—
+   define `.sai-opcion` entera, con su letra en mono, sus tres estados
+   (elegida · correcta · fallada) y su veredicto a la derecha. Tener las dos
+   dejaba el mismo selector escrito en dos archivos, que es exactamente lo que
+   este sistema existe para evitar.
 
-@media (hover: hover) and (pointer: fine) {
-  .sai-opcion:not(:disabled):hover {
-    border-color: var(--sai-color-borde);
-    background: var(--sai-color-superficie-alta);
-  }
-}
-
-.sai-opcion:not(:disabled):active { transform: scale(.995); }
-
-/* Resuelta, la que no era ni la correcta ni la elegida se apaga: lo que ya no
-   está en juego deja de pedir atención. */
-.sai-opcion:disabled:not([data-estado]) { opacity: .62; }
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-opcion { transition: none; }
-  .sai-opcion:not(:disabled):active { transform: none; }
-}
+   Lo único que la hoja nueva no traía y aquí sí importaba se movió con ellas:
+   el apagado de la opción que ya no está en juego, y el bloque de movimiento
+   reducido. */
 
 /* Las sugerencias no tenían ningún estado: la lista se veía como texto suelto
    sobre papel y nada indicaba cuál se iba a elegir. */
-.sai-sugerencia { transition: background var(--sai-tiempo-hover) var(--sai-curva); }
+.sai-sugerencia { transition: background var(--sai-rapido) var(--sai-curva); }
 @media (hover: hover) and (pointer: fine) {
-  .sai-sugerencia:hover { background: var(--sai-color-relleno); }
+  .sai-sugerencia:hover { background: var(--sai-crema-honda); }
 }
-.sai-sugerencia:focus-visible { background: var(--sai-color-relleno); }
+.sai-sugerencia:focus-visible { background: var(--sai-crema-honda); }
 @media (prefers-reduced-motion: reduce) { .sai-sugerencia { transition: none; } }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -335,7 +428,7 @@
    flashcards; aquí sube a regla del sistema y usa el token en vez de un
    `.3s` escrito a mano. */
 [role="progressbar"] > div {
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
+  transition: width var(--sai-lento) var(--sai-curva);
 }
 
 /* ── Lo tocable responde ───────────────────────────────────────────────────
@@ -346,18 +439,18 @@
    tercera vez que aparece el mismo patrón en este proyecto. */
 .sai-tocable {
   transition:
-    background var(--sai-tiempo-hover) var(--sai-curva),
-    color var(--sai-tiempo-hover) var(--sai-curva),
-    box-shadow var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
+    background var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva),
+    box-shadow var(--sai-rapido) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
 }
 
 @media (hover: hover) and (pointer: fine) {
   /* El activo no se ilumina al pasar el cursor: ya está encendido, y
      encenderlo más sugiere que se puede activar dos veces. */
   .sai-tocable:not(:disabled):not([aria-pressed="true"]):not([aria-current="page"]):hover {
-    background: var(--sai-color-relleno);
-    color: var(--sai-color-tinta);
+    background: var(--sai-crema-honda);
+    color: var(--sai-tinta);
   }
 }
 
@@ -368,12 +461,12 @@
    cursor y el `:active` es la única señal que el alumno va a recibir. */
 .sai-movil-destino {
   transition:
-    color var(--sai-tiempo-hover) var(--sai-curva),
-    transform var(--sai-tiempo-presion) var(--sai-curva);
+    color var(--sai-rapido) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
 }
 .sai-movil-destino:active { transform: scale(.94); }
 .sai-movil-destino > span {
-  transition: background var(--sai-tiempo-hover) var(--sai-curva);
+  transition: background var(--sai-rapido) var(--sai-curva);
 }
 
 /* ── Los modales entran ────────────────────────────────────────────────────
@@ -384,8 +477,8 @@
 @keyframes sai-velo  { from { opacity: 0 } to { opacity: 1 } }
 @keyframes sai-modal { from { opacity: 0; transform: translateY(12px) scale(.985) } to { opacity: 1; transform: none } }
 
-.sai-velo { animation: sai-velo var(--sai-tiempo-entrada) var(--sai-curva) both; }
-.sai-velo > * { animation: sai-modal var(--sai-tiempo-profundidad) var(--sai-curva) both; }
+.sai-velo { animation: sai-velo var(--sai-medio) var(--sai-curva) both; }
+.sai-velo > * { animation: sai-modal var(--sai-lento) var(--sai-curva) both; }
 
 /* ── Cada reactivo entra ───────────────────────────────────────────────────
    Contrarreloj ya lo resolvía con un `key` que fuerza el remontaje. Aquí ese
@@ -393,7 +486,7 @@
    el 80% del tiempo: hoy la viñeta nueva, las opciones nuevas y el acuse que
    se va ocurren todos en el mismo fotograma. */
 @keyframes sai-reactivo-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-.sai-reactivo { animation: sai-reactivo-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
+.sai-reactivo { animation: sai-reactivo-entra var(--sai-medio) var(--sai-curva) both; }
 
 /* ── El acuse de acierto o fallo ───────────────────────────────────────────
    Es el momento emocional de la app —el alumno acaba de contestar— y se
@@ -402,11 +495,11 @@
 @keyframes sai-acuse-entra { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 @keyframes sai-acuse-bien  { 0% { transform: scale(.985) } 55% { transform: scale(1.012) } 100% { transform: scale(1) } }
 
-.sai-acuse { animation: sai-acuse-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
+.sai-acuse { animation: sai-acuse-entra var(--sai-medio) var(--sai-curva) both; }
 .sai-acuse[data-tono="correcto"] {
   animation:
-    sai-acuse-entra var(--sai-tiempo-entrada) var(--sai-curva) both,
-    sai-acuse-bien var(--sai-tiempo-profundidad) var(--sai-curva) var(--sai-tiempo-entrada) both;
+    sai-acuse-entra var(--sai-medio) var(--sai-curva) both,
+    sai-acuse-bien var(--sai-lento) var(--sai-curva) var(--sai-medio) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -470,7 +563,7 @@
     /* Los 96 px de abajo eran aire para rebasar el final del documento. Ya no
        hay documento que rebasar: el contenido termina donde termina la
        ventana, y ese aire sería un hueco muerto permanente. */
-    padding-bottom: var(--sai-espacio-4);
+    padding-bottom: var(--sai-e-6);
   }
 
   /* `stretch` y no `start`: las dos columnas tienen que llegar al fondo para
@@ -487,14 +580,14 @@
     /* La barra de desplazamiento es cromo, no contenido: fina y en el gris del
        sistema, para que no compita con lo que se está leyendo. */
     scrollbar-width: thin;
-    scrollbar-color: var(--sai-color-borde) transparent;
+    scrollbar-color: var(--sai-filete-fuerte) transparent;
   }
 
   /* El pie deja de ser un párrafo al final de una página larga y pasa a ser
      una franja fija. Los 72 px de abajo reservaban el sitio de la barra móvil,
      que a este ancho ni existe: sostenerlos aquí sería gastar el 14 % del alto
      de la ventana en aire bajo una sola línea. */
-  .sai-pie { padding: var(--sai-espacio-3) var(--sai-espacio-4); }
+  .sai-pie { padding: var(--sai-e-3) var(--sai-e-6); }
 }
 
 /* El filo que separa Cuenta de las seis zonas en la barra del teléfono. En el
@@ -502,5 +595,40 @@
    fondo— pero aquí la fila reparte el ancho a partes iguales y no hay hueco
    que dar. Un filo dice lo mismo con un píxel. */
 .sai-movil-cuenta {
-  border-left: 1px solid var(--sai-color-filo) !important;
+  border-left: 1px solid var(--sai-filete) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL SUELO DE «prefers-reduced-motion»
+   ───────────────────────────────────────────────────────────────────────────
+   Veinticuatro archivos ya traen su bloque de movimiento reducido, y varios
+   hacen cosas más finas que apagar: la copia con flecha del botón principal se
+   ESCONDE en vez de quedarse quieta, porque sin movimiento sobra. Esos siguen
+   mandando y esta regla no los estorba.
+
+   Lo que añade es el suelo. Con 36 animaciones y 68 transiciones repartidas en
+   treinta y tantos archivos, garantizar a mano que ninguna se escapa es una
+   promesa que se rompe en el siguiente componente que alguien escriba. Esto lo
+   cierra por construcción: lo que se olvide queda cubierto igual.
+
+   Va AL FINAL del archivo a propósito: tiene que ganar a todo lo anterior.
+
+   `1ms` y no `0s`: una transición de cero no dispara `transitionend`, y hay
+   código que espera ese evento para limpiar estado. Con 1 ms el evento llega,
+   el movimiento no se ve, y nada se queda a medias.
+
+   `scroll-behavior: auto` también: un desplazamiento suave es movimiento igual
+   que una animación, y es de los que más marean.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

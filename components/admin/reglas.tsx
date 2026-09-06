@@ -83,10 +83,10 @@ export function EditorDeReglas() {
   return (
     <main style={{ maxWidth: 720, margin: "0 auto", padding: "32px 20px 80px" }}>
       <div className="sai-eyebrow" style={{ marginBottom: 8 }}>memoria de la ia</div>
-      <h1 style={{ margin: "0 0 6px", fontSize: 26, fontWeight: 400, color: "var(--sai-color-tinta)" }}>
+      <h1 style={{ margin: "0 0 6px", fontSize: 26, fontWeight: 400, color: "var(--sai-tinta)" }}>
         Así se explica en s.ai lab
       </h1>
-      <p style={{ margin: "0 0 20px", fontSize: 14, lineHeight: 1.6, color: "var(--sai-color-texto-medio)" }}>
+      <p style={{ margin: "0 0 20px", fontSize: 14, lineHeight: 1.6, color: "var(--sai-tinta-2)" }}>
         Estas reglas se mandan en <strong style={{ fontWeight: 500 }}>todas</strong> las
         explicaciones con IA, y mandan sobre las instrucciones del código. Cada cambio
         aplica de inmediato, sin desplegar: la siguiente explicación que pida cualquier
@@ -100,7 +100,7 @@ export function EditorDeReglas() {
       )}
 
       {reglas === null ? (
-        <p style={{ fontSize: 14, color: "var(--sai-color-apagado)" }}>Cargando…</p>
+        <p style={{ fontSize: 14, color: "var(--sai-tinta-3)" }}>Cargando…</p>
       ) : (
         <>
           {reglas.map((r) => (
@@ -126,7 +126,7 @@ export function EditorDeReglas() {
                 <div style={{ marginLeft: "auto" }}>
                   {porBorrar === r.id ? (
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
-                      <span style={{ fontSize: 12.5, color: "var(--sai-color-texto-medio)" }}>
+                      <span style={{ fontSize: 12.5, color: "var(--sai-tinta-2)" }}>
                         ¿Borrarla?
                       </span>
                       <Button variant="secundaria" size="chico" disabled={guardando}
@@ -151,7 +151,7 @@ export function EditorDeReglas() {
           ))}
 
           {!reglas.length && (
-            <p style={{ fontSize: 14, color: "var(--sai-color-apagado)", marginBottom: 16 }}>
+            <p style={{ fontSize: 14, color: "var(--sai-tinta-3)", marginBottom: 16 }}>
               No hay reglas todavía. La IA se guía solo por lo que trae el código.
             </p>
           )}
@@ -177,7 +177,7 @@ export function EditorDeReglas() {
             </div>
           </Card>
 
-          <p style={{ margin: "24px 0 0", fontSize: 12.5, lineHeight: 1.6, color: "var(--sai-color-apagado)" }}>
+          <p style={{ margin: "24px 0 0", fontSize: 12.5, lineHeight: 1.6, color: "var(--sai-tinta-3)" }}>
             Las reglas clínicas bloqueadas —lo atropínico, la dicloxacilina— viven en el
             código y no se pueden apagar desde aquí. Son las que impiden que la IA
             invente farmacología, y una casilla que las desactive es una casilla que

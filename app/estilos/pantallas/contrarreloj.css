@@ -1,0 +1,28 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CONTRARRELOJ
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `contrarreloj.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── CSS ──────────────────────────────────────────────── */
+@keyframes sai-cr-entra { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+  @keyframes sai-cr-golpe { 0% { transform: scale(1) } 40% { transform: scale(1.16) } 100% { transform: scale(1) } }
+  @keyframes sai-cr-tiembla { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+
+  .sai-cr-reactivo { animation: sai-cr-entra var(--sai-medio) var(--sai-curva) both }
+  .sai-cr-racha[data-sube=si] { animation: sai-cr-golpe var(--sai-lento) var(--sai-curva) }
+  .sai-cr-tarjeta[data-fallo=si] { animation: sai-cr-tiembla var(--sai-lento) var(--sai-curva) }
+
+
+  @media (prefers-reduced-motion: reduce) {
+    .sai-cr-reactivo, .sai-cr-racha[data-sube=si], .sai-cr-tarjeta[data-fallo=si] { animation: none !important }
+  }
+

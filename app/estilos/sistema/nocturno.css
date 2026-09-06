@@ -1,0 +1,59 @@
+/* ─────────────────────────────────────────────────────────────
+   sistema/nocturno.css — SOLO valores. Ningún nombre nuevo,
+   ninguna regla de componente. Si algo no se ve bien en oscuro,
+   el arreglo va aquí, no en la pantalla.
+
+   ADAPTADO AL CABLEADO DE ESTA APP: el paquete traía
+   `[data-tema="nocturno"]`, pero `app/layout.tsx` escribe `data-modo`
+   —leyendo localStorage antes del primer pintado, para que quien usa
+   nocturno no vea un destello blanco en cada carga—. Con el selector
+   original el modo oscuro no se habría activado NUNCA, y sin dar
+   ningún error: el atributo simplemente no existe en el documento.
+   ───────────────────────────────────────────────────────────── */
+[data-modo="nocturno"]{
+  --sai-lienzo:#141413;
+  --sai-marco:#0C0C0B;
+  --sai-crema:#1C1C1A;
+  --sai-crema-honda:#232322;
+
+  /* ── LA TINTA DE LA NOCHE NO ES CASI BLANCO ───────────────────────────────
+     Sairam, usándolo de madrugada: «está muuuuy blanco, no quiero que haga
+     tanto contraste, luego me cala la vista».
+
+     Medido, tenía razón y por partida triple: #F3F2ED sobre el lienzo nocturno
+     da 16.45:1 — más contraste del que tiene la app EN MODO CLARO. Y encima se
+     le juntaban dos cambios recientes: el peso de párrafo subido a 400 y la
+     retirada del suavizado, que sobre fondo oscuro engorda el texto claro.
+
+     El sistema ANTERIOR ya tenía esta regla escrita en este mismo archivo: «la
+     tinta nunca es blanco puro; #FFF sobre negro vibra al leer párrafos». El
+     prototipo la reintrodujo y yo la porté sin mirarla.
+
+     #CFCDC5 da 11.58 sobre el lienzo y 9.88 en la peor superficie: sigue muy
+     por encima del 4.5 de AA, y deja de deslumbrar a la una de la mañana. */
+  --sai-tinta:#CFCDC5;
+  --sai-tinta-2:rgba(207,205,197,.72);
+  /* Recalculado sobre la tinta nueva. Al .42 del paquete daba 3.78; al .63
+     sobre #CFCDC5 da 4.79 en la peor superficie, que es el suelo de AA con un
+     margen razonable. */
+  --sai-tinta-3:rgba(207,205,197,.63);
+
+  --sai-filete:rgba(243,242,237,.12);
+  --sai-filete-fuerte:rgba(243,242,237,.22);
+
+  --sai-exito-suave:rgba(95,158,82,.22);
+  --sai-exito-texto:#9CCB8E;
+  --sai-aviso-suave:rgba(222,140,81,.20);
+  --sai-aviso-texto:#E3A972;
+  --sai-error-suave:rgba(178,94,94,.20);
+
+  --sai-malla-clara:
+    radial-gradient(46% 62% at 18% 26%, rgba(237,229,94,.20), transparent 66%),
+    radial-gradient(48% 60% at 74% 24%, rgba(122,196,232,.22), transparent 66%),
+    radial-gradient(56% 70% at 60% 92%, rgba(143,180,92,.24), transparent 72%),
+    linear-gradient(124deg,#25251F,#1E241E 46%,#1A2420);
+
+  --sai-sombra-1:0 1px 2px rgba(0,0,0,.4);
+  --sai-sombra-2:0 8px 26px rgba(0,0,0,.5);
+  --sai-sombra-3:0 12px 34px rgba(0,0,0,.6);
+}

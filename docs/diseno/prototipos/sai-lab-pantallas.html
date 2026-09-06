@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>s_ai · catálogo de pantallas</title>
+<style>
+:root{
+  --void:#0C0C0B; --void-2:#171716; --void-3:#232322;
+  --on-void:#F3F2ED; --on-void-2:rgba(243,242,237,.56);
+  --shell:#F4F3EF; --panel:#FFFFFF; --cream:#F2F0E4;
+  --ink:#0D0D0C; --ink-2:#5C5C55; --ink-3:#8E8E86;
+  --line:rgba(13,13,12,.11); --line-2:rgba(13,13,12,.18);
+  --sun:#EDE55E; --sky:#5AA9E0; --grass:#5F9E52; --amber:#DE8C51; --rose:#B25E5E;
+  --ok-soft:rgba(95,158,82,.16); --warn-soft:rgba(222,140,81,.15); --bad-soft:rgba(178,94,94,.12);
+  --sans:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.2,.9,.25,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--shell);color:var(--ink);font-family:var(--sans);font-weight:400;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+svg{display:block}
+h1,h2,h3,p{margin:0;font-weight:300}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+
+.h-xl{font-size:clamp(26px,3vw,34px);font-weight:300;letter-spacing:-.032em;line-height:1.12}
+.h-lg{font-size:26px;font-weight:300;letter-spacing:-.028em;line-height:1.18}
+.h-md{font-size:19px;font-weight:300;letter-spacing:-.02em}
+.h-sm{font-size:16px;font-weight:400;letter-spacing:-.01em}
+.mute{color:var(--ink-2)}
+.tiny{font-size:12.5px;color:var(--ink-3)}
+.num{font-variant-numeric:tabular-nums;font-weight:300;letter-spacing:-.03em}
+.orb{width:26px;height:26px;border-radius:99px;flex:none;
+  background:radial-gradient(58% 58% at 30% 26%,#F4EE84,transparent 70%),
+             radial-gradient(56% 56% at 74% 76%,#86C8EA,transparent 72%),
+             radial-gradient(66% 66% at 80% 30%,#EBD673,transparent 70%),
+             linear-gradient(150deg,#F0D178,#C6DCAC)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:400;letter-spacing:-.02em}
+
+/* controles */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border-radius:11px;
+  font-size:14.5px;font-weight:400;transition:.28s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-dark{background:var(--ink);color:var(--on-void)}
+.btn-dark:hover{transform:translateY(-1px)}
+.btn-line{border:1px solid var(--line-2);background:var(--panel)}
+.btn-line:hover{background:var(--shell)}
+.btn-ghost{color:var(--ink-2)}
+.btn-ghost:hover{color:var(--ink)}
+.btn-sm{height:34px;padding:0 14px;font-size:13.5px;border-radius:9px}
+.btn-block{width:100%}
+.field{width:100%;height:48px;padding:0 15px;border-radius:12px;background:var(--panel);border:1px solid var(--line-2);transition:.25s var(--ease)}
+.field:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(13,13,12,.08)}
+.field::placeholder{color:var(--ink-3)}
+.label{display:block;font-size:13px;color:var(--ink-2);margin:0 0 7px}
+.row{margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--shell);
+  font-size:12.5px;color:var(--ink-2);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:#3F6F38;border-color:transparent}
+.pill.warn{background:var(--warn-soft);color:#A56A2C;border-color:transparent}
+.pill.bad{background:var(--bad-soft);color:var(--rose);border-color:transparent}
+.choice{padding:11px 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:300;transition:.22s var(--ease)}
+.choice:hover{border-color:var(--line-2);background:var(--shell)}
+.choice.on{background:var(--ink);color:var(--on-void);border-color:transparent}
+.soft-grad{background:
+  radial-gradient(46% 62% at 18% 26%, rgba(237,229,94,.55), transparent 66%),
+  radial-gradient(48% 60% at 74% 24%, rgba(122,196,232,.55), transparent 66%),
+  radial-gradient(56% 70% at 60% 92%, rgba(143,180,92,.55), transparent 72%),
+  linear-gradient(124deg,#F7F3D8,#EDEFD9 46%,#DFEAD8)}
+
+/* ══════  CATÁLOGO  ══════ */
+.cat{display:grid;grid-template-columns:262px minmax(0,1fr);height:100vh}
+.index{background:var(--void);color:var(--on-void);padding:20px 16px;overflow-y:auto}
+.index .logo{padding:4px 8px 6px}
+.index .sub{padding:0 8px 20px;font-size:12.5px;color:var(--on-void-2)}
+.index h4{font-size:12px;font-weight:300;color:rgba(243,242,237,.42);padding:18px 12px 8px}
+.index button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;
+  font-weight:300;font-size:14px;color:var(--on-void-2);text-align:left;transition:.2s var(--ease)}
+.index button:hover,.index button.on{background:var(--void-2);color:var(--on-void)}
+.index button i{width:18px;font-style:normal;font-size:11px;color:rgba(243,242,237,.35);font-variant-numeric:tabular-nums}
+.stagewrap{padding:20px;overflow-y:auto}
+.stage-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;padding:0 4px}
+.stage-head .note{margin-left:auto;font-size:12.5px;color:var(--ink-3);max-width:52ch;text-align:right}
+.screen{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:calc(100vh - 108px)}
+.pad{padding:38px 40px}
+.scr{display:none}
+.scr.on{display:block}
+
+/* piezas reutilizadas */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);min-height:calc(100vh - 108px)}
+.auth-form{padding:44px 52px;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto;justify-content:center}
+.auth-form .logo{margin-bottom:auto}
+.auth-foot{margin-top:auto;padding-top:30px;font-size:12.5px;color:var(--ink-3)}
+.auth-art{position:relative;display:flex;align-items:flex-end;padding:40px}
+.auth-art .q{max-width:30ch}
+.tabs{display:flex;gap:3px;padding:4px;background:var(--shell);border-radius:999px;margin-bottom:24px;width:fit-content}
+.tabs button{padding:9px 20px;border-radius:999px;font-size:14px;font-weight:300;color:var(--ink-2)}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(13,13,12,.10)}
+.divider{display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--ink-3);font-size:12.5px}
+.divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+.code-row{display:flex;gap:10px}
+.code-row input{width:100%;height:62px;text-align:center;font-size:24px;font-weight:300;border-radius:12px;border:1px solid var(--line-2);background:var(--panel)}
+.steps-dots{display:flex;gap:6px;margin-bottom:26px}
+.steps-dots i{height:3px;flex:1;border-radius:99px;background:var(--shell)}
+.steps-dots i.on{background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.list-row{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+.list-row .b{flex:1}
+.list-row .b p{font-size:13.5px;color:var(--ink-2);margin-top:5px;line-height:1.55}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--grass);flex:none;margin-top:7px}
+.dot.off{background:var(--line-2)}
+.switch{width:42px;height:25px;border-radius:99px;background:var(--line-2);position:relative;flex:none;transition:.3s var(--ease)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:99px;background:#fff;transition:.3s var(--ease)}
+.switch.on{background:var(--ink)}
+.switch.on::after{transform:translateX(17px)}
+.subnav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:26px;flex-wrap:wrap}
+.subnav button{padding:11px 14px;font-size:14px;font-weight:300;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.subnav button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);gap:3px}
+.heat i{width:10px;height:10px;border-radius:2px;background:var(--shell)}
+.heat i.a{background:rgba(95,158,82,.30)}
+.heat i.b{background:rgba(95,158,82,.55)}
+.heat i.c{background:rgba(95,158,82,.85)}
+.kpi{padding:20px;border:1px solid var(--line);border-radius:14px}
+.kpi .num{font-size:30px;display:block;line-height:1.1}
+.search-modal{max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(13,13,12,.14)}
+.search-modal .top{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.search-modal input{border:0;flex:1;font-size:17px;font-weight:300}
+.search-modal input:focus{outline:none}
+.res-group{padding:10px 8px}
+.res-group .g{font-size:11.5px;color:var(--ink-3);padding:6px 12px}
+.res{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;width:100%;text-align:left;font-weight:300}
+.res:hover,.res.on{background:var(--shell)}
+.res .k{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+.empty{max-width:520px;margin:0 auto;text-align:center;padding:60px 0}
+.empty .orb{width:64px;height:64px;margin:0 auto 24px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);text-align:left;width:100%;font-weight:300;transition:.2s var(--ease)}
+.q-opt:hover{border-color:var(--line-2);background:var(--shell)}
+.q-opt .k{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);width:14px;flex:none;margin-top:2px}
+.bar-t{height:3px;border-radius:99px;background:var(--shell);overflow:hidden}
+.bar-t i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.member{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.member:last-child{border-bottom:0}
+.member .av{width:34px;height:34px;border-radius:99px;flex:none;
+  background:radial-gradient(58% 58% at 32% 28%,#F4EE84,transparent 70%),linear-gradient(150deg,#E9C07A,#7FC0E4)}
+
+@media (max-width:1000px){
+  .cat{grid-template-columns:1fr;height:auto}
+  .index{position:sticky;top:0;z-index:5}
+  .auth{grid-template-columns:1fr}
+  .auth-art{display:none}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .pad{padding:26px 20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="cat">
+
+  <!-- ══════  ÍNDICE  ══════ -->
+  <aside class="index">
+    <span class="logo"><span class="orb" style="width:22px;height:22px"></span>s_ai</span>
+    <p class="sub">Catálogo de pantallas</p>
+
+    <h4>Entrada</h4>
+    <nav id="nav">
+      <button class="on" data-s="entrar"><i>01</i>Entrar</button>
+      <button data-s="crear"><i>02</i>Crear cuenta</button>
+      <button data-s="codigo"><i>03</i>Código por correo</button>
+      <button data-s="recuperar"><i>04</i>Recuperar contraseña</button>
+      <h4>Primer uso</h4>
+      <button data-s="ob1"><i>05</i>Onboarding · quién eres</button>
+      <button data-s="ob2"><i>06</i>Onboarding · tu materia</button>
+      <button data-s="ob3"><i>07</i>Onboarding · primer diagnóstico</button>
+      <button data-s="vacio"><i>08</i>Estado vacío</button>
+      <h4>Estudio</h4>
+      <button data-s="diag"><i>09</i>Diagnóstico en curso</button>
+      <button data-s="fin"><i>10</i>Sesión terminada</button>
+      <button data-s="buscar"><i>11</i>Buscador ⌘K</button>
+      <button data-s="notif"><i>12</i>Notificaciones</button>
+      <h4>Cuenta</h4>
+      <button data-s="ajustes"><i>13</i>Ajustes</button>
+      <button data-s="plan"><i>14</i>Plan y facturación</button>
+      <button data-s="perfil"><i>15</i>Perfil y racha</button>
+      <button data-s="mesa"><i>16</i>Mesa de estudio</button>
+      <h4>Sistema</h4>
+      <button data-s="offline"><i>17</i>Sin conexión</button>
+      <button data-s="e404"><i>18</i>Página no encontrada</button>
+    </nav>
+  </aside>
+
+  <!-- ══════  ESCENARIO  ══════ -->
+  <main class="stagewrap">
+    <div class="stage-head">
+      <span class="h-md" id="scr-title">Entrar</span>
+      <span class="note" id="scr-note"></span>
+    </div>
+    <div class="screen" id="screen">
+
+      <!-- 01 ENTRAR -->
+      <section class="scr on" data-s="entrar">
+        <div class="auth">
+          <div class="auth-form">
+            <span class="logo"><span class="orb" style="width:22px;height:22px"></span>s_ai</span>
+            <div>
+              <div class="tabs"><button class="on">Entrar</button><button>Crear cuenta</button></div>
+              <h1 class="h-xl">Bienvenido de vuelta</h1>
+              <p class="mute" style="margin:10px 0 28px;max-width:38ch">Diagnostica lo que traes débil, practica con casos clínicos y pregúntale al tutor lo que no te cuadre.</p>
+              <div class="row"><label class="label">Correo</label><input class="field" placeholder="tu.correo@uanl.edu.mx"></div>
+              <div class="row"><label class="label">Contraseña</label><input class="field" type="password" placeholder="••••••••"></div>
+              <button class="btn btn-dark btn-block">Entrar</button>
+              <div class="divider">o</div>
+              <button class="btn btn-line btn-block">Mejor mándame un código</button>
+              <div style="margin-top:14px"><button class="btn btn-ghost btn-sm" style="padding-left:0">Olvidé mi contraseña</button></div>
+            </div>
+            <p class="auth-foot">farmacología · uanl</p>
+          </div>
+          <div class="auth-art soft-grad">
+            <div class="q">
+              <h3 class="h-lg">Cada materia.<br>Un solo lab.</h3>
+              <p class="mute" style="margin-top:12px">Estudia lo que sí traes débil, no lo que ya te sabes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 CREAR -->
+      <section class="scr" data-s="crear">
+        <div class="auth">
+          <div class="auth-form">
+            <span class="logo"><span class="orb" style="width:22px;height:22px"></span>s_ai</span>
+            <div>
+              <div class="tabs"><button>Entrar</button><button class="on">Crear cuenta</button></div>
+              <h1 class="h-xl">Crea tu cuenta</h1>
+              <p class="mute" style="margin:10px 0 28px;max-width:38ch">Gratis mientras seas estudiante. Toma menos de un minuto.</p>
+              <div class="row"><label class="label">Nombre</label><input class="field" placeholder="Como te dicen en clase"></div>
+              <div class="row"><label class="label">Correo institucional</label><input class="field" placeholder="tu.correo@uanl.edu.mx"></div>
+              <div class="row"><label class="label">Contraseña</label><input class="field" type="password" placeholder="Mínimo 8 caracteres">
+                <p class="tiny" style="margin-top:7px">Ocho caracteres o más, con al menos un número.</p></div>
+              <label style="display:flex;gap:11px;align-items:flex-start;margin:6px 0 20px;font-size:13.5px" class="mute">
+                <span class="switch on" style="margin-top:1px"></span>
+                Acepto el aviso de privacidad y el uso de mis respuestas para ajustar mi plan de estudio.
+              </label>
+              <button class="btn btn-dark btn-block">Crear cuenta</button>
+            </div>
+            <p class="auth-foot">farmacología · uanl</p>
+          </div>
+          <div class="auth-art soft-grad">
+            <div class="q">
+              <h3 class="h-lg">Empiezas por<br>el diagnóstico.</h3>
+              <p class="mute" style="margin-top:12px">Once minutos y sabes qué tema atacar primero.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 CÓDIGO -->
+      <section class="scr" data-s="codigo">
+        <div class="auth">
+          <div class="auth-form">
+            <span class="logo"><span class="orb" style="width:22px;height:22px"></span>s_ai</span>
+            <div>
+              <h1 class="h-xl">Revisa tu correo</h1>
+              <p class="mute" style="margin:10px 0 28px;max-width:40ch">Mandamos un código de seis dígitos a <b style="font-weight:400">ana.sofia@uanl.edu.mx</b>. Vence en diez minutos.</p>
+              <div class="code-row">
+                <input value="4"><input value="8"><input value="2"><input><input><input>
+              </div>
+              <p class="tiny" style="margin:14px 0 22px">¿No llegó? Reenviar en <span class="num">42</span> s</p>
+              <button class="btn btn-dark btn-block">Confirmar</button>
+              <div style="margin-top:14px"><button class="btn btn-ghost btn-sm" style="padding-left:0">Usar mi contraseña</button></div>
+            </div>
+            <p class="auth-foot">farmacología · uanl</p>
+          </div>
+          <div class="auth-art soft-grad">
+            <div class="q"><h3 class="h-lg">Sin contraseñas<br>que olvidar.</h3></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 RECUPERAR -->
+      <section class="scr" data-s="recuperar">
+        <div class="auth">
+          <div class="auth-form">
+            <span class="logo"><span class="orb" style="width:22px;height:22px"></span>s_ai</span>
+            <div>
+              <h1 class="h-xl">Recupera tu acceso</h1>
+              <p class="mute" style="margin:10px 0 28px;max-width:40ch">Escribe tu correo y te mandamos un enlace para elegir una contraseña nueva.</p>
+              <div class="row"><label class="label">Correo</label><input class="field" placeholder="tu.correo@uanl.edu.mx"></div>
+              <button class="btn btn-dark btn-block">Mandar enlace</button>
+              <div class="card" style="padding:16px;margin-top:22px;background:var(--shell)">
+                <p class="tiny" style="line-height:1.6">Si tu correo está registrado, el enlace llega en un par de minutos. Revisa spam antes de volver a pedirlo.</p>
+              </div>
+              <div style="margin-top:16px"><button class="btn btn-ghost btn-sm" style="padding-left:0">Volver a entrar</button></div>
+            </div>
+            <p class="auth-foot">farmacología · uanl</p>
+          </div>
+          <div class="auth-art soft-grad"><div class="q"><h3 class="h-lg">Tu progreso<br>sigue ahí.</h3></div></div>
+        </div>
+      </section>
+
+      <!-- 05 ONBOARDING 1 -->
+      <section class="scr" data-s="ob1">
+        <div class="pad" style="max-width:620px;margin:0 auto">
+          <div class="steps-dots"><i class="on"></i><i></i><i></i></div>
+          <p class="tiny" style="margin-bottom:10px">Paso 1 de 3</p>
+          <h1 class="h-xl">¿Quién eres?</h1>
+          <p class="mute" style="margin:10px 0 30px">Con esto ajustamos el temario y la dificultad de los casos.</p>
+          <div class="row"><label class="label">Escuela</label>
+            <select class="field"><option>Facultad de Medicina, UANL</option><option>Otra escuela</option></select></div>
+          <div class="row"><label class="label">Año que cursas</label>
+            <div class="chips">
+              <button class="choice">1.º</button><button class="choice">2.º</button><button class="choice">3.º</button>
+              <button class="choice on">4.º</button><button class="choice">5.º</button><button class="choice">Internado</button>
+            </div></div>
+          <div class="row" style="margin-top:22px"><label class="label">¿Para qué lo vas a usar?</label>
+            <div class="chips">
+              <button class="choice on">Parciales y ordinarios</button>
+              <button class="choice">ENARM</button>
+              <button class="choice">Las dos</button>
+            </div></div>
+          <div style="display:flex;gap:10px;margin-top:32px">
+            <button class="btn btn-line">Atrás</button>
+            <button class="btn btn-dark" style="flex:1">Continuar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 ONBOARDING 2 -->
+      <section class="scr" data-s="ob2">
+        <div class="pad" style="max-width:720px;margin:0 auto">
+          <div class="steps-dots"><i class="on"></i><i class="on"></i><i></i></div>
+          <p class="tiny" style="margin-bottom:10px">Paso 2 de 3</p>
+          <h1 class="h-xl">¿Con qué materia empiezas?</h1>
+          <p class="mute" style="margin:10px 0 30px">Puedes cambiarla después. Las que están en camino avisan cuando abren.</p>
+          <div class="grid3">
+            <button class="card" style="padding:22px;text-align:left;border-color:var(--ink)">
+              <span class="orb" style="width:34px;height:34px;margin-bottom:16px"></span>
+              <span class="h-sm" style="display:block">Farmacología</span>
+              <p class="tiny" style="margin-top:6px">500 casos, notas y tutor</p>
+              <span class="pill ok" style="margin-top:14px">Disponible</span>
+            </button>
+            <div class="card" style="padding:22px;opacity:.62">
+              <span class="orb" style="width:34px;height:34px;margin-bottom:16px;filter:grayscale(1)"></span>
+              <span class="h-sm" style="display:block">Patología clínica</span>
+              <p class="tiny" style="margin-top:6px">En construcción</p>
+              <span class="pill warn" style="margin-top:14px">Octubre</span>
+            </div>
+            <div class="card" style="padding:22px;opacity:.62">
+              <span class="orb" style="width:34px;height:34px;margin-bottom:16px;filter:grayscale(1)"></span>
+              <span class="h-sm" style="display:block">Semiología</span>
+              <p class="tiny" style="margin-top:6px">En construcción</p>
+              <span class="pill warn" style="margin-top:14px">Noviembre</span>
+            </div>
+          </div>
+          <div class="card" style="padding:18px;margin-top:20px;display:flex;gap:14px;align-items:center;background:var(--shell)">
+            <span class="dot off"></span>
+            <p class="tiny" style="flex:1">¿Quieres que te avisemos cuando abra una materia? Lo activas en notificaciones.</p>
+            <button class="btn btn-line btn-sm">Avisarme</button>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:32px">
+            <button class="btn btn-line">Atrás</button>
+            <button class="btn btn-dark" style="flex:1">Continuar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 ONBOARDING 3 -->
+      <section class="scr" data-s="ob3">
+        <div class="pad" style="max-width:620px;margin:0 auto">
+          <div class="steps-dots"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <p class="tiny" style="margin-bottom:10px">Paso 3 de 3</p>
+          <h1 class="h-xl">Hagamos el diagnóstico</h1>
+          <p class="mute" style="margin:10px 0 26px">Veinte preguntas, once minutos. Sales con tus temas ordenados por urgencia y el plan de la semana ya armado.</p>
+          <div class="card soft-grad" style="padding:26px;border:0">
+            <div style="display:flex;gap:26px;flex-wrap:wrap">
+              <div><span class="num" style="font-size:28px">20</span><p class="tiny">preguntas</p></div>
+              <div><span class="num" style="font-size:28px">11</span><p class="tiny">minutos</p></div>
+              <div><span class="num" style="font-size:28px">6</span><p class="tiny">temas medidos</p></div>
+            </div>
+          </div>
+          <div class="card" style="padding:20px;margin-top:16px">
+            <p class="tiny" style="line-height:1.65">No se califica: si fallas todo, el plan simplemente empieza más abajo. Puedes rehacerlo cuando quieras y el porcentaje se recalcula.</p>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:30px">
+            <button class="btn btn-line">Ahora no</button>
+            <button class="btn btn-dark" style="flex:1">Empezar diagnóstico</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 VACÍO -->
+      <section class="scr" data-s="vacio">
+        <div class="pad">
+          <div class="empty">
+            <span class="orb"></span>
+            <h1 class="h-xl">Aquí va a vivir tu progreso</h1>
+            <p class="mute" style="margin:12px auto 30px;max-width:44ch">Todavía no has resuelto ningún caso. En cuanto termines la primera sesión, esta pantalla te muestra tus temas, tu racha y lo que fallaste.</p>
+            <button class="btn btn-dark">Hacer el diagnóstico</button>
+            <div class="card" style="padding:0 20px;margin-top:40px;text-align:left">
+              <div class="list-row"><span class="dot"></span><div class="b"><span class="h-sm">Diagnóstico</span><p>Once minutos para saber por dónde empezar.</p></div><span class="pill ok">Listo</span></div>
+              <div class="list-row"><span class="dot off"></span><div class="b"><span class="h-sm">Primera sesión de casos</span><p>Diez viñetas del tema que salió más flojo.</p></div><span class="pill">Pendiente</span></div>
+              <div class="list-row"><span class="dot off"></span><div class="b"><span class="h-sm">Primera duda al tutor</span><p>Pregunta lo que no te cuadró de la sesión.</p></div><span class="pill">Pendiente</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 DIAGNÓSTICO EN CURSO -->
+      <section class="scr" data-s="diag">
+        <div class="pad" style="max-width:760px;margin:0 auto">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
+            <span class="pill">Pregunta 7 de 20</span>
+            <div class="bar-t" style="flex:1;max-width:240px"><i style="width:35%"></i></div>
+            <span class="num tiny" style="margin-left:auto">06:42 restantes</span>
+            <button class="btn btn-ghost btn-sm">Pausar</button>
+          </div>
+          <div class="card" style="padding:24px;background:var(--shell);border:0;font-size:16.5px;line-height:1.65;font-weight:300">
+            Mujer de 28 años con crisis convulsivas en tratamiento con fenitoína. Acude por sangrado de encías e hirsutismo. Comenta que además toma anticonceptivos orales y sospecha embarazo.
+          </div>
+          <p style="font-size:16px;margin:22px 0 16px">¿Qué explica la falla del anticonceptivo?</p>
+          <div style="display:grid;gap:10px">
+            <button class="q-opt"><span class="k">A</span>La fenitoína inhibe CYP3A4</button>
+            <button class="q-opt"><span class="k">B</span>La fenitoína induce CYP3A4 y acelera su metabolismo</button>
+            <button class="q-opt"><span class="k">C</span>Compiten por la unión a albúmina</button>
+            <button class="q-opt"><span class="k">D</span>Se elimina por vía renal más rápido</button>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:24px;align-items:center">
+            <span class="tiny" style="margin-right:auto">En el diagnóstico no se muestran explicaciones. Llegan al final, todas juntas.</span>
+            <button class="btn btn-line">Saltar</button>
+            <button class="btn btn-dark">Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 SESIÓN TERMINADA -->
+      <section class="scr" data-s="fin">
+        <div class="pad" style="max-width:760px;margin:0 auto">
+          <div style="text-align:center;margin-bottom:30px">
+            <span class="pill ok">Sesión terminada</span>
+            <h1 class="h-xl" style="margin:16px 0 8px">7 de 10 al primer intento</h1>
+            <p class="mute">Antiarrítmicos, 14 minutos. Subiste del 41% al 52% en el tema.</p>
+          </div>
+          <div class="grid3">
+            <div class="kpi"><span class="num">7</span><p class="tiny">correctos</p></div>
+            <div class="kpi"><span class="num">3</span><p class="tiny">a repasar</p></div>
+            <div class="kpi"><span class="num">14</span><p class="tiny">minutos</p></div>
+          </div>
+          <div class="card" style="padding:22px;margin-top:18px">
+            <span class="h-sm">Lo que se fue a tu plan</span>
+            <div class="list-row" style="padding-top:14px"><span class="pill bad">falló</span><div class="b"><span>Sotalol y síncope</span><p>No relacionaste clase III con prolongación del QT.</p></div></div>
+            <div class="list-row"><span class="pill bad">falló</span><div class="b"><span>Torsade y magnesio</span><p>Respondiste potasio en vez de magnesio.</p></div></div>
+            <div class="list-row"><span class="pill bad">falló</span><div class="b"><span>Digoxina e hipokalemia</span><p>La hipokalemia aumenta la toxicidad, no la reduce.</p></div></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:24px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-line">Revisar los tres</button>
+            <button class="btn btn-line">Preguntarle al tutor</button>
+            <button class="btn btn-dark">Otra sesión</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 BUSCADOR -->
+      <section class="scr" data-s="buscar">
+        <div class="pad" style="background:var(--shell);min-height:calc(100vh - 108px)">
+          <div class="search-modal" style="background:var(--panel);margin-top:40px">
+            <div class="top">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input value="warfarina" aria-label="Buscar">
+              <span class="pill">esc</span>
+            </div>
+            <div class="res-group">
+              <p class="g">Casos</p>
+              <button class="res on"><span class="pill bad">falló</span>Warfarina con metronidazol<span class="k">Anticoagulantes</span></button>
+              <button class="res"><span class="pill">caso</span>Warfarina y sangrado con INR 6.8<span class="k">Anticoagulantes</span></button>
+            </div>
+            <div class="res-group" style="border-top:1px solid var(--line)">
+              <p class="g">Notas</p>
+              <button class="res"><span class="pill">nota</span>Warfarina: interacciones que sí caen en examen<span class="k">3 min</span></button>
+            </div>
+            <div class="res-group" style="border-top:1px solid var(--line)">
+              <p class="g">Acciones</p>
+              <button class="res"><span class="pill">ir</span>Preguntarle al tutor sobre warfarina<span class="k">↵</span></button>
+              <button class="res"><span class="pill">ir</span>Armar sesión de anticoagulantes<span class="k">↵</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 NOTIFICACIONES -->
+      <section class="scr" data-s="notif">
+        <div class="pad" style="max-width:700px;margin:0 auto">
+          <div style="display:flex;align-items:baseline;margin-bottom:8px">
+            <h1 class="h-lg">Notificaciones</h1>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto">Marcar todo como leído</button>
+          </div>
+          <div class="card" style="padding:0 20px;margin-top:18px">
+            <div class="list-row"><span class="dot"></span><div class="b"><span class="h-sm">Tu repaso de antiarrítmicos está listo</span><p>18 casos, armados con lo que fallaste el lunes.</p></div><span class="tiny">hace 2 h</span></div>
+            <div class="list-row"><span class="dot"></span><div class="b"><span class="h-sm">Llevas 12 días seguidos</span><p>Es tu racha más larga hasta ahora.</p></div><span class="tiny">hoy</span></div>
+            <div class="list-row"><span class="dot off"></span><div class="b"><span class="h-sm">Nota nueva: QT prolongado</span><p>Se agregó a farmacología, tres minutos de lectura.</p></div><span class="tiny">ayer</span></div>
+            <div class="list-row"><span class="dot off"></span><div class="b"><span class="h-sm">Diagnóstico sugerido</span><p>Pasaron dos semanas del último. Once minutos y se reordena tu plan.</p></div><span class="tiny">lun</span></div>
+            <div class="list-row"><span class="dot off"></span><div class="b"><span class="h-sm">Patología clínica abre en octubre</span><p>Te avisamos porque pediste seguimiento.</p></div><span class="tiny">27 ago</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13 AJUSTES -->
+      <section class="scr" data-s="ajustes">
+        <div class="pad" style="max-width:820px;margin:0 auto">
+          <h1 class="h-lg" style="margin-bottom:20px">Ajustes</h1>
+          <div class="subnav">
+            <button class="on">Perfil</button><button>Cuenta</button><button>Estudio</button><button>Notificaciones</button><button>Apariencia</button>
+          </div>
+          <div style="display:flex;gap:18px;align-items:center;margin-bottom:26px">
+            <span class="orb" style="width:64px;height:64px"></span>
+            <div><span class="h-sm">Ana Sofía R.</span><p class="tiny" style="margin-top:4px">ana.sofia@uanl.edu.mx</p></div>
+            <button class="btn btn-line btn-sm" style="margin-left:auto">Cambiar foto</button>
+          </div>
+          <div class="grid2">
+            <div>
+              <div class="row"><label class="label">Nombre</label><input class="field" value="Ana Sofía R."></div>
+              <div class="row"><label class="label">Escuela</label><select class="field"><option>Facultad de Medicina, UANL</option></select></div>
+              <div class="row"><label class="label">Año</label><select class="field"><option>Cuarto año</option></select></div>
+              <button class="btn btn-dark">Guardar cambios</button>
+            </div>
+            <div class="card" style="padding:20px">
+              <span class="h-sm">Preferencias de estudio</span>
+              <div class="list-row" style="padding:14px 0"><div class="b"><span>Sesiones de 10 casos</span><p>En vez de 20.</p></div><span class="switch on"></span></div>
+              <div class="list-row" style="padding:14px 0"><div class="b"><span>Mostrar la fuente</span><p>Cada caso indica de dónde sale.</p></div><span class="switch on"></span></div>
+              <div class="list-row" style="padding:14px 0"><div class="b"><span>Explicación automática</span><p>Se abre sin tener que tocar.</p></div><span class="switch"></span></div>
+            </div>
+          </div>
+          <div class="card" style="padding:20px;margin-top:20px;border-color:rgba(178,94,94,.35)">
+            <span class="h-sm" style="color:var(--rose)">Zona de riesgo</span>
+            <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
+              <p class="tiny" style="flex:1;line-height:1.6">Borrar tu cuenta elimina el progreso, el plan y las notas propias. No se puede deshacer.</p>
+              <button class="btn btn-line btn-sm" style="border-color:rgba(178,94,94,.4);color:var(--rose)">Borrar cuenta</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 PLAN -->
+      <section class="scr" data-s="plan">
+        <div class="pad" style="max-width:860px;margin:0 auto">
+          <h1 class="h-lg" style="margin-bottom:6px">Plan y facturación</h1>
+          <p class="mute" style="margin-bottom:24px">Estás en el plan Libre. Cancelas cuando quieras y conservas tu progreso.</p>
+          <div class="grid2">
+            <div class="card" style="padding:24px">
+              <div style="display:flex;align-items:center"><span class="h-sm">Plan Libre</span><span class="pill" style="margin-left:auto">Actual</span></div>
+              <p class="tiny" style="margin-top:12px">Uso de esta semana</p>
+              <div style="display:flex;align-items:baseline;gap:8px;margin:6px 0 10px"><span class="num" style="font-size:26px">6</span><span class="tiny">de 10 casos</span></div>
+              <div class="bar-t"><i style="width:60%"></i></div>
+              <p class="tiny" style="margin-top:14px;line-height:1.6">Se reinicia el lunes. El diagnóstico está limitado a uno al mes.</p>
+            </div>
+            <div class="card soft-grad" style="padding:24px;border:0">
+              <span class="h-sm">Plan Lab</span>
+              <div style="margin:12px 0"><span class="num" style="font-size:34px">$189</span> <span class="tiny">MXN al mes</span></div>
+              <p class="tiny" style="line-height:1.65;color:rgba(13,13,12,.7)">Casos sin límite, diagnóstico cuando quieras, tutor con el caso abierto y las materias nuevas conforme salen.</p>
+              <button class="btn btn-dark btn-block" style="margin-top:18px">Cambiar a Lab</button>
+            </div>
+          </div>
+          <div class="card" style="padding:22px;margin-top:20px">
+            <span class="h-sm">Historial</span>
+            <div class="list-row" style="padding:14px 0"><div class="b"><span>Sin cargos todavía</span><p>Cuando cambies de plan, tus recibos aparecen aquí.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 PERFIL -->
+      <section class="scr" data-s="perfil">
+        <div class="pad" style="max-width:860px;margin:0 auto">
+          <div style="display:flex;gap:20px;align-items:center;margin-bottom:26px">
+            <span class="orb" style="width:72px;height:72px"></span>
+            <div>
+              <h1 class="h-lg">Ana Sofía R.</h1>
+              <p class="mute" style="margin-top:4px">Cuarto año · Facultad de Medicina, UANL</p>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+              <span class="num" style="font-size:34px">12</span>
+              <p class="tiny">días seguidos</p>
+            </div>
+          </div>
+          <div class="card" style="padding:22px;overflow-x:auto">
+            <span class="h-sm">Tu año</span>
+            <div class="heat" id="heat" style="margin-top:16px"></div>
+            <p class="tiny" style="margin-top:14px">148 sesiones desde marzo. Tu mejor racha fue de 19 días, en junio.</p>
+          </div>
+          <div class="grid3" style="margin-top:20px">
+            <div class="card" style="padding:20px"><span class="pill ok">logro</span><p class="h-sm" style="margin-top:12px">Primer bloque cerrado</p><p class="tiny" style="margin-top:5px">Terminaste antibióticos arriba del 90%.</p></div>
+            <div class="card" style="padding:20px"><span class="pill ok">logro</span><p class="h-sm" style="margin-top:12px">Cien casos</p><p class="tiny" style="margin-top:5px">Llevas 148 en total.</p></div>
+            <div class="card" style="padding:20px;opacity:.55"><span class="pill">bloqueado</span><p class="h-sm" style="margin-top:12px">Treinta días</p><p class="tiny" style="margin-top:5px">Te faltan 18 para desbloquearlo.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 MESA -->
+      <section class="scr" data-s="mesa">
+        <div class="pad" style="max-width:820px;margin:0 auto">
+          <h1 class="h-lg" style="margin-bottom:6px">Mesa de estudio</h1>
+          <p class="mute" style="margin-bottom:24px">Cinco de doce lugares ocupados. Los mazos que alguien agrega les aparecen a todos.</p>
+          <div class="card" style="padding:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <input class="field" style="flex:1;min-width:240px" placeholder="correo@uanl.edu.mx">
+            <button class="btn btn-dark">Invitar</button>
+          </div>
+          <div class="card" style="padding:6px 22px;margin-top:18px">
+            <div class="member"><span class="av"></span><div style="flex:1"><span>Ana Sofía R.</span><p class="tiny">cuarto año</p></div><span class="pill ok">tú</span></div>
+            <div class="member"><span class="av"></span><div style="flex:1"><span>Diego M.</span><p class="tiny">internado</p></div><span class="pill">activo</span></div>
+            <div class="member"><span class="av"></span><div style="flex:1"><span>Renata C.</span><p class="tiny">tercer año</p></div><span class="pill">activo</span></div>
+            <div class="member"><span class="av"></span><div style="flex:1"><span>luis.angel@uanl.edu.mx</span><p class="tiny">invitación mandada el 30 de agosto</p></div><span class="pill warn">pendiente</span></div>
+          </div>
+          <div class="card" style="padding:22px;margin-top:18px">
+            <span class="h-sm">Mazos compartidos</span>
+            <div class="list-row" style="padding-top:14px"><div class="b"><span>Antiarrítmicos del parcial 3</span><p>42 casos · lo armó Diego M.</p></div><button class="btn btn-line btn-sm">Abrir</button></div>
+            <div class="list-row"><div class="b"><span>Interacciones de warfarina</span><p>18 casos · lo armaste tú</p></div><button class="btn btn-line btn-sm">Abrir</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 OFFLINE -->
+      <section class="scr" data-s="offline">
+        <div class="pad">
+          <div class="empty">
+            <span class="orb" style="filter:grayscale(.7)"></span>
+            <h1 class="h-xl">Sin conexión</h1>
+            <p class="mute" style="margin:12px auto 30px;max-width:42ch">La sesión que descargaste sigue disponible: puedes responder los 18 casos y todo se sincroniza cuando vuelvas a tener señal.</p>
+            <div style="display:flex;gap:10px;justify-content:center">
+              <button class="btn btn-line">Reintentar</button>
+              <button class="btn btn-dark">Seguir sin conexión</button>
+            </div>
+            <p class="tiny" style="margin-top:26px">Lo que no funciona sin señal: el tutor y las materias que no hayas abierto.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18 404 -->
+      <section class="scr" data-s="e404">
+        <div class="pad">
+          <div class="empty">
+            <span class="orb"></span>
+            <h1 class="h-xl">Esto no existe</h1>
+            <p class="mute" style="margin:12px auto 30px;max-width:40ch">El caso o la nota que buscas se movió, o el enlace venía mal. Tu progreso está intacto.</p>
+            <div style="display:flex;gap:10px;justify-content:center">
+              <button class="btn btn-line">Ir al tutor</button>
+              <button class="btn btn-dark">Ver mis casos</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NOTES={
+  entrar:"Correo y contraseña, con el código como alternativa. El panel derecho da una razón para volver.",
+  crear:"Consentimiento explícito sobre el uso de respuestas para ajustar el plan.",
+  codigo:"Seis casillas que avanzan solas; el reenvío en cuenta regresiva evita el golpeteo al servidor.",
+  recuperar:"No confirma si el correo existe: dice 'si está registrado'. Evita filtrar cuentas.",
+  ob1:"Escuela, año y objetivo. Tres datos que sí cambian el contenido; nada más.",
+  ob2:"Las materias por abrir se muestran en gris con fecha, no se esconden: comunican hoja de ruta.",
+  ob3:"Quita presión antes de empezar: 'no se califica' y se puede rehacer.",
+  vacio:"Estado vacío con los tres pasos del primer día, no una ilustración decorativa.",
+  diag:"Sin explicaciones durante el diagnóstico, para no contaminar la medición.",
+  fin:"Cierra con el cambio en el tema y con lo que se fue al plan, no solo con la calificación.",
+  buscar:"Overlay ⌘K con acciones además de resultados: buscar y hacer en el mismo lugar.",
+  notif:"Punto verde para lo no leído; el resto en gris. Sin insignias de conteo agresivas.",
+  ajustes:"Subnavegación por pestañas y zona de riesgo separada al final.",
+  plan:"El uso del plan libre se ve antes que la oferta de pago; vender sin esconder el límite.",
+  perfil:"Mapa de calor anual y logros. El bloqueado muestra cuánto falta, no solo que está cerrado.",
+  mesa:"Para el plan Generación: invitaciones pendientes visibles y mazos con autor.",
+  offline:"Dice qué sí funciona sin señal, que es lo útil en guardia.",
+  e404:"Tranquiliza sobre el progreso y ofrece dos salidas concretas."
+};
+$("#nav").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-s]"); if(!b)return;
+  $$("#nav button").forEach(x=>x.classList.toggle("on",x===b));
+  $$(".scr").forEach(s=>s.classList.toggle("on",s.dataset.s===b.dataset.s));
+  $("#scr-title").textContent=b.textContent.replace(/^\d+/,"").trim();
+  $("#scr-note").textContent=NOTES[b.dataset.s]||"";
+  $(".stagewrap").scrollTop=0;
+});
+$("#scr-note").textContent=NOTES.entrar;
+
+/* mapa de calor del perfil */
+const heat=$("#heat");
+if(heat){
+  let html="";
+  for(let i=0;i<182;i++){
+    const r=Math.random();
+    const cls = r>.72?"c" : r>.5?"b" : r>.3?"a" : "";
+    html+=`<i class="${cls}"></i>`;
+  }
+  heat.innerHTML=html;
+}
+
+/* interruptores y opciones, para poder tocarlos */
+document.addEventListener("click",e=>{
+  const sw=e.target.closest(".switch"); if(sw)sw.classList.toggle("on");
+  const ch=e.target.closest(".choice");
+  if(ch){ [...ch.parentElement.children].forEach(x=>x.classList.remove("on")); ch.classList.add("on"); }
+  const tb=e.target.closest(".subnav button, .tabs button");
+  if(tb){ [...tb.parentElement.children].forEach(x=>x.classList.remove("on")); tb.classList.add("on"); }
+});
+</script>
+</body>
+</html>

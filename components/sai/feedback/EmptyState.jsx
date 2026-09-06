@@ -1,20 +1,36 @@
 import React from 'react';
-import { LevelSymbol } from '../brand/LevelSymbol.jsx';
 
-// El símbolo a nivel 0 es la ilustración — nunca arte de stock.
-// Una frase que describe el estado, otra que dice por dónde seguir, y una sola acción.
-// Prohibido en «vacío con filtros»: ahí sí hay datos, están filtrados.
-export function EmptyState({ title = 'Tu recipiente está vacío.', description, action, level = 0, symbol = true, style, ...rest }) {
+/**
+ * El estado vacío. Una frase que describe el estado, otra que dice por dónde
+ * seguir, y UNA sola acción. Prohibido en «vacío con filtros»: ahí sí hay
+ * datos, están filtrados, y decir «no hay nada» sería mentir.
+ *
+ * ── POR QUÉ EL ORBE Y NO EL SÍMBOLO DE NIVEL ──────────────────────────────
+ *
+ * Llevaba `LevelSymbol` a nivel 0 —el recipiente vacío—, que era la
+ * ilustración del sistema anterior. El catálogo de pantallas dibuja sus vacíos
+ * con el ORBE, y el 404 y los vacíos de Progreso, Diagnóstico y Notas ya iban
+ * con él. Quedaban DOS ilustraciones distintas para el mismo estado según qué
+ * pantalla te lo enseñara.
+ *
+ * `level` sigue en la firma y ya no hace nada: lo pasan siete llamadas y
+ * quitarlo obligaría a tocarlas todas para no cambiar nada. Se irá cuando
+ * alguna de ellas se toque por otro motivo.
+ */
+export function EmptyState({
+  title = 'Tu recipiente está vacío.',
+  description,
+  action,
+  level = 0,          // eslint-disable-line no-unused-vars
+  symbol = true,
+  className = '',
+  ...rest
+}) {
   return (
-    <div style={{
-      padding: '56px 40px', display: 'flex', flexDirection: 'column', alignItems: 'center',
-      textAlign: 'center', gap: 22, fontFamily: 'var(--sai-tipo-familia)', ...style
-    }} {...rest}>
-      {symbol ? <LevelSymbol level={level} size={64} title={`recipiente al ${level} de 100`} /> : null}
-      <div>
-        <div style={{ fontSize: 20, fontWeight: 500, letterSpacing: '-.02em' }}>{title}</div>
-        {description ? <div style={{ marginTop: 10, fontSize: 14.5, lineHeight: 1.55, color: 'var(--sai-color-apagado)', maxWidth: '38ch' }}>{description}</div> : null}
-      </div>
+    <div className={`empty ${className}`.trim()} {...rest}>
+      {symbol ? <span className="orb" aria-hidden /> : null}
+      <h2 className="h-xl">{title}</h2>
+      {description ? <p className="mute">{description}</p> : null}
       {action}
     </div>
   );

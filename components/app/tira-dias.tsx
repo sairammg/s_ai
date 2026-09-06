@@ -56,8 +56,8 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
             <div key={c} style={{ textAlign: "center", minWidth: 0 }}>
               <div
                 style={{
-                  fontSize: "var(--sai-tipo-eyebrow)",
-                  color: "var(--sai-color-apagado-claro)",
+                  fontSize: "var(--sai-txt-xs)",
+                  color: "var(--sai-tinta-3)",
                   marginBottom: 4,
                 }}
               >
@@ -74,19 +74,19 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
                   display: "grid",
                   placeItems: "center",
                   height: 34,
-                  borderRadius: "var(--sai-radio-xs)",
+                  borderRadius: "var(--sai-r-md)",
                   // El día con práctica se rellena; el de hoy se marca con un
                   // filo. Así «hoy» y «practicado» son señales distintas y un
                   // día puede ser las dos cosas sin que una tape a la otra.
-                  background: hubo ? "var(--sai-color-fuego-050)" : "transparent",
-                  boxShadow: esHoy ? "inset 0 0 0 1.5px var(--sai-color-tinta)" : "none",
-                  fontSize: "var(--sai-tipo-cuerpo-s)",
+                  background: hubo ? "var(--sai-crema)" : "transparent",
+                  boxShadow: esHoy ? "inset 0 0 0 1.5px var(--sai-tinta)" : "none",
+                  fontSize: "var(--sai-txt-sm)",
                   fontVariantNumeric: "tabular-nums",
                   color: futuro
-                    ? "var(--sai-color-apagado-claro)"
+                    ? "var(--sai-tinta-3)"
                     : hubo
-                      ? "var(--sai-color-fuego-900)"
-                      : "var(--sai-color-apagado)",
+                      ? "var(--sai-tinta)"
+                      : "var(--sai-tinta-3)",
                   opacity: futuro ? 0.5 : 1,
                 }}
               >
@@ -106,8 +106,8 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
             alignItems: "center",
             gap: 4,
             padding: 4,
-            borderRadius: 999,
-            border: "1px solid var(--sai-color-filo)",
+            borderRadius: "var(--sai-r-pastilla)",
+            border: "1px solid var(--sai-filete)",
           }}
         >
           <button
@@ -122,8 +122,8 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
           <span
             style={{
               padding: "0 12px",
-              fontSize: "var(--sai-tipo-cuerpo-s)",
-              color: "var(--sai-color-texto-medio)",
+              fontSize: "var(--sai-txt-sm)",
+              color: "var(--sai-tinta-2)",
               whiteSpace: "nowrap",
             }}
           >
@@ -152,8 +152,8 @@ const flecha: React.CSSProperties = {
   borderRadius: 999,
   background: "transparent",
   cursor: "pointer",
-  fontFamily: "var(--sai-tipo-familia)",
-  fontSize: "var(--sai-tipo-cuerpo)",
+  fontFamily: "var(--sai-fuente)",
+  fontSize: "var(--sai-txt-md)",
   lineHeight: 1,
-  color: "var(--sai-color-texto-medio)",
+  color: "var(--sai-tinta-2)",
 };

@@ -1,0 +1,192 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ENTRAR · el acceso, con el sistema de la app
+   ───────────────────────────────────────────────────────────────────────────
+   Sustituye a `lienzo.css`, que se escribió para v3.6 y sobrevivió a las cinco
+   fases del rediseño porque el login estaba fuera del alcance. Dos cosas de
+   aquella hoja hay que contar, porque explican por qué ésta es tan corta:
+
+   · TENÍA 28 DE LOS 55 `!important` QUE QUEDABAN EN EL REPO, y ninguno era
+     caprichoso: `components/ui/` escribía sus colores y sus altos en clases de
+     Tailwind, así que la única forma de alcanzarlos desde fuera era ganar en
+     especificidad. Uno de los selectores era, literal,
+     `button[class*="bg-[image"]` — enganchado a un trozo del nombre de una
+     clase generada. Al montar el login sobre `Button` y `TextField`, que ya
+     visten con tokens, no queda nada que pisar: esta hoja tiene CERO.
+
+   · SU COMENTARIO DE SUPERFICIES YA ERA FALSO. Decía «la página usa
+     `superficie` (blanco) y la caja usa `papel` (#F8F8F8)», que era la
+     inversión de la referencia Zuno. La Fase 1 dio la vuelta a esos dos
+     tokens —hoy `papel` es #FFFFFF y `superficie` es #F4F5F7—, así que desde
+     entonces la pantalla hacía lo contrario de lo que su propia hoja
+     describía. Aquí se dice lo que de verdad pasa, que además es lo que hace
+     el resto de la app: marco `superficie`, tarjeta `papel`.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-entrar {
+  /* La columna del formulario. Por debajo de 440 los campos se estrechan de
+     más; por encima, un campo de una línea empieza a leerse como una barra. */
+  --entrar-columna: 440px;
+
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Anclada arriba y NO centrada: la caja crece con el formulario —el paso de
+     «poner contraseña» mide bastante más que el de entrar— y centrarla
+     verticalmente empuja los campos fuera de la ventana justo cuando más
+     contenido tiene. */
+  justify-content: flex-start;
+  padding: clamp(var(--sai-e-7), 9vh, var(--sai-e-10))
+           var(--sai-e-4)
+           var(--sai-e-9);
+  background: var(--sai-marco);
+  color: var(--sai-tinta);
+  font-family: var(--sai-fuente);
+}
+
+.sai-entrar-columna {
+  width: 100%;
+  max-width: var(--entrar-columna);
+}
+
+/* ── La cabecera ──────────────────────────────────────────────────────────
+   El isotipo suelto que iba encima del titular desaparece, y no se pierde:
+   `Wordmark` lo lleva DENTRO, ocupando el punto de «s.ai». Era la queja que
+   la hoja anterior dejaba escrita —«era el único elemento de marca y competía
+   con él»— y el lockup es justo la pieza que la resuelve.
+
+   De paso, el titular decía «s_ai». La portada y la app dicen «s.ai lab»: el
+   login era el único sitio con el otro nombre. */
+.sai-entrar-cabecera {
+  text-align: center;
+  max-width: 44ch;
+  margin: 0 auto var(--sai-e-7);
+}
+
+/* Interlínea NEGATIVA —el renglón mide menos que la letra—, que es lo que hace
+   que la marca se lea como un bloque y no como un renglón suelto. */
+.sai-entrar-marca {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 44px);
+  line-height: 0.95;
+  color: var(--sai-tinta);
+  display: flex;
+  justify-content: center;
+}
+
+.sai-entrar-entrada {
+  margin: var(--sai-e-4) auto 0;
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+
+/* ── La caja ──────────────────────────────────────────────────────────────
+   Tarjeta del sistema: `papel` con el filo de `--sai-filete-dentro`. El filo hace
+   el trabajo que el relleno no puede — sobre el marco gris, el blanco de la
+   tarjeta aporta poco por sí solo. */
+.sai-entrar-caja {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--sai-e-6);
+  /* CREMA, no blanca. En la dirección nueva la tarjeta es la superficie
+     cálida y los campos vuelven a blanco dentro de ella: es lo que los hace
+     leerse como huecos donde se escribe. Con la tarjeta en blanco —que es lo
+     que quedó al mapear los tokens— el campo blanco no se despegaba de nada. */
+  background: var(--sai-crema);
+  border: 1px solid var(--sai-filete);
+  box-shadow: var(--sai-sombra-1);
+  border-radius: var(--sai-r-lg);
+  padding: var(--sai-e-7) var(--sai-e-6);
+}
+
+/* El aire entre piezas lo pone la rejilla de la caja, no un margen por rama.
+   Son ocho estados: repartir márgenes por cada uno garantiza olvidar dos. */
+.sai-entrar-caja form,
+.sai-entrar-caja .sai-entrar-grupo {
+  display: grid;
+  gap: var(--sai-e-4);
+  margin: 0;
+}
+
+/* ── El pie de la caja ────────────────────────────────────────────────────
+   Separado por un filo que llega hasta el borde, así que rompe el relleno
+   lateral de la tarjeta con un margen negativo. */
+.sai-entrar-pie {
+  margin: 0;
+  border-top: 1px solid var(--sai-filete);
+  padding: var(--sai-e-6) var(--sai-e-6) 0;
+  margin-inline: calc(var(--sai-e-6) * -1);
+  text-align: center;
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-fino);
+  color: var(--sai-tinta-3);
+}
+
+/* La línea que dice con qué cuenta ya estás dentro: centrada, como los dos
+   botones que tiene justo debajo. */
+.sai-entrar-sesion { text-align: center; }
+
+/* ── El conmutador Entrar / Crear cuenta ──────────────────────────────────
+   Píldora dentro de pista: lo que se mueve es la píldora, dentro de un marco
+   que no cambia. Sin la pista, la fila se lee cargada hacia el lado encendido.
+
+   Los dos botones van en `medio` (44) y no en `grande` (52): es una elección
+   entre dos, no la acción de la pantalla, y a 52 competiría con el botón de
+   enviar que tiene justo debajo. */
+.sai-entrar-conmutador {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sai-e-1);
+  padding: var(--sai-e-1);
+  border-radius: var(--sai-r-pastilla);
+  /* La pista se hunde: crema-honda sobre la tarjeta crema. Con `marco` las dos
+     medían casi lo mismo y la pista desaparecía. */
+  background: var(--sai-crema-honda);
+}
+
+/* ── Las salidas ──────────────────────────────────────────────────────────
+   «Reenviar código», «Usar contraseña», «Olvidé mi contraseña». Envuelven en
+   pantalla estrecha, donde dos de ellas no caben en un renglón. */
+.sai-entrar-salidas {
+  /* Van en `medio` (44) y no en `grande` (52): son salidas, no la acción de la
+     pantalla, y apiladas en un teléfono —donde dos no caben en un renglón—
+     dos controles de 52 abren una banda que pesa más que el formulario. 44 es
+     el suelo táctil, así que no se pierde nada. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sai-e-2);
+}
+
+/* El hueco mientras `/auth/recuperar` comprueba si la sesión del correo sigue
+   viva. Mide lo que un control, para que la caja no dé un salto al resolverse. */
+.sai-entrar-espera { min-height: var(--sai-tactil); }
+
+/* ── El campo del código ──────────────────────────────────────────────────
+   Seis dígitos, en el tamaño de dato: se leen de un vistazo mientras se copian
+   del correo. La interletra abierta separa las cifras, y el sangrado devuelve
+   al centro lo que esa misma interletra empuja a la derecha —el hueco va
+   DESPUÉS de cada carácter, también del último. */
+.sai-entrar-codigo input {
+  text-align: center;
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-fino);
+  font-variant-numeric: var(--sai-cifras);
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+}
+
+/* ── Estrecho ─────────────────────────────────────────────────────────────
+   A 390 la tarjeta pierde relleno, y su pie tiene que perder exactamente lo
+   mismo para que el filo siga llegando al borde. */
+@media (max-width: 480px) {
+  .sai-entrar { padding-bottom: var(--sai-e-8); }
+  .sai-entrar-caja { padding: var(--sai-e-6) var(--sai-e-4); }
+  .sai-entrar-pie {
+    padding-inline: var(--sai-e-4);
+    margin-inline: calc(var(--sai-e-4) * -1);
+  }
+  .sai-entrar-codigo input { font-size: var(--sai-txt-xl); }
+}

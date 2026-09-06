@@ -1,0 +1,90 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   BIENVENIDA
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `bienvenida.tsx`.
+   El contenido no se tocó: es el mismo CSS, movido a una hoja de verdad.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+.sai-saludo-titular {
+          margin: 0;
+          font-size: clamp(30px, 6.4vw, 62px);
+          line-height: 1.08;
+          letter-spacing: -.03em;
+          font-weight: var(--sai-peso-ligero);
+          color: var(--sai-tinta);
+          text-wrap: balance;
+        }
+        .sai-saludo-titular b { font-weight: var(--sai-peso-normal); }
+
+        /* Alto reservado en em: la línea que se teclea cambia de ancho todo el
+           tiempo y en pantallas angostas pasa de una línea a dos. Sin la caja
+           reservada, el botón de abajo brincaría en cada letra. */
+        .sai-saludo-promesa {
+          margin: 20px 0 0;
+          min-height: 3.2em;
+          font-size: clamp(16px, 2.6vw, 21px);
+          line-height: 1.55;
+          letter-spacing: -.01em;
+          color: var(--sai-tinta-2);
+          max-width: 34rem;
+        }
+        .sai-saludo-rota {
+          color: var(--sai-tinta);
+          font-weight: var(--sai-peso-normal);
+        }
+        /* El cursor, como en la referencia de Framer: un BLOQUE macizo, no una
+           raya. Es lo que distingue ese efecto de un typewriter cualquiera —
+           la raya fina se lee como un campo de texto, el bloque se lee como
+           una terminal.
+
+           Las medidas van en em y no en px para que sigan al tamaño del texto:
+           la línea usa clamp() y va de 16 a 21 px, y un bloque de píxeles fijos
+           se vería enorme en móvil y raquítico en escritorio.
+
+           Toma el color del acento que el alumno eligió, así que no hay un
+           naranja escrito a mano ni se pisa ninguna señal. */
+        @keyframes sai-cursor { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
+
+        /* El bloque tenía clase en el JSX y NINGUNA regla base: su único
+           estilo vivía dentro del @media de movimiento reducido, así que para
+           todo el mundo era un «span» vacío que no pintaba nada. Se verificó
+           en la maqueta, que es otro archivo, y no en el componente.
+
+           Y ese «span» iba escrito con signos de menor y mayor de verdad, lo
+           que costó una hidratación entera: dentro de un bloque de estilo el
+           servidor los serializa escapados y el cliente no, así que React
+           veía dos hojas distintas, tiraba el HTML del servidor y volvía a
+           pintar la raíz completa en el navegador. En un bloque de estilo no
+           se escriben etiquetas ni acentos graves; van entre comillas
+           angulares, como el resto de los comentarios de este archivo. */
+        .sai-saludo-cursor {
+          display: inline-block;
+          /* En em y no en px: la línea usa clamp() de 16 a 21 px, y un bloque
+             de píxeles fijos se vería enorme en el celular y raquítico en
+             escritorio. */
+          width: .55em;
+          height: 1.05em;
+          margin-left: .06em;
+          vertical-align: -.16em;
+          border-radius: 0;
+          background: var(--sai-acento-nucleo, var(--sai-tinta-2));
+          animation: sai-cursor 1s steps(1, end) infinite;
+        }
+
+        /* 450 ms no es una duración del sistema: «tiempo.css» tiene cinco y
+           ninguna es esa. La más larga que existe para algo que entra son los
+           220 de «entrada», y aquí basta — el botón lleva esperando desde que
+           terminó de teclearse la primera palabra, no hace falta que además se
+           tome medio segundo en aparecer. */
+        .sai-bienvenida-entra { opacity: 0; transition: opacity var(--sai-medio) var(--sai-curva); }
+        .sai-bienvenida-entra.visible { opacity: 1; }
+
+        /* «.sai-solo-lector» ya NO se declara aquí: es una utilidad global y
+           vive en «ajustes.css». Estaba solo en este archivo, así que existía
+           únicamente mientras esta pantalla estuviera montada. */
+
+        @media (prefers-reduced-motion: reduce) {
+          .sai-saludo-cursor { animation: none; opacity: 1; }
+          .sai-bienvenida-entra { transition: none; }
+        }

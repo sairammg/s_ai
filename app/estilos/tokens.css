@@ -1,26 +1,29 @@
-/* s.ai · sistema de diseño V3.6 — punto de entrada de tokens.
-   Los valores ya no viven aquí: son los archivos de `sai/`, copiados del
-   paquete de entrega sin tocar un solo número. Este archivo solo los ordena
-   y resuelve las dos cosas que dependen de cómo servimos la app.
+/* s.ai lab · punto de entrada de la capa de tokens.
+   Un solo sitio donde se declara cada valor, y en este orden:
 
-   Orden del paquete: color · luz · tipo · espacio · radio · sombra · tiempo ·
-   nocturno · base. `fonts.css` no se importa: sus rutas son relativas a la
-   carpeta del sistema y jala Inter desde Google. Las declaramos abajo contra
-   /assets/fonts, que es donde el Dockerfile las deja. */
+     color · tipografia · espacio · movimiento · elevacion
+     nocturno    los mismos nombres con los valores de la noche
+     texto       las clases .sai-display / .sai-cuerpo / .sai-eyebrow…
+     base        html/body y el anillo de foco
 
-@import "./sai/color.css";
-@import "./sai/luz.css";
-@import "./sai/tipo.css";
-@import "./sai/espacio.css";
-@import "./sai/radio.css";
-@import "./sai/sombra.css";
-@import "./sai/tiempo.css";
-@import "./sai/nocturno.css";
-@import "./sai/base.css";
+   ── POR QUÉ YA NO HAY @font-face ─────────────────────────────────────────
+   La dirección nueva pide SF Pro, que en un Mac o un iPhone ya está
+   instalada: no se sirve, se pide por nombre. Con eso se van los 98 KB de
+   Suisse Intl y las dos precargas del `layout.tsx`.
 
-/* Suisse Intl · Swiss Typefaces, licencia comercial. Cuatro cortes.
-   woff2 primero (un tercio del peso), ttf como respaldo. */
-@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Light.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Light.ttf") format("truetype");font-weight:300;font-style:normal;font-display:swap}
-@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Regular.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Medium.woff2") format("woff2"),url("/assets/fonts/SuisseIntl-Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"Suisse Intl";src:url("/assets/fonts/SuisseIntl-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+   El coste hay que decirlo, porque no es cero: SF Pro NO está en Windows ni
+   en Android, y su licencia la limita a plataformas de Apple, así que
+   servirla tampoco sería una salida. Fuera de Apple, la pila de respaldo cae
+   en Helvetica o Arial — que no tienen el peso 200 ni el 300 que este sistema
+   usa por defecto, así que ahí el texto se pinta en 400 y la página se ve más
+   densa de lo diseñado. Los archivos de Suisse siguen en
+   `public/assets/fonts` por si se decide volver. */
+
+@import "./sistema/color.css";
+@import "./sistema/tipografia.css";
+@import "./sistema/espacio.css";
+@import "./sistema/movimiento.css";
+@import "./sistema/elevacion.css";
+@import "./sistema/nocturno.css";
+@import "./sistema/texto.css";
+@import "./sistema/base.css";

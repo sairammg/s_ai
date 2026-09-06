@@ -1,0 +1,47 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PLANES · las tres puertas de pago
+   ───────────────────────────────────────────────────────────────────────────
+   Escrito con el vocabulario del catálogo —`.card`, `.soft-grad`, `.pill`,
+   `.num`— sobre la estructura que esta app sí tiene, que NO es la del
+   catálogo: allí hay dos planes con suscripción mensual y un historial de
+   recibos; aquí hay tres, de un solo pago, y se piden por WhatsApp. No hay
+   historial porque no hay cargos que listar.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.planes-rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+/* El que manda va sin filete: la malla ya lo separa del fondo, y un borde
+   encima de un degradado se lee como un recorte. */
+.plan.soft-grad { border: 0; }
+
+.plan-cabeza { display: flex; align-items: center; gap: 10px; }
+.plan-cabeza .pill { margin-left: auto; }
+.plan-que { margin-top: 10px; line-height: 1.55; }
+
+.plan-precio { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 4px; }
+.plan-precio .num { font-size: 34px; }
+
+.plan-lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 9px; }
+.plan-lista li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; }
+.plan-palomita { flex: none; margin-top: 2px; color: var(--sai-exito-texto); display: flex; }
+
+/* Al fondo, para que los tres botones queden a la misma altura aunque una
+   tarjeta tenga una viñeta más larga. El `auto` empuja; los 20 px son el aire
+   mínimo cuando la lista ya llega abajo. */
+.plan-cta { margin-top: auto; padding-top: 20px; }
+
+.planes-pie { margin-top: 20px; line-height: 1.6; }
+
+@media (max-width: 1000px) {
+  .planes-rejilla { grid-template-columns: 1fr; }
+}

@@ -37,11 +37,11 @@ import * as React from "react";
  * se leen como cinco estados.
  */
 export const ACENTOS = [
-  { v: "fuego", t: "Durazno", muestra: "var(--sai-color-fuego-600)" },
-  { v: "terracota", t: "Terracota", muestra: "var(--sai-color-terracota-600)" },
-  { v: "menta", t: "Menta", muestra: "var(--sai-color-menta-600)" },
-  { v: "azul", t: "Azul", muestra: "var(--sai-color-azul-600)" },
-  { v: "lavanda", t: "Lavanda", muestra: "var(--sai-color-lavanda-600)" },
+  { v: "fuego", t: "Durazno", muestra: "var(--sai-tinta-2)" },
+  { v: "terracota", t: "Terracota", muestra: "var(--sai-aviso)" },
+  { v: "menta", t: "Menta", muestra: "var(--sai-exito)" },
+  { v: "azul", t: "Azul", muestra: "var(--sai-cielo)" },
+  { v: "lavanda", t: "Lavanda", muestra: "var(--sai-pizarra)" },
 ] as const;
 
 export type Acento = (typeof ACENTOS)[number]["v"];
@@ -122,37 +122,30 @@ export function MuestraAcento({
       className="sai-muestra-acento"
       style={{
         // 44 es la medida táctil del sistema (`--sai-espacio-tactil`).
-        width: 44, height: 44, borderRadius: 999, padding: 0, cursor: "pointer",
+        width: 44, height: 44, borderRadius: "var(--sai-r-pastilla)", padding: 0, cursor: "pointer",
         display: "grid", placeItems: "center",
-        background: "var(--sai-color-papel)",
-        border: `1px solid ${activo ? "var(--sai-color-tinta)" : "var(--sai-color-filo)"}`,
-        transition: "border-color var(--sai-tiempo-hover) var(--sai-curva)",
+        background: "var(--sai-lienzo)",
+        border: `1px solid ${activo ? "var(--sai-tinta)" : "var(--sai-filete)"}`,
+        transition: "border-color var(--sai-rapido) var(--sai-curva)",
       }}
     >
       <span
         style={{
-          display: "block", width: 22, height: 22, borderRadius: 999,
+          display: "block", width: 22, height: 22, borderRadius: "var(--sai-r-pastilla)",
           background: acento.muestra,
-          boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--sai-color-tinta) 14%, transparent)",
+          boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--sai-tinta) 14%, transparent)",
         }}
       />
     </button>
   );
 }
 
-/** Los estilos del grupo. Se pinta una vez por pantalla que lo use. */
-export function EstilosAcento() {
-  return (
-    <style dangerouslySetInnerHTML={{ __html: `
-      @media (hover: hover) and (pointer: fine) {
-        .sai-muestra-acento:hover { border-color: var(--sai-color-borde) }
-      }
-      /* En el teléfono no hay cursor: el toque es la única señal que queda. */
-      .sai-muestra-acento:active { transform: scale(.96) }
-      @media (prefers-reduced-motion: reduce) {
-        .sai-muestra-acento { transition: none !important }
-        .sai-muestra-acento:active { transform: none }
-      }
-    ` }} />
-  );
-}
+/*
+ * `EstilosAcento` se eliminó en la Fase 3.
+ *
+ * Era un componente cuyo único trabajo era inyectar una etiqueta <style> con
+ * los estilos del grupo de muestras, y había que acordarse de ponerlo en cada
+ * pantalla que usara `MuestraAcento` — si se olvidaba, las muestras salían sin
+ * estilo. Ahora ese CSS vive en `app/estilos/pantallas/apariencia.css` y está
+ * siempre, sin que nadie tenga que acordarse de nada.
+ */

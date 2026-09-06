@@ -1,0 +1,198 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ACCESO · entrar, crear cuenta, código y recuperar
+   ───────────────────────────────────────────────────────────────────────────
+   PORTADO LITERAL de `docs/diseno/prototipos/sai-lab-pantallas.html`, con los
+   nombres de variable traducidos y nada más.
+
+   Solo van las clases que ese archivo AÑADE. Las que comparte con el otro
+   prototipo —`.btn`, `.card`, `.pill`, `.h-*`, `.orb`, `.logo`— ya viven en
+   `componentes/comunes.css` y no se repiten aquí: repetirlas sería declarar
+   dos veces el mismo valor, que es justo lo que este sistema evita.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── El armazón de dos columnas ───────────────────────────────────────────
+   Formulario a la izquierda, lámina de degradado a la derecha. En un teléfono
+   la lámina se va: es aire, y ahí el aire es lo escaso. */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);min-height:100svh}
+.auth-form{padding:44px 52px;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto;justify-content:center}
+.auth-form .logo{margin-bottom:auto}
+.auth-foot{margin-top:auto;padding-top:30px;font-size:12.5px;color:var(--sai-tinta-3)}
+.auth-art{position:relative;display:flex;align-items:flex-end;padding:40px}
+.auth-art .q{max-width:30ch}
+
+/* La malla clara. Lleva texto en TINTA y nunca en blanco: es la regla que
+   antes rompía el sistema más rápido. */
+.soft-grad{background:
+  radial-gradient(46% 62% at 18% 26%, rgba(237,229,94,.55), transparent 66%),
+  radial-gradient(48% 60% at 74% 24%, rgba(122,196,232,.55), transparent 66%),
+  radial-gradient(56% 70% at 60% 92%, rgba(143,180,92,.55), transparent 72%),
+  linear-gradient(124deg,#F7F3D8,#EDEFD9 46%,#DFEAD8)}
+
+/* ── Campos ──────────────────────────────────────────────────────────────── */
+.field{width:100%;height:48px;padding:0 15px;border-radius:12px;background:var(--sai-lienzo);border:1px solid var(--sai-filete-fuerte);transition:.25s var(--sai-curva)}
+.field:focus{outline:none;border-color:var(--sai-tinta);box-shadow:0 0 0 4px rgba(13,13,12,.08)}
+.field::placeholder{color:var(--sai-tinta-3)}
+.label{display:block;font-size:13px;color:var(--sai-tinta-2);margin:0 0 7px}
+.row{margin-bottom:16px}
+.btn-block{width:100%}
+.btn-ghost{color:var(--sai-tinta-2)}
+.btn-ghost:hover{color:var(--sai-tinta)}
+
+/* ── El conmutador Entrar / Crear cuenta ─────────────────────────────────── */
+.tabs{display:flex;gap:3px;padding:4px;background:var(--sai-marco);border-radius:999px;margin-bottom:24px;width:fit-content}
+.tabs button{padding:9px 20px;border-radius:999px;font-size:14px;font-weight:var(--sai-peso-ligero);color:var(--sai-tinta-2);
+  /* El área táctil llega a 44 sin engordar la píldora. */
+  position:relative}
+.tabs button::after{content:"";position:absolute;inset:50% 0 auto 0;height:var(--sai-tactil);transform:translateY(-50%)}
+.tabs button.on{background:var(--sai-lienzo);color:var(--sai-tinta);box-shadow:0 1px 3px rgba(13,13,12,.10)}
+
+/* ── El «o» entre las dos formas de entrar ───────────────────────────────── */
+.divider{display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--sai-tinta-3);font-size:12.5px}
+.divider::before,.divider::after{content:"";height:1px;background:var(--sai-filete);flex:1}
+
+/* ── Los seis dígitos ────────────────────────────────────────────────────── */
+.code-row{display:flex;gap:10px}
+.code-row input{width:100%;height:62px;text-align:center;font-size:24px;font-weight:var(--sai-peso-ligero);border-radius:12px;
+  border:1px solid var(--sai-filete-fuerte);background:var(--sai-lienzo);font-variant-numeric:var(--sai-cifras)}
+.code-row input:focus{outline:none;border-color:var(--sai-tinta);box-shadow:0 0 0 4px rgba(13,13,12,.08)}
+
+@media (max-width:1000px){
+  .auth{grid-template-columns:1fr}
+  .auth-art{display:none}
+  .auth-form{padding:26px 20px}
+}
+
+/* ── Lo que el catálogo escribía EN LÍNEA ─────────────────────────────────
+   Su marcado lleva `style="margin:10px 0 28px;max-width:38ch"` y compañía. La
+   regla 1 del `CLAUDE.md` no admite valores literales en línea, y además son
+   los mismos cuatro repetidos en las cuatro pantallas. Mismos valores, con
+   nombre. */
+.auth-entrada   { margin: 10px 0 28px; max-width: 40ch; }
+.auth-salida    { margin-top: 14px; }
+.auth-ghost     { padding-left: 0; }
+.auth-reenvio   { margin: 14px 0 22px; display: flex; align-items: center; gap: 8px; }
+.auth-lamina-pie{ margin-top: 12px; }
+/* El orbe del acceso mide 22, como en el catálogo. */
+.auth-form .orb { width: 22px; height: 22px; }
+.auth-espera { min-height: var(--sai-tactil); }
+/* La tarjeta de aviso del catálogo: crema dentro de la columna blanca. */
+.auth-nota { padding: 16px; margin-top: 22px; background: var(--sai-marco); }
+.auth-nota .tiny { line-height: 1.6; }
+
+/* ── El vacío del catálogo ────────────────────────────────────────────────
+   Lo usan el 404 y las pantallas sin datos. */
+.empty { max-width: 520px; margin: 0 auto; text-align: center; padding: 60px 0; }
+.empty .orb { width: 64px; height: 64px; margin: 0 auto 24px; }
+.empty p { margin: 12px auto 30px; max-width: 40ch; }
+.empty-acciones { display: flex; gap: 10px; justify-content: center; }
+/* La página entera del 404, que no vive dentro del panel de la app. */
+.pagina-suelta { min-height: 100svh; display: grid; place-items: center; padding: 26px 20px; background: var(--sai-marco); }
+/* La lista de pasos del estado vacío: alineada a la izquierda dentro de una
+   columna centrada, como en el catálogo. */
+.empty-pasos { padding: 0 20px; margin-top: 40px; text-align: left; }
+
+/* ── El submenú de Ajustes ────────────────────────────────────────────────
+   Del catálogo de pantallas. Las pestañas llegan a 44 de área táctil con el
+   mismo pseudo-elemento que el resto de los controles chicos. */
+.subnav { display: flex; gap: 4px; border-bottom: 1px solid var(--sai-filete); margin-bottom: 26px; flex-wrap: wrap; }
+.subnav button {
+  position: relative;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: var(--sai-peso-ligero);
+  color: var(--sai-tinta-2);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.subnav button::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
+.subnav button.on { color: var(--sai-tinta); border-bottom-color: var(--sai-tinta); }
+
+/* La cabecera de Perfil. */
+.perfil-cabeza { display: flex; gap: 18px; align-items: center; margin-bottom: 26px; }
+.perfil-cabeza .orb { width: 64px; height: 64px; }
+.perfil-cabeza .tiny { margin-top: 4px; }
+.perfil-campo { max-width: 360px; margin-bottom: 16px; }
+.perfil-pie { margin-top: 7px; }
+
+/* ── PERFIL · la racha, el año y los logros · pantalla 15 ─────────────────── */
+
+.perfil-racha { margin-left: auto; text-align: right; }
+.perfil-racha .num { font-size: 34px; display: block; line-height: 1.1; }
+
+.tarjeta-ano { overflow-x: auto; }
+.tarjeta-ano .tiny { margin-top: 14px; }
+
+/* Siete de alto y fluyendo por columnas: cada columna una semana, cada fila un
+   día de la semana. Es la rejilla del prototipo, con una diferencia — allí las
+   casillas son fijas de 10px y aquí también, porque encogerlas para que quepan
+   en un teléfono las volvería ilegibles; la tarjeta se desplaza en su lugar. */
+.heat {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 10px);
+  gap: 3px;
+  margin-top: 16px;
+  width: max-content;
+}
+.heat i { width: 10px; height: 10px; border-radius: 2px; background: var(--sai-marco); }
+/* Los tres escalones del prototipo, con el verde del sistema en vez del literal
+   `rgba(95,158,82,...)` que traía. Es el MISMO color: `--sai-pasto` vale
+   exactamente ese verde, y así el día que cambie, cambia aquí también. */
+.heat i[data-nivel="1"] { background: color-mix(in srgb, var(--sai-pasto) 30%, var(--sai-marco)); }
+.heat i[data-nivel="2"] { background: color-mix(in srgb, var(--sai-pasto) 55%, var(--sai-marco)); }
+.heat i[data-nivel="3"] { background: color-mix(in srgb, var(--sai-pasto) 85%, var(--sai-marco)); }
+
+.logro { padding: 20px; }
+.logro .h-sm { display: block; margin-top: 12px; }
+.logro .tiny { margin-top: 5px; }
+/* El bloqueado se atenúa con el color del texto y NO con `opacity`: bajar la
+   opacidad de la tarjeta entera arrastra el filo y la píldora por debajo del
+   contraste mínimo, y un logro por conseguir sigue siendo información que hay
+   que poder leer. */
+.logro.bloqueado .h-sm { color: var(--sai-tinta-2); }
+.logro.bloqueado .tiny { color: var(--sai-tinta-3); }
+
+/* ── Avisos · pantalla 12 ─────────────────────────────────────────────────── */
+.avisos-cabeza { display: flex; align-items: center; gap: var(--sai-e-3); margin-bottom: var(--sai-e-4); }
+.avisos-cabeza .btn { margin-left: auto; }
+.avisos-cargando { display: grid; gap: 12px; }
+
+/* La fila es un botón: un aviso lleva a la pantalla que lo resuelve, y eso lo
+   tiene que poder hacer el teclado. Un `<div>` con `onClick` no lo hace. */
+.aviso { width: 100%; text-align: left; font: inherit; color: inherit; border-radius: 10px; }
+.aviso:hover { background: var(--sai-crema); }
+.aviso .b { min-width: 0; }
+.aviso .h-sm { display: block; }
+.aviso .p { display: block; font-size: 13.5px; color: var(--sai-tinta-2); margin-top: 4px; line-height: 1.5; }
+.aviso .tiny { white-space: nowrap; margin-left: auto; padding-left: var(--sai-e-3); }
+
+.dot { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-ambar); flex: none; margin-top: 7px; }
+.dot.off { background: var(--sai-filete-fuerte); }
+
+/* ── Mesa de estudio · pantalla 16 ────────────────────────────────────────── */
+.mesa-invitar { display: flex; gap: var(--sai-e-3); align-items: center; flex-wrap: wrap; }
+.mesa-invitar .field { flex: 1; min-width: 240px; }
+.mesa-nota, .mesa-vacio { color: var(--sai-tinta-2); }
+.mesa-vacio { padding: var(--sai-e-4) 0; }
+.mesa-aviso { margin-top: var(--sai-e-3); color: var(--sai-tinta-2); }
+
+.mesa-miembro {
+  display: flex; align-items: center; gap: var(--sai-e-3);
+  padding: 14px 0; border-bottom: 1px solid var(--sai-filete);
+}
+.mesa-miembro:last-child { border-bottom: 0; }
+.mesa-miembro .b { flex: 1; min-width: 0; }
+/* El correo puede ser largo y no se parte en cualquier sitio: se corta con
+   puntos suspensivos antes que empujar la píldora fuera de la fila. */
+.mesa-miembro .b > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mesa-miembro .av {
+  width: 34px; height: 34px; border-radius: 999px; flex: none;
+  background: var(--sai-malla-clara-base);
+}
+
+@media (max-width: 640px) {
+  /* El correo, su estado y el botón no caben en una línea de teléfono. */
+  .mesa-miembro { flex-wrap: wrap; }
+  .mesa-miembro .b { flex: 1 0 calc(100% - 46px); }
+  .mesa-miembro .btn { margin-left: auto; }
+}

@@ -52,6 +52,20 @@ export function Muro({
   const [enviando, setEnviando] = React.useState(false);
   const [resultado, setResultado] = React.useState<{ ok: boolean; mensaje: string } | null>(null);
 
+  /*
+   * ESTOS DOS HOOKS ESTABAN DEBAJO DEL `return null`, Y ES UN BUG DE VERDAD.
+   *
+   * Con el muro cerrado React no los ejecutaba; al abrirlo aparecían dos hooks
+   * que en el render anterior no existían. React los cuenta por orden, no por
+   * nombre, así que eso lanza «Rendered more hooks than during the previous
+   * render» y desmonta el árbol.
+   *
+   * Y esto es EL MURO DE PAGO: la pantalla por la que se cobra. De todos los
+   * sitios donde podía estar, es el peor.
+   */
+  const caja = React.useRef<HTMLDivElement>(null);
+  useModalAccesible(caja, onCerrar);
+
   if (!abierto) return null;
 
   function pedirPorWhatsApp() {
@@ -86,9 +100,6 @@ export function Muro({
     }
   }
 
-  const caja = React.useRef<HTMLDivElement>(null);
-  useModalAccesible(caja, onCerrar);
-
   return (
     /* `backdrop={false}` y el desplazamiento aquí, como en la guía: el Modal
        del sistema centra su caja con `inset: 0` y sin `overflow`, así que un
@@ -104,7 +115,7 @@ export function Muro({
         inset: 0,
         zIndex: 60,
         overflowY: "auto",
-        background: "var(--sai-color-velo)",
+        background: "var(--sai-velo)",
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "center",
@@ -142,11 +153,11 @@ export function Muro({
             <div key={x.q}>
               <div
                 style={{
-                  fontSize: "var(--sai-tipo-titulo)",
-                  fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
-                  letterSpacing: "var(--sai-tipo-interletra-titulo)",
+                  fontSize: "var(--sai-txt-xl)",
+                  fontWeight: "var(--sai-peso-fino)" as unknown as number,
+                  letterSpacing: "var(--sai-track-cerrado)",
                   fontVariantNumeric: "tabular-nums",
-                  color: "var(--sai-color-tinta)",
+                  color: "var(--sai-tinta)",
                 }}
               >
                 {x.n}
@@ -154,9 +165,9 @@ export function Muro({
               <div
                 style={{
                   marginTop: 4,
-                  fontSize: "var(--sai-tipo-cuerpo-s)",
-                  lineHeight: 1.4,
-                  color: "var(--sai-color-apagado)",
+                  fontSize: "var(--sai-txt-sm)",
+                  lineHeight: "var(--sai-alto-normal)",
+                  color: "var(--sai-tinta-3)",
                 }}
               >
                 {x.q}
@@ -165,7 +176,7 @@ export function Muro({
           ))}
         </div>
 
-        <p style={{ margin: "0 0 20px", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado)" }}>
+        <p style={{ margin: "0 0 20px", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
           Con desglose por concepto y un plan ordenado por lo que más pesa en el
           parcial, no por el orden del temario.
         </p>
@@ -176,11 +187,11 @@ export function Muro({
               oferta, que es lo que es. */}
           <span
             style={{
-              fontSize: "var(--sai-tipo-display-l)",
-              fontWeight: "var(--sai-tipo-peso-dato)" as unknown as number,
-              letterSpacing: "var(--sai-tipo-interletra-dato)",
-              lineHeight: 1.06,
-              color: "var(--sai-color-tinta)",
+              fontSize: "var(--sai-txt-display)",
+              fontWeight: "var(--sai-peso-fino)" as unknown as number,
+              letterSpacing: "var(--sai-track-medio)",
+              lineHeight: "var(--sai-alto-apretado)",
+              color: "var(--sai-tinta)",
               fontVariantNumeric: "tabular-nums",
             }}
           >
@@ -190,14 +201,14 @@ export function Muro({
               en una etiqueta de precio le quita significado justo donde sí lo
               tiene. El acento marca lo notable, y aquí lo notable es la oferta. */}
           <Badge tone="activo" dot>oferta de apertura</Badge>
-          <span style={{ width: "100%", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+          <span style={{ width: "100%", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
             {PLAN.que} Un pago, sin
             suscripción.
           </span>
         </div>
 
-        <div style={{ borderTop: "1px solid var(--sai-color-filo)", paddingTop: 20 }}>
-          <p style={{ margin: "0 0 12px", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-texto-medio)" }}>
+        <div style={{ borderTop: "1px solid var(--sai-filete)", paddingTop: 20 }}>
+          <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-2)" }}>
             ¿Ya tienes código? Canjéalo aquí.
           </p>
           <div style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>
@@ -229,7 +240,7 @@ export function Muro({
               </FeedbackState>
             )}
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado-claro)" }}>
+          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
             Pago manual por transferencia. El código llega por WhatsApp.
           </p>
         </div>

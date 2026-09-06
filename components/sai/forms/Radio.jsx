@@ -7,14 +7,14 @@ export function Radio({ checked = false, focused = false, disabled = false, labe
       onClick={() => !disabled && onChange && onChange(true)} {...rest}>
       <span style={{
         width: 22, height: 22, borderRadius: 999, flex: 'none', boxSizing: 'border-box',
-        background: checked ? 'var(--sai-color-tinta)' : 'var(--sai-color-relleno)',
-        boxShadow: checked ? 'none' : focused ? 'inset 0 0 0 1px #B7C9EE,0 0 0 4px rgba(46,95,208,.09)' : 'inset 0 0 0 1px var(--sai-color-borde)',
+        background: checked ? 'var(--sai-tinta)' : 'var(--sai-crema-honda)',
+        boxShadow: checked ? 'none' : focused ? 'inset 0 0 0 1px #B7C9EE,0 0 0 4px rgba(46,95,208,.09)' : 'inset 0 0 0 1px var(--sai-filete-fuerte)',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
       }}>
-        {checked ? <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--sai-color-papel)' }} /> : null}
+        {checked ? <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--sai-lienzo)' }} /> : null}
       </span>
-      <span style={{ fontFamily: 'var(--sai-tipo-familia)', fontSize: 14.5, color: 'var(--sai-color-tinta)' }}>
-        {label}{note ? <span style={{ color: 'var(--sai-color-apagado)' }}> · {note}</span> : null}
+      <span style={{ fontFamily: 'var(--sai-fuente)', fontSize: 14.5, color: 'var(--sai-tinta)' }}>
+        {label}{note ? <span style={{ color: 'var(--sai-tinta-3)' }}> · {note}</span> : null}
       </span>
     </label>
   );

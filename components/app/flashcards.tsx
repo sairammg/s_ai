@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import {
   Button,
   EmptyState,
@@ -10,6 +11,7 @@ import { LIMITE_GRATIS } from "@/lib/practica";
 import { AVISO_PROGRESO, dominio, leerProgreso, registrarRepaso, type Progreso } from "@/lib/progreso";
 import { TEMARIO, PARCIALES, type Materia, type Topico } from "@/lib/temario";
 import { Ruleta } from "@/components/app/ruleta";
+import { TituloSeccion } from "@/components/app/titular";
 import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
@@ -43,111 +45,8 @@ type Tarjeta = {
  * Sin comillas invertidas dentro: esto es una plantilla literal y una comilla
  * invertida la cerraría a media hoja. La convención del repo son las angulares.
  */
-const HOJA_CARTA = `
-.sai-carta { position: relative; }
 
-/* La línea de avance: 2 px, sin números. */
-.sai-carta-avance {
-  height: 2px;
-  border-radius: 999px;
-  background: var(--sai-color-filo);
-  overflow: hidden;
-  margin-bottom: 72px;
-}
-.sai-carta-avance > span {
-  display: block;
-  height: 100%;
-  background: var(--sai-color-tinta);
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
-}
-
-.sai-carta-cuerpo {
-  max-width: var(--sai-tipo-medida);
-  margin-inline: auto;
-}
-
-/* ── EL ANCHO LO FIJA LA COLUMNA, NO CADA PÁRRAFO ─────────────────────────
-   «ajustes.css» capa todo <p> del contenido a «--sai-tipo-medida» (58ch). Es
-   la regla correcta para nueve pantallas que no tienen columna propia — pero
-   aquí sí la hay, y como «ch» se mide sobre la letra de CADA párrafo, el
-   resultado eran tres anchos distintos apilados: la pregunta a 615 px, la
-   explicación a 575 y la trampa a 498. Un borde derecho roto en una columna
-   de lectura se lee como descuido.
-
-   La columna la fija el contenedor, una sola vez, con la medida de la casa.
-   La especificidad sube a dos clases a propósito: empatada con «.sai-contenido
-   p» ganaría solo por orden de documento, y eso es un empate que se pierde el
-   día que alguien mueva un import. */
-.sai-carta .sai-carta-cuerpo p { max-width: none; }
-
-.sai-carta-tema {
-  margin: 0 0 20px;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
-}
-.sai-carta-asesino { color: var(--sai-color-terracota-900); font-weight: var(--sai-tipo-peso-titulo); }
-
-/* La pregunta manda: aquí no hay viñeta que leer antes, la pregunta ES el
-   texto. Por eso sube a titulo y no se queda en cuerpo. */
-.sai-carta-pregunta {
-  margin: 0;
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  line-height: var(--sai-tipo-titulo-interlinea);
-  color: var(--sai-color-tinta);
-}
-
-/* La revelación. La pregunta se queda arriba a la vista: lo que enseña una
-   flashcard es el contraste entre lo que creías y lo que era. */
-.sai-carta-revela { margin-top: 32px; }
-.sai-carta-respuesta {
-  margin: 0;
-  font-size: var(--sai-tipo-cuerpo-l);
-  line-height: var(--sai-tipo-cuerpo-l-interlinea);
-  font-weight: var(--sai-tipo-peso-titulo);
-  color: var(--sai-color-tinta);
-}
-.sai-carta-exp {
-  margin: 12px 0 0;
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-apagado);
-}
-/* La trampa es una CAJA con fondo, no un párrafo suelto: si se queda a la
-   medida de su propia letra, el relleno de color acaba antes que el texto de
-   arriba y parece un recorte. Ocupa la columna. */
-.sai-carta-trampa {
-  margin: 20px 0 0;
-  padding: 12px 20px;
-  border-radius: var(--sai-radio-fila);
-  background: var(--sai-color-terracota-fondo);
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-terracota-tinta);
-}
-.sai-carta-trampa b { font-weight: var(--sai-tipo-peso-titulo); }
-
-.sai-carta-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
-}
-
-.sai-carta-conteo {
-  margin: 32px 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado-claro);
-}
-
-@media (max-width: 640px) {
-  .sai-carta-avance { margin-bottom: 44px; }
-}
-`;
-
-type Estado = "cargando" | "listo" | "vacio";
+type Estado = "cargando" | "listo" | "vacio" | "fallo";
 
 /**
  * Movimiento de la pantalla. Va en una etiqueta <style> en línea, igual que en
@@ -182,39 +81,14 @@ type Estado = "cargando" | "listo" | "vacio";
  * «Escalonado» en «movimiento.tsx»: dos ritmos distintos para lo mismo en la
  * misma app es exactamente lo que se está quitando.
  */
-const CSS_MOVIMIENTO = `
-  @keyframes sai-fc-entra-adelante { from { opacity: 0; transform: translate3d(20px,0,0) } to { opacity: 1; transform: none } }
-  @keyframes sai-fc-entra-atras    { from { opacity: 0; transform: translate3d(-20px,0,0) } to { opacity: 1; transform: none } }
-  @keyframes sai-fc-revela         { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
-
-  .sai-fc-entrada[data-direccion=adelante] { animation: sai-fc-entra-adelante var(--sai-tiempo-entrada) var(--sai-curva) both }
-  .sai-fc-entrada[data-direccion=atras]    { animation: sai-fc-entra-atras var(--sai-tiempo-entrada) var(--sai-curva) both }
-
-  /* La explicación asienta un instante después de que se pulsa «Voltear». El
-     retraso es el token de presión, que es el escalón más corto que hay: sin
-     él la respuesta aparece junto con el clic y no se lee como consecuencia.
-
-     El selector ya no cuelga de «.sai-fc-giro»: al quitar la tarjeta y su
-     rotación, ese ancestro dejó de existir y la animación se habría quedado
-     muerta sin que nada lo dijera. */
-  .sai-fc-revela {
-    animation: sai-fc-revela var(--sai-tiempo-entrada) var(--sai-curva) var(--sai-tiempo-presion) both;
-  }
-
-  /* Aquí vivían las filas del índice, con su entrada escalonada y su filo al
-     pasar el dedo. Las sustituyó el carrusel. */
-
-  @media (prefers-reduced-motion: reduce) {
-    .sai-fc-entrada[data-direccion=adelante],
-    .sai-fc-entrada[data-direccion=atras],
-    .sai-fc-revela { animation: none !important }
-    .sai-carta-avance > span { transition: none !important }
-  }
-`;
 
 export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   const [progreso, setProgreso] = React.useState<Progreso>({});
   const [estado, setEstado] = React.useState<Estado>("cargando");
+  /* Qué falló: la sesión o la red. Son dos problemas distintos con dos
+     salidas distintas, y ofrecer el botón equivocado cuesta el doble justo
+     cuando el alumno ya está molesto. */
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [banco, setBanco] = React.useState<Tarjeta[]>([]);
   const [deep, setDeep] = React.useState(false);
   // El mazo se identifica por TÓPICO y no por un tema suelto: un tópico
@@ -238,7 +112,12 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      /* `comprobarRespuesta` en vez de `r.ok ? r.json() : null`: así un 401
+         o un 500 LANZAN, y el `catch` de abajo puede distinguir de qué se trata.
+         Devolviendo `null` en silencio, un fallo de red acababa pintando el
+         estado de vacío — o sea diciéndole al alumno que no hay contenido. */
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((datos) => {
         if (!vivo) return;
         const cartas: Tarjeta[] = datos?.contenido?.FLASHCARDS ?? [];
@@ -246,7 +125,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
         setDeep(!!datos?.deep);
         setEstado(cartas.length ? "listo" : "vacio");
       })
-      .catch(() => { if (vivo) setEstado("vacio"); });
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setEstado("fallo"); });
     return () => { vivo = false; };
   }, []);
 
@@ -282,6 +161,8 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
     setI(i - 1);
     setVolteada(false);
   }
+
+  if (estado === "fallo") return <EstadoFallo motivo={motivo} que="tu mazo" />;
 
   if (estado === "cargando") {
     return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
@@ -331,27 +212,16 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
     return (
       <>
-        <style dangerouslySetInnerHTML={{ __html: CSS_MOVIMIENTO }} />
 
-        <header style={{ marginBottom: 20 }}>
-          <div className="sai-eyebrow">active recall</div>
-          <h1
-            style={{
-              margin: "8px 0 0",
-              fontFamily: "var(--sai-tipo-familia)",
-              fontSize: "var(--sai-tipo-display-m)",
-              fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-              letterSpacing: "var(--sai-tipo-interletra-display-m)",
-              color: "var(--sai-color-tinta)",
-            }}
-          >
-            Flashcards
-          </h1>
-          <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
-            Gira la rueda o arrastra para elegir tema. Primero contesta de
-            memoria; después voltea.
-          </p>
-        </header>
+        {/* El titular sale del componente común. Estaba escrito a mano con
+            seis declaraciones en línea —tamaño, peso, interletra, color— que
+            repetían lo que ya dice `.sai-display`, y con un sangrado propio
+            que no coincidía con el de las otras zonas. */}
+        <TituloSeccion
+          rotulo="Active recall"
+          titulo="Flashcards"
+          contexto="Gira la rueda o arrastra para elegir tema. Primero contesta de memoria; después voltea."
+        />
 
         <Ruleta
           opciones={topicos.map((t) => ({
@@ -419,8 +289,6 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
 
   return (
     <div className="sai-carta">
-      <style dangerouslySetInnerHTML={{ __html: CSS_MOVIMIENTO }} />
-      <style dangerouslySetInnerHTML={{ __html: HOJA_CARTA }} />
 
       {/*
         EL AVANCE ES UNA LÍNEA, NO UN CONTADOR.
@@ -487,7 +355,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
                el dominio. Es autoevaluación, y un dominio alimentado por «yo creo
                que sí me la sabía» contradice el pie de la propia app. */
             <>
-              <Button className="sai-accion" onClick={() => responder(true)}>Me la sabía</Button>
+              <Button onClick={() => responder(true)}>Me la sabía</Button>
               <Button variant="secundaria" onClick={() => responder(false)}>
                 No me la sabía
               </Button>

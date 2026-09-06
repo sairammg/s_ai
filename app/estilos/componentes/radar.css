@@ -1,0 +1,79 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL MAPA DE DOMINIO · la rejilla que sostiene los rótulos
+   ───────────────────────────────────────────────────────────────────────────
+   Tres columnas por tres filas. El lienzo ocupa la del medio y los seis
+   rótulos caen en las esquinas y en el centro de arriba y abajo, que es donde
+   apuntan los vértices del hexágono.
+
+   Así los rótulos son texto de verdad: se envuelven, respetan la escala
+   tipográfica y no hay que abreviarlos a dieciocho caracteres. Dentro del SVG
+   no podían hacer ninguna de las tres cosas.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-radar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sai-e-2) var(--sai-e-3);
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+.sai-radar-lienzo {
+  grid-column: 2;
+  grid-row: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sai-radar-eje {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sai-radar-nombre {
+  font-size: var(--sai-txt-sm);
+  line-height: 1.3;
+  color: var(--sai-tinta-2);
+  /* Se envuelve. Es TODO lo que hacía falta y es justo lo que un <text> de
+     SVG no sabe hacer. */
+  overflow-wrap: anywhere;
+}
+
+/* El valor, que antes no estaba. Un mapa sin cifras enseña una silueta y deja
+   al alumno adivinando si ese vértice es un 40 o un 70. */
+.sai-radar-valor {
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-normal);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
+}
+
+/* Cada rótulo en la celda a la que apunta su vértice. */
+.sai-radar-eje[data-celda="arriba"]         { grid-column: 2; grid-row: 1; text-align: center; align-items: center; }
+.sai-radar-eje[data-celda="derecha-alta"]   { grid-column: 3; grid-row: 1; text-align: left; }
+.sai-radar-eje[data-celda="derecha-baja"]   { grid-column: 3; grid-row: 3; text-align: left; }
+.sai-radar-eje[data-celda="abajo"]          { grid-column: 2; grid-row: 3; text-align: center; align-items: center; }
+.sai-radar-eje[data-celda="izquierda-baja"] { grid-column: 1; grid-row: 3; text-align: right; align-items: flex-end; }
+.sai-radar-eje[data-celda="izquierda-alta"] { grid-column: 1; grid-row: 1; text-align: right; align-items: flex-end; }
+
+/* En el teléfono los rótulos laterales se quedan sin ancho: 1fr de 350 px son
+   90, y ahí «Antifúngicos y antiparasitarios» cae en seis renglones. El lienzo
+   cede sitio y los rótulos lo toman. */
+@media (max-width: 639px) {
+  .sai-radar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--sai-e-1) var(--sai-e-2);
+  }
+  .sai-radar-nombre { font-size: var(--sai-txt-xs); }
+  .sai-radar-valor { font-size: var(--sai-txt-xs); }
+}
+
+/* El mapa dentro de la tarjeta de Progreso: solo el aire de arriba, que
+   depende de la pantalla y no del componente. */
+.sai-radar-progreso { margin-top: var(--sai-e-6); }

@@ -1,60 +1,119 @@
 import React from 'react';
 
-// Seis ejes, cuatro anillos en hairline sin relleno ni etiquetas numéricas.
-// El polígono es tinta a 1.35 —el mismo trazo de los iconos— con relleno de los tres
-// acentos a 38–55% y una luz blanca radial encima. Nunca más de un polígono por mapa.
-const PUNTO_COLOR = { motor: '#2E5FD0', inferido: '#6155C4', cerrado: '#2E8A72', sinDatos: '#6B7479' };
+/**
+ * EL MAPA DE DOMINIO · seis ejes, cuatro anillos, un solo polígono.
+ *
+ * ── QUÉ CAMBIÓ EN LA FASE 2 ───────────────────────────────────────────────
+ *
+ * 1. LOS RÓTULOS SALEN DEL SVG Y PASAN A SER HTML.
+ *
+ *    Eran `<text>` dentro del `viewBox`, y eso traía tres problemas a la vez
+ *    que en realidad eran el mismo:
+ *
+ *    · No se envuelven. Un nombre largo no cabía, así que quien lo usaba tenía
+ *      que recortarlo en JavaScript a 18 caracteres: en pantalla se leía
+ *      «GENERALIDADES Y…» y «REPOSICIÓN DE…». La abreviatura no la pedía el
+ *      diseño, la imponía el SVG.
+ *    · No respetan la escala tipográfica. El `viewBox` mide 648 de ancho y se
+ *      dibujaba a 460 px, o sea a escala 0.71: un `fontSize: 15` acababa
+ *      RENDERIZÁNDOSE A 10.6 px. El código decía 15 y la pantalla enseñaba 10,
+ *      por debajo del suelo de legibilidad del sistema.
+ *    · Se salían del recorte. Los ejes laterales desaparecían por el borde, y
+ *      la salida había sido un `overflow: visible` que solo movía el problema
+ *      al recorte de la tarjeta.
+ *
+ *    En HTML se envuelven solos, usan las clases del sistema y no hay nada que
+ *    recortar. El SVG se queda con lo que sabe hacer: la forma.
+ *
+ * 2. AHORA SE VEN LOS VALORES. El diagnóstico decía «sin valores ni leyenda»,
+ *    y era cierto: el mapa enseñaba una silueta y el alumno tenía que adivinar
+ *    si aquel vértice era un 40 o un 70. Cada eje lleva su porcentaje.
+ *
+ * 3. LOS COLORES SALEN DE LOS TOKENS. Los puntos iban en #2E5FD0, #6155C4,
+ *    #2E8A72 y #6B7479, y el relleno en tres azules de v3.6 escritos a mano.
+ *    Ninguno era token, así que ninguno seguía al modo nocturno.
+ */
 
-export function DomainMap({ axes = [], values = [], kinds = [], size = 500, style, ...rest }) {
-  const cx = 260, cy = 250, R = 200;
-  const pt = (i, r) => {
-    const a = (Math.PI / 3) * i - Math.PI / 2;
-    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
-  };
-  const anillo = (r) => Array.from({ length: 6 }, (_, i) => pt(i, r).join(',')).join(' ');
-  const forma = values.map((v, i) => pt(i, (v / 100) * R).join(',')).join(' ');
-  const id = React.useId ? React.useId().replace(/:/g, '') : 'dm';
+const CX = 280, CY = 200, R = 145;
+
+/** Los seis vértices, empezando arriba y girando a favor del reloj. */
+function punto(i, r) {
+  const a = (Math.PI / 3) * i - Math.PI / 2;
+  return [CX + Math.cos(a) * r, CY + Math.sin(a) * r];
+}
+
+const anillo = (r) => Array.from({ length: 6 }, (_, i) => punto(i, r).join(',')).join(' ');
+
+/** Dónde cae el rótulo de cada eje dentro de la rejilla de 3×3. */
+const CELDA = ['arriba', 'derecha-alta', 'derecha-baja', 'abajo', 'izquierda-baja', 'izquierda-alta'];
+
+export function DomainMap({ axes = [], values = [], kinds = [], className = '', style, ...rest }) {
+  const id = React.useId().replace(/:/g, '');
+  const forma = values.map((v, i) => punto(i, (v / 100) * R).join(',')).join(' ');
+
   return (
-    <svg viewBox="-60 6 648 500" style={{ display: 'block', width: '100%', minWidth: 470, ...style }} aria-label="Mapa de dominio por bloque" {...rest}>
-      <g fill="none" stroke="var(--sai-color-borde)" strokeWidth="1">
-        {[0.25, 0.5, 0.75, 1].map((k) => <polygon key={k} points={anillo(R * k)} />)}
-        <path d={Array.from({ length: 6 }, (_, i) => `M${cx} ${cy} L${pt(i, R).join(' ')}`).join(' ')} />
-      </g>
-      <defs>
-        <linearGradient id={'relleno' + id} x1="0.12" y1="0" x2="0.88" y2="1">
-          <stop offset="0" stopColor="#8CAAE8" stopOpacity=".55" />
-          <stop offset=".42" stopColor="#A29AE0" stopOpacity=".42" />
-          <stop offset="1" stopColor="#84C3B0" stopOpacity=".38" />
-        </linearGradient>
-        <radialGradient id={'luz' + id} cx=".38" cy=".28" r=".8">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity=".7" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <polygon points={forma} fill={`url(#relleno${id})`} />
-      <polygon points={forma} fill={`url(#luz${id})`} />
-      <polygon points={forma} fill="none" stroke="var(--sai-color-tinta)" strokeWidth="1.35" strokeLinejoin="round" />
-      <g stroke="var(--sai-color-papel)" strokeWidth="2">
-        {values.map((v, i) => {
-          const [x, y] = pt(i, (v / 100) * R);
-          return <circle key={i} cx={x} cy={y} r="5.5" fill={PUNTO_COLOR[kinds[i] ?? 'motor']} />;
-        })}
-      </g>
-      <g fill="var(--sai-color-apagado)" fontFamily="var(--sai-tipo-familia)" fontSize="15" fontWeight="500" letterSpacing="1.6">
-        {axes.map((a, i) => {
-          // Coordenadas literales de la fuente: siempre fuera del anillo exterior
-          // y a un mínimo de 16px del vértice.
-          const POS = [
-            { x: cx, y: 30, anchor: 'middle' },
-            { x: 449, y: 142, anchor: 'start' },
-            { x: 449, y: 362, anchor: 'start' },
-            { x: cx, y: 486, anchor: 'middle' },
-            { x: 71, y: 362, anchor: 'end' },
-            { x: 71, y: 142, anchor: 'end' }
-          ][i];
-          return <text key={a} x={POS.x} y={POS.y} textAnchor={POS.anchor}>{a.toUpperCase()}</text>;
-        })}
-      </g>
-    </svg>
+    <div className={`sai-radar ${className}`.trim()} style={style} {...rest}>
+      <svg
+        className="sai-radar-lienzo"
+        viewBox="0 0 560 400"
+        role="img"
+        aria-label={
+          'Dominio por tema. ' +
+          axes.map((a, i) => `${a}: ${Math.round(values[i] ?? 0)} por ciento`).join('. ')
+        }
+      >
+        {/* Los anillos son LA ESCALA, no decoración: sin ellos un polígono es
+            una forma bonita y con ellos el 44 % se lee como «cerca de la
+            mitad». Van en `borde` y no en `filo` — el filo es el separador más
+            tenue del sistema y aquí desaparecía. */}
+        <g fill="none" stroke="var(--sai-filete-fuerte)" strokeWidth="1">
+          {[0.25, 0.5, 0.75, 1].map((k) => <polygon key={k} points={anillo(R * k)} />)}
+          <path d={Array.from({ length: 6 }, (_, i) => `M${CX} ${CY} L${punto(i, R).join(' ')}`).join(' ')} />
+        </g>
+
+        <defs>
+          {/* El relleno sale de la familia de acción y del acento de señal: dos
+              cortes 050 del sistema, no tres azules escritos a mano. */}
+          <linearGradient id={`relleno${id}`} x1="0.12" y1="0" x2="0.88" y2="1">
+            <stop offset="0" stopColor="var(--sai-cielo)" stopOpacity=".28" />
+            <stop offset="1" stopColor="var(--sai-tinta-2)" stopOpacity=".22" />
+          </linearGradient>
+        </defs>
+
+        <polygon points={forma} fill={`url(#relleno${id})`} />
+        <polygon
+          points={forma}
+          fill="none"
+          stroke="var(--sai-tinta)"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+
+        <g stroke="var(--sai-lienzo)" strokeWidth="2.5">
+          {values.map((v, i) => {
+            const [x, y] = punto(i, (v / 100) * R);
+            const sinDatos = (kinds[i] ?? 'motor') === 'sinDatos';
+            return (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r="6"
+                fill={sinDatos ? 'var(--sai-tinta-3)' : 'var(--sai-tinta)'}
+              />
+            );
+          })}
+        </g>
+      </svg>
+
+      {/* Los rótulos, en HTML: se envuelven solos, usan la escala del sistema y
+          nadie los tiene que abreviar. */}
+      {axes.map((a, i) => (
+        <div className="sai-radar-eje" data-celda={CELDA[i]} key={`${a}-${i}`}>
+          <span className="sai-radar-nombre">{a}</span>
+          <span className="sai-radar-valor">{Math.round(values[i] ?? 0)} %</span>
+        </div>
+      ))}
+    </div>
   );
 }

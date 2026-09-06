@@ -129,7 +129,6 @@ export function JuegoPistas({
 
   return (
     <div className="sai-dx">
-      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
       {/*
         LA CABECERA FALTABA Y SE NOTABA.
@@ -185,7 +184,7 @@ export function JuegoPistas({
             <div className="sai-dx-campo">
               <input
                 ref={campo}
-                className="sai-campo"
+                className="field"
                 value={valor}
                 placeholder={marcador}
                 autoComplete="off"
@@ -235,155 +234,3 @@ export function JuegoPistas({
  * Sin comillas invertidas: esto es una plantilla literal y una comilla
  * invertida la cerraría a media hoja. La convención son las angulares.
  */
-const HOJA = `
-/* TODO EL JUEGO EN UNA COLUMNA.
-   La línea de avance colgaba del contenedor a ancho completo —1391 px— y el
-   contenido iba a 575 centrados: 408 px de desfase entre una cosa y la otra.
-   La línea parecía del armazón, no del juego. Ahora comparten columna y la
-   línea mide justo lo que mide lo que está midiendo. */
-.sai-dx {
-  position: relative;
-  max-width: var(--sai-tipo-medida);
-  margin-inline: auto;
-}
-
-.sai-dx-cabecera { margin-bottom: var(--sai-espacio-5); }
-.sai-dx-titulo {
-  margin: var(--sai-espacio-2) 0 0;
-  font-family: var(--sai-tipo-familia);
-  font-size: var(--sai-tipo-display-m);
-  font-weight: 500;
-  line-height: .95;
-  letter-spacing: -.03em;
-  color: var(--sai-color-tinta);
-}
-.sai-dx .sai-dx-entrada {
-  max-width: none;
-  margin: var(--sai-espacio-3) 0 0;
-  font-size: var(--sai-tipo-cuerpo);
-  line-height: var(--sai-tipo-cuerpo-interlinea);
-  color: var(--sai-color-apagado);
-}
-
-/* La misma línea de 2 px que Práctica y Flashcards. Aquí mide PISTAS
-   GASTADAS, que es lo que se está jugando: llena del todo significa «ya no
-   queda nada por abrir». */
-.sai-dx-avance {
-  height: 2px;
-  border-radius: 999px;
-  background: var(--sai-color-filo);
-  overflow: hidden;
-  margin-bottom: var(--sai-espacio-6);
-}
-.sai-dx-avance > span {
-  display: block;
-  height: 100%;
-  background: var(--sai-color-tinta);
-  transition: width var(--sai-tiempo-profundidad) var(--sai-curva);
-}
-
-.sai-dx-cuerpo { /* la columna la pone «.sai-dx»; esto solo agrupa */ }
-.sai-dx .sai-dx-cuerpo p { max-width: none; }
-
-.sai-dx-tema {
-  margin: 0 0 var(--sai-espacio-4);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
-}
-.sai-dx-quedan { color: var(--sai-color-apagado-claro); }
-
-/* ── Las pistas ─────────────────────────────────────────────────────────── */
-.sai-dx-pistas { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sai-espacio-3); }
-.sai-dx-pista {
-  display: grid;
-  grid-template-columns: var(--sai-espacio-4) minmax(0, 1fr);
-  gap: var(--sai-espacio-3);
-  align-items: baseline;
-  font-size: var(--sai-tipo-cuerpo-l);
-  line-height: var(--sai-tipo-cuerpo-l-interlinea);
-  color: var(--sai-color-tinta);
-}
-/* La que acaba de abrirse entra; las de arriba no se mueven. Ver una pista
-   aparecer debajo es lo que hace que se lea como información nueva y no como
-   una pantalla distinta. */
-@media (prefers-reduced-motion: no-preference) {
-  .sai-dx-pista:last-child { animation: sai-dx-entra var(--sai-tiempo-entrada) var(--sai-curva) both; }
-}
-@keyframes sai-dx-entra {
-  from { opacity: 0; transform: translateY(6px) }
-  to   { opacity: 1; transform: none }
-}
-.sai-dx-num {
-  font-size: var(--sai-tipo-cuerpo-s);
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-color-apagado-claro);
-}
-
-.sai-dx-campo { position: relative; }
-
-/* El campo, separado de la última pista. Pegado, el ojo lo lee como parte del
-   texto del caso en vez de como el sitio donde se contesta. */
-.sai-dx .sai-dx-campo { margin-top: var(--sai-espacio-5); }
-
-.sai-dx-pregunta {
-  margin: var(--sai-espacio-6) 0 var(--sai-espacio-4);
-  font-size: var(--sai-tipo-titulo);
-  font-weight: var(--sai-tipo-peso-titulo);
-  letter-spacing: var(--sai-tipo-interletra-titulo);
-  line-height: var(--sai-tipo-titulo-interlinea);
-  color: var(--sai-color-tinta);
-}
-.sai-dx-conteo { font-weight: 400; color: var(--sai-color-apagado); }
-
-/* ── Lo que ya probaste ─────────────────────────────────────────────────── */
-/* Tachado y no en rojo: fallar aquí ABRE una pista, no es un error que
-   corregir. El terracota es color de estado en el acuse de respuesta y
-   gastarlo aquí le quitaría significado allá. */
-.sai-dx-fallos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sai-espacio-2);
-  margin: var(--sai-espacio-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.sai-dx-fallos li {
-  padding: 4px var(--sai-espacio-3);
-  border-radius: 999px;
-  background: var(--sai-color-papel);
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
-  text-decoration: line-through;
-}
-
-/* ── Los botones y el aviso ──────────────────────────────────────────────
-   ESTO ESTABA EN LA HOJA EQUIVOCADA, y es el fallo de haber partido el CSS por
-   donde no era. Los pinta este componente, pero sus reglas se quedaron en
-   «dxdle.tsx» — que además solo monta su hoja DESPUÉS de resolver. Resultado:
-   durante toda la partida, en los dos juegos, «.sai-dx-acciones» no tenía ni
-   display, ni gap, ni margen. Los botones salían pegados al campo, con cero
-   píxeles entre uno y otro. Medido: hueco 0, margin-top 0.
-
-   La regla que se saca de aquí: el CSS vive donde vive el JSX que lo usa. */
-.sai-dx-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sai-espacio-3);
-  margin-top: var(--sai-espacio-4);
-}
-
-.sai-dx-aviso {
-  margin: var(--sai-espacio-3) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado);
-}
-
-@media (max-width: 640px) {
-  .sai-dx-avance { margin-bottom: 44px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-dx-pista:last-child { animation: none; }
-  .sai-dx-avance > span { transition: none; }
-}
-`;

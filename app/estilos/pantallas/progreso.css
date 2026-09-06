@@ -1,0 +1,162 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROGRESO
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `progreso.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA_BENTO ──────────────────────────────────────────────── */
+/* ══ PROGRESO, EN EL LENGUAJE DE LA PLANTILLA ═══════════════════════════════
+   Antes esto era un mosaico de seis columnas donde cada pieza declaraba cuánto
+   ocupaba. Funcionaba, pero es un tablero, y la plantilla no tiene tableros:
+   tiene tarjetas anchas, una por renglón, con mucho aire dentro.
+
+   El cambio no es solo de forma. En el mosaico la jerarquía la daba el TAMAÑO
+   —lo ancho manda—, y aquí todas miden igual, así que la jerarquía la da el
+   ORDEN: primero cuánto llevas, luego dónde flojeas, después qué hacer. Se lee
+   de arriba abajo, que es como se lee una página. */
+.sai-bento { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+
+.sai-tile {
+  display: flex;
+  flex-direction: column;
+  /* Aire de la plantilla: 44 dentro, no 20. Es la diferencia entre una ficha y
+     una tarjeta. */
+  padding: var(--sai-e-8);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  /* Sobre el fondo blanco el relleno gris solo aporta dE 2.42: el filo pone
+     los otros 11.28. Sin él la tarjeta no existe. */
+  box-shadow: 0 0 0 1px var(--sai-filete);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* ── Las tres cifras, dentro de la tarjeta de dominio ────────────────────── */
+.sai-cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--sai-e-6);
+  margin-top: var(--sai-e-7);
+  padding-top: var(--sai-e-7);
+  border-top: 1px solid var(--sai-filete);
+}
+.sai-tile-cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sai-tile-numero {
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-2xl);
+  /* Peso 300: los datos de esta app van ligeros. Un número en el peso del
+     display deja de leerse como dato y compite con los titulares. */
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-tinta);
+}
+.sai-tile-unidad { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); font-variant-numeric: tabular-nums; }
+.sai-tile-pie { margin-top: 8px; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-3); }
+
+/* El juicio al lado del número. Los tres tonos salen del vocabulario que ya
+   existe: menta es «verificado», terracota es «atención», el neutro no dice
+   nada. No es una paleta nueva para esta pantalla. */
+.sai-chip {
+  display: inline-flex; align-items: center;
+  height: 24px; padding: 0 8px; border-radius: 999px;
+  font-size: var(--sai-txt-xs);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-normal);
+  text-transform: uppercase; white-space: nowrap;
+}
+.sai-chip[data-tono=neutro]   { background: var(--sai-crema-honda);       color: var(--sai-tinta-2); }
+.sai-chip[data-tono=bien]     { background: var(--sai-exito-suave);     color: var(--sai-exito-texto); }
+.sai-chip[data-tono=atencion] { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
+
+.sai-bento-vacio { margin: 12px 0 0; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-3); }
+
+/* ── La lista de temas ──────────────────────────────────────────────────── */
+.sai-tema-fila { padding-block: var(--sai-e-3); }
+.sai-tema-fila + .sai-tema-fila { border-top: 1px solid var(--sai-filete); }
+
+@media (max-width: 640px) {
+  .sai-tile { padding: var(--sai-e-6); }
+}
+
+/* ── El camino de hoy ───────────────────────────────────────────────────── */
+.sai-camino { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+.sai-camino-paso {
+  display: grid;
+  /* Tres columnas: el reloj, la barra y el cuerpo. El reloj lleva ancho fijo
+     para que todos los tiempos queden en la misma vertical — con ancho
+     automático, «empieza» y «+120 min» desalinean la columna entera. */
+  grid-template-columns: 72px 4px 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.sai-camino-reloj {
+  font-size: var(--sai-txt-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-tinta-3);
+  padding-top: 12px;
+  text-align: right;
+}
+/* La barra de color de la referencia. Aquí el color SIGNIFICA: terracota es
+   el paso de prioridad alta —donde estás fallando— y el acento los demás. No
+   son colores de adorno por bloque como en el original. */
+/* El camino de estudio: lo que TOCA HACER, así que va en la familia de acción.
+   Iba en «azul-300», que además era un corte decorativo sin oficio.
+   (Y sí, las comillas aquí son angulares: esto es una plantilla literal y una
+   comilla invertida la cerraría a media hoja.) */
+.sai-camino-barra { border-radius: 999px; background: var(--sai-tinta-2); }
+.sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-aviso); }
+
+.sai-camino-cuerpo {
+  padding: 12px 20px;
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema-honda);
+  min-width: 0;
+}
+.sai-camino-cabeza { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.sai-camino-nombre {
+  font-size: var(--sai-txt-md);
+  font-weight: var(--sai-peso-normal);
+  color: var(--sai-tinta);
+}
+.sai-camino-dura {
+  margin-left: auto;
+  font-size: var(--sai-txt-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--sai-tinta-3);
+}
+.sai-camino-porque {
+  margin: 0 0 8px;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+.sai-camino-lista {
+  margin: 0;
+  padding-left: 20px;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+
+/* En el teléfono el reloj se sube encima: 72 px de columna fija más la barra
+   dejan el cuerpo en menos de 200 px, y ahí las viñetas se parten palabra por
+   palabra. */
+@media (max-width: 640px) {
+  .sai-camino-paso { grid-template-columns: 4px 1fr; }
+  .sai-camino-reloj {
+    grid-column: 1 / -1;
+    text-align: left;
+    padding-top: 0;
+  }
+}
+

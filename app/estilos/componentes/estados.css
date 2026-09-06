@@ -1,0 +1,144 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ESTADOS · esqueleto, vacío, respuesta y aviso
+   ───────────────────────────────────────────────────────────────────────────
+   Las cuatro piezas que dicen «esto está cargando», «aquí no hay nada»,
+   «esto estuvo bien» y «esto afecta a toda la sesión».
+
+   Los cuatro traían el mismo par de defectos: tamaños decimales fuera de
+   escala (14.5, 15.5, 13.5) y colores escritos a mano que el modo nocturno no
+   podía alcanzar (#F1F3F4 en el esqueleto, #123B31 en la respuesta correcta,
+   #F2F5FB en el aviso informativo).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Esqueleto ────────────────────────────────────────────────────────────
+   Sin brillo, sin pulso, sin animación. Tiene la forma y el ancho de lo que
+   va a llegar, para que nada salte al aparecer: un esqueleto que se mueve
+   llama más la atención que el contenido que está tapando. */
+.sai-esqueleto { display: flex; flex-direction: column; gap: var(--sai-e-3); }
+.sai-esqueleto-linea {
+  height: var(--sai-esqueleto-alto, 13px);
+  width: calc(var(--sai-esqueleto-ancho, 100) * 1%);
+  border-radius: var(--sai-r-md);
+  background: var(--sai-crema-honda);
+}
+
+/* ── Respuesta ────────────────────────────────────────────────────────────
+   Nombra el error o nombra lo que estuvo bien. Nunca «incorrecto», nunca un
+   signo de admiración. La pista nunca contiene la operación. */
+.sai-respuesta {
+  display: flex;
+  gap: var(--sai-e-3);
+  padding: var(--sai-e-6);
+  border-radius: var(--sai-r-lg);
+  font-family: var(--sai-fuente);
+  background: var(--sai-exito-suave);
+  color: var(--sai-exito-texto);
+}
+.sai-respuesta-icono { flex: none; margin-top: 2px; color: currentColor; }
+.sai-respuesta-texto { font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); }
+.sai-respuesta-pista { margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); opacity: 0.82; }
+
+.sai-respuesta[data-tono="revisar"] {
+  background: var(--sai-aviso-suave);
+  color: var(--sai-aviso-texto);
+}
+.sai-respuesta[data-tono="sistema"] {
+  background: var(--sai-crema-honda);
+  color: var(--sai-tinta-2);
+}
+
+/* ── Aviso ────────────────────────────────────────────────────────────────
+   Ancho completo, persiste hasta resolverse, para lo que afecta a toda la
+   sesión. Sin borde y sin icono de alerta. NUNCA HAY DOS: si hay dos avisos
+   compitiendo, ninguno es urgente. */
+.sai-aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-e-4);
+  padding: var(--sai-e-4) var(--sai-e-6);
+  border-radius: var(--sai-r-lg);
+  font-family: var(--sai-fuente);
+  background: var(--sai-cielo-suave);
+  color: var(--sai-cielo-texto);
+}
+.sai-aviso[data-pegado="si"] { border-radius: 0 0 var(--sai-r-lg) var(--sai-r-lg); }
+.sai-aviso[data-tono="aviso"]  { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
+.sai-aviso[data-tono="neutro"] { background: var(--sai-marco); color: var(--sai-tinta-2); }
+
+.sai-aviso-punto {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--sai-r-pastilla);
+  background: currentColor;
+  opacity: 0.7;
+}
+.sai-aviso-texto { font-size: var(--sai-txt-sm); }
+.sai-aviso-accion {
+  margin-left: auto;
+  flex: none;
+  min-height: var(--sai-tactil);
+  padding: 0 var(--sai-e-2);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-normal);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  border-radius: var(--sai-r-md);
+}
+
+/* ── Cifra ────────────────────────────────────────────────────────────────
+   Cifras tabulares siempre: sin ellas un número que pasa de 9 a 10 mueve todo
+   lo que tiene al lado. Coma para los miles, punto para los decimales —
+   convención mexicana, sin excepción por locale. */
+.sai-cifra {
+  font-family: var(--sai-fuente);
+  font-variant-numeric: var(--sai-cifras);
+  font-size: var(--sai-cifra-tamano, var(--sai-txt-xl));
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
+}
+.sai-cifra[data-chica="si"] {
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: var(--sai-track-normal);
+}
+.sai-cifra[data-estado="ausente"] { color: var(--sai-tinta-3); }
+.sai-cifra[data-estado="inferido"] { color: var(--sai-pizarra-texto); }
+.sai-cifra[data-estado="fuera"]   { color: var(--sai-aviso-texto); }
+
+/* La unidad NUNCA baja de 12 px. Se calculaba como
+   `Math.max(11.5, size * 0.44)`, o sea que su suelo era 11.5 — por debajo del
+   mínimo del sistema, y encima decimal. */
+.sai-cifra-unidad {
+  margin-left: var(--sai-unidad-separacion);
+  font-size: max(var(--sai-txt-xs), 0.44em);
+  font-weight: var(--sai-peso-ligero);
+  letter-spacing: normal;
+  color: var(--sai-tinta-3);
+}
+
+/* ── Sin conexión · pantalla 17 ───────────────────────────────────────────
+   Franja y no pantalla: con el banco guardado el alumno puede seguir, y
+   taparle la sesión le quitaría justo lo que sí funciona. */
+.sin-conexion {
+  display: flex; align-items: center; gap: var(--sai-e-3);
+  flex-wrap: wrap; padding: 10px var(--sai-e-5);
+  background: var(--sai-aviso-suave); color: var(--sai-aviso-texto);
+  border-bottom: 1px solid var(--sai-filete);
+}
+.sin-conexion p { font-size: 13.5px; flex: 1; min-width: 220px; line-height: 1.5; }
+/* Sin regla de peso para el `<b>`: `texto.css` ya lo pone en 400 a propósito
+   —la Bold se retiró de las fuentes servidas y el navegador la sintetizaría—.
+   Aquí destaca por color y por ser lo primero de la línea. */
+.sin-conexion-punto {
+  width: 8px; height: 8px; border-radius: 999px; flex: none;
+  background: var(--sai-aviso-texto);
+}
+@media (max-width: 640px) {
+  .sin-conexion { padding: 10px var(--sai-e-4); }
+  .sin-conexion .btn { flex: 1; }
+}

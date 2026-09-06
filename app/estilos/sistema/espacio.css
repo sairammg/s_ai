@@ -1,0 +1,46 @@
+/* sistema/espacio.css — espacio y radio */
+:root{
+  --sai-e-1:4px;  --sai-e-2:8px;  --sai-e-3:12px; --sai-e-4:16px;
+  --sai-e-5:20px; --sai-e-6:26px; --sai-e-7:34px; --sai-e-8:44px;
+
+  /* la jerarquía la carga el radio, no la sombra */
+  --sai-r-sm:9px;    /* botón pequeño, chip cuadrado */
+  --sai-r-md:12px;   /* campo, opción de caso */
+  --sai-r-lg:16px;   /* tarjeta */
+  --sai-r-xl:22px;   /* panel, marco */
+  --sai-r-pastilla:999px;
+}
+
+/* Dos pasos más arriba: la app los usa en separaciones de sección y
+   en el aire de la portada. El paquete cortaba en 44. */
+:root{
+  --sai-e-9:64px;
+  --sai-e-10:96px;
+
+  /* El radio de hoja y modal: el paquete llega hasta 22 (panel), y la
+     app tiene hojas que necesitan uno mayor para no verse cuadradas
+     ocupando toda la pantalla en un teléfono. */
+  --sai-r-hoja:26px;
+
+  /* El mínimo que pide un dedo. No es decorativo: es la unidad con la
+     que se comprueban los controles. */
+  --sai-tactil:44px;
+
+  /* Armazón */
+  --sai-ancho-riel:264px;
+  --sai-ancho-panel:320px;
+  --sai-ancho-contenido:940px;
+  --sai-alto-barra-movil:64px;
+
+  /* Cortes */
+  --sai-corte-movil:640px;
+  --sai-corte-medio:1000px;
+  --sai-corte-ancho:1280px;
+}
+
+:root{
+  --sai-ancho-riel-abierto:264px;
+  /* La separación entre una cifra y su unidad («18 temas»): más chica que
+     un espacio normal, porque forman una sola pieza. */
+  --sai-unidad-separacion:.18em;
+}

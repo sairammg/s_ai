@@ -1,0 +1,65 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   sistema/base.css — html, body, el reinicio y el anillo de foco.
+   ───────────────────────────────────────────────────────────────────────────
+   Este archivo tenía DOS reinicios, uno detrás de otro: el que quedó de la
+   dirección anterior y el del prototipo, que se añadió al final sin borrar el
+   primero. El segundo ganaba por orden, así que cambiar el de arriba no hacía
+   nada — que es exactamente lo que pasó al subir el peso del párrafo.
+   Ahora hay uno.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{height:100%}
+
+body{
+  margin:0;
+  background:var(--sai-marco);
+  color:var(--sai-tinta);
+  font-family:var(--sai-fuente);
+  font-weight:var(--sai-peso-normal);
+  font-size:var(--sai-txt-base);
+  line-height:var(--sai-alto-normal);
+  /* ── SIN `-webkit-font-smoothing: antialiased` ────────────────────────────
+     El prototipo lo trae, y es lo que se pone por costumbre en cualquier
+     plantilla. En macOS hace lo contrario de lo que su nombre sugiere: apaga
+     el suavizado por subpíxel y deja el de escala de grises, que ADELGAZA
+     todos los trazos. Sobre fondo claro eso se lee como texto más pálido.
+
+     Con el peso ya subido a 400 seguía notándose, así que se quita: el
+     navegador vuelve a su `auto`, que en un Mac es subpíxel. En Windows y
+     Android esta propiedad nunca hizo nada, así que ahí no cambia nada. */
+}
+
+/* ── PERO DE NOCHE SÍ ─────────────────────────────────────────────────────
+   El subpíxel es lo correcto para tinta oscura sobre fondo claro. Al revés
+   —texto claro sobre fondo oscuro— hace justo lo contrario: engorda el trazo y
+   deja una franja de color en los bordes, y eso es la mitad del deslumbre que
+   Sairam describió como «me cala la vista».
+
+   El suavizado en escala de grises adelgaza el trazo y quita la franja. Es
+   exactamente el mismo argumento que ya tenía escrito el botón vivo para su
+   texto claro sobre tinta, solo que aplicado al modo entero. */
+[data-modo="nocturno"] body{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+svg{display:block}
+
+/* ── EL PÁRRAFO NO VA EN LIGHT ────────────────────────────────────────────
+   El prototipo trae `h1,h2,h3,p { font-weight: 300 }`, así que TODO párrafo de
+   la app salía en Light. En un titular de 34 px el 300 es el gesto de la
+   dirección y se queda; en un párrafo de 15 px es lo que hace que el texto se
+   lea desvaído — Sairam, usándolo: «que la letra no esté muy pegada y se
+   distinga un poco lo que dice, en toda la app». */
+h1,h2,h3,h4{margin:0;font-weight:var(--sai-peso-ligero)}
+p{margin:0;font-weight:var(--sai-peso-normal)}
+
+:focus-visible{outline:2px solid var(--sai-tinta);outline-offset:2px;border-radius:var(--sai-r-sm)}
+/* Sobre la barra oscura el anillo en tinta es invisible. */
+.side :focus-visible,
+.sai-riel :focus-visible{outline-color:var(--sai-sobre-noche)}
+.sobre-malla :focus-visible{outline-color:var(--sai-sobre-malla)}

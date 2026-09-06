@@ -1,0 +1,65 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TARJETA
+   ───────────────────────────────────────────────────────────────────────────
+   Una regla de padding y una de radio. Y UN SOLO NIVEL DE CONTENEDOR: hoy
+   Progreso mete tarjeta dentro de tarjeta dentro de tarjeta y por eso se lee
+   como un formulario en vez de como un panel.
+
+   Los cinco niveles de sombra del paquete bajan a tres. El 1 y el 2 se
+   distinguían en 3 centésimas de alfa — o sea, no se distinguían.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-tarjeta {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--sai-r-lg);
+  /* LA DIRECCIÓN NUEVA LA PONE EN CREMA, no en blanco: la tarjeta es una
+     superficie CÁLIDA sobre el panel blanco, al revés de lo que hacíamos. Lo
+     que la separa es el filete, no la sombra — sobre blanco una sombra no
+     tiene recorrido y sólo ensucia el compositor. */
+  background: var(--sai-crema);
+  color: var(--sai-tinta);
+  border: 1px solid var(--sai-filete);
+  box-shadow: var(--sai-sombra-1);
+  padding: var(--sai-e-6);
+}
+
+.sai-tarjeta[data-nivel="1"] { box-shadow: var(--sai-sombra-1); }
+.sai-tarjeta[data-nivel="2"] { box-shadow: var(--sai-sombra-2); }
+.sai-tarjeta[data-nivel="3"] { box-shadow: var(--sai-sombra-3); }
+
+/* La blanca: para lo que tiene que despegarse de un fondo ya cálido. */
+.sai-tarjeta[data-tono="alta"]  { background: var(--sai-lienzo); }
+/* La tarjeta oscura usa la BANDA del sistema, no un negro suelto. El negro
+   puro de la cuenta regresiva no pertenecía a ninguna familia: era un
+   accidente heredado, y en nocturno dejaba un agujero. */
+.sai-tarjeta[data-tono="tinta"] {
+  background: var(--sai-noche);
+  color: var(--sai-sobre-noche);
+  box-shadow: none;
+}
+.sai-tarjeta[data-tono="tinta"] .sai-eyebrow,
+.sai-tarjeta[data-tono="tinta"] .sai-cuerpo-s { color: inherit; opacity: 0.76; }
+.sai-tarjeta[data-tono="tinta"] .sai-dato { color: inherit; }
+
+/* El tile: lo que va DENTRO de una tarjeta. Radio y padding menores, para que
+   la jerarquía se lea sin leerla. */
+.sai-tile {
+  box-sizing: border-box;
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema);
+  box-shadow: var(--sai-filete-dentro);
+  padding: var(--sai-e-6);
+}
+
+@media (max-width: 639px) {
+  .sai-tarjeta { padding: var(--sai-e-6) var(--sai-e-4); }
+  .sai-tile { padding: var(--sai-e-4); }
+}
+
+/* La tarjeta de tono tinta también necesita su filo de noche, por lo mismo:
+   con el lienzo ya oscuro, el relleno no la separa de lo que tiene detrás. */
+[data-modo="nocturno"] .sai-tarjeta[data-tono="tinta"] {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}

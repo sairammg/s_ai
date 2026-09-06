@@ -1,0 +1,39 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PERFIL-IA
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `perfil-ia.tsx`.
+   El contenido no se tocó: es el mismo CSS, movido a una hoja de verdad.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+/* La pista apagada: existe siempre, se enciende al seleccionar. */
+
+        /**
+         * El efecto de cursor: un ENSAYO de lo que va a pasar.
+         *
+         * Antes era un resplandor que seguía al puntero por dentro de la
+         * opción. Se veía bonito y no decía nada — decoración que además
+         * obligaba a escuchar cada píxel que se movía el ratón.
+         *
+         * Ahora, al pasar por encima, la opción enseña su marca a media tinta:
+         * el punto si es de una sola, la palomita si son varias. Es el mismo
+         * dibujo que va a quedarse al hacer clic, así que el hover no adorna,
+         * ENSEÑA — y de paso resuelve por segunda vía la pregunta de «¿puedo
+         * elegir más de una?», ahora antes incluso de tocar.
+         *
+         * El filo se afila a la vez, que es el gesto que ya usan las filas del
+         * temario y las opciones de un reactivo. Misma casa, mismo idioma.
+         */
+        @media (hover: hover) and (pointer: fine) {
+          /* Ya seleccionada, el hover no la atenúa: se queda entera. */
+        }
+
+        /* El toque responde en táctil, que es donde no hay cursor que dé señal. */
+
+        /* Es la primera pantalla que ve un alumno nuevo: cada paso entra
+           animado, la barra de avance crece y cada opción transiciona. Sin
+           esto, quien pidió menos movimiento en su sistema recibía justo lo
+           contrario en su primer minuto con la app. */
+        @media (prefers-reduced-motion: reduce) {
+          .sai-perfil-paso { animation: none !important }
+        }

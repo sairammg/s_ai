@@ -1,0 +1,72 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   BOTÓN DE ICONO
+   ───────────────────────────────────────────────────────────────────────────
+   Circular. Mismo problema que el botón: hover en estado de React y dos
+   colores escritos a mano (#25292B, #D6DBDE) que el nocturno no alcanzaba.
+
+   Aquí el mínimo de 44 px NO se simula con un pseudo-elemento: un botón que
+   solo lleva un icono no tiene texto que ensanche su objetivo, así que mide
+   44 de verdad. Los tamaños menores del paquete se conservan para las filas
+   densas, pero con su área extendida.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-boton-icono {
+  width: var(--sai-tamano, 40px);
+  height: var(--sai-tamano, 40px);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sai-r-pastilla);
+  cursor: pointer;
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta-2);
+  box-shadow: inset 0 0 0 1px var(--sai-filete-fuerte);
+  transition:
+    background var(--sai-rapido) var(--sai-curva),
+    box-shadow var(--sai-rapido) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
+}
+.sai-boton-icono:active:not(:disabled) { transform: scale(0.98); }
+
+/* Cualquier tamaño por debajo de 44 extiende su área táctil hasta 44. */
+.sai-boton-icono::after {
+  content: "";
+  position: absolute;
+  inset: 50%;
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  transform: translate(-50%, -50%);
+}
+
+.sai-boton-icono[data-variante="primaria"] {
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
+  box-shadow: none;
+}
+.sai-boton-icono[data-variante="relleno"] {
+  background: var(--sai-crema-honda);
+  color: var(--sai-tinta-2);
+  box-shadow: none;
+}
+.sai-boton-icono:disabled {
+  background: var(--sai-crema-honda);
+  color: var(--sai-tinta-3);
+  box-shadow: none;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sai-boton-icono[data-variante="secundaria"]:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--sai-tinta-3); }
+  .sai-boton-icono[data-variante="primaria"]:hover:not(:disabled)   { background: var(--sai-tinta-2); }
+  .sai-boton-icono[data-variante="relleno"]:hover:not(:disabled)    { background: var(--sai-filete-fuerte); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-boton-icono { transition: none; }
+  .sai-boton-icono:active:not(:disabled) { transform: none; }
+}

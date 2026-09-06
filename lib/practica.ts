@@ -7,6 +7,9 @@
  * `limitarFree` → `limitarGratis`.
  */
 
+import type { Materia } from "./temario";
+
+
 export type Caso = {
   tema: string;
   parcial: string;
@@ -104,3 +107,29 @@ export function sugerenciasDe(consulta: string, lista: string[]): string[] {
 export function pista(caso: Caso): string {
   return `Empieza con «${caso.ans[0]}» y es de ${caso.tema}.`;
 }
+
+/**
+ * A DÓNDE MANDA UNA SESIÓN DE PRÁCTICA.
+ *
+ * Vivía en `components/app/temario.tsx`, que se borró con el cambio de
+ * navegación. El componente se fue; el tipo no, porque lo usa `aplicacion.tsx`
+ * para saber qué sesión abrir — y un tipo del dominio no tiene por qué vivir
+ * dentro de una pantalla.
+ */
+export type DestinoPractica = {
+  materia: Materia;
+  titulo: string;
+  /** Temas del banco con los que se arma la sesión. */
+  temas: string[];
+  /** Elementos disponibles para esos temas, o `null` si no se pudo consultar. */
+  disponibles: number | null;
+  /**
+   * Con qué modo arrancar.
+   *
+   * Antes el temario solo decía QUÉ tema, y el modo se elegía en otra pantalla
+   * o se heredaba de un estado anterior — el alumno caía en «Escribir» sin
+   * enterarse de que había otro. Ahora los dos botones viven en la cara de la
+   * tarjeta del tema: se elige qué y cómo en el mismo gesto.
+   */
+  modo?: "escribir" | "opcion";
+};

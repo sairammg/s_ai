@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Aviso } from "@/components/ui/aviso";
-import { Boton } from "@/components/ui/boton";
-import { Campo } from "@/components/ui/campo";
-import { Menisco } from "@/components/ui/menisco";
+import { Banner } from "@/components/sai";
 
 /**
  * Poner contraseña nueva. Se llega aquí desde el correo de recuperación, que
@@ -51,51 +48,76 @@ export default function Recuperar() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-superficie px-4 py-8">
-      <div className="w-full max-w-[420px]">
-        <span className="mx-auto mb-5 block h-8 w-8 text-lavanda-600">
-          <Menisco nivel={65} className="h-full w-full" />
-        </span>
+    /* El mismo armazón que `/entrar`, portado del catálogo: se llega aquí DESDE
+       el acceso, y cambiar de idioma a media tarea es lo que hacía esta
+       pantalla cuando se quedó con Tailwind crudo. */
+    <main className="auth">
+      <div className="auth-form">
+        <span className="logo"><span className="orb" aria-hidden />s_ai</span>
 
-        <h1 className="text-center text-titulo font-titulo text-tinta">
-          Pon tu contraseña
-        </h1>
+        <div>
+          {fallo && <Banner tone="aviso">{fallo}</Banner>}
 
-        {fallo && <Aviso className="mt-7">{fallo}</Aviso>}
+          {estado === "sin-sesion" ? (
+            <>
+              <h1 className="h-xl">Ese enlace ya no vale</h1>
+              <p className="mute auth-entrada">
+                Los enlaces de recuperación sirven una sola vez y vencen. Pide
+                otro desde el acceso y usa el del último correo.
+              </p>
+              <button className="btn btn-dark btn-block"
+                      onClick={() => { window.location.href = "/entrar"; }}>
+                Volver a entrar
+              </button>
+            </>
+          ) : estado === "revisando" ? (
+            /* Hueco de la altura de un control mientras se comprueba la
+               sesión: sin él la columna da un salto al resolverse. */
+            <div className="auth-espera" />
+          ) : (
+            <form onSubmit={guardar}>
+              <h1 className="h-xl">Recupera tu acceso</h1>
+              <p className="mute auth-entrada">
+                Elige una contraseña nueva. Con ella entras sin esperar el
+                correo la próxima vez.
+              </p>
+              <div className="row">
+                <label className="label" htmlFor="clave-nueva">Contraseña nueva</label>
+                <input
+                  id="clave-nueva"
+                  className="field"
+                  type="password"
+                  required
+                  minLength={MINIMO}
+                  autoFocus
+                  value={clave}
+                  onChange={(e) => setClave(e.target.value)}
+                  placeholder={`Mínimo ${MINIMO} caracteres`}
+                  autoComplete="new-password"
+                />
+              </div>
+              <button className="btn btn-dark btn-block" type="submit"
+                      disabled={estado === "guardando"}>
+                {estado === "guardando" ? "Guardando…" : "Guardar y entrar"}
+              </button>
 
-        {estado === "sin-sesion" ? (
-          <>
-            <Aviso className="mt-7">
-              Este enlace ya no es válido. Pide otro desde el login.
-            </Aviso>
-            <Boton
-              className="mt-4"
-              ancho="completo"
-              onClick={() => { window.location.href = "/"; }}
-            >
-              Volver al login
-            </Boton>
-          </>
-        ) : estado === "revisando" ? (
-          <div className="mt-7 min-h-tactil" />
-        ) : (
-          <form onSubmit={guardar} className="mt-7 grid gap-4">
-            <Campo
-              etiqueta="Contraseña nueva"
-              type="password"
-              required
-              minLength={MINIMO}
-              value={clave}
-              onChange={(e) => setClave(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="new-password"
-              pista={`Mínimo ${MINIMO} caracteres.`}
-            />
-            <Boton type="submit" ancho="completo" disabled={estado === "guardando"}>
-              {estado === "guardando" ? "Guardando…" : "Guardar y entrar"}
-            </Boton>
-          </form>
-        )}
+              <div className="card auth-nota">
+                <p className="tiny">
+                  Si no eras tú quien pidió el cambio, cierra esta página: sin
+                  guardar nada, tu contraseña de siempre sigue sirviendo.
+                </p>
+              </div>
+            </form>
+          )}
+        </div>
+
+        <p className="auth-foot">farmacología · uanl</p>
+      </div>
+
+      <div className="auth-art soft-grad">
+        <div className="q">
+          <h3 className="h-lg">Sin contraseñas<br />que olvidar.</h3>
+        </div>
       </div>
     </main>
   );

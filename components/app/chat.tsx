@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { Franja } from "@/components/app/franja";
+import type { Zona } from "@/lib/zonas";
 import { Button } from "@/components/sai";
-import { Pensando } from "@/components/app/pensando";
 
 /**
  * El tutor: conversación libre con la IA.
@@ -62,9 +63,9 @@ function TextoVivo({ texto, vivo }: { texto: string; vivo: boolean }) {
         // La estela solo mientras escribe: al terminar, todo es tinta plena.
         const desde = vivo ? Math.max(0, ultima - ESTELA * 2) : Infinity;
         const estilo: React.CSSProperties = {
-          animation: "sai-palabra var(--sai-tiempo-entrada) var(--sai-curva) both",
-          color: i >= desde ? "var(--sai-color-apagado)" : "var(--sai-color-tinta)",
-          transition: "color var(--sai-tiempo-hover) var(--sai-curva)",
+          animation: "sai-palabra var(--sai-medio) var(--sai-curva) both",
+          color: i >= desde ? "var(--sai-tinta-3)" : "var(--sai-tinta)",
+          transition: "color var(--sai-rapido) var(--sai-curva)",
           fontWeight: fuerte ? 500 : undefined,
         };
         return <span key={i} className="sai-chat-palabra" style={estilo}>{p}</span>;
@@ -112,25 +113,12 @@ function Respuesta({ texto, vivo }: { texto: string; vivo: boolean }) {
 }
 
 /** Píldora tocable. La misma forma para las de arranque y las de continuación. */
-function Pildora({ texto, onClick }: { texto: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={{
-        padding: "8px 12px", borderRadius: 999, cursor: "pointer", textAlign: "left",
-        background: "var(--sai-color-papel)",
-        border: "1px solid var(--sai-color-filo)",
-        fontSize: 13, lineHeight: 1.4, color: "var(--sai-color-texto-medio)",
-        animation: "sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both",
-      }}
-    >
-      {texto}
-    </button>
-  );
-}
-
-export function Chat({ onMuro }: { onMuro?: () => void }) {
+export function Chat({ onMuro, onZona }: {
+  onMuro?: () => void;
+  /* Los tres mosaicos del inicio llevan a otras zonas. La navegación la sigue
+     mandando `aplicacion.tsx`; el Tutor solo dice a dónde. */
+  onZona?: (z: Zona) => void;
+}) {
   const [turnos, setTurnos] = React.useState<Turno[]>([]);
   const [borrador, setBorrador] = React.useState("");
   const [escribiendo, setEscribiendo] = React.useState(false);
@@ -138,7 +126,6 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
   const [restantes, setRestantes] = React.useState<number | null>(null);
   const fin = React.useRef<HTMLDivElement>(null);
   /** El anillo de foco vive en la píldora, no en el textarea que va sin borde. */
-  const [enfocado, setEnfocado] = React.useState(false);
   /** Vivo mientras la respuesta llega, para poder cortarla. */
   const corte = React.useRef<AbortController | null>(null);
   const campo = React.useRef<HTMLTextAreaElement>(null);
@@ -239,259 +226,164 @@ export function Chat({ onMuro }: { onMuro?: () => void }) {
   const ultimo = turnos[turnos.length - 1];
   const sugerencias = ultimo?.rol === "tutor" ? sugerenciasDe(ultimo.texto) : [];
 
+  /* EL ESCENARIO DEL PROTOTIPO.
+     `chatting` es lo que esconde el saludo, los mosaicos, las píldoras y la
+     franja en cuanto hay conversación — lo hace CSS, no React, así que no hay
+     un segundo árbol que mantener. */
   return (
-    /* Sin `minHeight` propio: el `main` del marco ya es `flex: 1` dentro de un
-       contenedor de `100vh`, así que el alto mínimo ya está garantizado. El
-       `vh` anidado lo duplicaba y dejaba ~114 px de desplazamiento vacío
-       aunque el chat estuviera en blanco. */
-    <div style={{ position: "relative" }}>
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes sai-palabra { from { opacity: 0; transform: translateY(2px) } to { opacity: 1; transform: none } }
-        @keyframes sai-burbuja { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
-        /* La frase que solo oyen los lectores de pantalla. Se recorta y no se
-           apaga: «display: none» la sacaría del árbol y no se anunciaría. */
-        .sai-chat-oculto {
-          position: absolute;
-          width: 1px; height: 1px;
-          margin: -1px; padding: 0;
-          overflow: hidden;
-          clip-path: inset(50%);
-          white-space: nowrap;
-        }
+    <div className={`stage${vacio ? "" : " chatting"}`}>
+      {/*
+        EL TITULAR SE ESCONDE CUANDO HAY CONVERSACIÓN, PERO NO DESAPARECE.
 
-        /* ── EL HILO ES UN CUADERNO, NO UNA CONVERSACIÓN ────────────────────
-           Antes tu pregunta era una burbuja gris pegada a la derecha y la
-           respuesta texto suelto a la izquierda: dos alineaciones, dos anchos
-           y dos formas para leer una sola cosa. Y un hilo de doce preguntas no
-           se podía recorrer con la vista buscando la que te interesaba.
+        Con el hilo lleno un titular de 36 px empuja hacia abajo justo lo que
+        el alumno está leyendo. Pero una página sin encabezado es una página
+        que un lector de pantalla no sabe nombrar, así que con `chatting`
+        sigue ahí, para quien lo necesita, sin ocupar un píxel.
 
-           Ahora tu pregunta ES el título del apartado y la respuesta corre
-           debajo. Va en <h2> de verdad y no en un párrafo grande: quien navega
-           con lector de pantalla salta de pregunta en pregunta con la lista de
-           encabezados, que es exactamente lo que se quiere de un cuaderno. */
-        .sai-hilo {
-          max-width: var(--sai-tipo-medida);
-          margin-inline: auto;
-          padding-bottom: 20px;
-        }
-        /* Misma razón que en Práctica y Flashcards: «ajustes.css» capa cada
-           párrafo a 58ch medidos sobre SU letra, y eso deja anchos distintos
-           apilados. La columna la fija el contenedor, una sola vez. */
-        .sai-hilo .sai-hilo-respuesta p { max-width: none }
+        El prototipo saluda por el nombre —«Hola de nuevo, Ana Sofía»—. Aquí no
+        se puede: `/api/me` devuelve el correo y nada más, y sacar un nombre de
+        la parte de antes de la arroba da «sairammg», que es peor que no
+        saludar. Cuando exista el campo, va aquí.
+      */}
+      <h1 className={vacio ? "welcome h-xl" : "sai-solo-lector"}>
+        {vacio ? "Hola de nuevo" : "Tutor"}
+      </h1>
+      <p className="sub">
+        Tu tutor sabe qué temas traes débiles y cómo pediste que te expliquen.
+        Pídele una sesión, una explicación o un repaso de lo que fallaste.
+      </p>
 
-        .sai-hilo-pregunta {
-          margin: 0;
-          padding-top: 32px;
-          border-top: 1px solid var(--sai-color-filo);
-          font-size: var(--sai-tipo-titulo);
-          font-weight: var(--sai-tipo-peso-titulo);
-          letter-spacing: var(--sai-tipo-interletra-titulo);
-          line-height: var(--sai-tipo-titulo-interlinea);
-          color: var(--sai-color-tinta);
-          animation: sai-burbuja var(--sai-tiempo-entrada) var(--sai-curva) both;
-        }
-        /* La primera no lleva filo: arriba del todo un filo separa el hilo de
-           la cabecera, no una pregunta de la anterior. */
-        .sai-hilo-pregunta:first-child { padding-top: 8px; border-top: 0 }
-
-        .sai-hilo-respuesta { margin: 20px 0 0 }
-        .sai-hilo-respuesta p {
-          margin: 0;
-          font-size: var(--sai-tipo-cuerpo);
-          line-height: var(--sai-tipo-cuerpo-interlinea);
-          white-space: pre-wrap;
-          color: var(--sai-color-tinta);
-        }
-        .sai-hilo-respuesta p + p { margin-top: 12px }
-
-        /* Una respuesta de doscientas palabras son doscientas animaciones de
-           entrada, más tres puntos latiendo sin parar. Para alguien con
-           trastorno vestibular o migraña con aura esta era la peor pantalla de
-           la app, y no había forma de apagarla.
-
-           El latido no se apaga del todo: se convierte en opacidad fija, para
-           que siga leyéndose «está pensando» y no parezca que se congeló. */
-        @media (prefers-reduced-motion: reduce) {
-          .sai-chat-palabra,
-          .sai-hilo-pregunta { animation: none !important; transition: none !important }
-          /* Los tres puntos se fueron; lo suyo lo apaga ahora «pensando.tsx». */
-        }
-      ` }} />
-
-      {vacio && (
-        <div style={{ padding: "44px 0 0", textAlign: "center" }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>tutor</div>
-          <p style={{ margin: "0 auto", maxWidth: 380, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-texto-medio)" }}>
-            Pregúntale lo que sea de Farmacología. Sabe qué temas traes débiles y
-            cómo pediste que te expliquen.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginTop: 20 }}>
-            {["¿Por qué la dicloxacilina no sirve para MRSA?",
-              "Explícame volumen de distribución con un ejemplo",
-              "¿Qué es lo que más cae de autónomo?"].map((t) => (
-              <Pildora key={t} texto={t} onClick={() => void mandar(t)} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* `sticky` sigue ocupando su lugar en el flujo, a diferencia de `fixed`:
-          el compositor se apila debajo del hilo, no encima. Los 130 px que
-          había aquí no protegían nada — abrían un hueco vacío. */}
       {/* La región viva envuelve el hilo y existe desde el primer pintado: un
-          `aria-live` que se monta junto con su contenido no anuncia nada. Es el
-          patrón que ya usa flashcards. `polite` y no `assertive` porque la
-          respuesta llega palabra por palabra y no debe interrumpir. */}
-      <div className="sai-hilo" aria-live="polite" aria-atomic="false">
+          `aria-live` que se monta junto con su contenido no anuncia nada.
+          `polite` y no `assertive` porque la respuesta llega palabra por
+          palabra y no debe interrumpir. */}
+      <div className={`thread${vacio ? "" : " on"}`} aria-live="polite" aria-atomic="false">
         {turnos.map((t, i) =>
           t.rol === "alumno" ? (
-            <h2 key={i} className="sai-hilo-pregunta">
-              {t.texto}
-            </h2>
+            <div key={i} className="msg me">{t.texto}</div>
           ) : t.texto ? (
-            <Respuesta key={i} texto={t.texto} vivo={escribiendo && i === turnos.length - 1} />
+            <div key={i} className="msg ai">
+              <Respuesta texto={t.texto} vivo={escribiendo && i === turnos.length - 1} />
+            </div>
           ) : (
-            /*
-              Mientras no llega la primera letra. Eran tres puntos latiendo, y
-              el razonamiento sigue siendo el mismo: un spinner dice «cargando»
-              y esto tiene que decir «está pensando». Lo que cambia es cuánto
-              lo dice — un orbe con la palabra dentro ocupa el hueco de la
-              respuesta que viene, así que el hilo no da un salto cuando el
-              texto empieza a caer.
-
-              Va `aria-hidden` entero y la frase de al lado es la que se oye:
-              ocho letras sueltas en el árbol se leen letra por letra.
-            */
-            <div key={i}>
-              <Pensando />
+            /* Mientras no llega la primera letra. Los tres puntos del
+               prototipo. Van `aria-hidden` y la frase de al lado es la que se
+               oye: tres puntos sueltos en el árbol no dicen nada. */
+            <div key={i} className="msg ai">
+              <div className="dots" aria-hidden><i /><i /><i /></div>
               <span className="sai-chat-oculto">El tutor está pensando.</span>
             </div>
           )
         )}
-        {/* Las continuaciones que propuso la IA sobre lo que acaba de decir.
-            Solo al terminar de escribir: aparecer a media respuesta las
-            volvería un blanco móvil. */}
-        {!escribiendo && sugerencias.length > 0 && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 20 }}>
-            {sugerencias.map((t) => (
-              <Pildora key={t} texto={t} onClick={() => void mandar(t)} />
-            ))}
-          </div>
-        )}
-        {aviso && (
-          <p style={{ margin: "20px 0 0", fontSize: 13, color: "var(--sai-color-terracota-900)" }}>{aviso}</p>
-        )}
+        {aviso && <p className="tutor-aviso">{aviso}</p>}
         <div ref={fin} />
       </div>
 
-      {/* El compositor flota y el contenido corre por debajo, con un velo que
-          lo desvanece. Sin el velo, el texto se corta a media letra contra el
-          borde y se ve como un error de dibujado. */}
-      {/* El `bottom` reserva el alto de la barra móvil, que es `fixed` con
-          z-index 30: sin esto el compositor se le mete debajo y desaparecen el
-          contador de explicaciones y la parte baja del botón de enviar. Y el
-          z-index propio hace falta porque un posicionado sin capa pierde
-          contra ella. */}
-      <div
-        style={{
-          position: "sticky",
-          bottom: "var(--sai-hueco-inferior, 0px)",
-          zIndex: 10,
-          paddingBottom: 12,
-          // La misma columna que el hilo. Con el hilo a 58ch y el campo a lo
-          // ancho del armazón, la pantalla se leía como dos piezas distintas
-          // apiladas en vez de como un cuaderno con su renglón para escribir.
-          maxWidth: "var(--sai-tipo-medida)",
-          marginInline: "auto",
-        }}
-      >
-        <div
-          aria-hidden
-          style={{
-            height: 46, marginBottom: -8, pointerEvents: "none",
-            background: "linear-gradient(to bottom, transparent, var(--sai-color-superficie) 78%)",
-          }}
-        />
-        <div
-          style={{
-            display: "flex", alignItems: "flex-end", gap: 8,
-            padding: "8px 8px 8px 20px", borderRadius: "var(--sai-radio-card)",
-            background: "var(--sai-color-papel)",
-            // El foco se pinta en el contenedor porque el textarea va sin
-            // borde ni contorno: sin esto, quien navega con teclado no sabía
-            // cuándo estaba dentro del campo. Es lo mismo que hace TextField.
-            border: `1px solid ${enfocado ? "var(--sai-color-borde)" : "var(--sai-color-filo)"}`,
-            // La sombra sale del sistema y no de un rgba inventado: el que
-            // había usaba un azul que no está en la paleta.
-            boxShadow: enfocado ? "var(--sai-sombra-foco)" : "var(--sai-sombra-2)",
-            transition: "box-shadow var(--sai-tiempo-hover) var(--sai-curva), border-color var(--sai-tiempo-hover) var(--sai-curva)",
-          }}
-        >
-          <textarea
-            ref={campo}
-            value={borrador}
-            rows={1}
-            placeholder="Pregúntale al tutor"
-            onChange={(e) => {
-              setBorrador(e.currentTarget.value);
-              // Crece con el texto, hasta seis renglones.
-              e.currentTarget.style.height = "auto";
-              e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 132)}px`;
-            }}
-            onFocus={() => setEnfocado(true)}
-            onBlur={() => setEnfocado(false)}
-            onKeyDown={(e) => {
-              // Enter manda; Shift+Enter hace renglón. En el celular el teclado
-              // trae su propio salto de línea, así que nadie queda atrapado.
-              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void mandar(); }
-            }}
-            style={{
-              flex: 1, resize: "none", border: "none", outline: "none", background: "transparent",
-              padding: "8px 0", fontFamily: "inherit", fontSize: 15, lineHeight: 1.5,
-              color: "var(--sai-color-tinta)", maxHeight: 132,
-            }}
-          />
-          {/* Un solo botón que cambia de oficio, como en la referencia: la
-              flecha manda, el cuadro detiene. Dos botones obligarían a apuntar
-              a otro lado justo cuando lo que se quiere es parar ya. */}
-          <button
-            type="button"
-            onClick={() => (escribiendo ? detener() : void mandar())}
-            disabled={!escribiendo && !borrador.trim()}
-            aria-label={escribiendo ? "Detener" : "Preguntar"}
-            style={{
-              // 44 px es el mínimo que pide un dedo, y este es el botón más
-              // pulsado del tutor, justo al lado del teclado. El glifo se queda
-              // en 17: crece el área, no el dibujo.
-              flex: "0 0 auto", width: 44, height: 44, borderRadius: 999, border: "none",
-              cursor: escribiendo || borrador.trim() ? "pointer" : "default",
-              background: "var(--sai-color-tinta)",
-              opacity: escribiendo || borrador.trim() ? 1 : 0.28,
-              transition: "opacity var(--sai-tiempo-hover) var(--sai-curva)",
-              display: "grid", placeItems: "center",
-            }}
-          >
-            {escribiendo ? (
-              <span
-                style={{
-                  width: 12, height: 12, borderRadius: 999,
-                  background: "var(--sai-color-papel)",
-                  animation: "sai-palabra var(--sai-tiempo-hover) var(--sai-curva) both",
-                }}
-              />
-            ) : (
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
-                   stroke="var(--sai-color-papel)" strokeWidth="2"
-                   strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 19V5M5 12l7-7 7 7" />
+      {/* ── EL COMPOSITOR ─────────────────────────────────────────────────
+          Portado literal salvo dos botones del prototipo que aquí no existen:
+          el de dictar y el de adjuntar. Ninguno tiene nada detrás —ni permiso
+          de micrófono ni subida de archivos— y un botón que no hace nada es
+          peor que su ausencia. El selector de modelo sí se queda, en su sitio
+          y sin menú, porque dice de qué está hablando el tutor. */}
+      <div className="composer">
+        <div className="composer-in">
+          <div className="composer-top">
+            <span className="spark" aria-hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+                <path d="M18 16.5 18.7 18l1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z" />
               </svg>
-            )}
-          </button>
+            </span>
+            <textarea
+              ref={campo}
+              value={borrador}
+              rows={1}
+              aria-label="Pregúntale al tutor"
+              placeholder="Arma 10 casos de antiarrítmicos, o explícame por qué fallé el de warfarina…"
+              onChange={(e) => setBorrador(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                // Enter manda; Shift+Enter hace renglón. En el celular el
+                // teclado trae su propio salto, así que nadie queda atrapado.
+                if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void mandar(); }
+              }}
+            />
+          </div>
+          <div className="composer-bot">
+            <span className="model">s_ai · farmacología</span>
+            {/* Un solo botón que cambia de oficio: la flecha manda, el cuadro
+                detiene. Dos botones obligarían a apuntar a otro lado justo
+                cuando lo que se quiere es parar ya. */}
+            <button
+              type="button"
+              className={`send${borrador.trim() || escribiendo ? " ready" : ""}`}
+              onClick={() => (escribiendo ? detener() : void mandar())}
+              disabled={!escribiendo && !borrador.trim()}
+              aria-label={escribiendo ? "Detener" : "Preguntar"}
+            >
+              {escribiendo ? (
+                <span className="send-parar" />
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     strokeWidth="1.7" strokeLinecap="round"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+              )}
+            </button>
+          </div>
         </div>
-        <p style={{ margin: "8px 4px 0", fontSize: "var(--sai-tipo-eyebrow)", color: "var(--sai-color-apagado-claro)" }}>
-          Generado con IA. Si algo no cuadra con tu clase, gana tu clase.
-          {restantes != null && ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes}.`}
-        </p>
+      </div>
+
+      <p className="tutor-pie">
+        Generado con IA. Si algo no cuadra con tu clase, gana tu clase.
+        {restantes != null && ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes}.`}
+      </p>
+
+      {/* Las píldoras: las que propuso la IA sobre lo que acaba de decir si
+          hay conversación, y tres de arranque si no. Solo al terminar de
+          escribir — aparecer a media respuesta las vuelve un blanco móvil. */}
+      {!escribiendo && (
+        <div className="chips">
+          {(sugerencias.length > 0
+            ? sugerencias
+            : ["Explícame lo que fallé",
+               "Nueva sesión de casos",
+               "¿Qué es lo que más cae de autónomo?"]
+          ).map((t) => (
+            <button type="button" key={t} className="chip" onClick={() => void mandar(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <Franja />
+
+      <div className="cards">
+        <button type="button" className="tile accent" onClick={() => onZona?.("Casos")}>
+          <span className="ic" aria-hidden>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6">
+              <path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" />
+            </svg>
+          </span>
+          <h3 className="h-sm">Casos clínicos</h3>
+          <p>Una sesión armada con los temas que traes más flojos.</p>
+        </button>
+        <button type="button" className="tile" onClick={() => onZona?.("Notas")}>
+          <span className="ic" aria-hidden>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+            </svg>
+          </span>
+          <h3 className="h-sm">Tus notas</h3>
+          <p>Lo que escribes para consultarlo en dos minutos, no para imprimirlo.</p>
+        </button>
+        <button type="button" className="tile" onClick={() => onZona?.("Diagnóstico")}>
+          <span className="ic" aria-hidden>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+              <path d="M4 19V9M10 19V4M16 19v-7M22 19H2" />
+            </svg>
+          </span>
+          <h3 className="h-sm">Diagnóstico</h3>
+          <p>Qué tema te está costando y cuántos intentos lo sostienen.</p>
+        </button>
       </div>
     </div>
   );

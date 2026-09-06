@@ -9,16 +9,16 @@ export function Checkbox({ checked = false, indeterminate = false, disabled = fa
       onClick={() => !disabled && onChange && onChange(!checked)} {...rest}>
       <span style={{
         width: size, height: size, borderRadius: 'var(--sai-radio-xs)', flex: 'none', boxSizing: 'border-box',
-        background: on ? 'var(--sai-color-tinta)' : 'var(--sai-color-relleno)',
-        boxShadow: on ? 'none' : 'inset 0 0 0 1px var(--sai-color-borde)',
+        background: on ? 'var(--sai-tinta)' : 'var(--sai-crema-honda)',
+        boxShadow: on ? 'none' : 'inset 0 0 0 1px var(--sai-filete-fuerte)',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
       }}>
-        {indeterminate ? <span style={{ width: size * 0.45, height: 2, background: 'var(--sai-color-papel)', borderRadius: 2 }} />
-          : checked ? <span style={{ width: size * 0.41, height: size * 0.23, borderLeft: '2px solid var(--sai-color-papel)', borderBottom: '2px solid var(--sai-color-papel)', transform: 'rotate(-45deg) translate(1px,-1px)' }} /> : null}
+        {indeterminate ? <span style={{ width: size * 0.45, height: 2, background: 'var(--sai-lienzo)', borderRadius: 2 }} />
+          : checked ? <span style={{ width: size * 0.41, height: size * 0.23, borderLeft: '2px solid var(--sai-lienzo)', borderBottom: '2px solid var(--sai-lienzo)', transform: 'rotate(-45deg) translate(1px,-1px)' }} /> : null}
       </span>
-      <span style={{ fontFamily: 'var(--sai-tipo-familia)', fontSize: 14, color: 'var(--sai-color-tinta)', display: 'flex', width: '100%', alignItems: 'center' }}>
+      <span style={{ fontFamily: 'var(--sai-fuente)', fontSize: 14, color: 'var(--sai-tinta)', display: 'flex', width: '100%', alignItems: 'center' }}>
         {label}
-        {count != null ? <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--sai-color-apagado-claro)', fontVariantNumeric: 'tabular-nums' }}>{count}</span> : null}
+        {count != null ? <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--sai-tinta-3-claro)', fontVariantNumeric: 'tabular-nums' }}>{count}</span> : null}
       </span>
     </label>
   );

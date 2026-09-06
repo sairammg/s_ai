@@ -1,0 +1,17 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   APARIENCIA
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `apariencia.tsx`.
+   El contenido no se tocó: es el mismo CSS, movido a una hoja de verdad.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+@media (hover: hover) and (pointer: fine) {
+        .sai-muestra-acento:hover { border-color: var(--sai-filete-fuerte) }
+      }
+      /* En el teléfono no hay cursor: el toque es la única señal que queda. */
+      .sai-muestra-acento:active { transform: scale(.96) }
+      @media (prefers-reduced-motion: reduce) {
+        .sai-muestra-acento { transition: none !important }
+        .sai-muestra-acento:active { transform: none }
+      }

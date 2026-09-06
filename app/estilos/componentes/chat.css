@@ -1,0 +1,125 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TUTOR · el velo del compositor
+   ───────────────────────────────────────────────────────────────────────────
+   Desvanece el hilo justo antes de que se meta debajo del campo. Sin él, el
+   texto se corta a media letra contra el borde y se lee como un error de
+   dibujado.
+
+   Degrada a PAPEL, que es el fondo de este contenedor. Antes degradaba a
+   `superficie` —el color del marco— y por eso pintaba una banda gris en vez
+   de desvanecer. Si algún día esta pantalla cambia de fondo, este token
+   cambia con ella.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-chat-velo {
+  height: 46px;
+  margin-bottom: -8px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--sai-lienzo) 78%);
+}
+
+/* ── El tutor con el hilo vacío ───────────────────────────────────────────
+   El titular y las sugerencias, centrados. Iban con relleno y centrado en
+   línea, y las sugerencias con un `gap` escrito a mano. */
+.sai-tutor-vacio { padding-top: var(--sai-e-7); }
+/* El titular del tutor se centra: es la única zona donde el contenido vive en
+   el eje de la pantalla y no pegado al margen, porque debajo va un campo que
+   también está centrado. Alineado a la izquierda quedaría colgando. */
+.sai-tutor-vacio .sai-titular { flex-direction: column; align-items: center; text-align: center; }
+.sai-tutor-vacio .sai-titular-texto { align-items: center; }
+.sai-tutor-sugerencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sai-e-2);
+  justify-content: center;
+}
+
+/* ── El botón que pregunta ────────────────────────────────────────────────
+   ES LA ACCIÓN PRIMARIA DEL TUTOR, así que va en lima. Iba en tinta —el mismo
+   oscuro del texto— y al lado de un campo blanco se leía como un adorno, no
+   como el botón que manda la pregunta. El Tutor era una de las cuatro zonas
+   sin una sola acción primaria a la vista.
+
+   44 px es el mínimo que pide un dedo, y éste es el botón más pulsado de la
+   pantalla, justo encima del teclado. El glifo se queda en 17: crece el área,
+   no el dibujo.
+
+   APAGADO CON RELLENO, NO CON OPACIDAD. Estaba a `opacity: .28`, que además de
+   atenuar el botón atenúa la FLECHA que lleva dentro y la deja por debajo de
+   cualquier mínimo de contraste. Un control apagado tiene que seguir siendo
+   legible: lo que dice que no se puede pulsar es el color plano, no la
+   transparencia. */
+.sai-chat-enviar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  border: 0;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);       /* 14.20 sobre la lima */
+  cursor: pointer;
+  transition: background var(--sai-rapido) var(--sai-curva);
+}
+.sai-chat-enviar:disabled {
+  background: var(--sai-crema-honda);
+  color: var(--sai-tinta-3);            /* 5.43 sobre relleno */
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-chat-enviar:not(:disabled):hover { background: var(--sai-tinta); }
+}
+
+/* ── Las sugerencias del tutor ────────────────────────────────────────────
+   Medían 38 px de alto: por debajo de los 44 que pide un dedo, y son lo
+   primero que un alumno toca al abrir el Tutor por primera vez. Ahora miden
+   44 de verdad — no con un pseudo-elemento, porque aquí no hay filas densas
+   que proteger: van sueltas y con aire de sobra. */
+.sai-chat-pildora {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sai-tactil);
+  padding: 0 var(--sai-e-4);
+  border: 0;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  box-shadow: inset 0 0 0 1px var(--sai-filete-fuerte);
+  color: var(--sai-tinta-2);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  text-align: left;
+  cursor: pointer;
+  animation: sai-burbuja var(--sai-medio) var(--sai-curva) both;
+  transition: box-shadow var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-chat-pildora:hover {
+    box-shadow: inset 0 0 0 1px var(--sai-tinta-3);
+    color: var(--sai-tinta);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sai-chat-pildora { animation: none; }
+}
+
+/* ── El campo del compositor ──────────────────────────────────────────────
+   Medía 40 px de alto con una línea, por debajo de los 44 que pide un dedo —
+   y es el campo más tocado de la app, justo encima del teclado. El alto lo
+   sigue calculando el propio componente conforme se escribe (crece hasta seis
+   renglones); lo que se fija aquí es el suelo. */
+.sai-chat-campo {
+  flex: 1;
+  min-height: var(--sai-tactil);
+  max-height: 132px;
+  padding: var(--sai-e-3) 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;
+  font-family: inherit;
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta);
+}
+.sai-chat-campo::placeholder { color: var(--sai-tinta-3); }

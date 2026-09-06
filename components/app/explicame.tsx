@@ -35,7 +35,7 @@ function conFormato(linea: string, clave: string): React.ReactNode[] {
   linea.split(/\*\*(.+?)\*\*/gs).forEach((trozo, i) => {
     if (!trozo) return;
     if (i % 2) {
-      nodos.push(<strong key={`${clave}-n${i}`} style={{ fontWeight: 500 }}>{trozo}</strong>);
+      nodos.push(<strong key={`${clave}-n${i}`} style={{ fontWeight: "var(--sai-peso-normal)" }}>{trozo}</strong>);
       return;
     }
     // Lo que no era negrita todavía puede traer cursivas: «lo que *quedó*».
@@ -60,9 +60,9 @@ function Parrafo({ texto, indice }: { texto: string; indice: number }) {
     <p
       style={{
         margin: indice ? "10px 0 0" : 0,
-        fontSize: "var(--sai-tipo-cuerpo)",
-        lineHeight: 1.62,
-        color: "var(--sai-color-tinta)",
+        fontSize: "var(--sai-txt-md)",
+        lineHeight: "var(--sai-alto-normal)",
+        color: "var(--sai-tinta)",
       }}
     >
       {lineas.map((l, i) => (
@@ -185,7 +185,7 @@ export function Explicame({
           No me quedó claro · explícamelo de otra forma
         </Button>
         {aviso && (
-          <p style={{ margin: "8px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+          <p style={{ margin: "8px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
             {aviso}
           </p>
         )}
@@ -218,10 +218,10 @@ export function Explicame({
             style={{
               margin: "20px 0 0",
               paddingLeft: 12,
-              borderLeft: "2px solid var(--sai-color-filo)",
-              fontSize: "var(--sai-tipo-cuerpo)",
-              lineHeight: 1.62,
-              color: "var(--sai-color-texto-medio)",
+              borderLeft: "2px solid var(--sai-filete)",
+              fontSize: "var(--sai-txt-md)",
+              lineHeight: "var(--sai-alto-normal)",
+              color: "var(--sai-tinta-2)",
             }}
           >
             {t.texto}
@@ -239,7 +239,7 @@ export function Explicame({
       )}
 
       {aviso && (
-        <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-terracota-900)" }}>
+        <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-aviso-texto)" }}>
           {aviso}
         </p>
       )}
@@ -267,7 +267,7 @@ export function Explicame({
         </div>
       )}
 
-      <p style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", lineHeight: 1.55, color: "var(--sai-color-apagado-claro)" }}>
+      <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
         tu clase, gana tu clase.
         {rescatado && " Esta ya la tenías guardada: releerla no cuesta."}

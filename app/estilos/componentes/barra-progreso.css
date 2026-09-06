@@ -1,0 +1,66 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   BARRA DE PROGRESO
+   ───────────────────────────────────────────────────────────────────────────
+   Mide dominio: cuánto de un tema tienes REALMENTE resuelto. Por eso va en la
+   familia `verificado` y no en `senal`.
+
+   No es un detalle de color. En este sistema cada familia dice una cosa:
+   `senal` es un enlace o una referencia, `verificado` es «comprobado contra el
+   banco». Una barra de dominio pintada de señal le dice al alumno que aquello
+   es un enlace. Y el pie de la propia app promete «tu nivel sale de lo que
+   resuelves, no de un porcentaje inventado» — esa barra ES la medida
+   verificada, así que tiene que llevar su color.
+
+   (Venía en `azul`, que bajo el re-skin de ZUNO se pintaba verde. Al deshacer
+   el re-skin el token volvió a su azul de origen y la barra se volvió azul sin
+   que nadie lo decidiera. Es el tipo de significado que se pierde cuando tres
+   familias comparten los mismos valores.)
+
+   Se quitó el degradado. Iba de `azul-300` a `azul-600` —dos cortes de la
+   misma familia—, así que no cargaba ningún dato: era un degradado decorativo
+   en un sistema que no los usa. Lo que carga el dato es el ANCHO.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-barra-progreso { font-family: var(--sai-fuente); }
+
+.sai-barra-progreso-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sai-e-4);
+  margin-bottom: var(--sai-e-2);
+  font-size: var(--sai-txt-sm);
+}
+.sai-barra-progreso-nombre {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sai-tinta-2);
+}
+.sai-barra-progreso-valor {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta-3);
+}
+
+.sai-barra-progreso-pista {
+  height: var(--sai-alto-barra, 6px);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+  overflow: hidden;
+}
+
+/* El ancho es el dato, así que entra como variable CSS: es exactamente el caso
+   que el sistema permite para un `style` en línea. */
+.sai-barra-progreso-relleno {
+  width: calc(var(--sai-avance, 0) * 1%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sai-exito);
+  transition: width var(--sai-lento) var(--sai-curva);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-barra-progreso-relleno { transition: none; }
+}

@@ -61,9 +61,9 @@ import * as React from "react";
 export type Senal = "elegida" | "correcta" | "fallada" | "ninguna";
 
 const COLOR: Record<Exclude<Senal, "ninguna">, string> = {
-  elegida: "var(--sai-color-azul-600)",
-  correcta: "var(--sai-color-menta-600)",
-  fallada: "var(--sai-color-terracota-600)",
+  elegida: "var(--sai-cielo)",
+  correcta: "var(--sai-exito)",
+  fallada: "var(--sai-aviso)",
 };
 
 /* ── Medidas ─────────────────────────────────────────────────────────────── */
@@ -109,18 +109,18 @@ function Marca({
         // Redonda si es una sola; cuadrada si son varias o si lleva letra.
         // La letra necesita el cuadro: dentro de un círculo de 22 una «B» con
         // su acento queda apretada contra la curva.
-        borderRadius: forma === "una" ? 999 : "var(--sai-radio-xs)",
-        border: `1.5px solid ${encendida ? color : "var(--sai-color-borde)"}`,
+        borderRadius: forma === "una" ? 999 : "var(--sai-r-md)",
+        border: `1.5px solid ${encendida ? color : "var(--sai-filete-fuerte)"}`,
         background: encendida ? color : "transparent",
         // La pista hereda este color: llena, el dibujo va en papel; apagada, el
         // dibujo tiene que ser visible sobre papel o no se vería nada.
-        color: encendida ? "var(--sai-color-papel)" : "var(--sai-color-apagado)",
-        fontSize: 11,
-        fontWeight: "var(--sai-tipo-peso-titulo)" as unknown as number,
-        lineHeight: 1,
-        fontVariantNumeric: "var(--sai-tipo-cifras)",
+        color: encendida ? "var(--sai-lienzo)" : "var(--sai-tinta-3)",
+        fontSize: "var(--sai-txt-xs)",
+        fontWeight: "var(--sai-peso-normal)" as unknown as number,
+        lineHeight: "var(--sai-alto-dato)",
+        fontVariantNumeric: "var(--sai-cifras)",
         transition:
-          "border-color var(--sai-tiempo-hover) var(--sai-curva), background var(--sai-tiempo-hover) var(--sai-curva), color var(--sai-tiempo-hover) var(--sai-curva)",
+          "border-color var(--sai-rapido) var(--sai-curva), background var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva)",
       }}
     >
       {forma === "letra" ? (
@@ -142,7 +142,7 @@ function Marca({
       ) : (
         <span
           className="sai-sel-pista"
-          style={{ width: 8, height: 8, borderRadius: 999, background: "currentColor" }}
+          style={{ width: 8, height: 8, borderRadius: "var(--sai-r-pastilla)", background: "currentColor" }}
         />
       )}
     </span>
@@ -204,13 +204,13 @@ export function Fila({
         cursor: desactivada ? "default" : "pointer",
         padding: RELLENO,
         minHeight: ALTO,
-        borderRadius: "var(--sai-radio-fila)",
+        borderRadius: "var(--sai-r-lg)",
         // El fondo SIEMPRE es papel. El color vive en el filo y en la marca.
-        background: "var(--sai-color-papel)",
-        border: `1px solid ${encendida ? color : "var(--sai-color-filo)"}`,
-        fontFamily: "var(--sai-tipo-familia)",
+        background: "var(--sai-lienzo)",
+        border: `1px solid ${encendida ? color : "var(--sai-filete)"}`,
+        fontFamily: "var(--sai-fuente)",
         transition:
-          "border-color var(--sai-tiempo-hover) var(--sai-curva), transform var(--sai-tiempo-presion) var(--sai-curva)",
+          "border-color var(--sai-rapido) var(--sai-curva), transform var(--sai-rapido) var(--sai-curva)",
       }}
     >
       <Marca forma={forma} letra={letra} senal={senal} />
@@ -219,9 +219,9 @@ export function Fila({
         <span
           style={{
             display: "block",
-            fontSize: "var(--sai-tipo-cuerpo)",
-            lineHeight: 1.4,
-            color: "var(--sai-color-tinta)",
+            fontSize: "var(--sai-txt-md)",
+            lineHeight: "var(--sai-alto-normal)",
+            color: "var(--sai-tinta)",
           }}
         >
           {titulo}
@@ -231,9 +231,9 @@ export function Fila({
             style={{
               display: "block",
               marginTop: 4,
-              fontSize: "var(--sai-tipo-cuerpo-s)",
-              lineHeight: 1.4,
-              color: "var(--sai-color-apagado)",
+              fontSize: "var(--sai-txt-sm)",
+              lineHeight: "var(--sai-alto-normal)",
+              color: "var(--sai-tinta-3)",
             }}
           >
             {detalle}
@@ -283,7 +283,6 @@ export function Grupo({
       style={{ display: "grid", gap: 8, ...style }}
     >
       {children}
-      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
     </div>
   );
 }
@@ -299,24 +298,3 @@ export function Grupo({
  * servidor y no en el cliente, y eso rompe la hidratación en silencio. La
  * explicación larga está en «boton-vivo.tsx».
  */
-const HOJA = `
-.sai-sel-pista { opacity: 0; transition: opacity var(--sai-tiempo-hover) var(--sai-curva); }
-.sai-sel-fila[aria-checked=true] .sai-sel-pista,
-.sai-sel-fila[aria-pressed=true] .sai-sel-pista { opacity: 1; }
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-sel-fila:hover:not(:disabled) { border-color: var(--sai-color-borde); }
-  .sai-sel-fila:hover:not(:disabled) .sai-sel-marca { border-color: var(--sai-color-apagado); }
-  .sai-sel-fila:hover:not(:disabled) .sai-sel-pista { opacity: .45; }
-  .sai-sel-fila[aria-checked=true]:hover .sai-sel-pista,
-  .sai-sel-fila[aria-pressed=true]:hover .sai-sel-pista { opacity: 1; }
-}
-
-/* En táctil no hay cursor: la respuesta al dedo es la presión. */
-.sai-sel-fila:active:not(:disabled) { transform: scale(.995); }
-
-@media (prefers-reduced-motion: reduce) {
-  .sai-sel-fila, .sai-sel-marca, .sai-sel-pista { transition: none; }
-  .sai-sel-fila:active:not(:disabled) { transform: none; }
-}
-`;

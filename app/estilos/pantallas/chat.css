@@ -1,0 +1,78 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHAT
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `chat.tsx`.
+   El contenido no se tocó: es el mismo CSS, movido a una hoja de verdad.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+@keyframes sai-palabra { from { opacity: 0; transform: translateY(2px) } to { opacity: 1; transform: none } }
+        @keyframes sai-burbuja { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+        /* La frase que solo oyen los lectores de pantalla. Se recorta y no se
+           apaga: «display: none» la sacaría del árbol y no se anunciaría. */
+        .sai-chat-oculto {
+          position: absolute;
+          width: 1px; height: 1px;
+          margin: -1px; padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+
+        /* ── EL HILO ES UN CUADERNO, NO UNA CONVERSACIÓN ────────────────────
+           Antes tu pregunta era una burbuja gris pegada a la derecha y la
+           respuesta texto suelto a la izquierda: dos alineaciones, dos anchos
+           y dos formas para leer una sola cosa. Y un hilo de doce preguntas no
+           se podía recorrer con la vista buscando la que te interesaba.
+
+           Ahora tu pregunta ES el título del apartado y la respuesta corre
+           debajo. Va en <h2> de verdad y no en un párrafo grande: quien navega
+           con lector de pantalla salta de pregunta en pregunta con la lista de
+           encabezados, que es exactamente lo que se quiere de un cuaderno. */
+        .sai-hilo {
+          max-width: var(--sai-medida);
+          margin-inline: auto;
+          padding-bottom: 20px;
+        }
+        /* Misma razón que en Práctica y Flashcards: «ajustes.css» capa cada
+           párrafo a 58ch medidos sobre SU letra, y eso deja anchos distintos
+           apilados. La columna la fija el contenedor, una sola vez. */
+        .sai-hilo .sai-hilo-respuesta p { max-width: none }
+
+        .sai-hilo-pregunta {
+          margin: 0;
+          padding-top: 32px;
+          border-top: 1px solid var(--sai-filete);
+          font-size: var(--sai-txt-xl);
+          font-weight: var(--sai-peso-normal);
+          letter-spacing: var(--sai-track-cerrado);
+          line-height: var(--sai-alto-apretado);
+          color: var(--sai-tinta);
+          animation: sai-burbuja var(--sai-medio) var(--sai-curva) both;
+        }
+        /* La primera no lleva filo: arriba del todo un filo separa el hilo de
+           la cabecera, no una pregunta de la anterior. */
+        .sai-hilo-pregunta:first-child { padding-top: 8px; border-top: 0 }
+
+        .sai-hilo-respuesta { margin: 20px 0 0 }
+        .sai-hilo-respuesta p {
+          margin: 0;
+          font-size: var(--sai-txt-md);
+          line-height: var(--sai-alto-normal);
+          white-space: pre-wrap;
+          color: var(--sai-tinta);
+        }
+        .sai-hilo-respuesta p + p { margin-top: 12px }
+
+        /* Una respuesta de doscientas palabras son doscientas animaciones de
+           entrada, más tres puntos latiendo sin parar. Para alguien con
+           trastorno vestibular o migraña con aura esta era la peor pantalla de
+           la app, y no había forma de apagarla.
+
+           El latido no se apaga del todo: se convierte en opacidad fija, para
+           que siga leyéndose «está pensando» y no parezca que se congeló. */
+        @media (prefers-reduced-motion: reduce) {
+          .sai-chat-palabra,
+          .sai-hilo-pregunta { animation: none !important; transition: none !important }
+          /* Los tres puntos se fueron; lo suyo lo apaga ahora «pensando.tsx». */
+        }

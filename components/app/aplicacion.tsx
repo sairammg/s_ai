@@ -1,13 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Marco, type Zona } from "@/components/app/marco";
-import { Temario, type DestinoPractica } from "@/components/app/temario";
+import { Marco, RUTA_DE_ZONA, zonaDesdeRuta, type Zona } from "@/components/app/marco";
+import type { DestinoPractica } from "@/lib/practica";
 import { Practica } from "@/components/app/practica";
 import { Casos } from "@/components/app/casos";
 import { Progreso } from "@/components/app/progreso";
-import { Panel } from "@/components/app/panel";
-import { Agenda } from "@/components/app/agenda";
+import { Diagnostico } from "@/components/app/diagnostico";
+import { Fallado } from "@/components/app/fallado";
+import { Notas } from "@/components/app/notas";
+import { Plan } from "@/components/app/plan";
+import { Mesa } from "@/components/app/mesa";
+import { armarAvisos, leerLeidos, fechaUltimoDiagnostico, sinLeer, AVISO_LEIDOS, type FalloPendiente } from "@/lib/avisos";
+import { diasDeSemana, type Tarea } from "@/lib/plan";
 import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
@@ -25,10 +30,11 @@ import { CambiarMateria } from "@/components/app/cambiar-materia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
 import { Arranque, arranquePendiente } from "@/components/app/arranque";
 import { calcularDominio } from "@/lib/dominio";
-import { cargarProgreso, leerProgreso } from "@/lib/progreso";
+import { cargarProgreso, leerProgreso, leerDias, AVISO_PROGRESO } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
-import type { Materia } from "@/lib/temario";
+import { TEMARIO, type Materia } from "@/lib/temario";
+import { abrirBuscador } from "@/lib/buscador";
 
 /**
  * La app, sobre el sistema de diseño. Se monta en /app; la versión de HTML a
@@ -47,8 +53,8 @@ import type { Materia } from "@/lib/temario";
 const MODOS = ["Escribir", "Opción múltiple"] as const;
 type Modo = (typeof MODOS)[number];
 
-export function Aplicacion() {
-  const [zona, setZona] = React.useState<Zona>("Temario");
+export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
+  const [zona, setZona] = React.useState<Zona>(zonaInicial);
   const [materia, setMateria] = React.useState<Materia>("teoria");
   const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
   const [modo, setModo] = React.useState<Modo>("Escribir");
@@ -57,6 +63,8 @@ export function Aplicacion() {
   /** El día que el alumno tocó en el panel, para abrirlo en el Calendario. */
   const [diaPedido, setDiaPedido] = React.useState<string | null>(null);
   const [muro, setMuro] = React.useState(false);
+  /* Sube en cada «Nueva sesión»: es la clave del Tutor. */
+  const [sesion, setSesion] = React.useState(0);
   const [guia, setGuia] = React.useState(false);
   const [recorrido, setRecorrido] = React.useState(false);
 
@@ -71,6 +79,10 @@ export function Aplicacion() {
   const [juego, setJuego] = React.useState<Juego | null>(null);
   /** `undefined` mientras se pregunta; `null` = nunca lo ha contestado. */
   const [perfil, setPerfil] = React.useState<Perfil | null | undefined>(undefined);
+  /* Va PEGADO a `perfil` y no donde se usa: el efecto del recorrido lo lee, y
+     ese efecto está más arriba en el archivo. Declararlo abajo lo dejaba fuera
+     de sus dependencias y leído desde una zona muerta temporal. */
+  const [perfilFallo, setPerfilFallo] = React.useState(false);
   const [configurar, setConfigurar] = React.useState(false);
   /** «Ahorita no». Dura lo que dure la sesión: sin perfil, vuelve a ofrecerse. */
   const [pospuesto, setPospuesto] = React.useState(false);
@@ -91,7 +103,9 @@ export function Aplicacion() {
    * Cuatro pantallas en el primer segundo de uso. Parece que algo se rompió.
    */
   React.useEffect(() => {
-    if (perfil === undefined) return;
+    // `undefined` es «todavía no sé»; con el fallo marcado ya se sabe que no
+    // se va a saber, y el recorrido no tiene por qué quedarse esperando.
+    if (perfil === undefined && !perfilFallo) return;
     /*
      * EL RECORRIDO VA PRIMERO, Y LA GUÍA SOLO SI YA SE VIO.
      *
@@ -107,7 +121,7 @@ export function Aplicacion() {
      */
     if (recorridoPendiente()) setRecorrido(true);
     else if (guiaPendiente()) setGuia(true);
-  }, [perfil]);
+  }, [perfil, perfilFallo]);
 
   /**
    * El arranque NO depende del perfil de la IA.
@@ -137,12 +151,34 @@ export function Aplicacion() {
   // Si la consulta falla, no se lanza nada. Un cuestionario que aparece por un
   // error de red delante de alguien que ya lo contestó se siente roto, y el
   // costo de no lanzarlo es que configure después desde Cuenta.
+  /*
+   * EL COMENTARIO DE ARRIBA DECÍA LA VERDAD Y EL CÓDIGO HACÍA LO CONTRARIO.
+   *
+   * «Si la consulta falla, no se lanza nada» — pero el `catch` ponía
+   * `setPerfil(null)`, y `null` es justo lo que abre el cuestionario. Con la
+   * red caída se veía en un segundo: la app arrancaba del caché del service
+   * worker y lo primero que enseñaba era el asistente de seis pasos, que
+   * además no se puede guardar sin red.
+   *
+   * Es el mismo defecto que la fase 5 corrigió en cinco pantallas —«decían
+   * que el tema no tenía contenido cuando lo que había caído era el wifi»— y
+   * que aquí sobrevivió porque solo se ve sin conexión.
+   *
+   * Ahora un fallo deja el perfil en DESCONOCIDO, que no es lo mismo que
+   * vacío: no se lanza el cuestionario, y el recorrido sí puede seguir su
+   * camino en vez de quedarse esperando para siempre a una respuesta que no
+   * va a llegar.
+   */
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/perfil-ia", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        // Un 401 o un 500 tampoco significan «no tiene perfil».
+        if (!r.ok) throw new Error("no_ok");
+        return r.json();
+      })
       .then((d) => { if (vivo) setPerfil(d ? d.perfil : null); })
-      .catch(() => { if (vivo) setPerfil(null); });
+      .catch(() => { if (vivo) setPerfilFallo(true); });
     return () => { vivo = false; };
   }, []);
 
@@ -158,17 +194,153 @@ export function Aplicacion() {
 
   // Para el mensaje de WhatsApp del muro: el promedio simple de lo practicado.
   // El ponderado (asesinos ×1.6) vive en Progreso, que sí consulta el banco.
+  /* Los temas del banco, de las DOS materias y sin repetidos: una nota de
+     warfarina no sabe si eso era teoría o lab. Se calcula una vez —el temario
+     es estático— y no en cada render de Notas. */
+  const temasDelBanco = React.useMemo(() => {
+    const out = new Set<string>();
+    for (const id of Object.keys(TEMARIO) as Materia[])
+      for (const t of TEMARIO[id].topicos) for (const tema of t.temas) out.add(tema);
+    return [...out].sort((a, b) => a.localeCompare(b, "es"));
+  }, []);
+
+  /* Los de la materia que se está estudiando, y solo esos: el plan reparte la
+     semana del bloque que se tiene enfrente. Mezclar teoría y lab daría una
+     semana que no corresponde a ningún parcial. */
+  const temasDeLaMateria = React.useMemo(
+    () => [...new Set(TEMARIO[materia].topicos.flatMap((t) => t.temas))],
+    [materia],
+  );
+
+  /*
+   * LA CUENTA DE LA CAMPANA.
+   *
+   * Se calcula aquí y no en la barra porque la barra se remonta con cada zona y
+   * pediría lo mismo cada vez. Aquí es una vez por sesión, y se rehace cuando
+   * el progreso cambia —que es cuando puede aparecer un fallo nuevo—.
+   *
+   * Son dos peticiones de más al arrancar y hay que decirlo: es el precio de
+   * que el punto NO mienta. Un punto calculado con lo que ya estaba cargado se
+   * equivocaría justo en el caso que importa, el del alumno que acaba de
+   * fallar algo en otro dispositivo.
+   */
+  const [avisos, setAvisos] = React.useState(0);
+  React.useEffect(() => {
+    let vivo = true;
+    const contar = () => {
+      const semana = diasDeSemana(0);
+      Promise.all([
+        fetch("/api/progreso?fallados=1").then((r) => (r.ok ? r.json() : { fallados: [] }))
+          .then((d: { fallados?: FalloPendiente[] }) => d.fallados ?? []).catch(() => []),
+        fetch(`/api/plan?dias=${semana.join(",")}`, { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : { tareas: [] }))
+          .then((d: { tareas?: Tarea[] }) => d.tareas ?? []).catch(() => []),
+      ]).then(([fallados, tareas]) => {
+        if (!vivo) return;
+        setAvisos(sinLeer(armarAvisos({
+          fallados, tareas, dias: leerDias(), progreso: leerProgreso(),
+          ultimoDiagnostico: fechaUltimoDiagnostico(), leidos: leerLeidos(),
+        })));
+      }).catch(() => {});
+    };
+    /* Marcar un aviso como leído NO vuelve a pedir nada: la pantalla que lo
+       marcó manda la cuenta nueva, porque ya la sabe. */
+    const desdeLaPantalla = (e: Event) => {
+      const n = (e as CustomEvent<number>).detail;
+      if (typeof n === "number") setAvisos(n);
+    };
+    contar();
+    window.addEventListener(AVISO_PROGRESO, contar);
+    window.addEventListener(AVISO_LEIDOS, desdeLaPantalla);
+    return () => {
+      vivo = false;
+      window.removeEventListener(AVISO_PROGRESO, contar);
+      window.removeEventListener(AVISO_LEIDOS, desdeLaPantalla);
+    };
+  }, []);
+
   const abrirMuro = React.useCallback(() => setMuro(true), []);
+
+  /*
+   * EL RESUMEN DEL MURO, y por qué `muro` es una dependencia de verdad.
+   *
+   * `leerProgreso()` no es estado de React: lee la copia en memoria que
+   * `progreso.ts` mantiene al día. Así que este cálculo no depende de nada que
+   * React vigile — depende de CUÁNDO se hace, y el momento que importa es
+   * justo cuando el muro se abre, para que el mensaje de WhatsApp lleve el
+   * dominio de ese instante y no el de cuando se montó la app.
+   *
+   * `exhaustive-deps` no puede saberlo y avisa de que `muro` «sobra». Era el
+   * único aviso del build de producción. Se silencia aquí, con el motivo
+   * escrito, en vez de quitar la dependencia y romper el dato.
+   */
   const resumen = React.useMemo(() => {
     const { general, filas } = calcularDominio(leerProgreso(), new Set<string>());
     return { general, foco: filas[0]?.tema ?? null };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [muro]);
+
+  /**
+   * Escribe la dirección de una zona sin tocar nada más.
+   *
+   * Existe aparte de `irA` porque hay dos entradas que NO pueden pasar por
+   * `irA`: abrir un tema desde el temario y entrar al Farmadle desde la barra.
+   * Las dos acaban de poner el destino o el modo, y `irA` los limpiaría —es su
+   * trabajo: llevar a la PORTADA de la zona—. Necesitan cambiar de zona
+   * conservando lo que traen, y aun así dejar su huella en el historial.
+   */
+  const empujarRuta = React.useCallback((z: Zona) => {
+    if (typeof window === "undefined") return;
+    if (window.location.pathname === `/app/${RUTA_DE_ZONA[z]}`) return;
+    window.history.pushState(null, "", `/app/${RUTA_DE_ZONA[z]}`);
+  }, []);
+
+  /*
+   * EL BOTÓN ATRÁS.
+   *
+   * `irA` escribe la dirección con `pushState`; esto escucha cuando el
+   * navegador la deshace. Va con `pushState` y no con el enrutador de Next a
+   * propósito: `router.push` desmontaría el árbol y con él los quince estados
+   * que esta pantalla comparte entre zonas —el tema elegido, el modo, el juego
+   * abierto—. Aquí la dirección cambia y el árbol se queda donde está, que es
+   * exactamente lo que hace falta.
+   */
+  React.useEffect(() => {
+    const atras = () => {
+      const ruta = window.location.pathname.split("/")[2];
+      setZona(zonaDesdeRuta(ruta));
+    };
+    window.addEventListener("popstate", atras);
+    return () => window.removeEventListener("popstate", atras);
+  }, []);
+
+  /**
+   * Practicar un tema concreto, desde Diagnóstico o desde Lo fallado.
+   *
+   * Va aparte de `irA` porque `irA` limpia el destino —es lo que hace que
+   * tocar «Casos» en el riel te devuelva al índice de modos y no te reabra el
+   * tema de la vez pasada—. Aquí el destino es justo lo que hay que conservar.
+   */
+  function practicarTema(tema?: string) {
+    /* `DestinoPractica` pide el título con el que se rotula la sesión, los
+       temas del banco con los que se arma, y cuántos elementos hay. El número
+       lo cuenta la propia pantalla de Práctica cuando es `null`; aquí solo
+       hace falta decir QUÉ tema. */
+    setDestino(
+      tema
+        ? { materia, titulo: tema, temas: [tema], disponibles: null }
+        : null,
+    );
+    setLibre(null);
+    setZona("Casos");
+    empujarRuta("Casos");
+  }
 
   function irA(z: Zona) {
     /*
      * TOCAR «PRÁCTICA» ESTANDO YA EN PRÁCTICA VUELVE A LA RULETA.
      *
-     * La condición era `z !== "Práctica"`, así que entrar a Repaso dejaba el
+     * La condición era `z !== "Casos"`, así que entrar a Repaso dejaba el
      * riel muerto: el icono seguía encendido, se podía tocar, y no pasaba
      * nada. La única salida era el botón «Salir» del pie de la pantalla, y
      * quien no lo veía se quedaba dando vueltas dentro de un modo.
@@ -178,11 +350,22 @@ export function Aplicacion() {
      */
     const volviendo = z === zona;
     setZona(z);
-    // El día pedido se olvida al salir: sin esto, volver al Calendario más
-    // tarde reabriría el formulario en un día que el alumno tocó hace media
-    // hora y ya no recuerda.
-    if (z !== "Calendario") setDiaPedido(null);
-    if (z !== "Práctica" || volviendo) { setDestino(null); setLibre(null); }
+
+    /*
+     * La dirección acompaña a la zona. `pushState` y no `replaceState`: cada
+     * zona deja su huella, así que atrás devuelve a la anterior en vez de
+     * sacar de la app.
+     *
+     * Volver a tocar el destino donde ya estás NO empuja nada: si lo hiciera,
+     * tocar «Práctica» tres veces para salir de un modo dejaría tres entradas
+     * idénticas en el historial y habría que pulsar atrás tres veces para
+     * salir de la misma pantalla.
+     */
+    if (!volviendo) empujarRuta(z);
+    // El día pedido era del Calendario, que se fue con el cambio de
+    // navegación. Se limpia siempre porque ya nadie lo pone.
+    setDiaPedido(null);
+    if (z !== "Casos" || volviendo) { setDestino(null); setLibre(null); }
     /* Misma regla en Juegos: tocar el destino estando dentro de una partida
        devuelve al panel. Sin esto el riel queda muerto ahí igual que quedaba en
        Práctica, y la única salida es el botón del pie. */
@@ -200,13 +383,17 @@ export function Aplicacion() {
   if (saludo && !configurar) {
     return (
       <Arranque
-        onListo={({ materia: m, verGuia }) => {
-          // La materia elegida se aplica de una vez: es la única de las tres
-          // respuestas que cambia lo que se ve en el siguiente segundo.
+        onListo={({ materia: m, verGuia, verDiagnostico }) => {
+          // La materia elegida se aplica de una vez: es la única respuesta que
+          // cambia lo que se ve en el siguiente segundo.
           setMateria(m);
           // La guía se pide aquí y no se deja al efecto de `guiaPendiente`:
           // ese ya corrió al montar, antes de que existiera esta respuesta.
           if (verGuia) setGuia(true);
+          /* El diagnóstico manda sobre la guía: quien acaba de decir que sí
+             quiere empezar a contestar, no ver cuatro pantallas antes. La guía
+             sigue pendiente y sale sola al volver. */
+          if (verDiagnostico) irA("Diagnóstico");
           setSaludo(false);
         }}
       />
@@ -232,21 +419,12 @@ export function Aplicacion() {
 
   let cuerpo: React.ReactNode;
 
-  if (zona === "Temario") {
-    cuerpo = (
-      <Temario
-        materia={materia}
-        onPracticar={(d) => {
-          // El modo llega CON el destino. Sin esto, el alumno elegía «Opción
-          // múltiple» en el detalle y caía en «Escribir», porque el modo
-          // conservaba lo que hubiera quedado de la vez anterior.
-          if (d.modo) setModo(d.modo === "escribir" ? "Escribir" : "Opción múltiple");
-          setDestino(d);
-          setZona("Práctica");
-        }}
-      />
-    );
-  } else if (zona === "Práctica") {
+  /* «Casos» es la antigua «Práctica». Lo que se fue con el cambio de
+     navegación es TEMARIO, que era la portada y el sitio donde se elegía el
+     tema antes de practicarlo: en el prototipo la sesión se arma sola, así
+     que Casos entra por su índice de modos y el tema llega desde Diagnóstico
+     o desde Lo fallado. `temario.tsx` se borró: llevaba meses sin puerta. */
+  if (zona === "Casos") {
     if (!destino) {
       /**
        * Sin tema: el índice de los cinco modos.
@@ -261,12 +439,18 @@ export function Aplicacion() {
         cuerpo = (
           <Modos
             onElegir={(m, pideTema) => {
-              // Los dos que necesitan tema mandan al temario, con el modo ya
-              // elegido: volver con las manos vacías obligaría a adivinar la
-              // pestaña otra vez.
+              /* LOS DOS QUE NECESITAN TEMA ABREN EL BUSCADOR.
+                 Antes mandaban al Temario, que era el selector. Al salir
+                 Temario del riel, el renombrado mecánico dejó esto en
+                 `irA("Casos")` — y como ya estás EN Casos, era navegar a uno
+                 mismo: el botón «Elegir tema» no hacía absolutamente nada.
+                 Medido en el navegador antes de arreglarlo.
+
+                 El buscador de la barra es el selector de tema desde entonces,
+                 así que ahí es donde tiene que llevar. */
               if (pideTema) {
                 setModo(m === "escribir" ? "Escribir" : "Opción múltiple");
-                irA("Temario");
+                abrirBuscador();
                 return;
               }
               setLibre(m);
@@ -302,7 +486,7 @@ export function Aplicacion() {
           banco="CASOS"
           temas={destino.temas}
           titulo={destino.titulo}
-          onSalir={() => irA("Temario")}
+          onSalir={() => irA("Casos")}
           onMuro={abrirMuro}
         />
       );
@@ -322,7 +506,7 @@ export function Aplicacion() {
               key={`esc-${destino.titulo}`}
               temas={destino.temas}
               titulo={destino.titulo}
-              onSalir={() => irA("Temario")}
+              onSalir={() => irA("Casos")}
               onMuro={abrirMuro}
             />
           )}
@@ -332,7 +516,7 @@ export function Aplicacion() {
               banco="CASOS_TEORIA"
               temas={destino.temas}
               titulo={destino.titulo}
-              onSalir={() => irA("Temario")}
+              onSalir={() => irA("Casos")}
               onMuro={abrirMuro}
             />
           )}
@@ -340,7 +524,7 @@ export function Aplicacion() {
       );
     }
   } else if (zona === "Tutor") {
-    cuerpo = <Chat onMuro={abrirMuro} />;
+    cuerpo = <Chat key={sesion} onMuro={abrirMuro} onZona={irA} />;
   } else if (zona === "Juegos") {
     /*
      * Los juegos viven aquí, no en Práctica. El Farmadle y el Caso del día
@@ -357,12 +541,39 @@ export function Aplicacion() {
     } else {
       cuerpo = <Juegos onElegir={(j) => setJuego(j)} />;
     }
-  } else if (zona === "Flashcards") {
-    cuerpo = <Flashcards onMuro={abrirMuro} />;
-  } else if (zona === "Calendario") {
-    cuerpo = <Agenda materia={materia} diaInicial={diaPedido} />;
+  } else if (zona === "Diagnóstico") {
+    cuerpo = (
+      <Diagnostico
+        /* Lab es cálculo con incisos y teoría es opción múltiple; el
+           diagnóstico usa el banco de la materia que se está estudiando, igual
+           que Casos. */
+        banco={materia === "lab" ? "CASOS" : "CASOS_TEORIA"}
+        onPracticar={(tema) => practicarTema(tema)}
+        onPlan={() => irA("Plan semanal")}
+      />
+    );
+  } else if (zona === "Lo fallado") {
+    cuerpo = <Fallado onRepasar={(tema) => practicarTema(tema)} />;
+  } else if (zona === "Notas") {
+    /* Los temas del banco, para que la nota pueda colgar de uno. Se pasan las
+       DOS materias: una nota de warfarina no sabe si eso era teoría o lab. */
+    cuerpo = <Notas temas={temasDelBanco} />;
+  } else if (zona === "Plan semanal") {
+    /* El plan SÍ se guarda, y el porqué del cambio está en `lib/plan.ts`: la
+       versión derivada no podía palomear a mano, ni mover una tarea, ni —la que
+       decidió— agendar repetición espaciada, porque no sabía CUÁNDO fallaste. */
+    cuerpo = (
+      <Plan
+        temas={temasDeLaMateria}
+        onPracticar={(tema) => practicarTema(tema)}
+        onFallado={() => irA("Lo fallado")}
+        onDiagnostico={() => irA("Diagnóstico")}
+      />
+    );
+  } else if (zona === "Mesa") {
+    cuerpo = <Mesa />;
   } else if (zona === "Progreso") {
-    cuerpo = <Progreso onPracticar={() => irA("Temario")} />;
+    cuerpo = <Progreso onPracticar={() => irA("Casos")} />;
   } else {
     cuerpo = (
       <Cuenta
@@ -375,6 +586,7 @@ export function Aplicacion() {
           setRecorrido(true);
         }}
         onAsistente={() => setConfigurar(true)}
+        onZona={irA}
       />
     );
   }
@@ -384,7 +596,14 @@ export function Aplicacion() {
     <>
     <Marco
       zona={zona}
+      avisos={avisos}
       onZona={irA}
+      onTema={practicarTema}
+      /* «Nueva sesión»: al Tutor con el hilo limpio. La clave del componente
+         es lo que lo vacía — remontarlo es más honesto que exponer un `reset`
+         que habría que acordarse de llamar entero. */
+      onNuevaSesion={() => { setSesion((n) => n + 1); irA("Tutor"); }}
+      onAyuda={() => { marcarRecorridoVisto(); setRecorrido(true); }}
       materia={materia}
       onMateria={(m) => {
         // Pulsar el lado en el que ya estás no es un cambio, y preguntar por
@@ -392,23 +611,24 @@ export function Aplicacion() {
         if (m === materia) return;
         setMateriaPedida(m);
       }}
-      panel={
-        <Panel
-          materia={materia}
-          onDia={(clave) => {
-            // El panel no agenda: lleva al Calendario con el día puesto. Ahí
-            // está el formulario, y el mes entero para moverse si se equivocó.
-            setDiaPedido(clave);
-            irA("Calendario");
-          }}
-        />
-      }
+      /*
+       * EL PANEL LATERAL SE FUE CON LA NAVEGACIÓN DEL PROTOTIPO.
+       *
+       * Era la columna de 320 px con la cuenta regresiva al parcial y el mini
+       * calendario del mes. En el prototipo esa información no vive en una
+       * columna fija: está en la FRANJA del inicio del Tutor —reloj, frase del
+       * minuto y calendario—, y desaparece en cuanto empiezas a escribir.
+       *
+       * `panel.tsx` sigue en el repo y sigue compilando. Volver a enseñarlo es
+       * devolverle esta prop.
+       */
       onFarmadle={() => {
         // Se entra desde donde estés y sin arrastrar destino: si venías de un
         // tema, el Farmadle no tiene nada que ver con él.
         setDestino(null);
         setLibre("farmadle");
-        setZona("Práctica");
+        setZona("Casos");
+        empujarRuta("Casos");
       }}
     >
       {cuerpo}

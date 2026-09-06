@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import {
   Badge,
   Button,
@@ -40,7 +41,7 @@ type Reactivo =
   | { tipo: "opcion"; tema: string; asesino?: boolean; caso: CasoMultiple }
   | { tipo: "escribir"; tema: string; asesino?: boolean; caso: Caso };
 
-type Fase = "cargando" | "config" | "jugando" | "fin";
+type Fase = "cargando" | "config" | "jugando" | "fin" | "fallo";
 type Fallo = { tema: string; q: string; correcta: string };
 
 export function Repaso({
@@ -54,6 +55,10 @@ export function Repaso({
   onMuro?: () => void;
 }) {
   const [fase, setFase] = React.useState<Fase>("cargando");
+  /* Qué falló: la sesión o la red. Son dos problemas distintos con dos
+     salidas distintas, y ofrecer el botón equivocado cuesta el doble justo
+     cuando el alumno ya está molesto. */
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [multiples, setMultiples] = React.useState<CasoMultiple[]>([]);
   const [escritos, setEscritos] = React.useState<Caso[]>([]);
   const [deep, setDeep] = React.useState(false);
@@ -82,7 +87,12 @@ export function Repaso({
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      /* `comprobarRespuesta` en vez de `r.ok ? r.json() : null`: así un 401
+         o un 500 LANZAN, y el `catch` de abajo puede distinguir de qué se trata.
+         Devolviendo `null` en silencio, un fallo de red acababa pintando el
+         estado de vacío — o sea diciéndole al alumno que no hay contenido. */
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((datos) => {
         if (!vivo) return;
         setMultiples(datos?.contenido?.CASOS_TEORIA ?? []);
@@ -90,7 +100,7 @@ export function Repaso({
         setDeep(!!datos?.deep);
         setFase("config");
       })
-      .catch(() => { if (vivo) setFase("config"); });
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
     return () => { vivo = false; };
   }, []);
 
@@ -201,6 +211,8 @@ export function Repaso({
     if (!deep) onMuro?.();
   }
 
+  if (fase === "fallo") return <EstadoFallo motivo={motivo} que="el banco de repaso" />;
+
   if (fase === "cargando") {
     return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
   }
@@ -227,16 +239,16 @@ export function Repaso({
           <h1
             style={{
               margin: "8px 0 0",
-              fontFamily: "var(--sai-tipo-familia)",
-              fontSize: "var(--sai-tipo-display-m)",
-              fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-              letterSpacing: "var(--sai-tipo-interletra-display-m)",
-              color: "var(--sai-color-tinta)",
+              fontFamily: "var(--sai-fuente)",
+              fontSize: "var(--sai-txt-2xl)",
+              fontWeight: "var(--sai-peso-ligero)" as unknown as number,
+              letterSpacing: "var(--sai-track-display)",
+              color: "var(--sai-tinta)",
             }}
           >
             Todo el temario, mezclado
           </h1>
-          <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-tipo-cuerpo)", color: "var(--sai-color-apagado)" }}>
+          <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-md)", color: "var(--sai-tinta-3)" }}>
             {LARGO_SESION} reactivos de temas distintos, de opción múltiple y de
             escribir el fármaco. No salen al azar: caen más los de lo que peor
             dominas y los temas asesinos. Practicar lo que ya sabes se siente
@@ -278,7 +290,7 @@ export function Repaso({
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
           <BotonVivo tamano="medio" tono="tinta" onClick={empezar} texto="Empezar el repaso" />
-          <span style={{ fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+          <span style={{ fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
             {nOpcion} de opción múltiple y {nEscribir} de escribir
             {!deep && " en tu plan"}
           </span>
@@ -306,10 +318,10 @@ export function Repaso({
           <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 8 }}>
             <span
               style={{
-                fontFamily: "var(--sai-tipo-familia)",
-                fontSize: "var(--sai-tipo-display-l)",
-                fontWeight: "var(--sai-tipo-peso-display)" as unknown as number,
-                color: "var(--sai-color-tinta)",
+                fontFamily: "var(--sai-fuente)",
+                fontSize: "var(--sai-txt-display)",
+                fontWeight: "var(--sai-peso-ligero)" as unknown as number,
+                color: "var(--sai-tinta)",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -343,8 +355,8 @@ export function Repaso({
             <div style={{ display: "grid", gap: 12 }}>
               {fallos.map((f, k) => (
                 <div key={k}>
-                  <p style={{ margin: 0, fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-tinta)" }}>{f.q}</p>
-                  <p style={{ margin: "4px 0 0", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)" }}>
+                  <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta)" }}>{f.q}</p>
+                  <p style={{ margin: "4px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
                     {f.tema} · era: {f.correcta}
                   </p>
                 </div>
@@ -377,7 +389,7 @@ export function Repaso({
           <Chip active={false} style={{ cursor: "default" }}>
             {actual.tipo === "opcion" ? "Opción múltiple" : "Escribir"}
           </Chip>
-          <span style={{ marginLeft: "auto", fontSize: "var(--sai-tipo-cuerpo-s)", color: "var(--sai-color-apagado)", fontVariantNumeric: "tabular-nums" }}>
+          <span style={{ marginLeft: "auto", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)", fontVariantNumeric: "tabular-nums" }}>
             {i + 1} / {mazo.length} · {aciertos} {aciertos === 1 ? "acierto" : "aciertos"}
           </span>
         </div>
@@ -392,10 +404,10 @@ export function Repaso({
             armazón dé más ancho. Una viñeta clínica a 100 caracteres por
             línea obliga a rastrear con el dedo para no perder el renglón. */}
         <Card level={0} padding={28} style={{ maxWidth: 780, marginBottom: 20 }}>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.62, color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: 0, fontSize: "var(--sai-txt-md)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta)" }}>
             {actual.caso.vineta}
           </p>
-          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-tipo-cuerpo)", fontWeight: 500, color: "var(--sai-color-tinta)" }}>
+          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-txt-md)", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>
             {actual.tipo === "opcion"
               ? actual.caso.incisos[0].q
               : actual.caso.q || "¿Qué fármaco corresponde?"}
@@ -547,7 +559,7 @@ function Escribir({
           if (e.key === "Enter") { e.preventDefault(); onComprobar(); }
           else if (e.key === "Escape") onCerrar();
         }}
-        className="sai-campo"
+        className="field"
       />
       {opciones.length > 0 && (
         <Sugerencias opciones={opciones} onElegir={onComprobar} />

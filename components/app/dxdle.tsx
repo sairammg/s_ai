@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { Button, EmptyState, Skeleton } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
 import { JuegoPistas, coincide, type Resultado } from "@/components/app/juego-pistas";
@@ -33,10 +34,14 @@ import { registrarIntento } from "@/lib/progreso";
  * Reconocer una gota es semiología; el dominio de esta app mide farmacología.
  */
 
-type Fase = "cargando" | "sin-casos" | "jugando";
+type Fase = "cargando" | "sin-casos" | "jugando" | "fallo";
 
 export function Dxdle({ onSalir }: { onSalir: () => void }) {
   const [fase, setFase] = React.useState<Fase>("cargando");
+  /* Qué falló: la sesión o la red. Son dos problemas distintos con dos
+     salidas distintas, y ofrecer el botón equivocado cuesta el doble justo
+     cuando el alumno ya está molesto. */
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [caso, setCaso] = React.useState<CasoDx | null>(null);
   /** Todas las enfermedades del banco: el desplegable sale de aquí. */
   const [nombres, setNombres] = React.useState<string[]>([]);
@@ -50,7 +55,12 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      /* `comprobarRespuesta` en vez de `r.ok ? r.json() : null`: así un 401
+         o un 500 LANZAN, y el `catch` de abajo puede distinguir de qué se trata.
+         Devolviendo `null` en silencio, un fallo de red acababa pintando el
+         estado de vacío — o sea diciéndole al alumno que no hay contenido. */
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((datos) => {
         if (!vivo) return;
         const banco: CasoDx[] = datos?.contenido?.CASOS_DX ?? [];
@@ -60,9 +70,11 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
         setCaso(hoy);
         setFase("jugando");
       })
-      .catch(() => { if (vivo) setFase("sin-casos"); });
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
     return () => { vivo = false; };
   }, []);
+
+  if (fase === "fallo") return <EstadoFallo motivo={motivo} que="el juego" />;
 
   if (fase === "cargando") {
     return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
@@ -108,7 +120,6 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
       onResolver={(r) => { setDx(r); setTimeout(() => campo.current?.focus(), 60); }}
       onSalir={onSalir}
     >
-      <style dangerouslySetInnerHTML={{ __html: HOJA_DX }} />
 
       <p className="sai-dx-veredicto" data-acierto={dx?.acerto ? "si" : undefined}>
         {dx?.acerto ? "Le atinaste: " : "Era: "}
@@ -145,7 +156,7 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
         <>
           <input
             ref={campo}
-            className="sai-campo"
+            className="field"
             value={valor}
             placeholder="Escribe un tratamiento"
             autoComplete="off"
@@ -184,59 +195,3 @@ export function Dxdle({ onSalir }: { onSalir: () => void }) {
  * Sin comillas invertidas: esto es una plantilla literal y una comilla
  * invertida la cerraría a media hoja. La convención son las angulares.
  */
-const HOJA_DX = `
-/* ── El veredicto ───────────────────────────────────────────────────────── */
-.sai-dx-veredicto {
-  margin: var(--sai-espacio-6) 0 0;
-  padding-top: var(--sai-espacio-5);
-  border-top: 1px solid var(--sai-color-filo);
-  font-size: var(--sai-tipo-cuerpo-l);
-  color: var(--sai-color-apagado);
-}
-.sai-dx-veredicto b { font-weight: var(--sai-tipo-peso-titulo); color: var(--sai-color-tinta); }
-
-/* ── El tratamiento ─────────────────────────────────────────────────────── */
-.sai-dx-tto { margin: 0 0 var(--sai-espacio-4); padding: 0; list-style: none; display: grid; gap: var(--sai-espacio-2); }
-.sai-dx-casilla {
-  min-height: var(--sai-espacio-tactil);
-  display: flex;
-  align-items: center;
-  padding: 0 var(--sai-espacio-4);
-  border-radius: var(--sai-radio-fila);
-  background: var(--sai-color-papel);
-  font-size: var(--sai-tipo-cuerpo);
-  color: var(--sai-color-apagado);
-}
-.sai-dx-casilla[data-hecho="si"] {
-  background: var(--sai-degradado-accion);
-  color: var(--sai-color-sobre-fuego);
-}
-/* El renglón por decir: se ve que falta uno, no cuál. Es una raya y no unos
-   puntos suspensivos porque los puntos insinúan largo y una raya no dice nada
-   del nombre que va debajo. */
-.sai-dx-oculto {
-  display: block;
-  width: 96px;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--sai-color-filo);
-}
-
-
-.sai-dx-trampa {
-  margin: var(--sai-espacio-5) 0 0;
-  padding: var(--sai-espacio-3) var(--sai-espacio-4);
-  border-radius: var(--sai-radio-fila);
-  background: var(--sai-color-terracota-fondo);
-  font-size: var(--sai-tipo-cuerpo-s);
-  line-height: var(--sai-tipo-cuerpo-s-interlinea);
-  color: var(--sai-color-terracota-tinta);
-}
-.sai-dx-trampa b { font-weight: var(--sai-tipo-peso-titulo); }
-
-.sai-dx-manana {
-  margin: var(--sai-espacio-4) 0 0;
-  font-size: var(--sai-tipo-cuerpo-s);
-  color: var(--sai-color-apagado-claro);
-}
-`;

@@ -1,0 +1,114 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PENSANDO
+   ───────────────────────────────────────────────────────────────────────────
+   Migrado en la Fase 3 desde una etiqueta <style> dentro de `pensando.tsx`.
+
+   Estaba escrito como una plantilla literal que se inyectaba al montar el
+   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
+   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
+   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
+   entrado el alumno primero.
+
+   El contenido no se tocó: es el mismo CSS, movido.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── HOJA ──────────────────────────────────────────────── */
+.sai-pensando {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: var(--sai-e-6) 0 0;
+  user-select: none;
+}
+
+/* ── El aro ──────────────────────────────────────────────────────────────
+   Las sombras van A LA MITAD de las del original: las suyas están calculadas
+   para 180 px y aquí el orbe mide 132. A tamaño completo, una sombra interior
+   de 36 px en un orbe de 132 llena el centro y la palabra queda dentro de una
+   mancha, que es justo lo que no puede pasar: la palabra va encima.
+
+   EL CUERPO Y EL FILO NO ESTÁN EN EL ORIGINAL, Y AQUÍ HACEN FALTA. El suyo
+   flota sobre un degradado casi negro, así que el orbe se recorta solo. Este
+   vive sobre papel claro: sin un relleno y una orilla, las sombras interiores
+   se difuminaban contra el fondo y quedaba una mancha verde abajo a la
+   izquierda en vez de un objeto. El relleno es «superficie-alta» —un escalón,
+   no un bloque— y la orilla es el filo del sistema. */
+.sai-pensando-aro {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--sai-crema);
+  animation: sai-pensando-giro 5s linear infinite;
+}
+
+@keyframes sai-pensando-giro {
+  0% {
+    transform: rotate(90deg);
+    box-shadow:
+      0 3px 6px 0 var(--sai-tinta) inset,
+      0 6px 9px 0 var(--sai-cielo) inset,
+      0 18px 24px 4px var(--sai-cielo-texto) inset,
+      0 0 0 1px var(--sai-filete);
+  }
+  50% {
+    transform: rotate(270deg);
+    box-shadow:
+      0 3px 6px 0 var(--sai-tinta) inset,
+      0 6px 3px 0 var(--sai-cielo) inset,
+      0 12px 24px 4px var(--sai-cielo-texto) inset,
+      0 0 0 1px var(--sai-filete);
+  }
+  100% {
+    transform: rotate(450deg);
+    box-shadow:
+      0 3px 6px 0 var(--sai-tinta) inset,
+      0 6px 9px 0 var(--sai-cielo) inset,
+      0 18px 24px 4px var(--sai-cielo-texto) inset,
+      0 0 0 1px var(--sai-filete);
+  }
+}
+
+/* ── La palabra ──────────────────────────────────────────────────────────
+   Va encima del aro, en el centro del orbe. */
+.sai-pensando-palabra {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  letter-spacing: .02em;
+}
+
+/* EL LATIDO VA EN COLOR, NO EN OPACIDAD.
+   El original va de opacity .4 a 1, y al 40 % la tinta sobre papel da 2.3:1 —
+   esto es texto y el mínimo es 4.5. De «apagado» a «tinta» los dos extremos
+   pasan (5.81 y 10.4), así que ningún fotograma reprueba. */
+.sai-pensando-letra {
+  display: inline-block;
+  color: var(--sai-tinta-3);
+  animation: sai-pensando-letra 3s infinite;
+}
+
+@keyframes sai-pensando-letra {
+  0%, 100% { color: var(--sai-tinta-3); transform: none; }
+  20%      { color: var(--sai-tinta);   transform: scale(1.15); }
+  40%      { color: var(--sai-tinta-3); transform: none; }
+}
+
+/* ── Sin movimiento ──────────────────────────────────────────────────────
+   Un aro girando sin parar más ocho letras latiendo es justo lo que esta
+   preferencia existe para evitar. Apagado queda el orbe quieto con su luz y
+   la palabra en tinta: se sigue leyendo «está pensando», que es todo lo que
+   tenía que decir. */
+@media (prefers-reduced-motion: reduce) {
+  .sai-pensando-aro {
+    animation: none;
+    box-shadow:
+      0 3px 6px 0 var(--sai-tinta) inset,
+      0 6px 9px 0 var(--sai-cielo) inset,
+      0 18px 24px 4px var(--sai-cielo-texto) inset,
+      0 0 0 1px var(--sai-filete);
+  }
+  .sai-pensando-letra { animation: none; color: var(--sai-tinta); }
+}
+
