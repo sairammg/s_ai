@@ -1,16 +1,31 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   PLANES · las tres puertas de pago
+   PLANES · las puertas de pago
    ───────────────────────────────────────────────────────────────────────────
    Escrito con el vocabulario del catálogo —`.card`, `.soft-grad`, `.pill`,
    `.num`— sobre la estructura que esta app sí tiene, que NO es la del
    catálogo: allí hay dos planes con suscripción mensual y un historial de
-   recibos; aquí hay tres, de un solo pago, y se piden por WhatsApp. No hay
+   recibos; aquí son de un solo pago y se piden por WhatsApp. No hay
    historial porque no hay cargos que listar.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/*
+ * LA REJILLA SE ADAPTA AL NÚMERO DE PLANES, y esa era la avería.
+ *
+ * Pedía `repeat(3, …)` fijo cuando `lib/planes.ts` define DOS. La tercera
+ * columna quedaba vacía, así que las tarjetas salían estrechas, pegadas a la
+ * izquierda y con un hueco a la derecha — con los títulos y las píldoras
+ * partiéndose en dos líneas por falta de sitio.
+ *
+ * Venía de cuando hubo tres planes; la cabecera de esta hoja todavía dice «las
+ * tres puertas de pago». Con `auto-fit` no vuelve a pasar: si mañana son tres,
+ * se reparten en tres; si son dos, ocupan las dos mitades.
+ *
+ * El mínimo de 280 px es el ancho al que «Semestre completo» y su píldora
+ * caben en una línea. Por debajo, `auto-fit` baja a una sola columna solo.
+ */
 .planes-rejilla {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
   align-items: stretch;
 }
@@ -24,8 +39,12 @@
    encima de un degradado se lee como un recorte. */
 .plan.soft-grad { border: 0; }
 
-.plan-cabeza { display: flex; align-items: center; gap: 10px; }
-.plan-cabeza .pill { margin-left: auto; }
+/* La cabecera puede pasar a dos líneas cuando el nombre es largo, pero la
+   PÍLDORA no se parte nunca: «el que casi todos eligen» en dos renglones
+   dentro de una cápsula se lee como un error de maquetación. */
+.plan-cabeza { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.plan-cabeza .h-sm { flex: 1; min-width: 0; }
+.plan-cabeza .pill { margin-left: auto; white-space: nowrap; flex: none; }
 .plan-que { margin-top: 10px; line-height: 1.55; }
 
 .plan-precio { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 4px; }
@@ -42,6 +61,14 @@
 
 .planes-pie { margin-top: 20px; line-height: 1.6; }
 
-@media (max-width: 1000px) {
-  .planes-rejilla { grid-template-columns: 1fr; }
+@media (max-width: 640px) {
+  /* En el teléfono la tarjeta ya no compite por ancho con nadie, así que el
+     relleno baja y el precio crece: es el dato por el que se entra aquí. */
+  .plan { padding: 20px 18px; }
+  .plan-precio .num { font-size: 38px; }
+  /* La píldora deja de colgar a la derecha y se pone bajo el nombre: con 320
+     px de ancho, empujarla al margen la aplastaba contra el borde. */
+  .plan-cabeza { align-items: flex-start; }
+  .plan-cabeza .pill { margin-left: 0; }
+  .plan-cabeza .h-sm { flex: 1 0 100%; }
 }
