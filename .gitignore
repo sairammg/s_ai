@@ -22,7 +22,17 @@ tsconfig.tsbuildinfo
 
 # Copias de conflicto de iCloud. El repo vive en ~/Documents, que está
 # sincronizado, y iCloud deja un «archivo 2.ext» cada vez que cree ver un
-# conflicto. Llegaron a ser 57, ninguna en git — pero una de ellas confundió
-# una sesión entera: `base 2.css` apareció en un grep y me hizo buscar el bug
-# donde no estaba.
+# conflicto. Confunden las búsquedas: `base 2.css` apareció en un grep y me
+# hizo buscar un bug donde no estaba, y `diagnostico 2.tsx` volvió a salir
+# meses después.
+#
+# Se limpiaron 162 de golpe. 159 eran byte a byte idénticas a su original;
+# las otras 3 —`armazon 2.css`, `plan 2.css`, `planes 2.css`— resultaron ser
+# la versión ANTERIOR de archivos que se acababan de editar, comprobado
+# diffeándolas contra el commit previo. Ninguna traía nada único.
+#
+# Esta regla ya estaba y aun así tres iban DENTRO del repo: `.gitignore` no
+# alcanza a lo que ya está rastreado. Hicieron falta `git rm` de
+# `sai-lab-app-chat 2.html`, `sai-lab-pantallas 2.html` y
+# `sai-migracion 2.zip`. Si vuelve a colarse alguna, el ignore no basta.
 * [0-9].*
