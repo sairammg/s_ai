@@ -260,9 +260,24 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   }, []);
 
   const abrirMuro = React.useCallback(() => setMuro(true), []);
+
+  /*
+   * EL RESUMEN DEL MURO, y por qué `muro` es una dependencia de verdad.
+   *
+   * `leerProgreso()` no es estado de React: lee la copia en memoria que
+   * `progreso.ts` mantiene al día. Así que este cálculo no depende de nada que
+   * React vigile — depende de CUÁNDO se hace, y el momento que importa es
+   * justo cuando el muro se abre, para que el mensaje de WhatsApp lleve el
+   * dominio de ese instante y no el de cuando se montó la app.
+   *
+   * `exhaustive-deps` no puede saberlo y avisa de que `muro` «sobra». Era el
+   * único aviso del build de producción. Se silencia aquí, con el motivo
+   * escrito, en vez de quitar la dependencia y romper el dato.
+   */
   const resumen = React.useMemo(() => {
     const { general, filas } = calcularDominio(leerProgreso(), new Set<string>());
     return { general, foco: filas[0]?.tema ?? null };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [muro]);
 
   /**
