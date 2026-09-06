@@ -39,7 +39,35 @@
   background:var(--sai-lienzo);font-size:14px;transition:.25s var(--sai-curva)}
 .chip:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco);transform:translateY(-1px)}
 .chip svg{color:var(--sai-tinta-2)}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;margin-top:52px}
+/* ── LAS TRES TARJETAS ────────────────────────────────────────────────────
+   `repeat(3,1fr)` fijo, y la regla que las estrechaba vivía en
+   `pantallas/plan.css` —que se importa después— alcanzando una clase que no
+   es suya. Ponía dos columnas bajo 1000 px, y a 390 eso son tarjetas de 148
+   con la descripción en tres renglones y la TERCERA sola, con medio ancho
+   vacío al lado.
+
+   Lo primero que probé fue una consulta de medio a 900 con una sola columna.
+   Medido a 950 salió peor de lo que estaba: con el riel puesto quedan 640 de
+   contenido, y tres columnas ahí son 161 px cada una — antes eran 250.
+
+   Así que ninguna consulta de medio: `auto-fit` con un mínimo de 240, que es
+   el ancho al que la descripción entra en dos renglones. El número de
+   columnas lo decide el sitio que hay, no un corte que alguien eligió.
+
+   Medido —y no calculado: eché la cuenta con el ancho de la ventana y me
+   salieron 312 y 348, porque olvidé que el Tutor no usa todo el ancho sino
+   una columna de lectura de unos 780. Los buenos son:
+
+     1440  →  3 columnas de 249, IDÉNTICO a lo que daba `repeat(3,1fr)`
+      950  →  2 de 250            (era 2 de 250 antes; con mi media query
+                                   a 900 se habrían quedado en 3 de 161)
+      500  →  1 de 390
+
+   Y `auto-fit` colapsa las pistas vacías, así que tres tarjetas nunca dejan
+   hueco: cuando caben dos, la tercera baja a ancho completo en vez de quedarse
+   a medias. */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;width:100%;margin-top:52px}
+@media (max-width: 900px) { .cards { margin-top: 28px; } }
 .tile{border:1px solid var(--sai-filete);border-radius:16px;padding:24px;text-align:center;display:flex;flex-direction:column;
   align-items:center;transition:.3s var(--sai-curva);background:var(--sai-lienzo)}
 .tile:hover{border-color:var(--sai-filete-fuerte);box-shadow:0 10px 28px rgba(13,13,12,.07);transform:translateY(-2px)}

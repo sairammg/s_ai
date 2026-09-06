@@ -45,11 +45,6 @@
 .cal-grid .today{background:var(--sai-tinta);color:var(--sai-lienzo)}
 .cal-grid .today.did::after{background:var(--sai-lienzo)}
 
-@media (max-width:1000px){
-  .strip{grid-template-columns:1fr}
-  .strip > div + div{border-left:0;border-top:1px solid var(--sai-filete)}
-}
-
 /* la franja vive dentro del inicio del tutor */
 .stage .strip{width:100%;margin:30px 0 0;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) 206px}
 .stage .strip .clock .t{font-size:40px}
@@ -58,6 +53,34 @@
 .stage .strip .cal{padding:14px 16px!important}
 .stage.chatting .strip{display:none}
 .stage .cards{margin-top:16px}
+
+/* ── LA FRANJA EN EL TELÉFONO ──────────────────────────────────────────────
+   Esto ya estaba escrito ARRIBA, en su propio `@media (max-width:1000px)`, y
+   NO se aplicaba nunca. `.strip` es una clase; `.stage .strip` —la línea que
+   afina la franja dentro del Tutor— son dos, y va después. Ganaba siempre,
+   dentro y fuera de la consulta de medio.
+
+   Lo que se veía en un teléfono: las tres columnas seguían ahí, con la última
+   fija en 206 px. De los 390 quedaban 77 y 105 para las otras dos, y el reloj
+   —`font-size:40px`, «02:29:51»— necesita unos 110. Los dígitos se salían de
+   su columna y caían ENCIMA de la frase del minuto. No es que se viera
+   apretado: se leía uno sobre otro.
+
+   `overflow:hidden` de `.strip` no lo tapaba porque recorta la franja entera,
+   no cada columna.
+
+   Así que la misma regla, con la misma especificidad que la que le ganaba y
+   colocada después. Los 1000 px se conservan —y no los 900 del riel— porque
+   esto no es navegación sino ancho de lectura: a 900 el contenido ya solo
+   dispone de 636 y una columna fija de 206 se come un tercio. */
+@media (max-width: 1000px) {
+  .strip,
+  .stage .strip { grid-template-columns: 1fr; }
+  .strip > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--sai-filete);
+  }
+}
 
 /* El hueco de la franja mientras no hay hora en el cliente. Mide lo que la
    franja pintada, para que los mosaicos no den un salto al hidratar. */

@@ -54,15 +54,16 @@
    zonas saliéndose por la derecha. Y debajo, la barra inferior haciendo lo
    mismo. Dos navegaciones a la vez, en TODAS las zonas.
 
-   Lo que sí es de aquí se queda: las cuatro rejillas. Y `.cards`, `.stats`,
-   `.grid2` y `.notes` también las usan Tutor, Progreso, Diagnóstico y Notas,
-   así que estas cuatro líneas les sirven igual.
+   Aquí solo se queda `.notes`, que ES de este archivo —se declara veinte
+   líneas más arriba— y la usan esta pantalla y Notas. `.cards`, `.stats` y
+   `.grid2` se fueron a `tutor.css` y `diagnostico.css`, que son los archivos
+   donde se declaran: una regla lejos de su definición es exactamente cómo
+   empezó este lío.
 
    El armazón en el teléfono vive ahora en `componentes/armazon.css`, que es
    el archivo que declara esas clases. */
 @media (max-width:1000px){
-  .cards,.stats{grid-template-columns:1fr 1fr}
-  .grid2,.notes{grid-template-columns:1fr}
+  .notes{grid-template-columns:1fr}
 }
 
 /* Y aquí un `*{transition-duration:.01ms!important;animation:none!important}`
