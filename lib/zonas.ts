@@ -31,9 +31,16 @@
  *     sobrevive en el mini calendario de la franja del Tutor; la racha, no.
  *   · FLASHCARDS desaparece sin sustituto. Sus mazos siguen en el banco.
  *
- * Ninguna de las tres se ha borrado del código: `agenda.tsx`, `mes.tsx`,
- * `flashcards.tsx` y `temario.tsx` siguen ahí, solo que sin puerta. Volver a
- * enseñarlas es añadir su entrada aquí.
+ * TEMARIO y CALENDARIO ya no están en el código: `temario.tsx`, `agenda.tsx`,
+ * `mes.tsx`, `panel.tsx` y `barra.tsx` se borraron —2 264 líneas— después de
+ * llevar todo el rediseño compilando sin puerta por la que entrar. Volver a
+ * enseñarlas sería reescribirlas, no reconectarlas, y esa es la decisión que
+ * se tomó a sabiendas.
+ *
+ * FLASHCARDS sí sigue en el repo, y por un motivo distinto: sus 154 tarjetas
+ * llevan 137 «trampas de redacción» —correcciones al banco de la facultad—
+ * que se están volcando a los casos clínicos. Se irá cuando ese trabajo
+ * termine, no antes.
  */
 
 /* El orden es el del riel del prototipo, y no es alfabético: el Tutor primero

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Marco, RUTA_DE_ZONA, zonaDesdeRuta, type Zona } from "@/components/app/marco";
-import { Temario, type DestinoPractica } from "@/components/app/temario";
+import type { DestinoPractica } from "@/lib/practica";
 import { Practica } from "@/components/app/practica";
 import { Casos } from "@/components/app/casos";
 import { Progreso } from "@/components/app/progreso";
@@ -13,8 +13,6 @@ import { Plan } from "@/components/app/plan";
 import { Mesa } from "@/components/app/mesa";
 import { armarAvisos, leerLeidos, fechaUltimoDiagnostico, sinLeer, AVISO_LEIDOS, type FalloPendiente } from "@/lib/avisos";
 import { diasDeSemana, type Tarea } from "@/lib/plan";
-import { Panel } from "@/components/app/panel";
-import { Agenda } from "@/components/app/agenda";
 import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
@@ -410,7 +408,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
      navegación es TEMARIO, que era la portada y el sitio donde se elegía el
      tema antes de practicarlo: en el prototipo la sesión se arma sola, así
      que Casos entra por su índice de modos y el tema llega desde Diagnóstico
-     o desde Lo fallado. `temario.tsx` sigue en el repo, sin puerta. */
+     o desde Lo fallado. `temario.tsx` se borró: llevaba meses sin puerta. */
   if (zona === "Casos") {
     if (!destino) {
       /**

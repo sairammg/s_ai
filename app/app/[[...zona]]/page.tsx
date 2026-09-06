@@ -20,8 +20,8 @@ import { zonaDesdeRuta } from "@/lib/zonas";
  *
  * ── POR QUÉ ES UNA RUTA ATRAPATODO Y NO OCHO PÁGINAS ──────────────────────
  *
- * Cada zona tiene su dirección —`/app/temario`, `/app/progreso`—, pero las
- * ocho las sirve este mismo archivo. Ocho páginas de verdad obligarían a
+ * Cada zona tiene su dirección —`/app/casos`, `/app/progreso`—, pero las
+ * nueve las sirve este mismo archivo. Ocho páginas de verdad obligarían a
  * repartir entre ellas los quince estados que `aplicacion.tsx` comparte —el
  * tema elegido, el modo, el juego abierto, el cuestionario de arranque, el
  * muro— o a perderlos en cada cambio de zona. Con `[[...zona]]` la dirección
@@ -44,6 +44,6 @@ export default async function Pagina({
   // iba, así que se le da la puerta y no la presentación.
   if (!user) redirect("/entrar");
 
-  // Solo el primer segmento: `/app/temario/loquesea` abre Temario y no un 404.
+  // Solo el primer segmento: `/app/casos/loquesea` abre Casos y no un 404.
   return <Aplicacion zonaInicial={zonaDesdeRuta(params.zona?.[0])} />;
 }

@@ -44,7 +44,6 @@
    componente, no al revés. Cuando `ajustes.css` quede vacío, este orden pasa a
    `@layer` y deja de depender de la posición. */
 @import "./pantallas/acceso.css";
-@import "./pantallas/agenda.css";
 @import "./pantallas/apariencia.css";
 @import "./pantallas/arranque.css";
 @import "./pantallas/bienvenida.css";
@@ -59,9 +58,7 @@
 @import "./pantallas/flashcards.css";
 @import "./pantallas/juego-pistas.css";
 @import "./pantallas/juegos.css";
-@import "./pantallas/mes.css";
 @import "./pantallas/movimiento.css";
-@import "./pantallas/panel.css";
 @import "./pantallas/pensando.css";
 @import "./pantallas/perfil-ia.css";
 @import "./pantallas/planes.css";
@@ -352,12 +349,9 @@
   }
 }
 
-/* El hover de la fila de tema VIVÍA AQUÍ y ya no.
-   Pintaba `superficie-alta` con un filo interior de `borde`, y encima el
-   destacado tenía su propia rama para no aplanarse al pasar el cursor —todo
-   eso describía una TARJETA. La lista pasó a filas planas y sus estados viven
-   ahora en `HOJA_LISTA`, dentro de `components/app/temario.tsx`: un solo sitio
-   en vez de cuatro. */
+/* Aquí vivía el hover de la fila de tema del Temario. Se fue con la pantalla:
+   el Temario lo sustituyó el buscador de la barra y el orden del plan, así que
+   la lista de temas ya no existe en ninguna parte. */
 
 /* ══════════════════════════════════════════════════════════════════════════
    CELULAR — tres cosas que dejaban al alumno del teléfono fuera
