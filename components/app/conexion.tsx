@@ -28,13 +28,35 @@ export function Conexion() {
   const [probando, setProbando] = React.useState(false);
 
   React.useEffect(() => {
-    /* El registro va en un efecto y no en el módulo: en el servidor no existe
-       `navigator`, y en el primer pintado del cliente tampoco hace falta. */
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        // Sin SW la app funciona igual; solo pierde el modo sin conexión.
-      });
+    /*
+     * EL MODO SIN CONEXIÓN SALE APAGADO, y se enciende con una variable.
+     *
+     * Decisión de Sairam para el primer despliegue. El motivo es el que ya
+     * estaba escrito en `sw.js`: para poder estudiar sin señal hay que guardar
+     * el banco en el disco del navegador, y el banco es contenido de PAGO.
+     * Se borra al cerrar sesión, pero mientras la sesión dure queda ahí.
+     *
+     * APAGAR NO ES SOLO DEJAR DE REGISTRARLO. Un service worker ya instalado
+     * sigue controlando la página para siempre, aunque el código que lo
+     * registraba desaparezca: quien lo tenga —yo mismo se lo instalé a Sairam
+     * al probarlo— seguiría sirviéndose del caché de una versión vieja. Así
+     * que apagado significa DESREGISTRAR y borrar lo guardado.
+     *
+     * Para encenderlo: NEXT_PUBLIC_SIN_CONEXION=1 en el entorno.
+     */
+    if (!("serviceWorker" in navigator)) return;
+
+    if (process.env.NEXT_PUBLIC_SIN_CONEXION !== "1") {
+      void navigator.serviceWorker.getRegistrations()
+        .then((rs) => Promise.all(rs.map((r) => r.unregister())))
+        .then((quitados) => { if (quitados.some(Boolean)) limpiarCache(); })
+        .catch(() => {});
+      return;
     }
+
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // Sin SW la app funciona igual; solo pierde el modo sin conexión.
+    });
 
     /* `navigator.onLine` NO se lee en el render: en el servidor no existe, y
        leerlo durante el primer pintado del cliente da un desajuste de
