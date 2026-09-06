@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
 
   const { data: acceso } = await supabase
     .from("accesos").select("tipo").eq("user_id", user.id).eq("tipo", "deep").maybeSingle();
-  if (!acceso) return NextResponse.json({ error: "Requiere s_ai profundo" }, { status: 402 });
+  if (!acceso) return NextResponse.json({ error: "Requiere s_ai semestral" }, { status: 402 });
 
   let body: Body;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "JSON inválido" }, { status: 400 }); }

@@ -87,7 +87,7 @@ export function Muro({
      * decía nada, y se deja todo lo demás, que sí sobrevive.
      */
     const msg =
-      `Hola, quiero mi s_ai profundo de Farmacología.\n\n` +
+      `Hola, quiero mi s_ai semestral de Farmacología.\n\n` +
       `Así voy hasta ahora:\n` +
       `• Dominio general: ${dominio == null ? "sin practicar" : dominio + "%"}\n` +
       `• Foco principal: ${foco ?? "—"}\n\n` +

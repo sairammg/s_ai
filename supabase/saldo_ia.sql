@@ -4,7 +4,7 @@
 -- REQUIERE haber corrido antes: schema.sql y uso_ia.sql
 --
 -- Cada explicación cuesta dinero real (~0.003 USD). Hasta ahora venían
--- incluidas en el plan profundo con un tope de 30 al día, lo que hace que el
+-- incluidas en el plan semestral con un tope de 30 al día, lo que hace que el
 -- margen dependa de qué tan pesado sea el alumno. Con saldo, lo que se vende
 -- es lo que se entrega.
 --

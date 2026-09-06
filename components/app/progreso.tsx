@@ -151,7 +151,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
           })),
         }),
       });
-      if (r.status === 402) { setAvisoMapa("El mapa con IA es del plan profundo."); return; }
+      if (r.status === 402) { setAvisoMapa("El mapa con IA es del plan semestral."); return; }
       if (r.status === 401) { setAvisoMapa("Inicia sesión para usar la IA."); return; }
       if (!r.ok) { setAvisoMapa("No se pudo armar el mapa. Intenta de nuevo."); return; }
       const d = await r.json();

@@ -224,7 +224,7 @@ export function Practica({
           <p className="mute">
             {titulo}
             {minutos != null && `, ${minutos} ${minutos === 1 ? "minuto" : "minutos"}`}.
-            {recortada && " El plan gratis entrega cinco por ronda; el resto del banco está en el plan profundo."}
+            {recortada && " El plan gratis entrega cinco por ronda; el resto del banco está en el plan semestral."}
           </p>
         </div>
         <div className="grid3">

@@ -92,7 +92,7 @@ export function Explicame({
   onMuro,
 }: {
   contexto: Contexto;
-  /** El muro de pago: la IA es del plan profundo. */
+  /** El muro de pago: la IA es del plan semestral. */
   onMuro?: () => void;
 }) {
   const [estado, setEstado] = React.useState<"idle" | "pensando" | "listo" | "error">("idle");

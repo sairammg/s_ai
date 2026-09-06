@@ -634,10 +634,10 @@ export function Cuenta({
           {/* El plan gratis se llevaba el acento y el de pago iba en menta.
               Dos problemas: menta significa «correcta» y no «pagaste», y el
               acento estaba puesto en el estado que tiene casi todo el mundo.
-              El acento marca lo que distingue, así que va en el plan profundo;
+              El acento marca lo que distingue, así que va en el plan semestral;
               el gratis, que es el punto de partida, va en neutro. */}
           <Badge tone={yo.deep ? "activo" : "revision"} dot>
-            {yo.deep ? "s_ai profundo" : "plan gratis"}
+            {yo.deep ? "s_ai semestral" : "plan gratis"}
           </Badge>
         </div>
 

@@ -277,7 +277,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
         title="Mazo terminado"
         description={
           recortado
-            ? "El plan gratis entrega cinco tarjetas por mazo. El resto está en el plan profundo."
+            ? "El plan gratis entrega cinco tarjetas por mazo. El resto está en el plan semestral."
             : `Repasaste ${mazo.length} ${mazo.length === 1 ? "tarjeta" : "tarjetas"} de ${tema.titulo}.`
         }
         action={<Button variant="secundaria" size="medio" onClick={() => setTema(null)}>Ver los mazos</Button>}

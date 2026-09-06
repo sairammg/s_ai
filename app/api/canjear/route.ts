@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   if (error) return NextResponse.json({ error: "Error al canjear" }, { status: 500 });
 
   const map: Record<string, { ok: boolean; msg: string; status: number }> = {
-    ok:        { ok: true,  msg: "¡Listo! Desbloqueaste el s_ai profundo.", status: 200 },
+    ok:        { ok: true,  msg: "¡Listo! Desbloqueaste el s_ai semestral.", status: 200 },
     invalido:  { ok: false, msg: "Ese código no existe.", status: 400 },
     usado:     { ok: false, msg: "Ese código ya se usó.", status: 409 },
     caducado:  { ok: false, msg: "Ese código ya caducó.", status: 410 },
