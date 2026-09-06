@@ -69,8 +69,25 @@ export function Muro({
   if (!abierto) return null;
 
   function pedirPorWhatsApp() {
+    /*
+     * SIN EMOJI, y no por gusto.
+     *
+     * El mensaje llevaba un 🧠 y le llegaba al alumno como «Farmacología ?».
+     * Medido en la URL que WhatsApp devuelve: `í`, `•`, `«` y `—` —de dos y
+     * tres bytes— sobreviven intactos; el emoji, que son CUATRO y va como par
+     * suplente, se convierte en U+FFFD.
+     *
+     * No es de esta app: `encodeURIComponent` lo codifica bien y así sale de
+     * aquí. Lo rompe la redirección de `wa.me` a `api.whatsapp.com`, que
+     * reescribe la cadena —se nota porque cambia los `%20` por `+`— y por el
+     * camino pierde lo que no cabe en el plano básico.
+     *
+     * Da igual de quién sea la culpa: el primer mensaje que manda alguien que
+     * va a pagar no puede llevar un símbolo roto. Se quita el emoji, que no
+     * decía nada, y se deja todo lo demás, que sí sobrevive.
+     */
     const msg =
-      `Hola, quiero mi s_ai profundo de Farmacología 🧠\n\n` +
+      `Hola, quiero mi s_ai profundo de Farmacología.\n\n` +
       `Así voy hasta ahora:\n` +
       `• Dominio general: ${dominio == null ? "sin practicar" : dominio + "%"}\n` +
       `• Foco principal: ${foco ?? "—"}\n\n` +

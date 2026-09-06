@@ -122,8 +122,20 @@ export function enlaceWhatsApp(
   plan: Plan,
   ctx: { dominio?: number | null; foco?: string | null } = {}
 ) {
+  /*
+   * SIN EMOJI. El mismo motivo que en `muro.tsx`, y este es el OTRO sitio
+   * desde donde sale el mensaje —la pantalla de planes—, así que arreglar solo
+   * el muro habría dejado la mitad rota.
+   *
+   * Medido en la URL que devuelve WhatsApp: `í`, `•`, `«` y `—` —de dos y tres
+   * bytes— llegan intactos; un emoji, que son cuatro y va como par suplente,
+   * llega como U+FFFD. `encodeURIComponent` lo codifica bien y así sale de
+   * aquí: lo pierde la redirección de `wa.me` a `api.whatsapp.com`, que
+   * reescribe la cadena —cambia los `%20` por `+`— y por el camino tira lo que
+   * no cabe en el plano básico.
+   */
   const lineas = [
-    `Hola, quiero el plan «${plan.nombre}» de Farmacología 🧠`,
+    `Hola, quiero el plan «${plan.nombre}» de Farmacología.`,
     "",
   ];
 
