@@ -14,8 +14,29 @@
    Formulario a la izquierda, lámina de degradado a la derecha. En un teléfono
    la lámina se va: es aire, y ahí el aire es lo escaso. */
 .auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);min-height:100svh}
-.auth-form{padding:44px 52px;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto;justify-content:center}
-.auth-form .logo{margin-bottom:auto}
+/* ── EL BLOQUE NO SE RECENTRA AL CAMBIAR DE PESTAÑA ────────────────────────
+   Sairam: «acomoda las pantallas de entrar y crear cuenta, se mueven mucho».
+
+   Estaba `justify-content:center` con `margin-bottom:auto` en el logo y
+   `margin-top:auto` en el pie: logo arriba, pie abajo y el formulario centrado
+   en lo que sobra. Como «Crear cuenta» tiene un campo menos y no lleva ni el
+   separador ni el botón del código, el bloque mide menos y el centrado lo
+   BAJA. Medido en el navegador: al pulsar la otra pestaña, las propias
+   pestañas, el título, el primer campo y el botón se desplazan 75 px de golpe.
+   El pie no se mueve, que es lo que delata de dónde viene.
+
+   Y lo peor es dónde cae: el control que acabas de tocar se va de debajo del
+   dedo, así que el segundo toque aterriza en otra cosa.
+
+   Ahora el hueco tras el logo es FIJO y el bloque cuelga de arriba. El pie
+   sigue con `margin-top:auto`, así que se queda pegado abajo y el aire
+   sobrante se acumula donde no estorba: entre el formulario y el pie.
+
+   `--sai-e-9` (64px) y no un número a mano: es el mismo paso que ya separa
+   secciones en el resto del sistema, y a ojo queda a un pelo de los 68 px que
+   daba el centrado en la pantalla de entrar — la que se ve primero. */
+.auth-form{padding:44px 52px;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto}
+.auth-form .logo{margin-bottom:var(--sai-e-9)}
 .auth-foot{margin-top:auto;padding-top:30px;font-size:12.5px;color:var(--sai-tinta-3)}
 .auth-art{position:relative;display:flex;align-items:flex-end;padding:40px}
 .auth-art .q{max-width:30ch}
