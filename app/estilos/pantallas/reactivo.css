@@ -53,35 +53,12 @@
   font-size: var(--sai-txt-sm);
   color: var(--sai-tinta-3);
 }
-.sai-caso-asesino { color: var(--sai-aviso-texto); font-weight: var(--sai-peso-normal); }
-
-/* La viñeta manda: es el texto que contiene la respuesta. Sube de cuerpo a
+.sai-caso-asesino { color: var(--sai-aviso-texto); font-weight: var(--sai-peso-normal); }/* La viñeta manda: es el texto que contiene la respuesta. Sube de cuerpo a
    cuerpo-l porque ya no compite con nada — se fueron la tarjeta, el distintivo
    y el contador. */
-.sai-caso-vineta {
-  margin: 0;
-  font-size: var(--sai-txt-lg);
-  line-height: var(--sai-alto-lectura);
-  color: var(--sai-tinta);
-}
-
 /* La pregunta no compite con la viñeta: no es más texto que leer, es el
    cambio de tarea —de leer a responder. */
-.sai-caso-pregunta {
-  margin: 32px 0 32px;
-  font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
-  letter-spacing: var(--sai-track-cerrado);
-  line-height: var(--sai-alto-apretado);
-  color: var(--sai-tinta);
-}
 
-.sai-caso-conteo {
-  margin: 32px 0 0;
-  font-size: var(--sai-txt-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-tinta-3);
-}
 
 @media (max-width: 640px) {
   .sai-caso-avance { margin-bottom: 44px; }

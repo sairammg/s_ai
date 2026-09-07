@@ -1,3 +1,11 @@
+/* ── CUATRO CLASES SIN USAR, Y SE QUEDAN ──────────────────────────────────
+   `.sai-display-l`, `.sai-titulo`, `.sai-titulo-s` y `.sai-cuerpo-l` no las
+   monta hoy ningún componente. En el barrido de clases muertas salieron con
+   las otras treinta y se apartaron a propósito: esto es la ESCALA, no el
+   resto de una pantalla borrada. Una escala a la que le faltan peldaños
+   empuja al siguiente que la use a escribir el tamaño a mano, que es justo lo
+   que la regla 1 del `CLAUDE.md` prohíbe.
+   ───────────────────────────────────────────────────────────────────────── */
 /* ─────────────────────────────────────────────────────────────
    sistema/texto.css — las clases de texto, en la escala nueva.
 

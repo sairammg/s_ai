@@ -41,17 +41,9 @@
 }
 .sai-tarjeta[data-tono="tinta"] .sai-eyebrow,
 .sai-tarjeta[data-tono="tinta"] .sai-cuerpo-s { color: inherit; opacity: 0.76; }
-.sai-tarjeta[data-tono="tinta"] .sai-dato { color: inherit; }
-
-/* El tile: lo que va DENTRO de una tarjeta. Radio y padding menores, para que
+.sai-tarjeta[data-tono="tinta"] .sai-dato { color: inherit; }/* El tile: lo que va DENTRO de una tarjeta. Radio y padding menores, para que
    la jerarquía se lea sin leerla. */
-.sai-tile {
-  box-sizing: border-box;
-  border-radius: var(--sai-r-lg);
-  background: var(--sai-crema);
-  box-shadow: var(--sai-filete-dentro);
-  padding: var(--sai-e-6);
-}
+
 
 @media (max-width: 639px) {
   .sai-tarjeta { padding: var(--sai-e-6) var(--sai-e-4); }

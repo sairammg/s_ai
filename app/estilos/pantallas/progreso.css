@@ -11,7 +11,6 @@
 
    El contenido no se tocó: es el mismo CSS, movido.
    ═══════════════════════════════════════════════════════════════════════════ */
-
 /* ── HOJA_BENTO ──────────────────────────────────────────────── */
 /* ══ PROGRESO, EN EL LENGUAJE DE LA PLANTILLA ═══════════════════════════════
    Antes esto era un mosaico de seis columnas donde cada pieza declaraba cuánto
@@ -22,22 +21,7 @@
    —lo ancho manda—, y aquí todas miden igual, así que la jerarquía la da el
    ORDEN: primero cuánto llevas, luego dónde flojeas, después qué hacer. Se lee
    de arriba abajo, que es como se lee una página. */
-.sai-bento { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
 
-.sai-tile {
-  display: flex;
-  flex-direction: column;
-  /* Aire de la plantilla: 44 dentro, no 20. Es la diferencia entre una ficha y
-     una tarjeta. */
-  padding: var(--sai-e-8);
-  border-radius: var(--sai-r-lg);
-  background: var(--sai-lienzo);
-  /* Sobre el fondo blanco el relleno gris solo aporta dE 2.42: el filo pone
-     los otros 11.28. Sin él la tarjeta no existe. */
-  box-shadow: 0 0 0 1px var(--sai-filete);
-  box-sizing: border-box;
-  min-width: 0;
-}
 
 /* ── Las tres cifras, dentro de la tarjeta de dominio ────────────────────── */
 .sai-cifras {
@@ -48,20 +32,6 @@
   padding-top: var(--sai-e-7);
   border-top: 1px solid var(--sai-filete);
 }
-.sai-tile-cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.sai-tile-numero {
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-2xl);
-  /* Peso 300: los datos de esta app van ligeros. Un número en el peso del
-     display deja de leerse como dato y compite con los titulares. */
-  font-weight: var(--sai-peso-fino);
-  letter-spacing: var(--sai-track-medio);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-tinta);
-}
-.sai-tile-unidad { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); font-variant-numeric: tabular-nums; }
-.sai-tile-pie { margin-top: 8px; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-3); }
 
 /* El juicio al lado del número. Los tres tonos salen del vocabulario que ya
    existe: menta es «verificado», terracota es «atención», el neutro no dice
@@ -76,13 +46,8 @@
 }
 .sai-chip[data-tono=neutro]   { background: var(--sai-crema-honda);       color: var(--sai-tinta-2); }
 .sai-chip[data-tono=bien]     { background: var(--sai-exito-suave);     color: var(--sai-exito-texto); }
-.sai-chip[data-tono=atencion] { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
+.sai-chip[data-tono=atencion] { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }/* ── La lista de temas ──────────────────────────────────────────────────── */
 
-.sai-bento-vacio { margin: 12px 0 0; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-3); }
-
-/* ── La lista de temas ──────────────────────────────────────────────────── */
-.sai-tema-fila { padding-block: var(--sai-e-3); }
-.sai-tema-fila + .sai-tema-fila { border-top: 1px solid var(--sai-filete); }
 
 @media (max-width: 640px) {
   .sai-tile { padding: var(--sai-e-6); }

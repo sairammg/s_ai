@@ -17,7 +17,10 @@
 @import "./componentes/barra-progreso.css";
 @import "./componentes/estados.css";
 @import "./componentes/campo.css";
-@import "./componentes/caso.css";
+/* `componentes/caso.css` se borró: sus 11 clases —`.sai-opcion`, `.sai-vineta`,
+   `.sai-explicacion`…— no las usaba nadie. La pantalla de Casos se reescribió
+   con las clases del prototipo (`case-head`, `case-prog`, `explain-in`) y la
+   hoja vieja se quedó puesta. Comprobado una por una antes de borrarla. */
 @import "./componentes/franja.css";
 @import "./componentes/hoja-tabla.css";
 @import "./componentes/controles.css";
@@ -53,7 +56,10 @@
 @import "./pantallas/contrarreloj.css";
 @import "./pantallas/cuenta.css";
 @import "./pantallas/dxdle.css";
-@import "./pantallas/entrar.css";
+/* `pantallas/entrar.css` se borró: sus 13 `.sai-entrar-*` son de la pantalla de
+   acceso ANTERIOR. La migración que cuenta `informes/entrar.md` la dejó usando
+   `auth-*` de `pantallas/acceso.css`, y esta hoja sobrevivió sin que nada la
+   pidiera. */
 @import "./pantallas/farmadle.css";
 @import "./pantallas/flashcards.css";
 @import "./pantallas/juego-pistas.css";
@@ -258,8 +264,7 @@
        texto de la primera y la última línea. */
     border-radius: var(--sai-r-lg);
   }
-}
-/* ── EL PIE ────────────────────────────────────────────────────────────────
+}/* ── EL PIE ────────────────────────────────────────────────────────────────
    Sale del `style` en línea de `marco.tsx` por la razón de siempre: en
    escritorio su relleno de abajo tiene que encoger —ahí es una franja fija, no
    el final de una página— y un estilo en línea no entiende de consultas de
@@ -267,16 +272,7 @@
 
    `flex: none` porque es hermano de un `main` que pide `flex: 1`: sin él, el
    reparto podría comerse la línea cuando la ventana es baja. */
-.sai-pie {
-  flex: none;
-  border-top: 1px solid var(--sai-filete-fuerte);
-  padding: var(--sai-e-6) var(--sai-e-6) 72px;
-  text-align: center;
-  font-size: var(--sai-txt-xs);
-  color: var(--sai-tinta-3);
-}
 
-.sai-zonas { display: flex; }
 .sai-movil { display: none; }
 
 @media (max-width: 900px) {

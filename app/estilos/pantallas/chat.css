@@ -37,22 +37,9 @@
         /* Misma razón que en Práctica y Flashcards: «ajustes.css» capa cada
            párrafo a 58ch medidos sobre SU letra, y eso deja anchos distintos
            apilados. La columna la fija el contenedor, una sola vez. */
-        .sai-hilo .sai-hilo-respuesta p { max-width: none }
-
-        .sai-hilo-pregunta {
-          margin: 0;
-          padding-top: 32px;
-          border-top: 1px solid var(--sai-filete);
-          font-size: var(--sai-txt-xl);
-          font-weight: var(--sai-peso-normal);
-          letter-spacing: var(--sai-track-cerrado);
-          line-height: var(--sai-alto-apretado);
-          color: var(--sai-tinta);
-          animation: sai-burbuja var(--sai-medio) var(--sai-curva) both;
-        }
-        /* La primera no lleva filo: arriba del todo un filo separa el hilo de
+        .sai-hilo .sai-hilo-respuesta p { max-width: none }/* La primera no lleva filo: arriba del todo un filo separa el hilo de
            la cabecera, no una pregunta de la anterior. */
-        .sai-hilo-pregunta:first-child { padding-top: 8px; border-top: 0 }
+
 
         .sai-hilo-respuesta { margin: 20px 0 0 }
         .sai-hilo-respuesta p {

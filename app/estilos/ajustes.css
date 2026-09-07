@@ -528,7 +528,6 @@
   gap: 32px;
   box-sizing: border-box;
 }
-.sai-barra-tramo { min-width: 0; }
 
 /* Los tres tramos tienen que arrancar a la misma altura, y el conmutador de
    materia es más alto que una línea de texto: sin esto su rótulo subía 8 px y
@@ -575,56 +574,28 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* ── El atajo al juego del día ─────────────────────────────────────────────
+}/* ── El atajo al juego del día ─────────────────────────────────────────────
    Va SOBRIO —blanco con filo— y no en lima, aunque sea el que quiero que
    toquen. La lima ya es el «Iniciar» del pomodoro, que está justo al lado: dos
    rellenos de acento en la misma esquina se pelean y ninguno de los dos dice
    ya «esto es lo principal». El acento se reserva; el atajo se gana el toque
    por estar donde está, no por gritar. */
-.sai-barra-boton {
-  /* 44 y no 36. Es el atajo al juego del día, el único control de la barra que
-     un alumno pulsa a diario, y estaba por debajo de lo que pide un dedo. */
-  min-height: var(--sai-tactil);
-  padding: 0 var(--sai-e-6);
-  border: 0;
-  border-radius: 999px;
-  background: var(--sai-marco);
-  box-shadow: inset 0 0 0 1px var(--sai-filete-fuerte);
-  cursor: pointer;
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-tinta);
-  white-space: nowrap;
-  transition:
-    background var(--sai-rapido) var(--sai-curva),
-    box-shadow var(--sai-rapido) var(--sai-curva);
-}
+
 @media (hover: hover) and (pointer: fine) {
   .sai-barra-boton:hover {
     background: var(--sai-lienzo);
     box-shadow: inset 0 0 0 1px var(--sai-tinta);
   }
 }
-.sai-barra-boton:active { background: var(--sai-crema-honda); }
 
 /* En el teléfono la barra ya iba justa: el rótulo se va y queda el botón, que
    es lo único que se toca. El nombre lo dice el propio botón. */
 @media (max-width: 639px) {
   .sai-barra-juego .sai-eyebrow { display: none; }
   .sai-barra-juego .sai-barra-valor { min-height: 0; }
-}
-
-/* El conmutador de materia. Píldora dentro de pista, igual que las pestañas
+}/* El conmutador de materia. Píldora dentro de pista, igual que las pestañas
    de zona: lo que se mueve es la píldora dentro de un marco que no cambia. */
-.sai-barra-switch {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--sai-r-pastilla);
-  background: var(--sai-crema-honda);
-}
+
 .sai-barra-switch button {
   border: 0;
   cursor: pointer;
@@ -822,23 +793,14 @@
   }
 }
 /* Cuenta al fondo: no es un destino de estudio, es donde se sale. */
-.sai-riel-cuenta { margin-top: auto; }
-
-/* LA MARCA, DENTRO DE LA BARRA.
+.sai-riel-cuenta { margin-top: auto; }/* LA MARCA, DENTRO DE LA BARRA.
    Tenía una fila para ella sola: 1 423 px de ancho para un logotipo de 54, o
    sea el 96 % vacío, y 56 px de alto en todas las zonas. Ahora va como primer
    tramo de la barra —que ya existía y tenía sitio de sobra— y la cabecera baja
    de 143 a 87.
    El filo de la derecha la separa de «MATERIA» sin gastar un hueco: son dos
    cosas distintas pegadas en la misma fila, y sin él se leen como una. */
-.sai-barra-marca {
-  flex: none;
-  display: flex;
-  align-items: center;
-  padding-right: var(--sai-e-6);
-  border-right: 1px solid var(--sai-filete);
-  align-self: stretch;
-}
+
 
 /* En el teléfono no se dibuja, por lo mismo que no se dibujaba su fila: ahí el
    navegador ya dice «sailab.com.mx» dos centímetros más arriba, y ese ancho lo
@@ -858,9 +820,7 @@
      después, así que ganaba él. La regla llevaba meses escrita, se leía como
      verdad en este mismo comentario, y el riel se seguía dibujando en el
      teléfono. Ahora vive al final de `armazon.css`, donde no puede perder. */
-}
-
-/* ══ TEMARIO A TRES COLUMNAS ═══════════════════════════════════════════════
+}/* ══ TEMARIO A TRES COLUMNAS ═══════════════════════════════════════════════
    Riel · lista · detalle · panel. El riel y el panel ya existían; lo nuevo es
    partir el contenido en lista y detalle.
 
@@ -871,7 +831,6 @@
    pantalla: primero lo que viniste a hacer, después lo que lo acompaña. */
 /* Y aquí el `order` que mandaba el panel a la derecha sin reordenar el JSX.
    Con una sola columna no hay nada que reordenar. */
-
 /* ── EL TEMARIO, EN UNA COLUMNA ────────────────────────────────────────────
    Aquí vivía la rejilla de dos pistas —lista de 260 fija y detalle pegajoso—
    que junto con la columna lateral del panel formaban las tres columnas.
@@ -889,22 +848,8 @@
    buscador como una barra de un extremo a otro de la pantalla. 1120 es donde
    la rueda y la tarjeta caben con holgura sin que el ojo tenga que cruzar
    media pantalla entre una y otra. */
-.sai-temario {
-  max-width: 1120px;
-  margin-inline: auto;
-}
-
-.sai-tres {
-  display: grid;
-  gap: var(--sai-e-7);
-  max-width: var(--sai-medida);
-  margin-inline: auto;
-}
-.sai-tres-lista { min-width: 0; }
 /* El detalle ARRIBA: es lo que acabas de abrir, y dejarlo debajo de dieciocho
    filas obligaría a desplazarse para ver el resultado de un toque. */
-.sai-tres-detalle { min-width: 0; order: -1; }
-
 /* ── El detalle ────────────────────────────────────────────────────────── */
 /* EL DETALLE TAMPOCO ES UNA PLACA.
    Tenía papel, filo de un pelo y esquina de 28. Con el panel plano y la lista
@@ -915,46 +860,7 @@
    Queda solo el relleno, que es lo que de verdad hacía falta: el aire que
    separa este contenido de la lista de al lado. Las cifras del tema ya traen
    su propio filo arriba y abajo, así que la estructura no se pierde. */
-.sai-detalle { padding: var(--sai-e-8); }
-.sai-detalle-cinta { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-.sai-detalle-titulo {
-  margin: 0;
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-2xl);
-  font-weight: 500;
-  line-height: .95;
-  letter-spacing: -.03em;
-  color: var(--sai-tinta);
-  text-wrap: balance;
-}
-.sai-detalle-sub {
-  margin: 12px 0 0;
-  max-width: var(--sai-medida);
-  font-size: var(--sai-txt-md);
-  line-height: var(--sai-alto-normal);
-  color: var(--sai-tinta-2);
-}
-.sai-detalle-cifras {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sai-e-8);
-  margin: var(--sai-e-7) 0;
-  padding: var(--sai-e-7) 0;
-  border-block: 1px solid var(--sai-filete);
-}
-.sai-detalle-num {
-  font-size: var(--sai-txt-2xl);
-  /* Peso 300, como todos los datos de la app: en el peso del titular dejaría
-     de leerse como dato y competiría con el nombre del tema. */
-  font-weight: var(--sai-peso-fino);
-  letter-spacing: var(--sai-track-medio);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--sai-tinta);
-}
-.sai-detalle-uni { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); margin-left: 4px; }
-.sai-detalle-pie { margin-top: 8px; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
-.sai-detalle-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+
 
 /* El estado vacío del detalle se fue entero: con una sola columna, un bloque
    que dice «elige un tema» justo encima de la lista de temas no informa de

@@ -131,11 +131,7 @@
 /* ── La cifra ─────────────────────────────────────────────────────────────
    `.sai-dato-fila` y `.sai-dato-unidad` viven en `sistema/tipografia.css`,
    que es donde vive la escala. Aquí solo el bloque que las envuelve. */
-.sai-dato-bloque { display: flex; flex-direction: column; gap: var(--sai-e-1); min-width: 0; }
-
-/* El buscador del temario, separado de la rueda. Iba en línea con `marginBottom: 20`. */
-.sai-temario-buscador { margin-bottom: var(--sai-e-4); }
-
+.sai-dato-bloque { display: flex; flex-direction: column; gap: var(--sai-e-1); min-width: 0; }/* El buscador del temario, separado de la rueda. Iba en línea con `marginBottom: 20`. */
 /* La promesa del producto, bajo el arco de dominio. Centrada porque el arco lo
    está: alineada a la izquierda quedaría colgando de nada. */
-.sai-promesa { text-align: center; margin-top: var(--sai-e-2); }
+
