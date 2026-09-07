@@ -384,16 +384,67 @@
    en negro sobre azul, como estaba antes, competía con el nombre y ganaba. El
    18 % es el punto donde se reconoce la palabra sin disputarle la atención a
    lo que sí hay que leer. Lleva `aria-hidden`: es textura, no contenido. */
-.sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-pie); padding: 120px 32px 44px; margin-inline: -1px; }
+.sai-lp-banda {
+  position: relative;
+  overflow: hidden;
+  background: var(--sai-pie);
+  /* El relleno lateral vive en una variable porque el logotipo lo necesita
+     para calcular su tamaño, y en el teléfono cambia. Dos sitios leyendo el
+     mismo valor en vez de dos números que hay que acordarse de mover juntos. */
+  --sai-pie-lados: 32px;
+  padding: 72px var(--sai-pie-lados) 0;
+  margin-inline: -1px;
+  /* Convierte la banda en contenedor de consulta: así el logotipo puede
+     medirse contra ELLA y no contra la ventana. Es la diferencia entre llenar
+     la banda siempre y llenarla solo al ancho en que se ajustó a ojo. */
+  container-type: inline-size;
+}
+
+/* ── EL LOGOTIPO, BLANCO Y DE CANTO A CANTO ────────────────────────────────
+   Sairam: «quiero que el logo esté blanco y abarque toda la parte
+   horizontal».
+
+   Dos cambios y uno arrastra al otro.
+
+   1 · BLANCO PLENO. Estaba al 18 % como filigrana. En blanco pleno deja de ser
+       textura y pasa a ser el elemento principal del pie — que es lo que se
+       pidió.
+
+   2 · Y POR ESO YA NO PUEDE IR DEBAJO DEL TEXTO. Estaba en `position:
+       absolute`, con el nombre, la facultad y los legales encima. Con la marca
+       en blanco al 18 % eso funcionaba; en blanco pleno serían letras blancas
+       sobre letras blancas y no se leería ninguna de las dos.
+
+       Así que deja de estar superpuesto: el texto arriba, el logotipo debajo,
+       en flujo normal. No se estorban por construcción y no hace falta ningún
+       velo intermedio.
+
+   ── CÓMO LLENA EL ANCHO ─────────────────────────────────────────────────
+   Medido en el navegador: «s.ai lab» en SF Pro Display, peso 500 y tracking
+   -.05em ocupa 2.5517 veces su tamaño de letra en ancho. Así que el tamaño que
+   llena exactamente la banda es su ancho dividido entre eso.
+
+   `100cqi` es el ancho de CONTENIDO de la banda —sin el relleno—, y el
+   logotipo tiene que llegar al canto, así que se le devuelven los dos rellenos
+   antes de dividir. Los mismos `--sai-pie-lados` que usa el `padding`, para
+   que en el teléfono no haya que recordar cambiar dos cosas.
+
+   El margen lateral negativo saca al logotipo del relleno; el de abajo recorta
+   los bastones inferiores contra el canto de la banda, que es de donde venía
+   su gracia. */
 .sai-lp-banda-marca {
-  position: absolute; left: 50%; bottom: -.28em;
-  transform: translateX(-50%);
+  display: block;
+  margin: 44px calc(var(--sai-pie-lados) * -1) -.2em;
   font-family: var(--sai-fuente);
-  font-size: clamp(96px, 22vw, 320px);
-  font-weight: 500; letter-spacing: -.05em; line-height: 1;
+  font-size: calc((100cqi + var(--sai-pie-lados) * 2) / 2.5517);
+  font-weight: 500;
+  letter-spacing: -.05em;
+  line-height: 1;
+  text-align: center;
   white-space: nowrap;
-  color: color-mix(in srgb, var(--sai-sobre-pie) 18%, transparent);
-  pointer-events: none; user-select: none;
+  color: var(--sai-sobre-pie);
+  pointer-events: none;
+  user-select: none;
 }
 .sai-lp-banda-caja { position: relative; z-index: 1; text-align: center; }
 .sai-lp-banda-titulo { font-family: var(--sai-fuente); font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); color: var(--sai-sobre-pie); }
@@ -414,5 +465,5 @@
      medio en menos de 150 px y las palabras se parten letra a letra. */
   .sai-lp-bloque-dato { grid-column: 2; justify-self: start; margin-top: 12px; }
   .sai-lp-cierre { padding: 44px 20px; }
-  .sai-lp-banda { padding: 72px 20px 32px; }
+  .sai-lp-banda { --sai-pie-lados: 20px; padding: 56px var(--sai-pie-lados) 0; }
 }

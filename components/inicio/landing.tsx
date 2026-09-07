@@ -424,7 +424,10 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
           media letra fuera del marco es lo que la hace leer como borde del
           sitio y no como otra sección más. */}
       <footer className="sai-lp-banda">
-        <span className="sai-lp-banda-marca" aria-hidden>s.ai lab</span>
+        {/* El texto va PRIMERO y el logotipo después, al contrario que antes.
+            Cuando la marca era una filigrana al 18 % iba en `absolute` y el
+            texto encima; en blanco pleno eso serían letras blancas sobre
+            letras blancas. Ahora se suceden en flujo y no pueden pisarse. */}
         <div className="sai-lp-banda-caja">
           <span className="sai-lp-banda-titulo">s.ai lab</span>
           <p className="sai-lp-banda-texto">
@@ -439,6 +442,7 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
             <Link href="/terminos">Términos y condiciones</Link>
           </p>
         </div>
+        <span className="sai-lp-banda-marca" aria-hidden>s.ai lab</span>
       </footer>
       </div>
     </>
