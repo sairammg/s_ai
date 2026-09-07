@@ -34,6 +34,7 @@ import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
 import { TEMARIO, type Materia } from "@/lib/temario";
 import { abrirBuscador } from "@/lib/buscador";
+import { ElegirTema } from "@/components/app/elegir-tema";
 
 /**
  * La app, sobre el sistema de diseño. Se monta en /app; la versión de HTML a
@@ -56,6 +57,9 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   const [zona, setZona] = React.useState<Zona>(zonaInicial);
   const [materia, setMateria] = React.useState<Materia>("teoria");
   const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
+  /* Qué modo está esperando tema. Null = no hay nadie esperando y Casos
+     enseña sus cuatro tarjetas. */
+  const [pidiendoTema, setPidiendoTema] = React.useState<null | "escribir" | "opcion">(null);
   const [modo, setModo] = React.useState<Modo>("Escribir");
   /** `null` = el índice de modos. Se limpia al salir de Práctica. */
   const [libre, setLibre] = React.useState<ModoLibre | null>(null);
@@ -434,7 +438,19 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
        * temario, donde además caías en uno por omisión sin enterarte de que
        * había tres.
        */
-      if (libre === null) {
+      if (libre === null && pidiendoTema) {
+        cuerpo = (
+          <ElegirTema
+            materia={materia}
+            modo={pidiendoTema === "escribir" ? "Escribir el fármaco" : "Opción múltiple"}
+            onElegir={(t) => {
+              setDestino({ materia, titulo: t.titulo, temas: t.temas, disponibles: null });
+              setPidiendoTema(null);
+            }}
+            onVolver={() => setPidiendoTema(null)}
+          />
+        );
+      } else if (libre === null) {
         cuerpo = (
           <Modos
             onElegir={(m, pideTema) => {
@@ -449,7 +465,11 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
                  así que ahí es donde tiene que llevar. */
               if (pideTema) {
                 setModo(m === "escribir" ? "Escribir" : "Opción múltiple");
-                abrirBuscador();
+                /* Antes esto llamaba a `abrirBuscador()`, que manda el foco a
+                   la barra de arriba. En un teléfono eso es tocar una tarjeta
+                   grande y aparecer en un campo de tres milímetros con el
+                   teclado encima. Ahora el tema se elige aquí mismo. */
+                setPidiendoTema(m === "escribir" ? "escribir" : "opcion");
                 return;
               }
               setLibre(m);

@@ -173,9 +173,17 @@ de viajar en el bundle de JavaScript, **el orden entre ellas dependía de en qu�
 pantalla hubiera entrado el alumno primero**, así que quién ganaba un empate
 cambiaba entre sesiones.
 
-Quedan **dos**, las dos en `components/inicio/` —`landing.tsx` y
-`documento.tsx`—, que son las páginas públicas y no entraron en el rediseño. La
-app no tiene ninguna. Si mueves esas dos hojas, este párrafo se borra.
+**Quedan cero.** Las dos últimas vivían en `components/inicio/` —284 líneas en
+`landing.tsx` y 68 en `documento.tsx`, las páginas públicas, que no entraron en
+el rediseño— y salieron a `pantallas/portada.css` y `pantallas/documento.css`.
+Mudanza literal, sin cambiar un valor: se comprobó antes de moverlas que
+ninguna tenía selectores de elemento —así que nada podía chocar al cambiar de
+sitio en la cascada— ni interpolaciones `${...}`.
+
+Con ellas se fueron los dos únicos colores escritos a mano que quedaban,
+`#14201E` y `#F2F5F3`. Este archivo llegó a afirmar que «ya tienen su token
+hecho: `banda` y `sobre-banda`»; **no existían**, y se descubrió al ir a
+usarlos. Ahora sí, en `sistema/color.css`.
 
 **3 · Nada de `!important`.**
 Si crees que lo necesitas, tu regla está en la capa equivocada. Llegó a haber
