@@ -67,11 +67,16 @@
 /* El punto de la lima, que es lo único de color en la tira. */
 .sai-lp-tira-punto { width: 5px; height: 5px; border-radius: 999px; background: var(--sai-tinta); flex: none; }
 
+/* El recorte horizontal se fue de aquí a la raíz. Estaba en `.sai-lp` y era
+   lo que impedía que el héroe cruzara la pantalla: cualquier hijo que
+   intentara salirse de los 940 quedaba cortado en el canto de la columna.
+   Puesto en `html` hace el mismo trabajo —ninguna barra horizontal por un
+   desborde tonto— sin encerrar a nadie dentro de la columna. */
+:root { overflow-x: clip; }
 .sai-lp {
   max-width: var(--sai-ancho-contenido);
   margin: 0 auto;
   box-sizing: border-box;
-  overflow-x: clip;
 }
 /* La plantilla separa por AIRE y nada más: ni rieles verticales ni rayas entre
    secciones. Los rieles venían de la OTRA referencia y aquí sobraban — con el
@@ -179,15 +184,22 @@
    teléfono completo sobre su pedestal. `object-fit: cover` se queda como red
    de seguridad para cuando el texto obligue al héroe a crecer.
 
-   `--sai-ancho-contenido` (940) es todo el ancho que hay: `.sai-lp` lo limita
-   ahí y lleva `overflow-x: clip`, así que nada puede salirse de esa columna.
-   Es la misma anchura de la banda del pie, y por eso las dos comparten canto.
+   Y va a sangre de PANTALLA, no de la columna de 940. Sairam: «ponla
+   completa». Para eso el recorte horizontal tuvo que salir de `.sai-lp` —era
+   lo que cortaba a cualquier hijo en el canto de la columna— y subir a la
+   raíz, donde sigue evitando barras horizontales sin encerrar a nadie.
 
-   ── EL VELO ────────────────────────────────────────────────────────────
-   Mucho más suave que con la foto anterior, y se puede porque el fondo de
-   esta es liso: un gris claro de estudio que no compite con nada. Solo sube
-   donde cae el texto —arriba el titular, abajo el párrafo y los botones— y
-   deja el centro casi limpio, que es donde está el teléfono.
+   ── EL VELO NO ES UN DEGRADADO BONITO: ES UN MAPA ──────────────────────
+   Sus paradas dicen dónde cae el texto, no dónde queda mejor una transición.
+
+   La banda del 38 % al 72 % es donde viven el titular, el párrafo y los
+   botones, y justo ahí abajo está LA PANTALLA DEL TELÉFONO de la foto, que
+   tiene su propio texto. Dos textos superpuestos no se leen ni el uno ni el
+   otro, así que ahí el velo sube a 72-78.
+
+   Arriba y abajo baja —62 y 30— porque ahí no hay copia y sí está lo que
+   interesa enseñar: el marco del teléfono, el pedestal, el aire del estudio.
+   La foto se ve donde no estorba y se calla donde sí.
 
    El `svh` del alto mínimo, no `vh`: en el móvil la barra del navegador
    aparece y desaparece, y con `vh` el fondo daría un salto al desplazar. */
@@ -195,16 +207,24 @@
   position: relative;
   isolation: isolate;
   max-width: none;
-  width: min(var(--sai-ancho-contenido), calc(100vw - 40px));
-  margin: 0 0 0 50%;
-  transform: translateX(-50%);
+  /* A SANGRE DE PANTALLA, no de la columna.
+     `margin-inline: calc(50% - 50vw)` es el escape clásico: cada lado se corre
+     hacia fuera lo que va del centro del padre al borde de la ventana, así que
+     la sección acaba midiendo `100vw` sin declararlo. Se prefiere a
+     `width: 100vw` porque ese incluye la barra de desplazamiento y provoca el
+     desborde que uno intentaba evitar. */
+  width: auto;
+  margin-inline: calc(50% - 50vw);
+  /* Sin radio ni margen: a sangre significa tocar los cuatro cantos. */
+  border-radius: 0;
   aspect-ratio: 2088 / 1175;
-  min-height: min(72svh, 560px);
+  /* El suelo es para pantallas estrechas: a 390 px la proporción daría 219 de
+     alto y el texto no cabría. Ahí `cover` recorta y hace su trabajo. */
+  min-height: min(78svh, 620px);
   padding-inline: var(--sai-e-7);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  border-radius: var(--sai-r-lg);
   overflow: hidden;
 }
 .sai-lp-heroe > *:not(.sai-lp-heroe-foto) {
@@ -223,6 +243,32 @@
   max-width: none;
   object-fit: cover;
 }
+/* ── LOS TONOS DEL TEXTO SUBEN DENTRO DEL HÉROE ───────────────────────────
+   `--sai-tinta-3` y `--sai-tinta-2` se eligieron contra el crema liso de la
+   página, donde dan de sobra. Sobre una FOTO no: el fondo deja de ser un
+   valor y pasa a ser un rango, y en las zonas oscuras —el marco del teléfono,
+   su sombra— esos grises se hunden.
+
+   Medido sobre los píxeles compuestos, 40 muestras a lo ancho de cada línea:
+   el titular gris daba 2.35:1 en su peor punto, el párrafo 3.42 y la línea de
+   la facultad 3.85. AA pide 4.5 para texto normal.
+
+   La salida no es subir más el velo —eso borra la foto, que es lo que se pidió
+   enseñar— sino oscurecer el texto SOLO aquí. Fuera del héroe los tonos siguen
+   siendo los del sistema; ninguna de estas reglas sale de `.sai-lp-heroe`.
+
+   El titular gris se queda en `--sai-tinta-2` y no sube a tinta plena a
+   propósito: la primera línea en gris y la segunda en negro es el gesto
+   tipográfico de la portada, y borrarlo por contraste sería arreglar un
+   número rompiendo el diseño. Y no hace falta: mide 38 px como mínimo y 68 en
+   escritorio, así que es TEXTO GRANDE y su umbral es 3:1, no 4.5. Da 3.09.
+
+   La línea de la facultad sí es texto normal, así que va a tinta plena. */
+.sai-lp-heroe .sai-lp-tono-bajo { color: var(--sai-tinta-2); }
+.sai-lp-heroe .sai-lp-entrada { color: var(--sai-tinta); }
+.sai-lp-heroe .sai-lp-entrada strong { color: var(--sai-tinta); }
+.sai-lp-heroe .sai-lp-pie { color: var(--sai-tinta); }
+
 .sai-lp-heroe::before {
   content: "";
   position: absolute;
@@ -230,10 +276,12 @@
   z-index: 1;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--sai-crema) 82%, transparent) 0%,
-    color-mix(in srgb, var(--sai-crema) 34%, transparent) 42%,
-    color-mix(in srgb, var(--sai-crema) 30%, transparent) 58%,
-    color-mix(in srgb, var(--sai-crema) 84%, transparent) 100%
+    color-mix(in srgb, var(--sai-crema) 62%, transparent) 0%,
+    color-mix(in srgb, var(--sai-crema) 26%, transparent) 16%,
+    color-mix(in srgb, var(--sai-crema) 78%, transparent) 38%,
+    color-mix(in srgb, var(--sai-crema) 78%, transparent) 72%,
+    color-mix(in srgb, var(--sai-crema) 58%, transparent) 88%,
+    color-mix(in srgb, var(--sai-crema) 30%, transparent) 100%
   );
 }
 
