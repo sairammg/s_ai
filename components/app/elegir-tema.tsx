@@ -77,12 +77,13 @@ export function ElegirTema({
     id: t.titulo,
     titulo: t.titulo,
     sub: t.sub,
-    rotulo: (
-      <>
-        {PARCIALES[t.parcial].numero}
-        <sup>{PARCIALES[t.parcial].ordinal}</sup> parcial
-      </>
-    ),
+    /* Sin `<sup>`, al revés que Flashcards. Medido en la rueda: el volado
+       hereda los 12.5 px del rótulo en vez de encogerse, y con `vertical-align:
+       super` acaba sobresaliendo ONCE píxeles por encima de una línea de 14 —
+       se lee «er» flotando sobre «1 parcial». Encogerlo lo dejaría por debajo
+       de los 12 px que prohíbe la regla 4, así que se va el volado y no el
+       tamaño. «1er parcial» se escribe así en español sin superíndice. */
+    rotulo: `${PARCIALES[t.parcial].numero}${PARCIALES[t.parcial].ordinal} parcial`,
   }));
 
   return (

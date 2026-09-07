@@ -334,6 +334,19 @@
   gap: var(--sai-e-2);
   margin-bottom: var(--sai-e-6);
 }
+/* ── EL RÓTULO NO SE PARTE ─────────────────────────────────────────────────
+   Un hijo de un `flex` encoge hasta el ancho de su palabra más larga si se le
+   deja, y aquí se le dejaba: «1ᵉʳ parcial» caía en una caja de 49 px y se
+   partía en dos renglones, con el volado del ordinal saliéndose por arriba de
+   una línea de 14. Medido: el `sup` ocupa 15 px de alto dentro de ella.
+
+   No se veía porque el único sitio que montaba esta rueda era Flashcards, que
+   dejó de ser alcanzable. Salió a la luz al usarla para elegir tema en Casos.
+
+   `flex: none` y no `nowrap` a secas: lo que sobra no es el salto de línea
+   sino que el rótulo ceda ancho. Con `none` se queda con el suyo y quien cede
+   es la marca de la derecha, que es la que sí puede recortarse. */
+.sai-car-cinta > .sai-eyebrow { flex: none; white-space: nowrap; }
 /* El énfasis del asesino es TIPOGRÁFICO y no cromático: terracota es color de
    estado y vive en el acuse de respuesta. Un tema que pesa x1.6 es una
    prioridad, no un error del alumno. */
