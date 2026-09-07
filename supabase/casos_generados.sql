@@ -85,14 +85,20 @@ create table if not exists public.casos_generados (
   -- Cuatro llaves: la respuesta y sus tres hermanos. La de la respuesta va en
   -- nulo; las otras dicen en qué pista se descartan.
   --
-  -- Contar llaves sin subconsulta: `jsonb_object_keys` devuelve un CONJUNTO y
-  -- un `check` no admite `select`. `$.keyvalue()` de jsonpath da un arreglo con
-  -- un elemento por llave, y de ahí sí se saca la longitud con una expresión
-  -- suelta. Es la misma cuenta por otro camino, el único que cabe aquí.
-  matriz_hermanos   jsonb not null check (
-                      jsonb_typeof(matriz_hermanos) = 'object'
-                      and jsonb_array_length(
-                            jsonb_path_query_array(matriz_hermanos, '$.keyvalue()')) = 4),
+  -- Solo se comprueba que sea un objeto.
+  --
+  -- Llegó a contar las llaves con
+  -- `jsonb_array_length(jsonb_path_query_array(m,'$.keyvalue()'))=4`, porque un
+  -- `check` no admite subconsultas y `jsonb_object_keys` devuelve un conjunto.
+  -- Se retiró: era la única construcción no rutinaria del archivo, el script
+  -- falló entero al pegarlo —el editor de Supabase corre todo en una
+  -- transacción, así que un error deja CERO tablas— y no había forma de
+  -- probarla aquí, sin Postgres en la máquina.
+  --
+  -- No se pierde la regla: «las llaves de matriz_hermanos son exactamente
+  -- {respuesta} ∪ {distractores}» ya la comprueba `validar` del pipeline, que
+  -- es quien la entiende de verdad. La base solo tiene que recibir.
+  matriz_hermanos   jsonb not null check (jsonb_typeof(matriz_hermanos) = 'object'),
 
   veredicto         text check (veredicto in (
                       'aceptado', 'aceptado_dificil', 'regenerar',
