@@ -159,15 +159,31 @@
 .sai-lp-enlace { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 999px; color: var(--sai-tinta); text-decoration: none; font-size: var(--sai-txt-md); box-shadow: 0 0 0 1px var(--sai-filete-fuerte); }
 
 /* ── El hueco de la imagen ──────────────────────────────────────────────── */
+/* ── LA FOTO DE PORTADA ────────────────────────────────────────────────────
+   Era un marco a la espera de 900 px y `aspect-ratio: 16/10`. La foto que
+   llegó es VERTICAL —1120×1194—, así que en ese hueco habría que recortarla a
+   la mitad: se iría el café y la parte de abajo del teléfono, que es donde se
+   ve la barra de la app.
+
+   Así que manda la foto y no el hueco: se conserva su proporción y lo que se
+   ajusta es el ancho. 560 y no 900 porque a 900 mediría 960 px de alto y
+   empujaría el botón de «Entrar» fuera de la primera pantalla en un portátil
+   —y ese botón es a lo que vino la página—.
+
+   El filete se queda como sombra interior: sobre el crema de la portada, una
+   foto clara sin borde se desangra por los cantos. */
 .sai-lp-imagen {
-  margin: 44px auto 0; max-width: 900px; aspect-ratio: 16 / 10;
+  display: block;
+  margin: 44px auto 0;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  aspect-ratio: 1120 / 1194;
+  object-fit: cover;
   border-radius: var(--sai-r-lg);
   background: var(--sai-crema);
   box-shadow: inset 0 0 0 1px var(--sai-filete);
-  display: grid; place-items: center;
 }
-.sai-lp-imagen-nota { display: grid; gap: 4px; text-align: center; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
-.sai-lp-imagen-nota span { font-size: var(--sai-txt-xs); }
 
 /* ── Los bloques de característica, CON MOVIMIENTO ──────────────────────── */
 .sai-lp-bloques { display: grid; gap: 12px; margin-top: 44px; }

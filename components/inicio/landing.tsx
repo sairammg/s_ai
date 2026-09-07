@@ -276,17 +276,41 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
           </h1>
         </Revelar>
 
-        {/* EL HUECO DE LA IMAGEN.
-            Se dibuja como marco a la espera —con su proporción y su radio— y no
-            como una caja rota. Para llenarlo: deja el archivo en
-            `public/assets/portada.jpg` y cambia este bloque por un <img>. */}
+        {/* LA FOTO DE PORTADA.
+            Aquí había un marco a la espera que decía «aquí va tu imagen». Ya
+            está: la app abierta en el Diagnóstico, en la mano, con el café al
+            lado. Enseña el producto en el sitio donde se usa, que es lo que un
+            titular no puede hacer solo.
+
+            `width` y `height` con las medidas REALES del archivo, aunque el CSS
+            luego mande: sin ellas el navegador no sabe cuánto reservar y la
+            página da un salto cuando la foto llega — justo debajo del titular,
+            que es donde más se nota.
+
+            `eager` y `fetchPriority="high"` porque está sobre la línea de
+            flotación: aquí la carga perezosa retrasa lo primero que se ve. */}
         <Revelar retraso={80}>
-          <div className="sai-lp-imagen" role="img" aria-label="Imagen de portada, pendiente">
-            <span className="sai-lp-imagen-nota">
-              Aquí va tu imagen
-              <span>public/assets/portada.jpg</span>
-            </span>
-          </div>
+          {/* `<img>` y no `<Image>` de Next, a sabiendas de lo que dice el
+              linter. Su optimizador necesita `sharp` en producción, y aquí NO
+              está: no figura en `package.json`, el `Dockerfile` solo hace
+              `npm ci`, y ningún otro sitio del repo usa `next/image`. Con
+              `output: standalone` y sin `sharp`, `/_next/image` responde 500 y
+              la portada se queda sin foto — en la página que vende.
+
+              El trabajo que haría el optimizador ya está hecho a mano: el PNG
+              de 1.51 MB salió a JPEG de 169 KB a 1120 px de ancho, que es el
+              doble del hueco de 560 y basta para una pantalla Retina. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="sai-lp-imagen"
+            src="/assets/portada.jpg"
+            width={1120}
+            height={1194}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            alt="s.ai lab abierto en el diagnóstico, en un teléfono, sobre una mesa de café"
+          />
         </Revelar>
 
         <Revelar retraso={120}>
