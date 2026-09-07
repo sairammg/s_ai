@@ -3,7 +3,7 @@
  *
  * Antes vivía aquí un solo número —864 elementos— y eso era hablarle al alumno
  * en el idioma de la base de datos. «864 elementos» no le dice si le alcanza
- * para el parcial; «518 casos clínicos» sí.
+ * para el parcial; «519 casos clínicos» sí.
  *
  * Todos salen de `data/contenido.json` y se recalculan con:
  *   node scripts/contar-banco.mjs
@@ -15,8 +15,15 @@
 /** Preguntas contestables: incisos de opción múltiple más las de escribir. */
 export const PREGUNTAS = 751;
 
-/** Viñetas que describen a un paciente. Las de aula no cuentan como caso. */
-export const CASOS_CLINICOS = 518;
+/** Viñetas que describen a un paciente. Las de aula no cuentan como caso.
+ *
+ *  518 → 519 al arreglar el caso de la difenhidramina. No se añadió ningún
+ *  caso: la viñeta decía «Niño pequeño (o un anciano)» y ninguna de esas
+ *  palabras entra en el patrón de `contar-banco.mjs`, que busca «paciente,
+ *  masculino, femenino, años, acude, ingresa, hospital, consulta». Al
+ *  comprometerla con «Niño de 3 años» pasó a contar. El script tenía razón
+ *  antes y la tiene ahora: aquello no describía a un paciente. */
+export const CASOS_CLINICOS = 519;
 
 export const FLASHCARDS = 154;
 
@@ -32,7 +39,7 @@ export const ASESINOS = 360;
 export const TOTAL_ELEMENTOS = 864;
 
 /**
- * «Más de 500», no «518». Un número redondo se lee como promesa y uno exacto
+ * «Más de 500», no «519». Un número redondo se lee como promesa y uno exacto
  * como inventario — y de paso aguanta que el banco crezca sin volver a mentir.
  */
 export function masDe(n: number): string {
