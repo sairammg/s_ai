@@ -56,10 +56,30 @@
   border:1px solid var(--sai-filete-fuerte);background:var(--sai-lienzo);font-variant-numeric:var(--sai-cifras)}
 .code-row input:focus{outline:none;border-color:var(--sai-tinta);box-shadow:0 0 0 4px rgba(13,13,12,.08)}
 
+/* ── EL TELÉFONO ──────────────────────────────────────────────────────────
+   Aquí ponía `.auth-art{display:none}` y el comentario de arriba lo defendía:
+   «en un teléfono la lámina se va: es aire, y ahí el aire es lo escaso».
+
+   Sairam, comparando su celular con la web: «arregla la pantalla, necesito que
+   tenga la misma apariencia». Y tiene razón — la lámina no es aire. Lleva la
+   marca: el degradado y «Cada materia. Un solo lab.», que es lo único que
+   distingue esta pantalla de un formulario cualquiera. Apagarla dejaba el
+   acceso en móvil sin nada de la identidad que sí ve quien entra por la
+   laptop, y el móvil es por donde entran los alumnos.
+
+   Deja de esconderse y pasa DEBAJO, como banda. Las dos columnas de escritorio
+   se convierten en dos filas, `1fr auto`: el formulario se queda con el alto
+   que sobra —sigue centrado, como estaba— y la banda mide lo que mida su
+   texto. Sin el `1fr auto` explícito las dos filas son `auto` y la rejilla
+   reparte el sobrante entre ambas, que dejaría media pantalla de degradado.
+
+   El texto pierde su `max-width:30ch`: esa medida existe para que la frase no
+   cruce una lámina de 737 px, y en una banda de 390 sobra. */
 @media (max-width:1000px){
-  .auth{grid-template-columns:1fr}
-  .auth-art{display:none}
+  .auth{grid-template-columns:1fr;grid-template-rows:1fr auto}
   .auth-form{padding:26px 20px}
+  .auth-art{align-items:flex-end;padding:26px 20px 30px}
+  .auth-art .q{max-width:none}
 }
 
 /* ── Lo que el catálogo escribía EN LÍNEA ─────────────────────────────────
