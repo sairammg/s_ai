@@ -16,10 +16,28 @@
 .stage{max-width:780px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding-top:26px}
 .welcome{text-align:center}
 .sub{margin-top:12px;text-align:center;color:var(--sai-tinta-2);font-size:15.5px;max-width:52ch;line-height:1.55}
+/* ── UN SOLO MARCO, Y EL FILETE ANTES QUE LA SOMBRA ───────────────────────
+   Sairam: «¿puedes corregir esa sombra fea?».
+
+   No era la sombra sola. `.composer` y `.composer-in` llevaban CADA UNA su
+   `1px solid var(--sai-filete)`, separadas por los 10 px de relleno del padre:
+   dos líneas idénticas con un canal blanco en medio, sobre un panel que
+   también es blanco. Eso no se lee como profundidad, se lee como un error de
+   impresión — y la sombra de debajo remataba el halo.
+
+   Las dos sombras estaban escritas a mano y resultaron ser EXACTAMENTE
+   `--sai-sombra-2` y `--sai-sombra-3`. Así que el valor nunca fue el problema:
+   el problema es que la cabecera de `sistema/elevacion.css` dice, literal,
+   «sombra mínima: sobre blanco separa el filete, no la sombra». Aquí había
+   sombra Y dos filetes.
+
+   Queda un marco. En reposo lo separa el filete, sin sombra. Al escribir, el
+   filete se refuerza y entra `--sai-sombra-2` como levantada — por token, que
+   es lo que pide la regla 1, y solo mientras el campo tiene el foco. */
 .composer{width:100%;margin-top:34px;border:1px solid var(--sai-filete);border-radius:20px;padding:10px;background:var(--sai-lienzo);
-  box-shadow:0 8px 26px rgba(13,13,12,.05);transition:.3s var(--sai-curva)}
-.composer:focus-within{border-color:var(--sai-filete-fuerte);box-shadow:0 12px 34px rgba(13,13,12,.09)}
-.composer-in{border:1px solid var(--sai-filete);border-radius:15px;padding:16px 16px 10px}
+  transition:.3s var(--sai-curva)}
+.composer:focus-within{border-color:var(--sai-filete-fuerte);box-shadow:var(--sai-sombra-2)}
+.composer-in{border-radius:15px;padding:16px 16px 10px}
 .composer-top{display:flex;gap:11px;align-items:flex-start}
 .composer-top .spark{color:var(--sai-tinta-3);margin-top:3px;flex:none}
 .composer textarea{flex:1;border:0;resize:none;min-height:78px;background:none;font-size:15.5px;line-height:1.55}
