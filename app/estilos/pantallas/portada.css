@@ -96,7 +96,14 @@
 .sai-lp-isotipo svg { width: 100%; height: 100%; display: block; }
 .sai-lp-nav-enlace { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; text-decoration: none; font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); transition: color var(--sai-rapido) var(--sai-curva); }
 @media (hover: hover) and (pointer: fine) { .sai-lp-nav-enlace:hover { color: var(--sai-tinta); } }
-.sai-lp-nav-cta { min-height: 40px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-sm); background: var(--sai-tinta); color: var(--sai-lienzo); }
+/* 44 y no 40. La regla 5 del CLAUDE.md pide 44 px en todo lo que se toca, y
+   este es EL botón de la portada: el que lleva a la cuenta. Medido en un
+   iPhone de 390: daba 40. Cuatro píxeles que en un pulgar son la diferencia
+   entre entrar y volver a intentarlo. */
+.sai-lp-nav-cta { min-height: var(--sai-tactil); padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-sm); background: var(--sai-tinta); color: var(--sai-lienzo); }
+/* Bajo 560 la píldora se queda con la marca y el botón. «Qué hace» y «Planes»
+   se esconden porque no caben, y ahí siguen: el héroe tiene su propio botón
+   «Ver los planes», así que la sección se alcanza igual. */
 @media (max-width: 560px) { .sai-lp-nav-enlace { display: none; } }
 
 /* ── Revelaciones ───────────────────────────────────────────────────────── */
@@ -352,7 +359,22 @@
 .sai-lp-legal a { color: var(--sai-tinta-3); text-decoration: underline; text-underline-offset: 3px; }
 
 .sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-pie) 72%, transparent); }
-.sai-lp-banda-legal a { color: color-mix(in srgb, var(--sai-sobre-pie) 82%, transparent); text-decoration: none; }
+/* LOS LEGALES SE TOCAN, ASÍ QUE MIDEN 44.
+   Medido en un iPhone: 17 px de alto. Son enlaces de verdad —el aviso de
+   privacidad y los términos— y en un teléfono hay que acertarles con el dedo.
+
+   El área crece con un `::after` invisible y no engordando el texto: la línea
+   tiene que seguir leyéndose como un pie discreto. Es el mismo recurso que ya
+   usan el conmutador del acceso y los destinos del riel. */
+.sai-lp-banda-legal a { position: relative; color: color-mix(in srgb, var(--sai-sobre-pie) 82%, transparent); text-decoration: none; }
+.sai-lp-banda-legal a::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: calc(100% + var(--sai-e-3));
+  height: var(--sai-tactil);
+  transform: translate(-50%, -50%);
+}
 .sai-lp-banda-legal a:hover { color: var(--sai-sobre-pie); text-decoration: underline; }
 
 @media (max-width: 640px) {
