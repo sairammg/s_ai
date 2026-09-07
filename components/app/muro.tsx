@@ -64,7 +64,7 @@ export function Muro({
    * sitios donde podía estar, es el peor.
    */
   const caja = React.useRef<HTMLDivElement>(null);
-  useModalAccesible(caja, onCerrar);
+  useModalAccesible(caja, onCerrar, abierto);
 
   if (!abierto) return null;
 

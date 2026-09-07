@@ -21,9 +21,48 @@ import * as React from "react";
  */
 export function useModalAccesible(
   caja: React.RefObject<HTMLElement>,
-  cerrar: () => void
+  cerrar: () => void,
+  /*
+   * SI EL MODAL ESTÁ ABIERTO. Es el parámetro que faltaba, y su ausencia
+   * causaba un defecto que Sairam encontró en su teléfono: «cada vez que
+   * cambio de pantalla, me pone directo en el buscador de temas».
+   *
+   * Los dos que usan este gancho —`guia.tsx` y `muro.tsx`— lo llaman ENCIMA de
+   * su `return null`, a propósito y por una buena razón: si el gancho quedara
+   * debajo, aparecería y desaparecería de la lista de hooks al abrir el modal,
+   * y eso es «Rendered more hooks than during the previous render». Está
+   * contado en los dos archivos.
+   *
+   * La consecuencia era que este efecto corría SIEMPRE, también con el modal
+   * cerrado. Y su limpieza hace `previo?.focus?.()`.
+   *
+   * Y corría en cada render, no una vez: los dos se montan con `onCerrar={() =>
+   * setX(false)}` escrito en línea en `aplicacion.tsx`, así que la función es
+   * nueva en cada render del árbol y la dependencia del efecto cambia siempre.
+   * Cambiar de zona repinta `Aplicacion` → el efecto se rehace → la limpieza
+   * devuelve el foco a lo que estuviera guardado en `previo`.
+   *
+   * Medido en el navegador: tocando el buscador una vez y cambiando de zona
+   * tres veces, el foco se iba solo las tres. En un teléfono, si eso que se
+   * enfoca es un campo de texto, el teclado sube en cada navegación.
+   *
+   * Con este parámetro el gancho se sigue LLAMANDO siempre —el orden de los
+   * hooks no cambia, que era el punto— pero no hace nada mientras esté cerrado.
+   */
+  abierto: boolean
 ) {
+  /*
+   * `cerrar` en una referencia y NO en las dependencias. Es la otra mitad del
+   * arreglo: aunque el efecto ya no haga nada con el modal cerrado, con la
+   * dependencia puesta seguiría desmontándose y montándose en cada render
+   * MIENTRAS EL MODAL ESTÁ ABIERTO, robando el foco al primer enfocable cada
+   * vez que el alumno escribe una letra en el campo del código.
+   */
+  const alCerrar = React.useRef(cerrar);
+  React.useEffect(() => { alCerrar.current = cerrar; }, [cerrar]);
+
   React.useEffect(() => {
+    if (!abierto) return;
     const previo = document.activeElement as HTMLElement | null;
 
     const enfocables = () =>
@@ -38,7 +77,7 @@ export function useModalAccesible(
     enfocables()[0]?.focus();
 
     function alTeclado(e: KeyboardEvent) {
-      if (e.key === "Escape") { e.preventDefault(); cerrar(); return; }
+      if (e.key === "Escape") { e.preventDefault(); alCerrar.current(); return; }
       if (e.key !== "Tab") return;
 
       const lista = enfocables();
@@ -63,5 +102,5 @@ export function useModalAccesible(
       // modal deja al teclado al principio de la página.
       previo?.focus?.();
     };
-  }, [caja, cerrar]);
+  }, [caja, abierto]);
 }

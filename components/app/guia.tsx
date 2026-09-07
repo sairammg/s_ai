@@ -95,7 +95,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
     onCerrar();
   }, [onCerrar]);
 
-  useModalAccesible(caja, cerrar);
+  useModalAccesible(caja, cerrar, abierta);
 
   if (!abierta) return null;
 
