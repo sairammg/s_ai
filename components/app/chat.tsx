@@ -364,7 +364,7 @@ export function Chat({ onMuro, onZona }: {
             </svg>
           </span>
           <h3 className="h-sm">Casos clínicos</h3>
-          <p>Una sesión armada con los temas que traes más flojos.</p>
+          <p>Una sesión armada con los temas que traes más débiles.</p>
         </button>
         <button type="button" className="tile" onClick={() => onZona?.("Notas")}>
           <span className="ic" aria-hidden>

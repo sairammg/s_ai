@@ -30,7 +30,7 @@ Dos listas distintas, y las dos hacen falta:
   · el temario  `lib/temario.ts` describe cada bloque con sus subtemas —«tiazidas,
                 de asa, ahorradores, gliflozinas»—. Eso es lo que el examen pide.
 
-Un concepto con un solo caso está cubierto sobre el papel y flojo en la
+Un concepto con un solo caso está cubierto sobre el papel y débil en la
 práctica; un subtema del temario que no aparece en ningún concepto no está
 cubierto en absoluto. `cobertura.md` enseña las dos cosas.
 """
@@ -202,7 +202,7 @@ def cobertura(casos: list[dict], tarjetas: list[dict], subtemas: dict[str, list[
              f"{sum(tarjetas_por_tema.values())} tarjetas por convertir\n")
     L.append("Los temas van **de menos a más incisos**: arriba está donde el banco está más flaco.\n")
     L.append("Un concepto con **1 o 2 incisos** se marca: está cubierto sobre el papel "
-             "y flojo en la práctica.\n")
+             "y débil en la práctica.\n")
     L.append("---\n")
 
     for tema in temas:
@@ -219,7 +219,7 @@ def cobertura(casos: list[dict], tarjetas: list[dict], subtemas: dict[str, list[
         L.append("\n| concepto | incisos | |")
         L.append("|---|---:|---|")
         for concepto, n in cuenta.most_common():
-            marca = " ← flojo" if n <= 2 else ""
+            marca = " ← débil" if n <= 2 else ""
             L.append(f"| `{concepto}` | {n} |{marca} |")
         L.append("")
 

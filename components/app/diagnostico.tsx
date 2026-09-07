@@ -14,7 +14,7 @@ import { PREGUNTAS, TEMAS, SEGUNDOS_POR_PREGUNTA } from "@/lib/diagnostico";
  * ── DÓNDE SE APARTA DEL PROTOTIPO, Y POR QUÉ ──────────────────────────────
  *
  * El prototipo escribe en la tarjeta grande: «Antiarrítmicos, 41%. Es tu tema
- * más flojo del bloque Y ARRASTRA A LOS DEMÁS: también fallaste los casos de
+ * más débil del bloque Y ARRASTRA A LOS DEMÁS: también fallaste los casos de
  * QT prolongado que dependen de él».
  *
  * Esa segunda mitad no se puede reproducir con datos de verdad: la app guarda
@@ -22,7 +22,7 @@ import { PREGUNTAS, TEMAS, SEGUNDOS_POR_PREGUNTA } from "@/lib/diagnostico";
  * entre temas ni registro de qué reactivo concreto se falló. Escribirla igual
  * sería inventarle al alumno una causa que nadie calculó.
  *
- * Así que la tarjeta dice lo que sí se sabe —el tema más flojo, su porcentaje
+ * Así que la tarjeta dice lo que sí se sabe —el tema más débil, su porcentaje
  * real y cuántos intentos lo sostienen—, que además es la información con la
  * que se decide qué practicar.
  *
@@ -163,7 +163,7 @@ export function Diagnostico({
     );
   }
 
-  const floja = filas.reduce((a, b) => (b.pct < a.pct ? b : a));
+  const debil = filas.reduce((a, b) => (b.pct < a.pct ? b : a));
 
   return (
     <div className="wide">
@@ -180,13 +180,13 @@ export function Diagnostico({
         <div>
           {(
             <div className="hero-soft">
-              <h3 className="h-lg">{floja.tema}, {floja.pct}%</h3>
+              <h3 className="h-lg">{debil.tema}, {debil.pct}%</h3>
               <p>
-                Es tu tema más flojo, medido sobre {floja.intentos}{" "}
-                {floja.intentos === 1 ? "intento" : "intentos"}
-                {floja.asesino ? ", y pesa ×1.6 en el parcial" : ""}.
+                Es tu tema más débil, medido sobre {debil.intentos}{" "}
+                {debil.intentos === 1 ? "intento" : "intentos"}
+                {debil.asesino ? ", y pesa ×1.6 en el parcial" : ""}.
               </p>
-              <button className="btn btn-dark" onClick={() => onPracticar(floja.tema)}>
+              <button className="btn btn-dark" onClick={() => onPracticar(debil.tema)}>
                 Practicar este tema
               </button>
             </div>

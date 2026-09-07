@@ -52,7 +52,7 @@ export function Vacio({
     },
     {
       nombre: "Una sesión completa",
-      que: "Cinco casos seguidos del tema que salga más flojo.",
+      que: "Cinco casos seguidos del tema que salga más débil.",
       hecho: intentos >= 5,
     },
     {
