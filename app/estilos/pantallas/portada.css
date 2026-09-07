@@ -159,30 +159,83 @@
 .sai-lp-enlace { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 999px; color: var(--sai-tinta); text-decoration: none; font-size: var(--sai-txt-md); box-shadow: 0 0 0 1px var(--sai-filete-fuerte); }
 
 /* ── El hueco de la imagen ──────────────────────────────────────────────── */
-/* ── LA FOTO DE PORTADA ────────────────────────────────────────────────────
-   Era un marco a la espera de 900 px y `aspect-ratio: 16/10`. La foto que
-   llegó es VERTICAL —1120×1194—, así que en ese hueco habría que recortarla a
-   la mitad: se iría el café y la parte de abajo del teléfono, que es donde se
-   ve la barra de la app.
+/* ── EL HÉROE, CON LA FOTO DE FONDO ───────────────────────────────────────
+   La foto iba metida en una tarjeta de 560 px debajo del titular. Sairam la
+   quiso de fondo, a sangre.
 
-   Así que manda la foto y no el hueco: se conserva su proporción y lo que se
-   ajusta es el ancho. 560 y no 900 porque a 900 mediría 960 px de alto y
-   empujaría el botón de «Entrar» fuera de la primera pantalla en un portátil
-   —y ese botón es a lo que vino la página—.
+   Tres cosas que hay que resolver a la vez, y ninguna es opcional:
 
-   El filete se queda como sombra interior: sobre el crema de la portada, una
-   foto clara sin borde se desangra por los cantos. */
-.sai-lp-imagen {
-  display: block;
-  margin: 44px auto 0;
-  width: 100%;
-  max-width: 560px;
-  height: auto;
-  aspect-ratio: 1120 / 1194;
-  object-fit: cover;
+   1 · EL TEXTO TIENE QUE SEGUIR LEYÉNDOSE. El titular es tinta sobre una foto
+       que tiene zonas claras (la mesa) y oscuras (el teléfono, la mano). Sin
+       nada en medio, «lo que ya te sabes» cae encima del móvil y desaparece.
+       Va un velo del mismo crema de la página, más denso arriba y abajo —donde
+       está el texto— y más transparente en la banda central, que es por donde
+       se ve la foto. No es un gris genérico: es `--sai-crema`, así que el
+       héroe sigue perteneciendo a la página.
+
+   2 · EL RECORTE. La foto es VERTICAL (1214×1295) y el héroe en un portátil es
+       apaisado, así que `cover` se come lo que sobra por arriba y por abajo.
+       `object-position: 50% 38%` sube el encuadre para conservar el teléfono,
+       que es lo que hay que enseñar; lo que se pierde es mesa vacía.
+
+   3 · EL ALTO. `min-height` en `svh` y no en `vh`: en el móvil la barra del
+       navegador aparece y desaparece, y con `vh` el héroe cambia de alto al
+       desplazar y el fondo da un salto. `svh` es el alto pequeño, el estable.
+
+   El relleno lateral se hereda de `.sai-lp-seccion`; lo que se anula es el
+   `max-width` de `.sai-lp-centro` PARA EL FONDO y no para el texto: la foto va
+   a sangre y el texto se queda en su columna de lectura. Por eso el ancho vive
+   en `.sai-lp-heroe > *:not(.sai-lp-heroe-foto)` y no en la sección. */
+.sai-lp-heroe {
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  min-height: 88svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   border-radius: var(--sai-r-lg);
-  background: var(--sai-crema);
-  box-shadow: inset 0 0 0 1px var(--sai-filete);
+  overflow: hidden;
+}
+.sai-lp-heroe > *:not(.sai-lp-heroe-foto) {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  width: 100%;
+  margin-inline: auto;
+}
+.sai-lp-heroe-foto {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+/* El velo. Va en `::before` y no como cuarta parada del degradado de la foto
+   porque una imagen no admite capas: así el texto puede vivir encima de los
+   dos sin tocar el z-index de nadie más.
+
+   Las paradas NO son un degradado suave: son un mapa de dónde cae el texto.
+   Arriba y en la banda del 46 % en adelante —titular, párrafo y botones— el
+   velo sube porque ahí abajo está la pantalla del teléfono, que tiene su
+   propio texto, y dos textos superpuestos no se leen ni el uno ni el otro. La
+   ventana del 22 % es donde el velo baja y la foto se ve de verdad: el café y
+   la mano, que no compiten con nada. */
+.sai-lp-heroe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--sai-crema) 88%, transparent) 0%,
+    color-mix(in srgb, var(--sai-crema) 42%, transparent) 22%,
+    color-mix(in srgb, var(--sai-crema) 78%, transparent) 46%,
+    color-mix(in srgb, var(--sai-crema) 88%, transparent) 72%,
+    var(--sai-crema) 100%
+  );
 }
 
 /* ── Los bloques de característica, CON MOVIMIENTO ──────────────────────── */
@@ -298,18 +351,36 @@
    darlo. */
 .sai-lp-legal a { color: var(--sai-tinta-3); text-decoration: underline; text-underline-offset: 3px; }
 
-.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-txt-sm); color: var(--sai-cielo); }
-.sai-lp-banda-legal a { color: var(--sai-cielo); text-decoration: none; }
-.sai-lp-banda-legal a:hover { color: var(--sai-lienzo); text-decoration: underline; }
+.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-banda) 72%, transparent); }
+.sai-lp-banda-legal a { color: color-mix(in srgb, var(--sai-sobre-banda) 82%, transparent); text-decoration: none; }
+.sai-lp-banda-legal a:hover { color: var(--sai-sobre-banda); text-decoration: underline; }
 
 @media (max-width: 640px) {
   .sai-lp-apartar { padding: 40px 20px; }
 }
 
-/* ── La banda de color ──────────────────────────────────────────────────── */
-.sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-cielo-texto); padding: 120px 32px 44px; margin-inline: -1px; }
-/* La marca gigante, recortada por abajo. Es adorno, así que va con
-   «aria-hidden» y el nombre legible vive en el bloque de al lado. */
+/* ── LA BANDA DEL PIE ──────────────────────────────────────────────────────
+   Sairam: «corrige el panel de pie de página de logotipo, pon el anterior que
+   tenías, el de la plantilla de zuno».
+
+   Estaba en `--sai-cielo-texto` —azul— con el logotipo gigante en
+   `--sai-tinta`. Negro macizo sobre azul: el adorno pesaba más que el nombre
+   legible que tiene al lado, y no se parecía a nada más de la página.
+
+   Rastreado en el historial, el pie de Zuno era OSCURO: `--sai-color-banda`
+   valía #1F3634 y el commit `c4111ad` lo llevó a negro. Y la marca gigante
+   nació en `843d701` con un degradado de acento, nunca en tinta plana; lo de
+   ahora fue deriva.
+
+   Vuelve a ser oscura, con `--sai-banda` — que es el MISMO token que ya usa la
+   tira de ofertas de arriba. Así la página queda encuadernada: franja oscura
+   al abrir, banda oscura al cerrar, y el mismo valor en los dos sitios en vez
+   de dos oscuros parecidos.
+
+   La marca gigante pasa a filigrana: un 9 % del color del texto sobre la
+   propia banda. Es adorno —lleva `aria-hidden`— y su trabajo es dar textura,
+   no competir. En negro sobre azul competía y ganaba. */
+.sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-banda); padding: 120px 32px 44px; margin-inline: -1px; }
 .sai-lp-banda-marca {
   position: absolute; left: 50%; bottom: -.28em;
   transform: translateX(-50%);
@@ -317,12 +388,12 @@
   font-size: clamp(96px, 22vw, 320px);
   font-weight: 500; letter-spacing: -.05em; line-height: 1;
   white-space: nowrap;
-  color: var(--sai-tinta);
+  color: color-mix(in srgb, var(--sai-sobre-banda) 9%, transparent);
   pointer-events: none; user-select: none;
 }
 .sai-lp-banda-caja { position: relative; z-index: 1; text-align: center; }
-.sai-lp-banda-titulo { font-family: var(--sai-fuente); font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); color: var(--sai-lienzo); }
-.sai-lp-banda-texto { margin: 12px 0 0; font-size: var(--sai-txt-sm); color: var(--sai-cielo); }
+.sai-lp-banda-titulo { font-family: var(--sai-fuente); font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); color: var(--sai-sobre-banda); }
+.sai-lp-banda-texto { margin: 12px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-banda) 72%, transparent); }
 
 /* Todo el movimiento se apaga junto. Una sola regla y no una por bloque: con
    ocho reglas separadas, la novena se olvida. */

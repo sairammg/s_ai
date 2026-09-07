@@ -267,50 +267,36 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
       </nav>
 
       {/* ── Héroe ───────────────────────────────────────────────────────── */}
-      <section className="sai-lp-seccion sai-lp-centro">
+      <section className="sai-lp-seccion sai-lp-centro sai-lp-heroe">
+        {/* LA FOTO, DE FONDO Y A SANGRE.
+            Antes iba metida en una tarjeta de 560 px debajo del titular.
+            Sairam: «¿no la puedes poner de fondo completa?».
+
+            Va FUERA de `Revelar` a propósito: ese componente envuelve en un
+            div y lo anima, y un fondo que aparece con retraso deja el titular
+            un instante sobre nada. El fondo llega con la página; lo que se
+            revela es el texto.
+
+            `<img>` y no `background-image` para conservar el `alt` y el
+            `fetchPriority`: es la imagen más grande de la página y la primera
+            que se ve. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="sai-lp-heroe-foto"
+          src="/assets/portada.jpg"
+          width={1214}
+          height={1295}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          alt="s.ai lab abierto en el diagnóstico, en un teléfono, sobre una mesa de café"
+        />
         <Revelar>
           <ChipParcial />
           <h1 className="sai-lp-titular">
             <Palabras className="sai-lp-tono-bajo" texto="Deja de estudiar" />
             <Palabras className="sai-lp-tono-alto" texto="lo que ya te sabes." retrasoBase={120} />
           </h1>
-        </Revelar>
-
-        {/* LA FOTO DE PORTADA.
-            Aquí había un marco a la espera que decía «aquí va tu imagen». Ya
-            está: la app abierta en el Diagnóstico, en la mano, con el café al
-            lado. Enseña el producto en el sitio donde se usa, que es lo que un
-            titular no puede hacer solo.
-
-            `width` y `height` con las medidas REALES del archivo, aunque el CSS
-            luego mande: sin ellas el navegador no sabe cuánto reservar y la
-            página da un salto cuando la foto llega — justo debajo del titular,
-            que es donde más se nota.
-
-            `eager` y `fetchPriority="high"` porque está sobre la línea de
-            flotación: aquí la carga perezosa retrasa lo primero que se ve. */}
-        <Revelar retraso={80}>
-          {/* `<img>` y no `<Image>` de Next, a sabiendas de lo que dice el
-              linter. Su optimizador necesita `sharp` en producción, y aquí NO
-              está: no figura en `package.json`, el `Dockerfile` solo hace
-              `npm ci`, y ningún otro sitio del repo usa `next/image`. Con
-              `output: standalone` y sin `sharp`, `/_next/image` responde 500 y
-              la portada se queda sin foto — en la página que vende.
-
-              El trabajo que haría el optimizador ya está hecho a mano: el PNG
-              de 1.51 MB salió a JPEG de 169 KB a 1120 px de ancho, que es el
-              doble del hueco de 560 y basta para una pantalla Retina. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="sai-lp-imagen"
-            src="/assets/portada.jpg"
-            width={1120}
-            height={1194}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            alt="s.ai lab abierto en el diagnóstico, en un teléfono, sobre una mesa de café"
-          />
         </Revelar>
 
         <Revelar retraso={120}>
