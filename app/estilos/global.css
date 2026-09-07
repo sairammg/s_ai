@@ -306,16 +306,33 @@
 }
 
 /**
- * Encabezado de vidrio. El kit del sistema trae el color escrito a mano
- * (rgba(246,247,248,.86)), que en nocturno deja una barra clara con el
- * logotipo invisible. Aquí sale del token, así que cambia con el modo.
+ * EL ENCABEZADO NO LLEVA NADA DETRÁS, Y ESA ES LA CORRECCIÓN.
+ *
+ * Sairam: «quita esa franja blanca superior que está por debajo de buscar un
+ * tema, se ve antiestético».
+ *
+ * Llevaba fondo de vidrio —`color-mix(marco 86%, transparent)` con
+ * `blur(20px)`— y un filete abajo. `.sai-cuerpo` NO tiene fondo propio: deja
+ * ver el resplandor del armazón. Así que el encabezado pintaba un 86 % de
+ * crema sobre ese degradado y el resto de la columna lo dejaba pasar limpio:
+ * de ahí la franja. Se veía porque va a sangre, de canto a canto, mientras el
+ * panel blanco de debajo va metido y con las esquinas redondeadas — dos
+ * geometrías distintas pegadas.
+ *
+ * Y todo eso sobraba. Un encabezado de vidrio existe para que el contenido se
+ * lea difuminado al pasar por debajo AL DESPLAZAR, y aquí eso no ocurre nunca:
+ * `.sai-cuerpo` es `overflow:hidden` con alto fijo y quien corre es el panel,
+ * por dentro (`.sai-lienzo-main{overflow-y:auto}`), en escritorio y en
+ * teléfono. Nada le pasa por debajo jamás. Era decoración para un caso
+ * imposible.
+ *
+ * Se va el fondo, el desenfoque y el filete. El buscador queda apoyado sobre
+ * el mismo resplandor que el resto de la columna, sin costura.
+ *
+ * Lo que el comentario anterior defendía —que el color saliera del token y no
+ * escrito a mano, para que el logotipo no desapareciera en nocturno— deja de
+ * ser un problema al no haber color que elegir.
  */
-.sai-encabezado {
-  background: color-mix(in srgb, var(--sai-marco) 86%, transparent);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--sai-filete-fuerte);
-}
 
 /* La sangría de las secciones de Cuenta alinea el contenido bajo el título en
    escritorio. En un teléfono de 360 px son 30 px de los ~264 útiles —un 11%—
