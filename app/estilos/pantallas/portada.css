@@ -351,9 +351,9 @@
    darlo. */
 .sai-lp-legal a { color: var(--sai-tinta-3); text-decoration: underline; text-underline-offset: 3px; }
 
-.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-banda) 72%, transparent); }
-.sai-lp-banda-legal a { color: color-mix(in srgb, var(--sai-sobre-banda) 82%, transparent); text-decoration: none; }
-.sai-lp-banda-legal a:hover { color: var(--sai-sobre-banda); text-decoration: underline; }
+.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-pie) 72%, transparent); }
+.sai-lp-banda-legal a { color: color-mix(in srgb, var(--sai-sobre-pie) 82%, transparent); text-decoration: none; }
+.sai-lp-banda-legal a:hover { color: var(--sai-sobre-pie); text-decoration: underline; }
 
 @media (max-width: 640px) {
   .sai-lp-apartar { padding: 40px 20px; }
@@ -372,15 +372,19 @@
    nació en `843d701` con un degradado de acento, nunca en tinta plana; lo de
    ahora fue deriva.
 
-   Vuelve a ser oscura, con `--sai-banda` — que es el MISMO token que ya usa la
-   tira de ofertas de arriba. Así la página queda encuadernada: franja oscura
-   al abrir, banda oscura al cerrar, y el mismo valor en los dos sitios en vez
-   de dos oscuros parecidos.
+   Vuelve al negro puro de Zuno, `--sai-pie` / `--sai-sobre-pie`, que son los
+   valores literales que tenía `--sai-color-banda` en aquel sistema.
 
-   La marca gigante pasa a filigrana: un 9 % del color del texto sobre la
-   propia banda. Es adorno —lleva `aria-hidden`— y su trabajo es dar textura,
-   no competir. En negro sobre azul competía y ganaba. */
-.sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-banda); padding: 120px 32px 44px; margin-inline: -1px; }
+   Primero probé con `--sai-banda`, el verde de la tira de arriba, con el
+   argumento de que así la página quedaba encuadernada con un solo oscuro.
+   Sairam: «así no se veía». Y era cierto — el verde y el negro son dos
+   oscuros distintos, y el pie que él recordaba era el negro.
+
+   La marca gigante es filigrana, blanco al 18 %. Estuvo al 9 % y no se leía;
+   en negro sobre azul, como estaba antes, competía con el nombre y ganaba. El
+   18 % es el punto donde se reconoce la palabra sin disputarle la atención a
+   lo que sí hay que leer. Lleva `aria-hidden`: es textura, no contenido. */
+.sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-pie); padding: 120px 32px 44px; margin-inline: -1px; }
 .sai-lp-banda-marca {
   position: absolute; left: 50%; bottom: -.28em;
   transform: translateX(-50%);
@@ -388,12 +392,12 @@
   font-size: clamp(96px, 22vw, 320px);
   font-weight: 500; letter-spacing: -.05em; line-height: 1;
   white-space: nowrap;
-  color: color-mix(in srgb, var(--sai-sobre-banda) 9%, transparent);
+  color: color-mix(in srgb, var(--sai-sobre-pie) 18%, transparent);
   pointer-events: none; user-select: none;
 }
 .sai-lp-banda-caja { position: relative; z-index: 1; text-align: center; }
-.sai-lp-banda-titulo { font-family: var(--sai-fuente); font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); color: var(--sai-sobre-banda); }
-.sai-lp-banda-texto { margin: 12px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-banda) 72%, transparent); }
+.sai-lp-banda-titulo { font-family: var(--sai-fuente); font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); color: var(--sai-sobre-pie); }
+.sai-lp-banda-texto { margin: 12px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-pie) 72%, transparent); }
 
 /* Todo el movimiento se apaga junto. Una sola regla y no una por bloque: con
    ocho reglas separadas, la novena se olvida. */

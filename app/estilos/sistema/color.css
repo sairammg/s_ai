@@ -66,6 +66,22 @@
   --sai-banda:#14201E;
   --sai-sobre-banda:#F2F5F3;
 
+  /* ── EL PIE, QUE ES OTRO OSCURO Y A PROPÓSITO ────────────────────────────
+     Negro y blanco PUROS, no los de la tira de arriba.
+
+     Salen del historial, no de mi criterio: en la era Zuno estos dos valían
+     `--sai-color-banda: #000000` y `--sai-color-sobre-banda: #FFFFFF`, y es el
+     pie que Sairam pidió de vuelta. Llegué a poner `--sai-banda` —el verde de
+     la tira— argumentando que así la página quedaba encuadernada, y su
+     respuesta fue «así no se veía». Tenía razón: son dos oscuros distintos y
+     la diferencia se nota.
+
+     Aquí el negro puro se sostiene porque el pie es una superficie plana con
+     texto blanco encima y nada más. Donde NO se sostendría es en una tarjeta
+     con filetes, que es para lo que existe `--sai-noche`. */
+  --sai-pie:#000000;
+  --sai-sobre-pie:#FFFFFF;
+
   /* filetes */
   --sai-filete:rgba(13,13,12,.11);
   --sai-filete-fuerte:rgba(13,13,12,.19);
