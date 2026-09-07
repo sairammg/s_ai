@@ -268,28 +268,23 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
 
       {/* ── Héroe ───────────────────────────────────────────────────────── */}
       <section className="sai-lp-seccion sai-lp-centro sai-lp-heroe">
-        {/* LA FOTO, DE FONDO Y A SANGRE.
-            Antes iba metida en una tarjeta de 560 px debajo del titular.
-            Sairam: «¿no la puedes poner de fondo completa?».
+        {/* LA FOTO, DE FONDO Y LLENANDO EL HÉROE ENTERO.
+            Sairam: «que abarque todo el fondo que se pueda».
 
-            Va FUERA de `Revelar` a propósito: ese componente envuelve en un
-            div y lo anima, y un fondo que aparece con retraso deja el titular
-            un instante sobre nada. El fondo llega con la página; lo que se
-            revela es el texto.
-
-            `<img>` y no `background-image` para conservar el `alt` y el
-            `fetchPriority`: es la imagen más grande de la página y la primera
-            que se ve. */}
+            Va FUERA de `Revelar` a propósito: ese componente anima con
+            retraso, y un fondo que aparece tarde deja el titular un instante
+            sobre nada. El fondo llega con la página; lo que se revela encima
+            es el texto. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className="sai-lp-heroe-foto"
           src="/assets/portada.jpg"
-          width={1214}
-          height={1295}
+          width={2088}
+          height={1175}
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          alt="s.ai lab abierto en el diagnóstico, en un teléfono, sobre una mesa de café"
+          alt="s.ai lab abierto en el diagnóstico, en un teléfono"
         />
         <Revelar>
           <ChipParcial />
