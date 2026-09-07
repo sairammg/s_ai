@@ -392,7 +392,7 @@
      para calcular su tamaño, y en el teléfono cambia. Dos sitios leyendo el
      mismo valor en vez de dos números que hay que acordarse de mover juntos. */
   --sai-pie-lados: 32px;
-  padding: 72px var(--sai-pie-lados) 0;
+  padding: 64px var(--sai-pie-lados) 0;
   margin-inline: -1px;
   /* Convierte la banda en contenedor de consulta: así el logotipo puede
      medirse contra ELLA y no contra la ventana. Es la diferencia entre llenar
@@ -434,7 +434,26 @@
    su gracia. */
 .sai-lp-banda-marca {
   display: block;
-  margin: 44px calc(var(--sai-pie-lados) * -1) -.2em;
+  /* EL RECORTE ES LO QUE HACE QUE ESTO SEA UNA BANDA Y NO UNA PANTALLA.
+     Al llenar el ancho, el tamaño de letra sube con la ventana: en el Mac de
+     Sairam salieron 369 px de altura de caja y el pie se comió la pantalla
+     entera. Su reacción: «se ve super mal en ordenador».
+
+     Llenar el ancho y ser alto son la misma cosa si no se recorta. Pero el
+     recorte tiene un límite: probé con -.58em y solo quedaban las puntas de
+     las letras —el punto de la i y los palos de la l y la b—, formas sueltas
+     que ya no dicen «s.ai lab».
+
+     El corte va donde termina la línea base. En esta tipografía el ascendente
+     ocupa unos .78em de la caja y el resto es hueco para descendentes, y
+     «s.ai lab» no tiene ninguna. Así que -.22em quita exactamente ese hueco:
+     la palabra se lee entera y no sobra aire debajo. Es el mismo valor que
+     tenía el diseño original en su `bottom: -.28em`, solo que ahora en flujo.
+
+     El pie queda alto, y es inevitable: un logotipo que cruza toda la anchura
+     mide lo que mide su proporción. Lo que se puede elegir es que llene el
+     ancho o que sea bajo, no las dos. */
+  margin: 36px calc(var(--sai-pie-lados) * -1) -.22em;
   font-family: var(--sai-fuente);
   font-size: calc((100cqi + var(--sai-pie-lados) * 2) / 2.5517);
   font-weight: 500;

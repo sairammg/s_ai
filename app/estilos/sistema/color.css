@@ -67,19 +67,24 @@
   --sai-sobre-banda:#F2F5F3;
 
   /* ── EL PIE, QUE ES OTRO OSCURO Y A PROPÓSITO ────────────────────────────
-     Negro y blanco PUROS, no los de la tira de arriba.
+     El VERDE de Zuno con blanco, que es el pie que Sairam pidió: «regresa al
+     diseño de zuno. Verde con logo blanco».
 
-     Salen del historial, no de mi criterio: en la era Zuno estos dos valían
-     `--sai-color-banda: #000000` y `--sai-color-sobre-banda: #FFFFFF`, y es el
-     pie que Sairam pidió de vuelta. Llegué a poner `--sai-banda` —el verde de
-     la tira— argumentando que así la página quedaba encuadernada, y su
-     respuesta fue «así no se veía». Tenía razón: son dos oscuros distintos y
-     la diferencia se nota.
+     #1F3634 sale del historial, no de mi criterio: es lo que valía
+     `--sai-color-banda` hasta el commit `c4111ad`, que lo llevó a negro. Yo
+     pasé por los dos —primero el verde de la tira, #14201E, y después el
+     negro— antes de que quedara claro que era este.
 
-     Aquí el negro puro se sostiene porque el pie es una superficie plana con
-     texto blanco encima y nada más. Donde NO se sostendría es en una tarjeta
-     con filetes, que es para lo que existe `--sai-noche`. */
-  --sai-pie:#000000;
+     ── POR QUÉ NO ES LA LIMA ─────────────────────────────────────────────
+     Sairam pidió «verde lima, el de la paleta». No puede llevar el logotipo
+     blanco: medido, blanco sobre #D2F0A3 da 1.25:1. Es exactamente lo que
+     avisa la regla 2c del `CLAUDE.md` —«la lima es PLANA y lleva texto oscuro
+     por obligación»—. Y no es solo el logotipo: en esa banda viven el nombre,
+     la línea de la facultad y los legales, y esos SÍ tienen que pasar AA.
+
+     Los otros verdes de la paleta tampoco llegan con blanco: pasto 3.23:1,
+     oliva 3.07:1. Los únicos que pasan son los oscuros, y #1F3634 da 12.84. */
+  --sai-pie:#1F3634;
   --sai-sobre-pie:#FFFFFF;
 
   /* filetes */
