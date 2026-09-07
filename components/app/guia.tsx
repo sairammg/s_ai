@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useModalAccesible } from "@/components/app/modal-accesible";
 import { Button, Icon, LevelSymbol, Modal } from "@/components/sai";
-import { GlifoFlashcards, GlifoTemario, TRAZO_GLIFO } from "@/components/app/glifos";
+import { ICONOS } from "@/components/app/marco";
+import type { Zona } from "@/lib/zonas";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
 import { BotonVivo } from "@/components/app/boton-vivo";
 
@@ -34,30 +35,43 @@ export function marcarGuiaVista() {
   } catch {}
 }
 
-const PASOS = [
+/*
+ * LAS CUATRO ZONAS QUE SE EXPLICAN.
+ *
+ * Esta lista enseñaba «Temario», «Práctica» y «Flashcards». Las tres se
+ * borraron de la app hace tiempo y aquí seguían: un alumno abría la guía en
+ * su primer minuto y se le prometían tres sitios que no iba a encontrar.
+ *
+ * No reventó nada porque son datos, no rutas. El recorrido guiado —el otro
+ * componente que lista zonas— sí se cayó de pie: filtra sus paradas por si el
+ * control existe en el DOM, así que las muertas desaparecen solas. Aquí no
+ * había filtro que valiera, porque estas tarjetas no apuntan a ningún nodo.
+ *
+ * El icono ya no se elige a mano: sale de `ICONOS` de `marco.tsx`, el mismo
+ * mapa que dibuja el riel. Si mañana cambia el icono de Casos, cambia aquí.
+ * Y si una zona se borra, esto deja de compilar en vez de mentir en silencio
+ * —`ICONOS` está tipado como `Record<Zona, …>`—.
+ */
+const PASOS: { zona: Zona; texto: string }[] = [
   {
-    glifo: <GlifoTemario size={20} />,
-    titulo: "Temario",
+    zona: "Casos",
     texto:
-      "Todos los temas de la materia, por parcial. Cada uno muestra tu dominio. Toca uno para practicarlo.",
+      "El banco. Casos clínicos con incisos y su desglose: por qué la correcta lo es y por qué cada distractor no.",
   },
   {
-    glifo: <Icon name="diagnostico" size={20} strokeWidth={TRAZO_GLIFO} />,
-    titulo: "Práctica",
+    zona: "Tutor",
     texto:
-      "Tres formas: escribir el fármaco de una viñeta clínica, resolver casos de opción múltiple, o el farmadle. En lab son casos de cálculo con incisos.",
+      "Cuando algo no cuadra, se lo preguntas. Tiene delante la explicación del banco, así que reformula en vez de inventar.",
   },
   {
-    glifo: <GlifoFlashcards size={20} />,
-    titulo: "Flashcards",
+    zona: "Plan semanal",
     texto:
-      "Mazos por tema para active recall. Contesta de memoria antes de voltear. Varias traen la «trampa de redacción»: dónde el banco de la facultad se contradice.",
+      "Qué te toca hoy. Lo arma tu diagnóstico, y lo que fallas vuelve a caer a los dos y a los siete días.",
   },
   {
-    glifo: <Icon name="progreso" size={20} strokeWidth={TRAZO_GLIFO} />,
-    titulo: "Progreso",
+    zona: "Progreso",
     texto:
-      "Tu dominio ponderado y el mapa de estudio. Los temas preguntables pesan ×1.6: fallar ahí baja más, igual que en el examen.",
+      "Tu dominio real y qué temas traes débiles. Los que más pesan en el examen cuentan ×1.6.",
   },
 ];
 
@@ -122,11 +136,11 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
 
         <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
           {PASOS.map((p) => (
-            <div key={p.titulo} style={{ display: "flex", gap: 12 }}>
-              <span style={{ color: "var(--sai-tinta-3)", marginTop: 4 }}>{p.glifo}</span>
+            <div key={p.zona} style={{ display: "flex", gap: 12 }}>
+              <span style={{ color: "var(--sai-tinta-3)", marginTop: 4 }}>{ICONOS[p.zona]({ size: 20 })}</span>
               <span>
                 <b style={{ display: "block", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>
-                  {p.titulo}
+                  {p.zona}
                 </b>
                 <span style={{ fontSize: "var(--sai-txt-sm)" }}>{p.texto}</span>
               </span>

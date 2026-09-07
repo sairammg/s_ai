@@ -156,6 +156,13 @@ se cierra una racha, qué hace el histórico importado con `dia` nulo—, y eso 
 lógica de negocio. El problema que el diagnóstico señalaba —el calendario
 duplicado— sí está resuelto.
 
+> **CERRADA, y no como se esperaba.** `agenda.tsx` y `mes.tsx` ya no existen:
+> Sairam pidió «borra calendario, temario, panel y barra» y la zona se fue
+> entera. Nunca hubo que unificar los dos componentes ni tocar la lógica de
+> racha. Se anota aquí porque el `README.md` siguió listando esta deuda como
+> viva mucho después de que dejara de serlo, y una deuda fantasma cuesta
+> tiempo cada vez que alguien la lee.
+
 **2 · `components/ui/` y `lienzo.css` siguen con el sistema anterior.** Solo los
 monta `/entrar`, que estaba fuera del alcance. Ahí viven **28 de los 55**
 `!important` que quedan, enganchados a selectores tan frágiles como

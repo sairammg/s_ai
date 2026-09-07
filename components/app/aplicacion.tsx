@@ -13,7 +13,6 @@ import { Plan } from "@/components/app/plan";
 import { Mesa } from "@/components/app/mesa";
 import { armarAvisos, leerLeidos, fechaUltimoDiagnostico, sinLeer, AVISO_LEIDOS, type FalloPendiente } from "@/lib/avisos";
 import { diasDeSemana, type Tarea } from "@/lib/plan";
-import { Flashcards } from "@/components/app/flashcards";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle } from "@/components/app/farmadle";
 import { Juegos, type Juego } from "@/components/app/juegos";

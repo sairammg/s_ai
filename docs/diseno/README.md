@@ -124,18 +124,22 @@ Las deudas 2 y 3 —`components/ui/` con `lienzo.css`, y las cuatro familias de
 Tailwind con nombre de color— **se cerraron** al migrar el acceso. Está contado
 en [`informes/entrar.md`](informes/entrar.md).
 
-Quedan tres, y las tres con motivo:
+Quedan dos.
 
-1. **El calendario son dos componentes** (`agenda.tsx` y `mes.tsx`). Unificarlos
-   toca la lógica de racha y de días —qué cuenta como día practicado, qué hace
-   el histórico importado con `dia` nulo—, y eso es lógica de negocio, no de
-   estilos.
-2. **axe no está en CI.** Se corre a mano sirviendo `axe-core` desde el propio
+> **La primera de esta lista ya no existe.** Decía: «el calendario son dos
+> componentes (`agenda.tsx` y `mes.tsx`)». Ninguno de los dos archivos está en
+> el repo — se fueron cuando Sairam pidió «borra calendario, temario, panel y
+> barra». La deuda se cerró por la vía de borrar la zona entera, no por
+> unificarla, y este documento se quedó anunciándola meses de más. El informe
+> de la fase 5 llevaba la misma línea; también corregido.
+
+1. **axe no está en CI.** Se corre a mano sirviendo `axe-core` desde el propio
    dominio. Automatizarlo necesita sembrar una sesión en un navegador sin
    cabeza, que es la única pieza que quedó pendiente de todo el rediseño.
-3. **Las páginas públicas conservan su CSS dentro del componente.**
-   `components/inicio/` —la portada y los legales— tiene **383 líneas de CSS en
-   las dos últimas etiquetas `<style>` del cuerpo**, que es lo que prohíbe la
+2. **Las páginas públicas conservan su CSS dentro del componente.**
+   `components/inicio/` —la portada y los legales— tiene **352 líneas de CSS en
+   las dos últimas etiquetas `<style>` del cuerpo** —284 en `landing.tsx` y 68
+   en `documento.tsx`; la cifra vieja decía 383 y estaba contada de más—, que es lo que prohíbe la
    regla 2 del `CLAUDE.md`: además de viajar en el bundle de JavaScript, el
    orden entre ellas depende de por dónde entró el alumno.
 

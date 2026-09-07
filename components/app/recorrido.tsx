@@ -60,51 +60,83 @@ type Parada = {
   texto: string;
 };
 
+/*
+ * LAS PARADAS.
+ *
+ * Las ocho apuntaban a `[aria-label="…"]`, y NINGUNA encontraba su botón.
+ * Cuatro porque la zona ya no existe —Temario, Práctica, Flashcards,
+ * Calendario—, y las otras cuatro por un motivo peor: el riel dejó de poner
+ * `aria-label` cuando pasó de iconos sueltos a etiquetas escritas. Con el
+ * texto delante el atributo sobraba, se quitó, y nadie miró quién lo usaba.
+ *
+ * Comprobado en el código: los botones del riel llevan `title={z}` y un
+ * `<span>` con el nombre; `aria-label` no aparece en ninguno. Los de la barra
+ * del teléfono, tampoco.
+ *
+ * El efecto no era un error sino silencio. `buscarVisible` filtra las paradas
+ * cuyo elemento no está —para eso se escribió, porque el riel desaparece bajo
+ * 900 px—, así que las ocho se caían, `paradas` quedaba vacío y la línea 232
+ * hace `if (!abierto || !parada) return null`. El alumno pedía el recorrido y
+ * no ocurría nada. Ni tarjeta, ni aviso, ni consola.
+ *
+ * Ahora el ancla es `data-zona`, puesta en `marco.tsx` sobre el riel Y sobre
+ * la barra inferior. No depende de cómo se rotule el botón, y al escribirse
+ * desde el mismo `LISTA_ZONAS` que dibuja la navegación, una zona que se borre
+ * se lleva su parada por delante en vez de dejarla apuntando al vacío.
+ *
+ * Los dos selectores por parada son a propósito: el primero es el riel, el
+ * segundo la barra del teléfono. `buscarVisible` se queda con el que esté
+ * dibujado a ese ancho.
+ */
 const PARADAS: Parada[] = [
   {
-    donde: ['[aria-label="Temario"]'],
-    titulo: "Temario",
+    donde: ['.sai-riel-destino[data-zona="Casos"]', '.sai-movil-destino[data-zona="Casos"]'],
+    titulo: "Casos",
     texto:
-      "Aquí empieza todo: los temas del parcial, con cuánto llevas dominado de cada uno. Eliges uno y practicas.",
+      "El banco. Casos clínicos con incisos, y al responder viene el desglose: por qué la correcta lo es y por qué cada distractor no.",
   },
   {
-    donde: ['[aria-label="Práctica"]'],
-    titulo: "Práctica",
-    texto:
-      "Los reactivos. Escribes el fármaco de una viñeta o eliges entre incisos; en Lab son casos de cálculo.",
-  },
-  {
-    donde: ['[aria-label="Tutor"]'],
+    donde: ['.sai-riel-destino[data-zona="Tutor"]', '.sai-movil-destino[data-zona="Tutor"]'],
     titulo: "Tutor",
     texto:
       "Cuando algo no cuadra, se lo preguntas. Tiene delante la explicación del banco, así que reformula en vez de inventar.",
   },
   {
-    donde: ['[aria-label="Flashcards"]'],
-    titulo: "Flashcards",
+    donde: ['.sai-riel-destino[data-zona="Diagnóstico"]', '.sai-movil-destino[data-zona="Diagnóstico"]'],
+    titulo: "Diagnóstico",
     texto:
-      "Mazos por tema para repasar de memoria. Cuentan para tu racha, no para tu dominio: eso lo decide lo que resuelves.",
+      "Veinte reactivos cronometrados que miden tus temas. No te dice si acertaste hasta el final: es una medición, no una práctica.",
   },
   {
-    donde: ['[aria-label="Calendario"]'],
-    titulo: "Calendario",
+    donde: ['.sai-riel-destino[data-zona="Plan semanal"]', '.sai-movil-destino[data-zona="Plan semanal"]'],
+    titulo: "Plan semanal",
     texto:
-      "Cuánto falta y cómo repartirlo. Puedes apuntar tus entregas y tus días libres.",
+      "Qué te toca hoy. Lo arma tu diagnóstico, y lo que fallas vuelve a caer a los dos y a los siete días.",
   },
   {
-    donde: ['[aria-label="Progreso"]'],
+    donde: ['.sai-riel-destino[data-zona="Lo fallado"]', '.sai-movil-destino[data-zona="Lo fallado"]'],
+    titulo: "Lo fallado",
+    texto:
+      "La cola de lo que no te salió. Se vacía sola: un caso sale de aquí cuando lo vuelves a acertar.",
+  },
+  {
+    donde: ['.sai-riel-destino[data-zona="Progreso"]', '.sai-movil-destino[data-zona="Progreso"]'],
     titulo: "Progreso",
     texto:
       "Tu dominio real y qué temas traes débiles. Los que más pesan en el examen cuentan ×1.6.",
   },
   {
-    donde: [".sai-barra-juego button", ".sai-barra-boton"],
-    titulo: "Farmadle",
+    donde: ['.sai-riel-destino[data-zona="Juegos"]', '.sai-movil-destino[data-zona="Juegos"]'],
+    titulo: "Juegos",
     texto:
-      "El juego del día. Se abre una pista, escribes el fármaco; si no atinas, se abre la siguiente.",
+      "Rondas cortas con tus propios temas. Cuentan para tu dominio igual que todo lo demás.",
   },
   {
-    donde: ['[aria-label="Cuenta y ajustes"]'],
+    /* `.sai-riel-cuenta` y `.sai-movil-cuenta` NO valen aquí: las dos clases
+       existen en el CSS y ninguna está puesta en el marcado. Habría cambiado
+       una parada muerta por otra. El botón real del riel es el que dice
+       «Ajustes», y en el teléfono el avatar de la barra, que está siempre. */
+    donde: ['.sai-riel-destino[data-zona="Cuenta"]', '.avatar[aria-label="Tu cuenta"]'],
     titulo: "Cuenta",
     texto:
       "Tu plan y tu acceso. Aquí se canjea el código que desbloquea el banco completo.",

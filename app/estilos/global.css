@@ -71,6 +71,9 @@
 @import "./pantallas/casos.css";
 @import "./pantallas/diagnostico.css";
 @import "./pantallas/plan.css";
+/* Las dos públicas. Iban dentro del componente hasta hoy. */
+@import "./pantallas/portada.css";
+@import "./pantallas/documento.css";
 
 @tailwind base;
 @tailwind components;

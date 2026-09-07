@@ -84,7 +84,11 @@ const caja = (size: number) => ({
   "aria-hidden": true as const,
 });
 
-const ICONOS: Record<Zona, (p: IconoProps) => JSX.Element> = {
+/* Exportado para que la guía de bienvenida use EL MISMO icono que el alumno
+   va a ver en el riel. Antes tenía su propia colección de glifos, y por eso
+   pudo quedarse enseñando zonas que ya no existen sin que nada se rompiera:
+   dos listas separadas se desincronizan sin avisar. */
+export const ICONOS: Record<Zona, (p: IconoProps) => JSX.Element> = {
   Tutor: ({ size = 18 }) => (
     <svg {...caja(size)}>
       <path d="M20 15a3 3 0 0 1-3 3H8l-4 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z" />
@@ -317,6 +321,13 @@ export function Marco({
               <button
                 type="button"
                 className="sai-tocable sai-riel-destino"
+                /* El ancla del recorrido guiado. Apuntaba a `[aria-label="…"]`
+                   y esos rótulos desaparecieron cuando el riel pasó de iconos
+                   sueltos a etiquetas escritas: el `aria-label` sobraba con el
+                   texto delante, se quitó, y el recorrido se quedó sin un solo
+                   destino. Un atributo de datos no depende de cómo se rotule
+                   el botón mañana. */
+                data-zona={z}
                 data-puesta={zona === z ? "si" : undefined}
                 aria-current={zona === z ? "page" : undefined}
                 title={z}
@@ -342,6 +353,7 @@ export function Marco({
             <button
               type="button"
               className="sai-tocable sai-riel-destino"
+              data-zona="Cuenta"
               data-puesta={zona === "Cuenta" ? "si" : undefined}
               aria-current={zona === "Cuenta" ? "page" : undefined}
               onClick={() => onZona("Cuenta")}
@@ -474,6 +486,7 @@ export function Marco({
                 key={z}
                 type="button"
                 className="sai-movil-destino"
+                data-zona={z}
                 onClick={() => onZona(z)}
                 aria-current={activa ? "page" : undefined}
                 data-puesta={activa ? "si" : undefined}

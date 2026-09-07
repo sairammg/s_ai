@@ -51,6 +51,21 @@
   --sai-sobre-malla:#FFFFFF;
   --sai-sobre-malla-2:rgba(255,255,255,.82);
 
+  /* ── LA TIRA OSCURA DE LA PORTADA ───────────────────────────────────────
+     Los dos únicos colores que `components/inicio/landing.tsx` escribía a
+     mano. `docs/diseno/README.md` afirmaba que «ya tienen su token hecho:
+     banda y sobre-banda» — no existían; se comprobó al ir a usarlos.
+
+     No son `noche` ni `sobre-noche`: la tira de la portada es verde muy
+     oscuro, no el gris del riel, y ponerlos ahí habría cambiado el color de
+     la página a cambio de nada. Se registran con su valor real.
+
+     Como el riel, viven aquí y no en `nocturno.css`: la tira es oscura en los
+     dos modos, así que no dependen del modo. Medido, #F2F5F3 sobre #14201E da
+     15.4:1 — de sobra para AA, y es una tira corta, no párrafo de lectura. */
+  --sai-banda:#14201E;
+  --sai-sobre-banda:#F2F5F3;
+
   /* filetes */
   --sai-filete:rgba(13,13,12,.11);
   --sai-filete-fuerte:rgba(13,13,12,.19);

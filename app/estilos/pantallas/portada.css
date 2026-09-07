@@ -1,0 +1,327 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   LA PORTADA · sai-lp-*
+   ───────────────────────────────────────────────────────────────────────────
+   Esto vivía dentro de `components/inicio/landing.tsx`, en un
+   `<style dangerouslySetInnerHTML>` del CUERPO. Eran las dos últimas etiquetas
+   de estilo del repo y lo que quedaba de la deuda 3 del rediseño.
+
+   Dos motivos para sacarlo, y ninguno es de orden:
+
+   · Viajaba en el bundle de JavaScript. 284 líneas de CSS que el navegador
+     no podía pedir en paralelo ni cachear aparte del componente.
+   · El ORDEN entre las dos hojas dependía de por dónde entrara el alumno. Si
+     abría la portada primero mandaba una; si entraba por los legales, la otra.
+     Dos verdades distintas para el mismo repo según la ruta.
+
+   La mudanza es literal: cero cambios de valor. Comprobado antes de moverla
+   —ningún selector de elemento, así que no hay nada que pueda chocar con el
+   resto del sistema al cambiar de sitio en la cascada, y cero `${...}`, así
+   que el literal de plantilla no estaba interpolando nada.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── La tira de oferta ──────────────────────────────────────────────────────
+   Negra a sangre, arriba del todo. Es lo único de la página que se mueve solo,
+   así que lleva las tres salvaguardas: se detiene al pasar el cursor, se apaga
+   entera con «prefers-reduced-motion», y el duplicado que cierra el bucle no
+   se lee. */
+.sai-lp-tira {
+  background: var(--sai-banda);
+  overflow: hidden;
+  /* «flex» y no «block»: la pista mide lo que miden sus dos copias juntas, y
+     con «block» el ancho se caparía al del contenedor. */
+  display: flex;
+  border-bottom: 1px solid rgba(242, 245, 243, .10);
+}
+.sai-lp-tira-pista {
+  display: flex;
+  flex: none;
+  /* Dos copias, desplazamiento de exactamente −50 %: cuando la primera acaba
+     de salir, la segunda está donde arrancó la primera. El salto de vuelta al
+     origen cae en un fotograma idéntico y no se ve. */
+  animation: sai-lp-tira 42s linear infinite;
+}
+@keyframes sai-lp-tira {
+  from { transform: translateX(0) }
+  to   { transform: translateX(-50%) }
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Un texto que se mueve no se puede leer, y este trae el precio. */
+  .sai-lp-tira:hover .sai-lp-tira-pista { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sai-lp-tira-pista { animation: none; }
+  /* Sin movimiento la segunda copia sobra y solo alarga la fila. */
+  .sai-lp-tira-pista > [aria-hidden] { display: none; }
+}
+.sai-lp-tira-grupo { display: flex; align-items: center; flex: none; }
+.sai-lp-tira-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 24px;
+  white-space: nowrap;
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  color: rgba(242, 245, 243, .62);
+}
+.sai-lp-tira-item strong { font-weight: var(--sai-peso-normal); color: var(--sai-sobre-banda); }
+.sai-lp-tira-suave { color: rgba(242, 245, 243, .62); }
+/* El punto de la lima, que es lo único de color en la tira. */
+.sai-lp-tira-punto { width: 5px; height: 5px; border-radius: 999px; background: var(--sai-tinta); flex: none; }
+
+.sai-lp {
+  max-width: var(--sai-ancho-contenido);
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+/* La plantilla separa por AIRE y nada más: ni rieles verticales ni rayas entre
+   secciones. Los rieles venían de la OTRA referencia y aquí sobraban — con el
+   fondo en blanco, dos líneas verticales no enmarcan, solo estrechan. */
+.sai-lp-seccion { padding: 96px 32px; }
+.sai-lp-centro { text-align: center; max-width: 760px; margin-inline: auto; }
+
+/* ── La píldora flotante ────────────────────────────────────────────────── */
+.sai-lp-nav { position: sticky; top: 12px; z-index: 30; display: flex; justify-content: center; padding: 12px 20px 0; pointer-events: none; }
+.sai-lp-nav-caja {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 20px;
+  padding: 6px 6px 6px 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sai-lienzo) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 0 1px var(--sai-filete), var(--sai-sombra-2);
+}
+.sai-lp-marca { display: inline-flex; align-items: center; gap: 8px; font-family: var(--sai-fuente); font-size: var(--sai-txt-md); font-weight: var(--sai-peso-normal); color: var(--sai-tinta); white-space: nowrap; }
+.sai-lp-isotipo { display: block; width: 18px; height: 18px; color: var(--sai-tinta); }
+.sai-lp-isotipo svg { width: 100%; height: 100%; display: block; }
+.sai-lp-nav-enlace { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; text-decoration: none; font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); transition: color var(--sai-rapido) var(--sai-curva); }
+@media (hover: hover) and (pointer: fine) { .sai-lp-nav-enlace:hover { color: var(--sai-tinta); } }
+.sai-lp-nav-cta { min-height: 40px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-sm); background: var(--sai-tinta); color: var(--sai-lienzo); }
+@media (max-width: 560px) { .sai-lp-nav-enlace { display: none; } }
+
+/* ── Revelaciones ───────────────────────────────────────────────────────── */
+.sai-lp-revela { opacity: 0; transform: translateY(12px); transition: opacity var(--sai-medio) var(--sai-curva), transform var(--sai-medio) var(--sai-curva); }
+.sai-lp-revela[data-visible=si] { opacity: 1; transform: none; }
+.sai-lp-palabra {
+  display: inline-block;
+  /* «pre» para que la palabra no se parta, y el espacio queda FUERA del span
+     animado: dentro arrastraría el hueco al desplazarse. */
+  white-space: pre;
+  opacity: 0;
+  transform: translateY(.36em);
+  /* El desenfoque es lo que separa esto de un fundido: la palabra llega
+     enfocándose. Corre en el compositor, igual que el desplazamiento. */
+  filter: blur(6px);
+  transition: opacity var(--sai-medio) var(--sai-curva), transform var(--sai-medio) var(--sai-curva), filter var(--sai-medio) var(--sai-curva);
+}
+.sai-lp-palabra[data-dentro=si] { opacity: 1; transform: none; filter: none; }
+
+/* ── Fichas y chips ─────────────────────────────────────────────────────── */
+.sai-lp-chip, .sai-lp-ficha {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 12px; border-radius: 999px;
+  background: var(--sai-crema-honda);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+  /* Cifras de ancho fijo. Es una píldora que se ajusta a su texto, y desde que
+     la cuenta baja al minuto el número cambia solo: sin esto el 1 es más
+     angosto que el 8 y la píldora respiraría sola en mitad de la portada. */
+  font-variant-numeric: tabular-nums;
+}
+.sai-lp-punto { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-exito); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .sai-lp-punto { animation: sai-lp-late 2.4s ease-in-out infinite; } }
+@keyframes sai-lp-late { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
+
+/* ── Titulares ──────────────────────────────────────────────────────────── */
+.sai-lp-titular, .sai-lp-titulo {
+  margin: 24px 0 0; display: grid;
+  font-family: var(--sai-fuente);
+  /* Peso 500 e interlínea NEGATIVA: el renglón mide menos que la letra, y eso
+     es lo que hace que las líneas se toquen y el titular se lea como bloque. */
+  font-weight: 500; line-height: .95; letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.sai-lp-titular { font-size: clamp(38px, 6.4vw, 68px); }
+.sai-lp-titulo  { font-size: clamp(30px, 4.2vw, 46px); }
+.sai-lp-tono-bajo { color: var(--sai-tinta-3); }
+.sai-lp-tono-alto { color: var(--sai-tinta); }
+
+.sai-lp-entrada { margin: 32px auto 0; max-width: 60ch; font-size: var(--sai-txt-lg); line-height: var(--sai-alto-lectura); color: var(--sai-tinta-2); text-align: center; }
+.sai-lp-entrada strong { color: var(--sai-tinta); font-weight: var(--sai-peso-normal); }
+.sai-lp-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; }
+.sai-lp-pie { margin: 20px 0 0; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); text-align: center; }
+
+/* La lima es PLANA y lleva texto oscuro por obligación: contra blanco da
+   1.25:1, así que no puede ser trazo ni texto. Solo relleno. */
+.sai-lp-boton { min-height: 52px; padding: 0 32px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-md); background: var(--sai-tinta); color: var(--sai-lienzo); transition: transform var(--sai-rapido) var(--sai-curva); }
+@media (hover: hover) and (pointer: fine) { .sai-lp-boton:hover { transform: translateY(-1px); } }
+.sai-lp-boton:active { transform: translateY(0) scale(.995); }
+.sai-lp-enlace { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 999px; color: var(--sai-tinta); text-decoration: none; font-size: var(--sai-txt-md); box-shadow: 0 0 0 1px var(--sai-filete-fuerte); }
+
+/* ── El hueco de la imagen ──────────────────────────────────────────────── */
+.sai-lp-imagen {
+  margin: 44px auto 0; max-width: 900px; aspect-ratio: 16 / 10;
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema);
+  box-shadow: inset 0 0 0 1px var(--sai-filete);
+  display: grid; place-items: center;
+}
+.sai-lp-imagen-nota { display: grid; gap: 4px; text-align: center; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-lp-imagen-nota span { font-size: var(--sai-txt-xs); }
+
+/* ── Los bloques de característica, CON MOVIMIENTO ──────────────────────── */
+.sai-lp-bloques { display: grid; gap: 12px; margin-top: 44px; }
+.sai-lp-bloque {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 24px;
+  align-items: start; padding: 32px;
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema);
+  /* En reposo no lleva sombra: la sombra ES el estado de cursor, y si ya
+     estuviera puesta no habría a dónde subir. */
+  box-shadow: 0 0 0 1px transparent;
+  transition:
+    transform var(--sai-rapido) var(--sai-curva),
+    box-shadow var(--sai-rapido) var(--sai-curva),
+    background var(--sai-rapido) var(--sai-curva);
+}
+/* El movimiento va detrás de la consulta de medio: sin ella, en táctil el
+   estado se queda pegado después de tocar, porque el navegador finge un hover
+   que nadie retira hasta el siguiente toque. */
+@media (hover: hover) and (pointer: fine) {
+  .sai-lp-bloque:hover {
+    transform: translateY(-3px);
+    background: var(--sai-lienzo);
+    box-shadow: 0 0 0 1px var(--sai-filete), var(--sai-sombra-2);
+  }
+  /* El número se adelanta un pelo. Es lo que hace que el bloque se lea como
+     una pieza que reacciona y no como un rectángulo que sube: dos cosas
+     moviéndose a distinta velocidad dan profundidad. */
+  .sai-lp-bloque:hover .sai-lp-bloque-icono { transform: translateX(-4px); background: var(--sai-tinta); }
+  .sai-lp-bloque:hover .sai-lp-bloque-dato { transform: translateX(4px); }
+}
+.sai-lp-bloque:active { transform: translateY(0) scale(.997); }
+
+.sai-lp-bloque-icono {
+  width: 22px; height: 22px;
+  flex: none;
+  margin-top: 2px;
+  /* El color lo pinta el fondo y la forma la recorta la máscara. Es lo que
+     permite que un SVG con el trazo fijo tome el color del sistema. */
+  background: var(--sai-tinta-3);
+  -webkit-mask: var(--icono) center / contain no-repeat;
+  mask: var(--icono) center / contain no-repeat;
+  transition: transform var(--sai-rapido) var(--sai-curva), background var(--sai-rapido) var(--sai-curva);
+}
+.sai-lp-bloque-titulo { margin: 0; font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); letter-spacing: var(--sai-track-cerrado); color: var(--sai-tinta); }
+.sai-lp-bloque-texto { margin: 12px 0 0; max-width: 62ch; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
+.sai-lp-bloque-dato {
+  align-self: center; white-space: nowrap;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-cielo-texto); background: var(--sai-cielo-suave);
+  padding: 6px 12px; border-radius: 999px;
+  transition: transform var(--sai-rapido) var(--sai-curva);
+}
+
+/* ── Los números ────────────────────────────────────────────────────────── */
+.sai-lp-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 32px; margin-top: 44px; text-align: center; }
+.sai-lp-cifra { font-size: var(--sai-txt-display); font-weight: var(--sai-peso-fino); letter-spacing: var(--sai-track-medio); line-height: 1; font-variant-numeric: tabular-nums; color: var(--sai-tinta); }
+.sai-lp-cifra-pie { margin-top: 12px; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+
+/* ── El cierre ──────────────────────────────────────────────────────────── */
+.sai-lp-cierre { text-align: center; padding: 72px 32px; border-radius: var(--sai-r-lg); background: var(--sai-crema); }
+.sai-lp-cierre-pie { margin: 20px auto 32px; max-width: 52ch; font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
+
+/* ── Apartar lugar ──────────────────────────────────────────────────────────
+   Misma caja que el cierre —fondo alto y esquina de tarjeta— porque son las
+   dos únicas piezas de la página que piden algo. Que se parezcan es la señal
+   de que las dos son el final del recorrido, no dos secciones más. */
+.sai-lp-apartar { padding: 56px 32px; border-radius: var(--sai-r-lg); background: var(--sai-crema); text-align: center; }
+.sai-lp-apartar-pie { margin: 16px auto 32px; max-width: 46ch; font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
+
+/* La columna del formulario es ESTRECHA a propósito. Un campo de texto de
+   ochocientos píxeles de ancho para escribir un teléfono de diez dígitos se
+   lee como un error de maquetación, y además obliga al ojo a saltar del
+   rótulo al cursor. */
+.sai-lp-forma { max-width: 30rem; margin: 0 auto; text-align: left; display: flex; flex-direction: column; gap: 20px; }
+.sai-lp-campo { display: flex; flex-direction: column; gap: 8px; }
+.sai-lp-campo label { font-size: var(--sai-txt-sm); color: var(--sai-tinta); }
+.sai-lp-campo input {
+  min-height: 52px; padding: 0 16px;
+  border: 1px solid var(--sai-filete-fuerte);
+  border-radius: var(--sai-r-md);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-md);
+}
+/* El foco se VE. Es un formulario de venta: quien lo recorre con teclado tiene
+   que saber en qué campo está sin adivinarlo. */
+.sai-lp-campo input:focus-visible { outline: none; border-color: var(--sai-cielo); box-shadow: var(--sai-sombra-foco); }
+.sai-lp-pista { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+
+.sai-lp-forma .sai-lp-boton { width: 100%; }
+.sai-lp-forma .sai-lp-boton:disabled { opacity: .65; cursor: default; transform: none; }
+
+.sai-lp-aviso { margin: 0; padding: 14px 16px; border-radius: var(--sai-r-lg); font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); }
+/* El acuse va en el menta de «correcto» y el fallo en terracota, que es lo que
+   el sistema usa para «atención». No hay rojo en v3.6, y un formulario que no
+   se mandó es atención, no alarma. */
+/* Los filos van en el 600 y el texto en el 900, que es la regla de la casa:
+   un objeto gráfico necesita 3:1 y el texto 4.5:1. Escribí «terracota-300» de
+   memoria y ese corte NO EXISTE —la familia tiene 050, 100, 600 y 900—, así
+   que el filo se habría caído a «currentColor» sin que nada avisara. */
+.sai-lp-aviso-bien { max-width: 30rem; margin: 0 auto; background: var(--sai-exito-suave); color: var(--sai-exito-texto); border: 1px solid var(--sai-exito); }
+.sai-lp-aviso-mal { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); border: 1px solid var(--sai-aviso); }
+
+.sai-lp-legal { margin: 0; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-3); }
+/* SUBRAYADO EXPLÍCITO. Algo del reajuste global pone «text-decoration: none» a
+   todos los enlaces, y aquí el color no salva la diferencia: medido, el enlace
+   quedaba en rgb(90,97,105) sobre un párrafo en rgb(98,104,102) — el mismo gris
+   a ojo. Un enlace que no se ve como enlace, en la línea donde el alumno acepta
+   el aviso de privacidad, es un consentimiento que nadie puede leer antes de
+   darlo. */
+.sai-lp-legal a { color: var(--sai-tinta-3); text-decoration: underline; text-underline-offset: 3px; }
+
+.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-txt-sm); color: var(--sai-cielo); }
+.sai-lp-banda-legal a { color: var(--sai-cielo); text-decoration: none; }
+.sai-lp-banda-legal a:hover { color: var(--sai-lienzo); text-decoration: underline; }
+
+@media (max-width: 640px) {
+  .sai-lp-apartar { padding: 40px 20px; }
+}
+
+/* ── La banda de color ──────────────────────────────────────────────────── */
+.sai-lp-banda { position: relative; overflow: hidden; background: var(--sai-cielo-texto); padding: 120px 32px 44px; margin-inline: -1px; }
+/* La marca gigante, recortada por abajo. Es adorno, así que va con
+   «aria-hidden» y el nombre legible vive en el bloque de al lado. */
+.sai-lp-banda-marca {
+  position: absolute; left: 50%; bottom: -.28em;
+  transform: translateX(-50%);
+  font-family: var(--sai-fuente);
+  font-size: clamp(96px, 22vw, 320px);
+  font-weight: 500; letter-spacing: -.05em; line-height: 1;
+  white-space: nowrap;
+  color: var(--sai-tinta);
+  pointer-events: none; user-select: none;
+}
+.sai-lp-banda-caja { position: relative; z-index: 1; text-align: center; }
+.sai-lp-banda-titulo { font-family: var(--sai-fuente); font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); color: var(--sai-lienzo); }
+.sai-lp-banda-texto { margin: 12px 0 0; font-size: var(--sai-txt-sm); color: var(--sai-cielo); }
+
+/* Todo el movimiento se apaga junto. Una sola regla y no una por bloque: con
+   ocho reglas separadas, la novena se olvida. */
+@media (prefers-reduced-motion: reduce) {
+  .sai-lp-revela, .sai-lp-palabra { opacity: 1; transform: none; filter: none; transition: none; }
+  .sai-lp-bloque, .sai-lp-bloque-icono, .sai-lp-bloque-dato, .sai-lp-boton { transition: none; }
+  .sai-lp-bloque:hover, .sai-lp-bloque:active { transform: none; }
+}
+
+@media (max-width: 720px) {
+  .sai-lp-seccion { padding: 56px 20px; }
+  .sai-lp-bloque { grid-template-columns: auto 1fr; gap: 16px; padding: 24px; }
+  /* El dato pasa debajo del texto: en un teléfono, tres columnas dejan la del
+     medio en menos de 150 px y las palabras se parten letra a letra. */
+  .sai-lp-bloque-dato { grid-column: 2; justify-self: start; margin-top: 12px; }
+  .sai-lp-cierre { padding: 44px 20px; }
+  .sai-lp-banda { padding: 72px 20px 32px; }
+}

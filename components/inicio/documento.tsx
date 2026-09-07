@@ -46,7 +46,6 @@ export function Documento({
 }) {
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: HOJA }} />
 
       <div className="sai-doc">
         {/* La vuelta a la portada. Va arriba y no abajo porque quien abre esto
@@ -87,78 +86,3 @@ export function Apartado({ titulo, children }: { titulo: string; children: React
   );
 }
 
-const HOJA = `
-.sai-doc {
-  /* La medida de línea manda. Es prosa legal: si se lee mal, el problema no es
-     el tono del texto — es que la línea tiene ciento veinte caracteres. */
-  max-width: 68ch;
-  margin: 0 auto;
-  padding: var(--sai-e-7) var(--sai-e-6) var(--sai-e-10);
-  color: var(--sai-tinta);
-  font-family: var(--sai-fuente);
-}
-
-.sai-doc-volver {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-tinta-3);
-  text-decoration: none;
-}
-.sai-doc-volver:hover { color: var(--sai-tinta); }
-
-.sai-doc-cabeza { margin: var(--sai-e-7) 0 var(--sai-e-7); }
-.sai-doc-rotulo {
-  font-size: var(--sai-txt-xs);
-  letter-spacing: .08em; text-transform: uppercase;
-  color: var(--sai-tinta-3);
-}
-.sai-doc-titulo {
-  margin: 8px 0 0;
-  font-size: var(--sai-txt-2xl);
-  font-weight: var(--sai-peso-ligero);
-  line-height: 1.12;
-  /* Sin esto, un título de dos líneas parte donde le toca y deja una palabra
-     sola en la segunda. */
-  text-wrap: balance;
-}
-.sai-doc-entrada {
-  margin: 16px 0 0;
-  font-size: var(--sai-txt-lg);
-  color: var(--sai-tinta-2);
-}
-.sai-doc-fecha {
-  margin: 12px 0 0;
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-tinta-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.sai-doc-apartado { margin-top: var(--sai-e-8); }
-.sai-doc-apartado h2 {
-  margin: 0 0 12px;
-  font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
-}
-.sai-doc-cuerpo p { margin: 0 0 12px; line-height: 1.65; color: var(--sai-tinta-2); }
-.sai-doc-cuerpo strong { color: var(--sai-tinta); font-weight: var(--sai-peso-normal); }
-.sai-doc-cuerpo ul { margin: 0 0 12px; padding-left: 20px; }
-.sai-doc-cuerpo li { margin-bottom: 8px; line-height: 1.65; color: var(--sai-tinta-2); }
-/* Subrayado explícito, por lo mismo que en la portada: el reajuste global los
-   apaga y el color solo no basta. */
-.sai-doc-cuerpo a { color: var(--sai-cielo-texto); text-decoration: underline; text-underline-offset: 3px; }
-
-.sai-doc-pie {
-  margin-top: var(--sai-e-9);
-  padding-top: var(--sai-e-6);
-  border-top: 1px solid var(--sai-filete);
-  display: flex; flex-wrap: wrap; gap: 10px;
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-tinta-3);
-}
-.sai-doc-pie a { color: var(--sai-tinta-3); text-decoration: none; }
-.sai-doc-pie a:hover { color: var(--sai-tinta); text-decoration: underline; }
-
-@media (max-width: 640px) {
-  .sai-doc { padding-inline: var(--sai-e-3); }
-}
-`;
