@@ -637,6 +637,21 @@ function Digitos({ valor, onCambio }: { valor: string; onCambio: (v: string) => 
       {d.map((c, i) => (
         <input
           key={i}
+          /* `sai-tipo-propia` NO es decoración: es lo que impide que estos seis
+             dígitos se encojan en el teléfono.
+
+             `global.css` fuerza `font-size: 16px !important` a todo input bajo
+             900 px, porque iOS hace zoom al enfocar un campo de menos de 16 y
+             la pantalla salta. Y deja una salida para lo que mide grande a
+             propósito: esta clase. Existía desde entonces y NO ESTABA PUESTA
+             EN NINGÚN COMPONENTE del repo, así que la casilla —24 px en
+             escritorio— se pintaba a 16 en cualquier celular. Los seis dígitos
+             son lo único que hay en esa pantalla; que sean grandes es el
+             diseño.
+
+             24 pasa el suelo de 16 con holgura, así que el zoom no se dispara
+             igual. */
+          className="sai-tipo-propia"
           ref={(el) => { cajas.current[i] = el; }}
           value={c.trim()}
           inputMode="numeric"

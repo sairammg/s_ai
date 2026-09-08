@@ -15,7 +15,7 @@
 /* ══════════  TUTOR  ══════════ */
 .stage{max-width:780px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding-top:26px}
 .welcome{text-align:center}
-.sub{margin-top:12px;text-align:center;color:var(--sai-tinta-2);font-size:15.5px;max-width:52ch;line-height:1.55}
+.sub{margin-top:12px;text-align:center;color:var(--sai-tinta-2);font-size: var(--sai-txt-base);max-width:52ch;line-height:1.55}
 /* ── UN SOLO MARCO, Y EL FILETE ANTES QUE LA SOMBRA ───────────────────────
    Sairam: «¿puedes corregir esa sombra fea?».
 
@@ -40,7 +40,7 @@
 .composer-in{border-radius:15px;padding:16px 16px 10px}
 .composer-top{display:flex;gap:11px;align-items:flex-start}
 .composer-top .spark{color:var(--sai-tinta-3);margin-top:3px;flex:none}
-.composer textarea{flex:1;border:0;resize:none;min-height:78px;background:none;font-size:15.5px;line-height:1.55}
+.composer textarea{flex:1;border:0;resize:none;min-height:78px;background:none;font-size: var(--sai-txt-base);line-height:1.55}
 .composer textarea:focus{outline:none}
 .composer textarea::placeholder{color:var(--sai-tinta-3)}
 .composer-bot{display:flex;align-items:center;gap:8px;margin-top:6px}
@@ -54,7 +54,7 @@
 .composer-foot button:hover{background:var(--sai-marco);color:var(--sai-tinta)}
 .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
 .chip{display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:11px;border:1px solid var(--sai-filete);
-  background:var(--sai-lienzo);font-size:14px;transition:.25s var(--sai-curva)}
+  background:var(--sai-lienzo);font-size: var(--sai-txt-sm);transition:.25s var(--sai-curva)}
 .chip:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco);transform:translateY(-1px)}
 .chip svg{color:var(--sai-tinta-2)}
 /* ── LAS TRES TARJETAS ────────────────────────────────────────────────────

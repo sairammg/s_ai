@@ -65,6 +65,8 @@
   /* En el teléfono la tarjeta ya no compite por ancho con nadie, así que el
      relleno baja y el precio crece: es el dato por el que se entra aquí. */
   .plan { padding: 20px 18px; }
+  /* Fuera de escala a propósito: es una cifra que se lee de lejos, no un
+     título. La razón entera está en `componentes/franja.css`, sobre `.clock`. */
   .plan-precio .num { font-size: 38px; }
   /* La píldora deja de colgar a la derecha y se pone bajo el nombre: con 320
      px de ancho, empujarla al margen la aplastaba contra el borde. */

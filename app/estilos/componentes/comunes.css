@@ -18,7 +18,7 @@
 .wide{max-width:940px;margin:0 auto}
 .narrow{max-width:760px;margin:0 auto}
 .view-head{margin-bottom:26px}
-.view-head p{margin-top:8px;color:var(--sai-tinta-2);font-size:14.5px;max-width:56ch}
+.view-head p{margin-top:8px;color:var(--sai-tinta-2);font-size: var(--sai-txt-base);max-width:56ch}
 .card{background:var(--sai-lienzo);border:1px solid var(--sai-filete);border-radius:16px}
 .soft{background:var(--sai-marco)}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--sai-marco);
@@ -42,7 +42,7 @@
    catálogo de pantallas, que es el posterior, lo escribe a 44— y 44 es además
    el suelo que pide un dedo. */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border-radius:11px;
-  font-size:14.5px;transition:.28s var(--sai-curva)}
+  font-size: var(--sai-txt-base);transition:.28s var(--sai-curva)}
 .btn:active{transform:scale(.98)}
 /* ── EL BOTÓN PRINCIPAL, Y EL BUG QUE TRAÍA ───────────────────────────────
    El prototipo lo escribe `background: --ink; color: --on-void`, y en modo

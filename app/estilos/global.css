@@ -388,10 +388,15 @@
      el mismo recurso que ya usa `ajustes.css`.
 
      `.sai-tipo-propia` es la salida para lo que mide grande a propósito: el
-     campo del código de seis dígitos va a 34 px y no dispara el zoom. Se marca
+     campo del código de seis dígitos va a 24 px y no dispara el zoom. Se marca
      explícitamente en vez de fiarse de la especificidad, porque `!important`
      sobre un selector de tipo le gana a cualquier clase y lo habría encogido
-     en silencio. */
+     en silencio.
+
+     Y lo encogió: este comentario describía una salida que NADIE HABÍA
+     TOMADO. La clase no aparecía en un solo componente del repo, así que la
+     casilla se pintaba a 16 px en todos los teléfonos. Puesta en
+     `app/entrar/page.tsx`. El comentario además decía 34 px; son 24. */
   input:not([type="checkbox"]):not([type="radio"]):not(.sai-tipo-propia),
   textarea:not(.sai-tipo-propia) {
     font-size: var(--sai-txt-md) !important;

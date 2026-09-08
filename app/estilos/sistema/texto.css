@@ -131,7 +131,13 @@
    mientras quedan pantallas sin portar; se van con la última. ── */
 /* tipografía: todo en 300, como el panel anterior */
 .h-xl{font-size:clamp(26px,3vw,36px);font-weight: var(--sai-peso-ligero);letter-spacing:-.032em;line-height:1.1}
-.h-lg{font-size:28px;font-weight: var(--sai-peso-ligero);letter-spacing:-.028em;line-height:1.15}
+/* `.h-lg` estaba a 28 px A MANO, y en el archivo que DEFINE la escala. Sus
+   vecinas `.h-md` y `.h-sm` sí salían de un token; esta no, y la usan al menos
+   diez pantallas —Casos, Diagnóstico, Lo fallado, Memorama, Juegos, Modos,
+   Planes, Plan semanal, Progreso—. Una sola línea fijaba el tamaño de casi
+   todos los títulos grandes de la app fuera de la escala.
+   26 y no 28: es el token de al lado, a dos píxeles. */
+.h-lg{font-size:var(--sai-txt-xl);font-weight: var(--sai-peso-ligero);letter-spacing:-.028em;line-height:1.15}
 .h-md{font-size: var(--sai-txt-lg);font-weight:var(--sai-peso-normal);letter-spacing:-.02em}
 .h-sm{font-size: var(--sai-txt-md);font-weight: var(--sai-peso-normal);letter-spacing:-.01em}
 .mute{color:var(--sai-tinta-2)}

@@ -32,7 +32,7 @@
 .note-list button{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:12px;transition:.22s var(--sai-curva)}
 .note-list button:hover{background:var(--sai-marco)}
 .note-list button.on{background:var(--sai-marco);border:1px solid var(--sai-filete)}
-.note-list .t{font-size:14.5px}
+.note-list .t{font-size: var(--sai-txt-base)}
 .note-body{padding:26px;border:1px solid var(--sai-filete);border-radius:16px}
 .note-body h3{font-size:22px;margin-bottom:6px}
 .note-body p{font-size: var(--sai-txt-base);line-height:1.7;color:var(--sai-tinta-2);margin-top:14px}
@@ -185,7 +185,7 @@
 .plan-cab p { margin-top: 8px; color: var(--sai-tinta-2); max-width: 52ch; }
 .plan-cab-der { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sai-e-3); }
 .plan-semana { display: flex; align-items: center; gap: 4px; }
-.plan-rango { font-size: 14px; padding: 0 10px; min-width: 184px; text-align: center; }
+.plan-rango { font-size: var(--sai-txt-sm); padding: 0 10px; min-width: 184px; text-align: center; }
 .plan-nav {
   width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px;
   color: var(--sai-tinta-2); transition: .22s var(--sai-curva); position: relative;
@@ -237,7 +237,7 @@
 }
 .plan-tareas { display: flex; flex-wrap: wrap; gap: 9px; min-height: var(--sai-tactil); }
 .plan-der { text-align: right; padding-top: 4px; }
-.plan-der .m { font-size: 13px; color: var(--sai-tinta-2); font-variant-numeric: var(--sai-cifras); }
+.plan-der .m { font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); font-variant-numeric: var(--sai-cifras); }
 .plan-mini { height: 3px; border-radius: 999px; background: var(--sai-crema-honda); overflow: hidden; margin-top: 8px; }
 .plan-mini i { display: block; height: 100%; border-radius: 999px; background: var(--sai-pasto); transition: width .6s var(--sai-curva); }
 
@@ -264,7 +264,7 @@
 .plan-check:disabled { cursor: default; }
 
 .plan-cuerpo { flex: 1; min-width: 0; text-align: left; }
-.plan-cuerpo .t { font-size: 14px; line-height: 1.4; display: block; }
+.plan-cuerpo .t { font-size: var(--sai-txt-sm); line-height: 1.4; display: block; }
 .plan-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
 .plan-pt { width: 7px; height: 7px; border-radius: 999px; flex: none; display: block; }
 .plan-meta .min { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
@@ -304,7 +304,7 @@
 .plan-toast {
   position: fixed; left: 50%; bottom: 26px; z-index: 40;
   transform: translate(-50%, 20px); padding: 12px 20px; border-radius: 999px;
-  background: var(--sai-tinta); color: var(--sai-lienzo); font-size: 14px;
+  background: var(--sai-tinta); color: var(--sai-lienzo); font-size: var(--sai-txt-sm);
   opacity: 0; pointer-events: none; transition: .4s var(--sai-curva);
 }
 .plan-toast.on { opacity: 1; transform: translate(-50%, 0); }
@@ -373,7 +373,7 @@
   padding: 10px 0; border-bottom: 1px solid var(--sai-filete);
 }
 .plan-fallo:last-child { border-bottom: 0; }
-.plan-fallo .t { flex: 1; font-size: 14px; min-width: 0; }
+.plan-fallo .t { flex: 1; font-size: var(--sai-txt-sm); min-width: 0; }
 .plan-fallo .tiny { white-space: nowrap; }
 
 @media (max-width: 980px) {

@@ -18,6 +18,22 @@
 .strip > div{padding:20px 24px}
 .strip > div + div{border-left:1px solid var(--sai-filete)}
 
+/* ── LOS CUATRO NÚMEROS QUE SE QUEDAN FUERA DE LA ESCALA ───────────────────
+   La escala tipográfica termina en `--sai-txt-2xl`, 34 px, y estos cuatro
+   valores —46, 44, 40 y 38— están por encima. No son un descuido de la pasada
+   de tipografía: se miraron y se dejaron.
+
+   Los cuatro son NÚMEROS, no texto: el reloj de la cuenta atrás, el resultado
+   de una partida, el mismo reloj dentro del tutor y el precio del plan. En los
+   cuatro sitios la cifra ES la pantalla —se lee de lejos, de un vistazo, a
+   veces con el teléfono en la mano y sin acercarlo—, y `2xl` los encogería
+   hasta el tamaño de un título cualquiera.
+
+   Bajarlos a 34 habría hecho la tabla más limpia y la app peor. La regla de no
+   inventar valores existe para que los TEXTOS no deriven; un dígito que ocupa
+   media tarjeta es otra cosa. Si algún día hacen falta como token, el sitio es
+   `--sai-txt-display`, que ya existe y hoy solo usa la portada.
+   ───────────────────────────────────────────────────────────────────────── */
 .clock{display:flex;flex-direction:column;justify-content:center}
 .clock .t{font-size:46px;font-weight: var(--sai-peso-fino);letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
 .clock .t small{font-size: var(--sai-txt-lg);font-weight:var(--sai-peso-normal);color:var(--sai-tinta-3);margin-left:4px;letter-spacing:-.02em}
@@ -32,7 +48,7 @@
 
 .cal{padding:16px 20px!important}
 .cal-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.cal-head .m{font-size:13px;font-weight:var(--sai-peso-normal);text-transform:capitalize}
+.cal-head .m{font-size: var(--sai-txt-xs);font-weight:var(--sai-peso-normal);text-transform:capitalize}
 .cal-head .nav-b{margin-left:auto;display:flex;gap:2px}
 .cal-head button{width:24px;height:24px;display:grid;place-items:center;border-radius:7px;color:var(--sai-tinta-3);transition:.2s var(--sai-curva)}
 .cal-head button:hover{background:var(--sai-marco);color:var(--sai-tinta)}
@@ -47,8 +63,9 @@
 
 /* la franja vive dentro del inicio del tutor */
 .stage .strip{width:100%;margin:30px 0 0;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) 206px}
+/* Mismo reloj, más chico porque aquí comparte fila. Ver la nota de arriba. */
 .stage .strip .clock .t{font-size:40px}
-.stage .strip .phrase .q{font-size:17px;max-width:30ch}
+.stage .strip .phrase .q{font-size: var(--sai-txt-md);max-width:30ch}
 .stage .strip > div{padding:18px 20px}
 .stage .strip .cal{padding:14px 16px!important}
 .stage.chatting .strip{display:none}
