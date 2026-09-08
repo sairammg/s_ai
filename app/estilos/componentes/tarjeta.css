@@ -53,5 +53,5 @@
 /* La tarjeta de tono tinta también necesita su filo de noche, por lo mismo:
    con el lienzo ya oscuro, el relleno no la separa de lo que tiene detrás. */
 [data-modo="nocturno"] .sai-tarjeta[data-tono="tinta"] {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  box-shadow: var(--sai-filete-dentro);
 }

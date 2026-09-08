@@ -38,7 +38,7 @@
    nada. No es una paleta nueva para esta pantalla. */
 .sai-chip {
   display: inline-flex; align-items: center;
-  height: 24px; padding: 0 8px; border-radius: 999px;
+  height: 24px; padding: 0 8px; border-radius: var(--sai-r-pastilla);
   font-size: var(--sai-txt-xs);
   font-weight: var(--sai-peso-normal);
   letter-spacing: var(--sai-track-normal);
@@ -78,7 +78,7 @@
    Iba en «azul-300», que además era un corte decorativo sin oficio.
    (Y sí, las comillas aquí son angulares: esto es una plantilla literal y una
    comilla invertida la cerraría a media hoja.) */
-.sai-camino-barra { border-radius: 999px; background: var(--sai-tinta-2); }
+.sai-camino-barra { border-radius: var(--sai-r-pastilla); background: var(--sai-tinta-2); }
 .sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-aviso); }
 
 .sai-camino-cuerpo {

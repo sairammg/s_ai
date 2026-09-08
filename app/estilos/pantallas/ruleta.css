@@ -175,7 +175,7 @@
   height: calc(var(--sai-car-radio) * 2);
   margin-top: calc(var(--sai-car-radio) * -1);
   margin-left: calc(var(--sai-car-radio) * -1);
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   /* 25 % y no 22: la banda pasó de verde oscuro a negro y el aro habría perdido
      presencia. Con 25 da 2.03 sobre negro, que es lo mismo que daba con 22
      sobre el verde (1.99). Es adorno —va «aria-hidden»— así que no tiene
@@ -232,7 +232,7 @@
   height: var(--sai-tactil);
   white-space: nowrap;
   padding: 0 var(--sai-e-6);
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   /* 40 % y no 24: sobre la banda, el filo al 24 daba 2.12:1 y el mínimo de un
      objeto gráfico es 3. Al 40 son 3.47. */
   border: 1px solid color-mix(in srgb, var(--sai-sobre-noche) 40%, transparent);
@@ -256,7 +256,7 @@
   flex: none;
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   box-shadow: inset 0 0 0 1px currentColor;
   transition: background var(--sai-rapido) var(--sai-curva);
 }
@@ -400,7 +400,7 @@
   min-height: var(--sai-tactil);
   padding: 0 var(--sai-e-6);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   cursor: pointer;
   font-family: var(--sai-fuente);
   font-size: var(--sai-txt-sm);
@@ -424,7 +424,7 @@
   width: var(--sai-tactil);
   height: var(--sai-tactil);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   background: transparent;
   cursor: pointer;
   color: var(--sai-tinta-2);
@@ -495,5 +495,5 @@
    Va aquí y no en el token porque es la única superficie que lo necesita: la
    cuenta regresiva es pequeña y su contenido ya la delimita. */
 [data-modo="nocturno"] .sai-car-rueda {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  box-shadow: var(--sai-filete-dentro);
 }

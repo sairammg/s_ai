@@ -28,8 +28,8 @@
    que se ve iluminado es el control de verdad, no una copia suya. */
 .sai-tour-foco {
   position: fixed;
-  border-radius: 16px;
-  box-shadow: 0 0 0 9999px rgba(6, 12, 11, .66);
+  border-radius: var(--sai-r-lg);
+  box-shadow: 0 0 0 9999px var(--sai-velo-recorrido);
   outline: 2px solid var(--sai-tinta);
   outline-offset: 2px;
   pointer-events: none;

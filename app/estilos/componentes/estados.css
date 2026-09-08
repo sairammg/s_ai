@@ -135,7 +135,7 @@
    —la Bold se retiró de las fuentes servidas y el navegador la sintetizaría—.
    Aquí destaca por color y por ser lo primero de la línea. */
 .sin-conexion-punto {
-  width: 8px; height: 8px; border-radius: 999px; flex: none;
+  width: 8px; height: 8px; border-radius: var(--sai-r-pastilla); flex: none;
   background: var(--sai-aviso-texto);
 }
 @media (max-width: 640px) {

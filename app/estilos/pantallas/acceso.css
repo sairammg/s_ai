@@ -50,8 +50,8 @@
   linear-gradient(124deg,#F7F3D8,#EDEFD9 46%,#DFEAD8)}
 
 /* ── Campos ──────────────────────────────────────────────────────────────── */
-.field{width:100%;height:48px;padding:0 15px;border-radius:12px;background:var(--sai-lienzo);border:1px solid var(--sai-filete-fuerte);transition:.25s var(--sai-curva)}
-.field:focus{outline:none;border-color:var(--sai-tinta);box-shadow:0 0 0 4px rgba(13,13,12,.08)}
+.field{width:100%;height:48px;padding:0 15px;border-radius:var(--sai-r-md);background:var(--sai-lienzo);border:1px solid var(--sai-filete-fuerte);transition:.25s var(--sai-curva)}
+.field:focus{outline:none;border-color:var(--sai-tinta);box-shadow:var(--sai-sombra-foco)}
 .field::placeholder{color:var(--sai-tinta-3)}
 .label{display:block;font-size: var(--sai-txt-xs);color:var(--sai-tinta-2);margin:0 0 7px}
 .row{margin-bottom:16px}
@@ -60,12 +60,12 @@
 .btn-ghost:hover{color:var(--sai-tinta)}
 
 /* ── El conmutador Entrar / Crear cuenta ─────────────────────────────────── */
-.tabs{display:flex;gap:3px;padding:4px;background:var(--sai-marco);border-radius:999px;margin-bottom:24px;width:fit-content}
-.tabs button{padding:9px 20px;border-radius:999px;font-size: var(--sai-txt-sm);font-weight:var(--sai-peso-ligero);color:var(--sai-tinta-2);
+.tabs{display:flex;gap:3px;padding:4px;background:var(--sai-marco);border-radius:var(--sai-r-pastilla);margin-bottom:24px;width:fit-content}
+.tabs button{padding:9px 20px;border-radius:var(--sai-r-pastilla);font-size: var(--sai-txt-sm);font-weight:var(--sai-peso-ligero);color:var(--sai-tinta-2);
   /* El área táctil llega a 44 sin engordar la píldora. */
   position:relative}
 .tabs button::after{content:"";position:absolute;inset:50% 0 auto 0;height:var(--sai-tactil);transform:translateY(-50%)}
-.tabs button.on{background:var(--sai-lienzo);color:var(--sai-tinta);box-shadow:0 1px 3px rgba(13,13,12,.10)}
+.tabs button.on{background:var(--sai-lienzo);color:var(--sai-tinta);box-shadow:var(--sai-sombra-1)}
 
 /* ── El «o» entre las dos formas de entrar ───────────────────────────────── */
 .divider{display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--sai-tinta-3);font-size: var(--sai-txt-xs)}
@@ -73,9 +73,9 @@
 
 /* ── Los seis dígitos ────────────────────────────────────────────────────── */
 .code-row{display:flex;gap:10px}
-.code-row input{width:100%;height:62px;text-align:center;font-size:24px;font-weight:var(--sai-peso-ligero);border-radius:12px;
+.code-row input{width:100%;height:62px;text-align:center;font-size:24px;font-weight:var(--sai-peso-ligero);border-radius:var(--sai-r-md);
   border:1px solid var(--sai-filete-fuerte);background:var(--sai-lienzo);font-variant-numeric:var(--sai-cifras)}
-.code-row input:focus{outline:none;border-color:var(--sai-tinta);box-shadow:0 0 0 4px rgba(13,13,12,.08)}
+.code-row input:focus{outline:none;border-color:var(--sai-tinta);box-shadow:var(--sai-sombra-foco)}
 
 /* ── EL TELÉFONO ──────────────────────────────────────────────────────────
    Aquí ponía `.auth-art{display:none}` y el comentario de arriba lo defendía:
@@ -175,7 +175,7 @@
   margin-top: 16px;
   width: max-content;
 }
-.heat i { width: 10px; height: 10px; border-radius: 2px; background: var(--sai-marco); }
+.heat i { width: 10px; height: 10px; border-radius: var(--sai-r-xs); background: var(--sai-marco); }
 /* Los tres escalones del prototipo, con el verde del sistema en vez del literal
    `rgba(95,158,82,...)` que traía. Es el MISMO color: `--sai-pasto` vale
    exactamente ese verde, y así el día que cambie, cambia aquí también. */
@@ -200,14 +200,14 @@
 
 /* La fila es un botón: un aviso lleva a la pantalla que lo resuelve, y eso lo
    tiene que poder hacer el teclado. Un `<div>` con `onClick` no lo hace. */
-.aviso { width: 100%; text-align: left; font: inherit; color: inherit; border-radius: 10px; }
+.aviso { width: 100%; text-align: left; font: inherit; color: inherit; border-radius: var(--sai-r-md); }
 .aviso:hover { background: var(--sai-crema); }
 .aviso .b { min-width: 0; }
 .aviso .h-sm { display: block; }
 .aviso .p { display: block; font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); margin-top: 4px; line-height: 1.5; }
 .aviso .tiny { white-space: nowrap; margin-left: auto; padding-left: var(--sai-e-3); }
 
-.dot { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-ambar); flex: none; margin-top: 7px; }
+.dot { width: 8px; height: 8px; border-radius: var(--sai-r-pastilla); background: var(--sai-ambar); flex: none; margin-top: 7px; }
 .dot.off { background: var(--sai-filete-fuerte); }
 
 /* ── Mesa de estudio · pantalla 16 ────────────────────────────────────────── */
@@ -227,7 +227,7 @@
    puntos suspensivos antes que empujar la píldora fuera de la fila. */
 .mesa-miembro .b > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mesa-miembro .av {
-  width: 34px; height: 34px; border-radius: 999px; flex: none;
+  width: 34px; height: 34px; border-radius: var(--sai-r-pastilla); flex: none;
   background: var(--sai-malla-clara-base);
 }
 

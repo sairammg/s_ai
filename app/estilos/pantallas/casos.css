@@ -14,8 +14,8 @@
 
 /* ══════════  CASOS  ══════════ */
 .case-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-.case-prog{flex:1;height:3px;border-radius:99px;background:var(--sai-marco);overflow:hidden;max-width:240px}
-.case-prog i{display:block;height:100%;background:var(--sai-tinta);border-radius:99px;transition:width .5s var(--sai-curva)}
+.case-prog{flex:1;height:3px;border-radius:var(--sai-r-pastilla);background:var(--sai-marco);overflow:hidden;max-width:240px}
+.case-prog i{display:block;height:100%;background:var(--sai-tinta);border-radius:var(--sai-r-pastilla);transition:width .5s var(--sai-curva)}
 /* ── LA VIÑETA · DOS DESVIACIONES DEL PROTOTIPO, LAS DOS MEDIDAS ──────────
    Sairam, al usarlo: «la letra del caso está muy perdida, la letra y el color
    se pierde». Medido, son dos cosas distintas y ninguna es el color del texto:
@@ -39,11 +39,11 @@
        `crema-honda`, que es el pozo del sistema, y encima va el filete. La
        regla del propio sistema lo respalda: «sobre blanco la separación la
        carga el filete, no la sombra». */
-.vignette{padding:24px;border-radius:16px;background:var(--sai-crema-honda);border:1px solid var(--sai-filete-fuerte);
+.vignette{padding:24px;border-radius:var(--sai-r-lg);background:var(--sai-crema-honda);border:1px solid var(--sai-filete-fuerte);
   font-size: var(--sai-txt-md);line-height:1.65;font-weight:var(--sai-peso-normal);letter-spacing:-.008em}
 .qtext{font-size: var(--sai-txt-md);margin:22px 0 16px;font-weight: var(--sai-peso-normal)}
 .opts{display:grid;gap:10px}
-.opt{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-radius:12px;border:1px solid var(--sai-filete);
+.opt{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-radius:var(--sai-r-md);border:1px solid var(--sai-filete);
   background:var(--sai-lienzo);text-align:left;width:100%;transition:.25s var(--sai-curva)}
 .opt:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco)}
 .opt .k{font-family:var(--sai-mono);font-size: var(--sai-txt-xs);color:var(--sai-tinta-3);flex:none;margin-top:2px;width:14px}
@@ -56,7 +56,7 @@
 .explain{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--sai-curva);margin-top:18px}
 .explain.open{grid-template-rows:1fr}
 .explain>div{overflow:hidden}
-.explain-in{padding:22px;border-radius:16px;background:var(--sai-marco);border:1px solid var(--sai-filete)}
+.explain-in{padding:22px;border-radius:var(--sai-r-lg);background:var(--sai-marco);border:1px solid var(--sai-filete)}
 .explain-in p{font-size: var(--sai-txt-base);line-height:1.65;color:var(--sai-tinta-2);margin-top:10px}
 .why{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--sai-filete)}
 .why div{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);display:flex;gap:10px}
@@ -71,13 +71,13 @@
 .cierre-cabeza h1 { margin: 16px 0 8px; }
 .cierre-acciones { display: flex; gap: 10px; margin-top: 24px; justify-content: center; flex-wrap: wrap; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.kpi { padding: 20px; border: 1px solid var(--sai-filete); border-radius: 14px; }
+.kpi { padding: 20px; border: 1px solid var(--sai-filete); border-radius: var(--sai-r-lg); }
 .kpi .num { font-size: 30px; display: block; line-height: 1.1; }
 .list-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--sai-filete); }
 .list-row:last-child { border-bottom: 0; }
 .list-row .b { flex: 1; }
 .list-row .b p { font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); margin-top: 5px; line-height: 1.55; }
-.dot { width: 7px; height: 7px; border-radius: 99px; background: var(--sai-pasto); flex: none; margin-top: 7px; }
+.dot { width: 7px; height: 7px; border-radius: var(--sai-r-pastilla); background: var(--sai-pasto); flex: none; margin-top: 7px; }
 .dot.off { background: var(--sai-filete-fuerte); }
 @media (max-width: 1000px) { .grid3 { grid-template-columns: 1fr; } }
 

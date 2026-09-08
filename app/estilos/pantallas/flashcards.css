@@ -47,7 +47,7 @@
 /* La línea de avance: 2 px, sin números. */
 .sai-carta-avance {
   height: 2px;
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   background: var(--sai-filete);
   overflow: hidden;
   margin-bottom: 72px;

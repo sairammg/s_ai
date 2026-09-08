@@ -6,6 +6,26 @@
   --sai-sombra-3:0 12px 34px rgba(13,13,12,.09);
   --sai-sombra-modal:0 24px 60px rgba(13,13,12,.14);
   --sai-brillo-interior:inset 0 1px 0 rgba(255,255,255,.16);
+
+  /* LA SOMBRA DEL BOTÓN DE ACCIÓN, QUE ES VERDE A PROPÓSITO.
+     El resto del paquete tira sombra de tinta —`rgba(13,13,12,…)`, el negro
+     del texto— porque una sombra neutra vale para cualquier superficie. El
+     botón principal no: es verde, tiene `backdrop-filter`, y una sombra
+     neutra debajo lo ensucia de gris. `rgba(10,40,30,…)` es ese mismo verde
+     llevado casi a negro, así que la sombra sale del color del botón en vez
+     de pelearse con él.
+     Estaban escritas a mano en `componentes/boton.css`. Son la única
+     excepción de color del sistema de elevación, y por eso se nombra: una
+     excepción con nombre se puede defender; una suelta en una hoja de
+     componente solo se copia. */
+  /* La hermana neutra: la primaria sólida de tinta. Misma estructura —brillo
+     arriba, sombra abajo— y el mismo trabajo, que es que el botón se vea
+     pulsable. Se separa de `--sai-sombra-2` a propósito: esa es la elevación
+     de una TARJETA, cuatro veces más suave, y con ella el botón se aplana. */
+  --sai-sombra-boton:var(--sai-brillo-interior), 0 6px 16px rgba(13,13,12,.16);
+
+  --sai-sombra-accion:inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(10,40,30,.22);
+  --sai-sombra-accion-fuerte:0 8px 22px rgba(10,40,30,.28);
 }
 
 :root{

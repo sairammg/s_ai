@@ -34,26 +34,26 @@
    Queda un marco. En reposo lo separa el filete, sin sombra. Al escribir, el
    filete se refuerza y entra `--sai-sombra-2` como levantada — por token, que
    es lo que pide la regla 1, y solo mientras el campo tiene el foco. */
-.composer{width:100%;margin-top:34px;border:1px solid var(--sai-filete);border-radius:20px;padding:10px;background:var(--sai-lienzo);
+.composer{width:100%;margin-top:34px;border:1px solid var(--sai-filete);border-radius:var(--sai-r-xl);padding:10px;background:var(--sai-lienzo);
   transition:.3s var(--sai-curva)}
 .composer:focus-within{border-color:var(--sai-filete-fuerte);box-shadow:var(--sai-sombra-2)}
-.composer-in{border-radius:15px;padding:16px 16px 10px}
+.composer-in{border-radius:var(--sai-r-lg);padding:16px 16px 10px}
 .composer-top{display:flex;gap:11px;align-items:flex-start}
 .composer-top .spark{color:var(--sai-tinta-3);margin-top:3px;flex:none}
 .composer textarea{flex:1;border:0;resize:none;min-height:78px;background:none;font-size: var(--sai-txt-base);line-height:1.55}
 .composer textarea:focus{outline:none}
 .composer textarea::placeholder{color:var(--sai-tinta-3)}
 .composer-bot{display:flex;align-items:center;gap:8px;margin-top:6px}
-.model{display:flex;align-items:center;gap:8px;margin-left:auto;padding:7px 11px;border-radius:9px;font-family:var(--sai-mono);
+.model{display:flex;align-items:center;gap:8px;margin-left:auto;padding:7px 11px;border-radius:var(--sai-r-sm);font-family:var(--sai-mono);
   font-size: var(--sai-txt-xs);letter-spacing:.07em;color:var(--sai-tinta-2);transition:.25s var(--sai-curva)}
 .model:hover{background:var(--sai-marco);color:var(--sai-tinta)}
-.send{width:34px;height:34px;border-radius:99px;display:grid;place-items:center;background:var(--sai-marco);color:var(--sai-tinta-3);transition:.25s var(--sai-curva)}
+.send{width:34px;height:34px;border-radius:var(--sai-r-pastilla);display:grid;place-items:center;background:var(--sai-marco);color:var(--sai-tinta-3);transition:.25s var(--sai-curva)}
 .send.ready{background:var(--sai-tinta);color:var(--sai-lienzo)}
 .composer-foot{display:flex;gap:4px;padding:8px 6px 2px}
-.composer-foot button{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;color:var(--sai-tinta-3);transition:.25s var(--sai-curva)}
+.composer-foot button{width:32px;height:32px;display:grid;place-items:center;border-radius:var(--sai-r-sm);color:var(--sai-tinta-3);transition:.25s var(--sai-curva)}
 .composer-foot button:hover{background:var(--sai-marco);color:var(--sai-tinta)}
 .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
-.chip{display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:11px;border:1px solid var(--sai-filete);
+.chip{display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:var(--sai-r-md);border:1px solid var(--sai-filete);
   background:var(--sai-lienzo);font-size: var(--sai-txt-sm);transition:.25s var(--sai-curva)}
 .chip:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco);transform:translateY(-1px)}
 .chip svg{color:var(--sai-tinta-2)}
@@ -86,10 +86,10 @@
    a medias. */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;width:100%;margin-top:52px}
 @media (max-width: 900px) { .cards { margin-top: 28px; } }
-.tile{border:1px solid var(--sai-filete);border-radius:16px;padding:24px;text-align:center;display:flex;flex-direction:column;
+.tile{border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg);padding:24px;text-align:center;display:flex;flex-direction:column;
   align-items:center;transition:.3s var(--sai-curva);background:var(--sai-lienzo)}
-.tile:hover{border-color:var(--sai-filete-fuerte);box-shadow:0 10px 28px rgba(13,13,12,.07);transform:translateY(-2px)}
-.tile .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--sai-marco);border:1px solid var(--sai-filete);margin-bottom:16px}
+.tile:hover{border-color:var(--sai-filete-fuerte);box-shadow:var(--sai-sombra-2);transform:translateY(-2px)}
+.tile .ic{width:42px;height:42px;border-radius:var(--sai-r-md);display:grid;place-items:center;background:var(--sai-marco);border:1px solid var(--sai-filete);margin-bottom:16px}
 .tile h3{margin-bottom:8px}
 .tile p{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);line-height:1.5}
 .tile.accent .ic{background:linear-gradient(150deg,#F0D178,#C6DCAC);border-color:transparent}
@@ -97,11 +97,11 @@
 .thread.on{display:flex}
 .stage.chatting .welcome,.stage.chatting .sub,.stage.chatting .cards,.stage.chatting .chips{display:none}
 .stage.chatting .composer{margin-top:8px;position:sticky;bottom:0;background:var(--sai-lienzo)}
-.msg{max-width:78%;padding:14px 17px;border-radius:16px;font-size: var(--sai-txt-base);line-height:1.6}
+.msg{max-width:78%;padding:14px 17px;border-radius:var(--sai-r-lg);font-size: var(--sai-txt-base);line-height:1.6}
 .msg.me{margin-left:auto;background:var(--sai-tinta);color:var(--sai-sobre-noche);border-bottom-right-radius:6px}
 .msg.ai{background:var(--sai-marco);border:1px solid var(--sai-filete);border-bottom-left-radius:6px}
 .dots{display:flex;gap:5px;padding:18px}
-.dots i{width:6px;height:6px;border-radius:99px;background:var(--sai-tinta-3);animation:b 1.2s infinite}
+.dots i{width:6px;height:6px;border-radius:var(--sai-r-pastilla);background:var(--sai-tinta-3);animation:b 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
 
@@ -124,7 +124,7 @@
 .send-parar {
   width: 11px;
   height: 11px;
-  border-radius: 3px;
+  border-radius: var(--sai-r-xs);
   background: currentColor;
 }
 

@@ -80,7 +80,7 @@
 .sai-boton[data-variante="primaria"] {
   background: var(--sai-tinta);
   color: var(--sai-lienzo);
-  box-shadow: var(--sai-brillo-interior), 0 6px 16px rgba(13, 13, 12, .16);
+  box-shadow: var(--sai-sombra-boton);
 }
 
 /* ── Secundaria · línea ───────────────────────────────────────────────── */
@@ -118,14 +118,14 @@
   border-radius: var(--sai-r-pastilla);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 22px rgba(10, 40, 30, .22);
+  box-shadow: var(--sai-sombra-accion);
   --sai-reflejo: rgba(255, 255, 255, .6);
 }
 /* Sobre malla honda, el sólido se invierte: lienzo con texto tinta. */
 .sobre-malla .sai-boton[data-variante="primaria"] {
   background: var(--sai-lienzo);
   color: var(--sai-tinta);
-  box-shadow: 0 8px 22px rgba(10, 40, 30, .28);
+  box-shadow: var(--sai-sombra-accion-fuerte);
 }
 
 /* ── Apagado ──────────────────────────────────────────────────────────────

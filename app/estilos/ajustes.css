@@ -771,7 +771,7 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   background: transparent;
   color: var(--sai-tinta-3);
   cursor: pointer;

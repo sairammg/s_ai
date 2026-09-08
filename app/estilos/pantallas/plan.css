@@ -17,7 +17,7 @@
 .plan-day:last-child{border-bottom:0}
 .plan-day .d{font-family:var(--sai-mono);font-size: var(--sai-txt-xs);letter-spacing:.08em;color:var(--sai-tinta-3);margin-bottom:12px}
 .task{display:flex;align-items:flex-start;gap:12px;padding:9px 0;cursor:pointer}
-.check{width:20px;height:20px;border-radius:99px;border:1.5px solid var(--sai-filete-fuerte);flex:none;margin-top:1px;
+.check{width:20px;height:20px;border-radius:var(--sai-r-pastilla);border:1.5px solid var(--sai-filete-fuerte);flex:none;margin-top:1px;
   display:grid;place-items:center;color:transparent;transition:.3s var(--sai-curva)}
 /* El blanco de la palomita es literal a propósito: va SOBRE el verde, que
    no cambia de noche, así que seguirlo con un token lo rompería. */
@@ -29,11 +29,11 @@
 .fail .body{flex:1}
 .fail .body p{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);margin-top:6px;line-height:1.55}
 .notes{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
-.note-list button{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:12px;transition:.22s var(--sai-curva)}
+.note-list button{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:var(--sai-r-md);transition:.22s var(--sai-curva)}
 .note-list button:hover{background:var(--sai-marco)}
 .note-list button.on{background:var(--sai-marco);border:1px solid var(--sai-filete)}
 .note-list .t{font-size: var(--sai-txt-base)}
-.note-body{padding:26px;border:1px solid var(--sai-filete);border-radius:16px}
+.note-body{padding:26px;border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg)}
 .note-body h3{font-size:22px;margin-bottom:6px}
 .note-body p{font-size: var(--sai-txt-base);line-height:1.7;color:var(--sai-tinta-2);margin-top:14px}
 .note-body .k{font-family:var(--sai-mono);font-size: var(--sai-txt-xs);letter-spacing:.08em;color:var(--sai-tinta-3)}
@@ -100,7 +100,7 @@
 /* 44 de alto de VERDAD, no con el pseudo-elemento que usan los botones
    chicos: un `<select>` es un elemento reemplazado y no pinta `::after` de
    forma fiable, así que ahí el truco no sirve. Medido: 232×34. */
-.nota-tema { width: auto; max-width: 260px; height: var(--sai-tactil); padding: 0 12px; border-radius: 10px; font-size: var(--sai-txt-sm); }
+.nota-tema { width: auto; max-width: 260px; height: var(--sai-tactil); padding: 0 12px; border-radius: var(--sai-r-md); font-size: var(--sai-txt-sm); }
 .nota-estado { margin-left: auto; font-variant-numeric: var(--sai-cifras); }
 
 .nota-titulo {
@@ -187,7 +187,7 @@
 .plan-semana { display: flex; align-items: center; gap: 4px; }
 .plan-rango { font-size: var(--sai-txt-sm); padding: 0 10px; min-width: 184px; text-align: center; }
 .plan-nav {
-  width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px;
+  width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--sai-r-sm);
   color: var(--sai-tinta-2); transition: .22s var(--sai-curva); position: relative;
 }
 /* 32 a la vista, 44 al dedo — el extensor invisible de los botones chicos. */
@@ -198,7 +198,7 @@
 /* ── 2 · franja de resumen ── */
 .plan-franja {
   display: flex; align-items: center; margin: 22px 0 6px;
-  border-radius: 18px; overflow: hidden; position: relative;
+  border-radius: var(--sai-r-xl); overflow: hidden; position: relative;
   background: var(--sai-malla-clara-base);
 }
 .plan-capa { position: absolute; inset: -40%; filter: blur(48px); background: var(--sai-malla-clara); }
@@ -214,7 +214,7 @@
 
 .plan-aviso {
   display: flex; align-items: center; gap: 10px; margin-top: 18px;
-  padding: 11px 15px; border-radius: 11px;
+  padding: 11px 15px; border-radius: var(--sai-r-md);
   background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); font-size: var(--sai-txt-sm);
 }
 .plan-cargando { display: grid; gap: 12px; margin-top: 18px; }
@@ -224,7 +224,7 @@
 .plan-fila {
   display: grid; grid-template-columns: 132px minmax(0, 1fr) 96px;
   gap: 18px; align-items: start; padding: 16px 14px;
-  border-radius: 14px; border-top: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-lg); border-top: 1px solid var(--sai-filete);
 }
 .plan-fila:first-child { border-top: 0; }
 .plan-fila.hoy { background: var(--sai-crema); }
@@ -233,19 +233,19 @@
 .plan-dia .f { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); margin-top: 2px; font-variant-numeric: var(--sai-cifras); }
 .plan-hoy-et {
   display: inline-block; margin-top: 6px; font-size: var(--sai-txt-xs); padding: 2px 8px;
-  border-radius: 999px; background: var(--sai-tinta); color: var(--sai-lienzo);
+  border-radius: var(--sai-r-pastilla); background: var(--sai-tinta); color: var(--sai-lienzo);
 }
 .plan-tareas { display: flex; flex-wrap: wrap; gap: 9px; min-height: var(--sai-tactil); }
 .plan-der { text-align: right; padding-top: 4px; }
 .plan-der .m { font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); font-variant-numeric: var(--sai-cifras); }
-.plan-mini { height: 3px; border-radius: 999px; background: var(--sai-crema-honda); overflow: hidden; margin-top: 8px; }
-.plan-mini i { display: block; height: 100%; border-radius: 999px; background: var(--sai-pasto); transition: width .6s var(--sai-curva); }
+.plan-mini { height: 3px; border-radius: var(--sai-r-pastilla); background: var(--sai-crema-honda); overflow: hidden; margin-top: 8px; }
+.plan-mini i { display: block; height: 100%; border-radius: var(--sai-r-pastilla); background: var(--sai-pasto); transition: width .6s var(--sai-curva); }
 
 /* ── la tarjeta de una tarea ── */
 .plan-tarea {
   position: relative; display: flex; align-items: flex-start; gap: 10px;
   width: 262px; padding: 11px 12px;
-  background: var(--sai-lienzo); border: 1px solid var(--sai-filete); border-radius: 12px;
+  background: var(--sai-lienzo); border: 1px solid var(--sai-filete); border-radius: var(--sai-r-md);
   transition: transform .25s var(--sai-curva), box-shadow .25s var(--sai-curva), opacity .25s var(--sai-curva);
 }
 .plan-tarea:hover { box-shadow: var(--sai-sombra-2); transform: translateY(-1px); }
@@ -253,7 +253,7 @@
 .plan-tarea.hecha .t { color: var(--sai-tinta-3); text-decoration: line-through; }
 
 .plan-check {
-  width: 19px; height: 19px; border-radius: 999px; border: 1.5px solid var(--sai-filete-fuerte);
+  width: 19px; height: 19px; border-radius: var(--sai-r-pastilla); border: 1.5px solid var(--sai-filete-fuerte);
   flex: none; margin-top: 1px; display: grid; place-items: center;
   color: transparent; transition: .25s var(--sai-curva); position: relative;
 }
@@ -266,9 +266,9 @@
 .plan-cuerpo { flex: 1; min-width: 0; text-align: left; }
 .plan-cuerpo .t { font-size: var(--sai-txt-sm); line-height: 1.4; display: block; }
 .plan-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
-.plan-pt { width: 7px; height: 7px; border-radius: 999px; flex: none; display: block; }
+.plan-pt { width: 7px; height: 7px; border-radius: var(--sai-r-pastilla); flex: none; display: block; }
 .plan-meta .min { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
-.plan-origen { font-size: var(--sai-txt-xs); padding: 2px 7px; border-radius: 999px; background: var(--sai-crema); color: var(--sai-tinta-2); }
+.plan-origen { font-size: var(--sai-txt-xs); padding: 2px 7px; border-radius: var(--sai-r-pastilla); background: var(--sai-crema); color: var(--sai-tinta-2); }
 .plan-origen.auto { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
 
 /* Los botones de mover salen al pasar el ratón EN EL PROTOTIPO. Aquí también
@@ -277,13 +277,13 @@
 .plan-mover { position: absolute; top: 7px; right: 7px; display: flex; gap: 2px; opacity: 0; transition: opacity .22s var(--sai-curva); }
 .plan-tarea:hover .plan-mover,
 .plan-tarea:focus-within .plan-mover { opacity: 1; }
-.plan-mover button { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: var(--sai-tinta-3); position: relative; }
+.plan-mover button { width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--sai-r-sm); color: var(--sai-tinta-3); position: relative; }
 .plan-mover button::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
 .plan-mover button:hover { background: var(--sai-crema); color: var(--sai-tinta); }
 
 .plan-mas {
   display: inline-flex; align-items: center; gap: 7px; height: var(--sai-tactil);
-  padding: 0 14px; border-radius: 12px; border: 1px dashed var(--sai-filete-fuerte);
+  padding: 0 14px; border-radius: var(--sai-r-md); border: 1px dashed var(--sai-filete-fuerte);
   color: var(--sai-tinta-2); font-size: var(--sai-txt-sm); transition: .22s var(--sai-curva);
 }
 .plan-mas:hover { border-style: solid; color: var(--sai-tinta); background: var(--sai-crema); }
@@ -292,7 +292,7 @@
 .plan-compositor {
   display: flex; gap: 9px; align-items: center; flex-wrap: wrap;
   margin-top: var(--sai-e-4); padding: var(--sai-e-4);
-  border: 1px solid var(--sai-filete); border-radius: 16px; background: var(--sai-crema);
+  border: 1px solid var(--sai-filete); border-radius: var(--sai-r-lg); background: var(--sai-crema);
 }
 .plan-compositor .field { height: var(--sai-tactil); width: auto; font-size: var(--sai-txt-sm); }
 .plan-compositor .plan-campo { flex: 1; min-width: 190px; }
@@ -303,7 +303,7 @@
 /* ── el aviso ── */
 .plan-toast {
   position: fixed; left: 50%; bottom: 26px; z-index: 40;
-  transform: translate(-50%, 20px); padding: 12px 20px; border-radius: 999px;
+  transform: translate(-50%, 20px); padding: 12px 20px; border-radius: var(--sai-r-pastilla);
   background: var(--sai-tinta); color: var(--sai-lienzo); font-size: var(--sai-txt-sm);
   opacity: 0; pointer-events: none; transition: .4s var(--sai-curva);
 }
@@ -342,7 +342,7 @@
 .plan-dias-cab span:last-child { text-align: right; }
 
 .plan-sem {
-  width: 100%; padding: 7px 8px; border-radius: 11px; text-align: left;
+  width: 100%; padding: 7px 8px; border-radius: var(--sai-r-md); text-align: left;
   transition: background .25s var(--sai-curva); position: relative;
 }
 /* La fila mide 42 con sus celdas de 28, pero el extensor la deja en 44 clavados
@@ -359,11 +359,11 @@
 .plan-previsto { color: var(--sai-tinta-3); }
 
 .plan-celda {
-  height: 28px; border-radius: 7px; background: var(--sai-crema-honda);
+  height: 28px; border-radius: var(--sai-r-sm); background: var(--sai-crema-honda);
   display: flex; align-items: center; justify-content: center; gap: 3px;
 }
 .plan-sem.on .plan-celda { background: var(--sai-lienzo); }
-.plan-celda i { width: 6px; height: 6px; border-radius: 999px; display: block; }
+.plan-celda i { width: 6px; height: 6px; border-radius: var(--sai-r-pastilla); display: block; }
 /* El día sin nada es un hueco con filo, no un bloque: así se distingue de un
    día con temas sin tener que fijarse en si hay puntos dentro. */
 .plan-celda.libre { background: transparent; box-shadow: inset 0 0 0 1px var(--sai-filete); }

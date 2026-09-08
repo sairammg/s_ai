@@ -19,9 +19,9 @@
 .narrow{max-width:760px;margin:0 auto}
 .view-head{margin-bottom:26px}
 .view-head p{margin-top:8px;color:var(--sai-tinta-2);font-size: var(--sai-txt-base);max-width:56ch}
-.card{background:var(--sai-lienzo);border:1px solid var(--sai-filete);border-radius:16px}
+.card{background:var(--sai-lienzo);border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg)}
 .soft{background:var(--sai-marco)}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--sai-marco);
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--sai-r-pastilla);background:var(--sai-marco);
   font-size: var(--sai-txt-xs);color:var(--sai-tinta-2);border:1px solid var(--sai-filete)}
 /* ── LOS COLORES QUE EL PROTOTIPO ESCRIBE A MANO ──────────────────────────
    El prototipo está pensado en modo claro y en varios sitios pone el hexadecimal
@@ -41,7 +41,7 @@
 /* 44 y no los 42 del primer prototipo. Los dos archivos no coinciden —el
    catálogo de pantallas, que es el posterior, lo escribe a 44— y 44 es además
    el suelo que pide un dedo. */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border-radius:11px;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border-radius:var(--sai-r-md);
   font-size: var(--sai-txt-base);transition:.28s var(--sai-curva)}
 .btn:active{transform:scale(.98)}
 /* ── EL BOTÓN PRINCIPAL, Y EL BUG QUE TRAÍA ───────────────────────────────
@@ -66,7 +66,7 @@
 /* El chico mide 34 de alto, como en los dos prototipos, pero su ÁREA TÁCTIL
    llega a 44 con un pseudo-elemento invisible: el dedo tiene su objetivo sin
    que la fila se infle. */
-.btn-sm{height:34px;padding:0 14px;font-size: var(--sai-txt-sm);border-radius:9px;position:relative}
+.btn-sm{height:34px;padding:0 14px;font-size: var(--sai-txt-sm);border-radius:var(--sai-r-sm);position:relative}
 .btn-sm::after{content:"";position:absolute;inset:50% 0 auto 0;height:var(--sai-tactil);transform:translateY(-50%)}
 .rowsep{border-bottom:1px solid var(--sai-filete)}
 .rowsep:last-child{border-bottom:0}

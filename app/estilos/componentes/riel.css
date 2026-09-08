@@ -37,7 +37,7 @@
   justify-content: flex-start;
   gap: var(--sai-e-3);
   padding: 10px 13px;
-  border-radius: 10px;
+  border-radius: var(--sai-r-md);
   background: none;
   color: var(--sai-sobre-noche-2);
   font-weight: var(--sai-peso-normal);

@@ -36,7 +36,7 @@
 .sai-pensando-aro {
   position: absolute;
   inset: 0;
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   background: var(--sai-crema);
   animation: sai-pensando-giro 5s linear infinite;
 }

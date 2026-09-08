@@ -171,6 +171,14 @@
   /* El velo del modal. El paquete no trae modales; la app tiene tres. */
   --sai-velo:rgba(13,13,12,.42);
 
+  /* El velo del recorrido guiado es OTRO, y más oscuro. El del modal solo
+     tiene que atenuar lo de detrás; este tiene que hacer que el único trozo
+     de pantalla SIN velo se lea como el sitio al que estás mirando. Con .42
+     el recorte deja de destacar y el paso guiado no señala nada.
+     Se pinta con un `box-shadow` de 9999px de extensión —el hueco es el
+     elemento mismo—, así que el color no podía salir de un token de sombra. */
+  --sai-velo-recorrido:rgba(6,12,11,.66);
+
   /* El color plano de la malla clara: su parada central. Va debajo del
      degradado para que la tarjeta tenga un fondo real —lo pide cualquier
      medición de contraste, y lo agradece un navegador que no pinte el

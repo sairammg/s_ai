@@ -28,7 +28,7 @@
 /* ── Los puntos ─────────────────────────────────────────────────────────── */
 .sai-arranque-puntos { display: flex; gap: 8px; }
 .sai-arranque-puntos span {
-  width: 6px; height: 6px; border-radius: 999px;
+  width: 6px; height: 6px; border-radius: var(--sai-r-pastilla);
   background: var(--sai-filete);
   transition: background var(--sai-medio) var(--sai-curva);
 }
@@ -109,7 +109,7 @@
   min-height: 44px;
   padding: 0 20px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   background: transparent;
   cursor: pointer;
   font-family: var(--sai-fuente);

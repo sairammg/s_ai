@@ -27,7 +27,7 @@
    equivalente, para cuando el degradado no llega a pintarse. Y el texto pasa a
    los tokens de tinta, que se invierten con el modo — escrito a mano se
    quedaba en negro sobre la malla oscura, medido a 1.04:1. */
-.hero-soft{border-radius:18px;padding:30px;position:relative;overflow:hidden;
+.hero-soft{border-radius:var(--sai-r-xl);padding:30px;position:relative;overflow:hidden;
   background-color:var(--sai-malla-clara-base);
   background-image:var(--sai-malla-clara)}
 .hero-soft p{margin-top:8px;color:var(--sai-tinta-2);max-width:48ch}
@@ -35,8 +35,8 @@
 .topic{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--sai-filete)}
 .topic:last-child{border-bottom:0;padding-bottom:0}
 .topic .pc{font-size: var(--sai-txt-sm);color:var(--sai-tinta-3);font-variant-numeric:tabular-nums}
-.topic .bar{grid-column:1/3;height:4px;border-radius:99px;background:var(--sai-marco);overflow:hidden}
-.topic .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sai-cielo),var(--sai-pasto));transition:width 1s var(--sai-curva)}
+.topic .bar{grid-column:1/3;height:4px;border-radius:var(--sai-r-pastilla);background:var(--sai-marco);overflow:hidden}
+.topic .bar i{display:block;height:100%;border-radius:var(--sai-r-pastilla);background:linear-gradient(90deg,var(--sai-cielo),var(--sai-pasto));transition:width 1s var(--sai-curva)}
 .topic.weak .bar i{background:linear-gradient(90deg,var(--sai-sol),var(--sai-ambar))}
 .topic .go{grid-row:1/3;grid-column:3}
 .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -52,10 +52,10 @@
      `plan.css` —solo cambia de archivo—, que no es sitio para experimentar. */
   .grid2 { grid-template-columns: 1fr; }
 }
-.stat{padding:18px;border:1px solid var(--sai-filete);border-radius:14px}
+.stat{padding:18px;border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg)}
 .stat .num{font-size:28px;display:block;line-height:1.1}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.day{text-align:center;padding:14px 0;border-radius:12px;background:var(--sai-marco);font-size: var(--sai-txt-xs);color:var(--sai-tinta-3)}
+.day{text-align:center;padding:14px 0;border-radius:var(--sai-r-md);background:var(--sai-marco);font-size: var(--sai-txt-xs);color:var(--sai-tinta-3)}
 .day.on{background:var(--sai-exito-suave);color:var(--sai-exito-texto)}
 .day b{display:block;font-size: var(--sai-txt-md);font-weight:var(--sai-peso-normal);color:var(--sai-tinta);margin-top:4px}
 .day.on b{color:var(--sai-exito-texto)}

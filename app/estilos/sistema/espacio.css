@@ -9,6 +9,17 @@
   --sai-r-lg:16px;   /* tarjeta */
   --sai-r-xl:22px;   /* panel, marco */
   --sai-r-pastilla:999px;
+
+  /* Por debajo de `sm` el paquete no tenía nada, y la app sí: un cuadrado
+     sólido de diez u once píxeles al que solo se le rompe la esquina —la
+     celda del mapa de calor en Acceso, el cuadro de «parar» del compositor
+     del tutor—. Con `sm` (9) sobre un lado de 10 el navegador recorta el
+     radio a la mitad del lado y sale un círculo: deja de ser un cuadrado.
+
+     Los dos estaban a mano y ni siquiera de acuerdo entre sí, uno a 2 y otro
+     a 3 para el mismo papel. Ese desacuerdo de un píxel es justo lo que esta
+     pasada vino a quitar. */
+  --sai-r-xs:3px;
 }
 
 /* Dos pasos más arriba: la app los usa en separaciones de sección y

@@ -65,7 +65,7 @@
 .sai-lp-tira-item strong { font-weight: var(--sai-peso-normal); color: var(--sai-sobre-banda); }
 .sai-lp-tira-suave { color: rgba(242, 245, 243, .62); }
 /* El punto de la lima, que es lo único de color en la tira. */
-.sai-lp-tira-punto { width: 5px; height: 5px; border-radius: 999px; background: var(--sai-tinta); flex: none; }
+.sai-lp-tira-punto { width: 5px; height: 5px; border-radius: var(--sai-r-pastilla); background: var(--sai-tinta); flex: none; }
 
 /* El recorte horizontal se fue de aquí a la raíz. Estaba en `.sai-lp` y era
    lo que impedía que el héroe cruzara la pantalla: cualquier hijo que
@@ -90,7 +90,7 @@
   pointer-events: auto;
   display: flex; align-items: center; gap: 20px;
   padding: 6px 6px 6px 20px;
-  border-radius: 999px;
+  border-radius: var(--sai-r-pastilla);
   background: color-mix(in srgb, var(--sai-lienzo) 72%, transparent);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
@@ -99,13 +99,13 @@
 .sai-lp-marca { display: inline-flex; align-items: center; gap: 8px; font-family: var(--sai-fuente); font-size: var(--sai-txt-md); font-weight: var(--sai-peso-normal); color: var(--sai-tinta); white-space: nowrap; }
 .sai-lp-isotipo { display: block; width: 18px; height: 18px; color: var(--sai-tinta); }
 .sai-lp-isotipo svg { width: 100%; height: 100%; display: block; }
-.sai-lp-nav-enlace { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; text-decoration: none; font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); transition: color var(--sai-rapido) var(--sai-curva); }
+.sai-lp-nav-enlace { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--sai-r-pastilla); text-decoration: none; font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); transition: color var(--sai-rapido) var(--sai-curva); }
 @media (hover: hover) and (pointer: fine) { .sai-lp-nav-enlace:hover { color: var(--sai-tinta); } }
 /* 44 y no 40. La regla 5 del CLAUDE.md pide 44 px en todo lo que se toca, y
    este es EL botón de la portada: el que lleva a la cuenta. Medido en un
    iPhone de 390: daba 40. Cuatro píxeles que en un pulgar son la diferencia
    entre entrar y volver a intentarlo. */
-.sai-lp-nav-cta { min-height: var(--sai-tactil); padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-sm); background: var(--sai-tinta); color: var(--sai-lienzo); }
+.sai-lp-nav-cta { min-height: var(--sai-tactil); padding: 0 20px; border: 0; border-radius: var(--sai-r-pastilla); cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-sm); background: var(--sai-tinta); color: var(--sai-lienzo); }
 /* Bajo 560 la píldora se queda con la marca y el botón. «Qué hace» y «Planes»
    se esconden porque no caben, y ahí siguen: el héroe tiene su propio botón
    «Ver los planes», así que la sección se alcanza igual. */
@@ -131,7 +131,7 @@
 /* ── Fichas y chips ─────────────────────────────────────────────────────── */
 .sai-lp-chip, .sai-lp-ficha {
   display: inline-flex; align-items: center; gap: 8px;
-  height: 32px; padding: 0 12px; border-radius: 999px;
+  height: 32px; padding: 0 12px; border-radius: var(--sai-r-pastilla);
   background: var(--sai-crema-honda);
   font-size: var(--sai-txt-sm);
   color: var(--sai-tinta-2);
@@ -140,7 +140,7 @@
      angosto que el 8 y la píldora respiraría sola en mitad de la portada. */
   font-variant-numeric: tabular-nums;
 }
-.sai-lp-punto { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-exito); flex: none; }
+.sai-lp-punto { width: 8px; height: 8px; border-radius: var(--sai-r-pastilla); background: var(--sai-exito); flex: none; }
 @media (prefers-reduced-motion: no-preference) { .sai-lp-punto { animation: sai-lp-late 2.4s ease-in-out infinite; } }
 @keyframes sai-lp-late { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
 
@@ -165,10 +165,10 @@
 
 /* La lima es PLANA y lleva texto oscuro por obligación: contra blanco da
    1.25:1, así que no puede ser trazo ni texto. Solo relleno. */
-.sai-lp-boton { min-height: 52px; padding: 0 32px; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-md); background: var(--sai-tinta); color: var(--sai-lienzo); transition: transform var(--sai-rapido) var(--sai-curva); }
+.sai-lp-boton { min-height: 52px; padding: 0 32px; border: 0; border-radius: var(--sai-r-pastilla); cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-md); background: var(--sai-tinta); color: var(--sai-lienzo); transition: transform var(--sai-rapido) var(--sai-curva); }
 @media (hover: hover) and (pointer: fine) { .sai-lp-boton:hover { transform: translateY(-1px); } }
 .sai-lp-boton:active { transform: translateY(0) scale(.995); }
-.sai-lp-enlace { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 999px; color: var(--sai-tinta); text-decoration: none; font-size: var(--sai-txt-md); box-shadow: 0 0 0 1px var(--sai-filete-fuerte); }
+.sai-lp-enlace { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: var(--sai-r-pastilla); color: var(--sai-tinta); text-decoration: none; font-size: var(--sai-txt-md); box-shadow: 0 0 0 1px var(--sai-filete-fuerte); }
 
 /* ── El hueco de la imagen ──────────────────────────────────────────────── */
 /* ── EL HÉROE ES LA FOTO ──────────────────────────────────────────────────
@@ -334,7 +334,7 @@
   align-self: center; white-space: nowrap;
   font-size: var(--sai-txt-sm);
   color: var(--sai-cielo-texto); background: var(--sai-cielo-suave);
-  padding: 6px 12px; border-radius: 999px;
+  padding: 6px 12px; border-radius: var(--sai-r-pastilla);
   transition: transform var(--sai-rapido) var(--sai-curva);
 }
 
