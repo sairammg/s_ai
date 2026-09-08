@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { CASOS_FARMADLE } from "@/lib/banco";
 
 /**
  * EL PANEL DE JUEGOS.
@@ -52,7 +53,7 @@ const FICHAS: Ficha[] = [
   {
     id: "farmadle",
     nombre: "Farmadle",
-    que: "Se abre una pista, escribes el fármaco. Si no atinas, se abre la siguiente.",
+    que: `${CASOS_FARMADLE} casos clínicos del parcial. Cuatro pistas, una a la vez: ¿de qué fármaco se trata?`,
   },
   {
     id: "dxdle",

@@ -36,3 +36,8 @@ tsconfig.tsbuildinfo
 # `sai-lab-app-chat 2.html`, `sai-lab-pantallas 2.html` y
 # `sai-migracion 2.zip`. Si vuelve a colarse alguna, el ignore no basta.
 * [0-9].*
+
+# Salidas intermedias del exportador; la verdad son los .md y lo que se despliega es data/
+scripts/farmadle/casos_parcial1.jsonl
+scripts/farmadle/catalogos.json
+scripts/farmadle/__pycache__/

@@ -1,54 +1,533 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   FARMADLE
+   FARMADLE · casos clínicos, cuatro pistas, «¿De qué fármaco se trata?»
    ───────────────────────────────────────────────────────────────────────────
-   Migrado en la Fase 3 desde una etiqueta <style> dentro de `farmadle.tsx`.
+   Portado del prototipo `farmadle_template.jsx` del banco de 200 casos. El
+   prototipo traía su propio sistema —variables `--crema`, `--tinta`,
+   `--pizarra`— con los MISMOS valores que los tokens de aquí; lo que cambió
+   son los nombres y lo que estaba fuera de escala: 13.5, 12.5 y 17.5 px de
+   texto, radios de 11, 14 y 18, pesos 500 por debajo de 26 px. Todo sale
+   ahora de `sistema/`.
 
-   Estaba escrito como una plantilla literal que se inyectaba al montar el
-   componente. Eso significaba tres cosas: el CSS viajaba en el bundle de
-   JavaScript en vez de en una hoja, el navegador no podía cachearlo aparte, y
-   el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
-   entrado el alumno primero.
-
-   El contenido no se tocó: es el mismo CSS, movido.
+   Los colores fijos del juego —uno por unidad en las fichas, uno por tipo en
+   las etiquetas del cierre— se resuelven por atributo (`data-unidad`,
+   `data-tipo`) y NO en línea desde el componente: así `nocturno.css` los
+   alcanza y la pantalla no lleva un solo valor escrito a mano.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── HOJA_FD ──────────────────────────────────────────────── */
-.sai-dx-veredicto {
-  margin: var(--sai-e-8) 0 var(--sai-e-7);
-  padding-top: var(--sai-e-7);
-  border-top: 1px solid var(--sai-filete);
-  font-size: var(--sai-txt-lg);
+.sai-fd { max-width: var(--sai-ancho-contenido); margin-inline: auto; }
+
+/* ── Cabecera, la misma que el Caso del día ─────────────────────────────── */
+.sai-fd-cabecera { margin-bottom: var(--sai-e-6); }
+.sai-fd-titulo {
+  margin: var(--sai-e-2) 0 0;
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-medio);
+  line-height: var(--sai-alto-apretado);
+  letter-spacing: var(--sai-track-display);
+  color: var(--sai-tinta);
+}
+.sai-fd-entrada {
+  margin: var(--sai-e-3) 0 0;
+  max-width: var(--sai-medida);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
   color: var(--sai-tinta-3);
 }
-.sai-dx-veredicto b { font-weight: var(--sai-peso-normal); color: var(--sai-tinta); }
+.sai-fd-chico { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
-/* La ficha: rótulo y dato en dos columnas, separados por un filo de un pelo.
-   La misma gramática que el resto de la app — ni tarjeta ni relleno. */
-.sai-fd-ficha { margin: 0; }
-.sai-fd-fila {
-  display: grid;
-  grid-template-columns: 14ch minmax(0, 1fr);
-  gap: var(--sai-e-3);
-  padding: var(--sai-e-3) 0;
-  border-top: 1px solid var(--sai-filete);
+/* ── El punto de unidad: cinco acentos de la paleta, uno por unidad ─────── */
+.sai-fd-punto {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-fd-tono, var(--sai-tinta-3));
 }
-.sai-fd-fila dt {
+.sai-fd [data-unidad="1"] { --sai-fd-tono: var(--sai-pizarra); }
+.sai-fd [data-unidad="2"] { --sai-fd-tono: var(--sai-ambar); }
+.sai-fd [data-unidad="3"] { --sai-fd-tono: var(--sai-rosa); }
+.sai-fd [data-unidad="4"] { --sai-fd-tono: var(--sai-oliva); }
+.sai-fd [data-unidad="5"] { --sai-fd-tono: var(--sai-cielo); }
+
+/* ── La dificultad: tres puntos, los encendidos en tinta ────────────────── */
+.sai-fd-dif { display: inline-flex; gap: 3px; align-items: center; }
+.sai-fd-dif i {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+}
+.sai-fd-dif i[data-on="si"] { background: var(--sai-tinta); }
+
+/* ── El caso de hoy ─────────────────────────────────────────────────────── */
+/* Sobre la malla clara, con texto en TINTA: es la única superficie de acento
+   de la pantalla y la lleva la portada del juego, no una ficha cualquiera. */
+.sai-fd-hoy {
+  position: relative;
+  padding: var(--sai-e-7) var(--sai-e-7) var(--sai-e-7);
+  border-radius: var(--sai-r-xl);
+  background: var(--sai-malla-clara), var(--sai-malla-clara-base);
+  color: var(--sai-tinta);
+  margin-bottom: var(--sai-e-4);
+}
+.sai-fd-hoy-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-e-2);
+  margin-bottom: var(--sai-e-4);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+}
+.sai-fd-latido {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-rosa);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sai-fd-latido { animation: sai-fd-latido 2.6s var(--sai-curva) infinite; }
+}
+@keyframes sai-fd-latido {
+  0%   { box-shadow: 0 0 0 0 var(--sai-rosa-suave); }
+  70%  { box-shadow: 0 0 0 9px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.sai-fd-gancho {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  line-height: 1.3;
+}
+.sai-fd-meta { display: flex; gap: var(--sai-e-2); align-items: center; flex-wrap: wrap; margin-top: var(--sai-e-5); }
+.sai-fd-acciones { display: flex; gap: var(--sai-e-3); flex-wrap: wrap; margin-top: var(--sai-e-5); }
+
+/* ── Las unidades: tarjeta con barra de avance, y filtran ───────────────── */
+.sai-fd-unidades {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sai-e-3);
+  margin: var(--sai-e-5) 0 var(--sai-e-6);
+}
+.sai-fd-unidad {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: var(--sai-e-5);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--sai-medio) var(--sai-curva),
+    box-shadow var(--sai-medio) var(--sai-curva),
+    border-color var(--sai-medio) var(--sai-curva);
+}
+@media (hover: hover) {
+  .sai-fd-unidad:hover { transform: translateY(-2px); border-color: var(--sai-filete-fuerte); box-shadow: var(--sai-sombra-2); }
+}
+.sai-fd-unidad[aria-pressed="true"] { border-color: var(--sai-tinta); }
+.sai-fd-unidad-n { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-unidad-t {
+  margin-top: var(--sai-e-2);
+  max-width: 20ch;
+  font-size: var(--sai-txt-lg);
+  letter-spacing: var(--sai-track-medio);
+  line-height: 1.28;
+}
+.sai-fd-barra {
+  display: block;
+  height: 3px;
+  margin-top: var(--sai-e-4);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+  overflow: hidden;
+}
+/* El ancho es el único valor dinámico, y llega como variable: `--sai-avance`. */
+.sai-fd-barra i {
+  display: block;
+  height: 100%;
+  width: calc(var(--sai-avance, 0) * 1%);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-fd-tono);
+  transition: width var(--sai-lento) var(--sai-curva);
+}
+.sai-fd-unidad-pie { margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+
+/* ── Buscador y chips ───────────────────────────────────────────────────── */
+.sai-fd-filtros {
+  display: flex;
+  gap: var(--sai-e-3);
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: var(--sai-e-4);
+  margin-bottom: var(--sai-e-5);
+  border-bottom: 1px solid var(--sai-filete);
+}
+.sai-fd-buscar { position: relative; flex: 1; min-width: 210px; max-width: 300px; }
+.sai-fd-buscar svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--sai-tinta-3); pointer-events: none; }
+.sai-fd-buscar .field { padding-left: 38px; }
+.sai-fd-chips { display: flex; gap: var(--sai-e-2); flex-wrap: wrap; }
+/* El chip se ve de 36 y se toca a 44, como `.sai-chip`. */
+.sai-fd-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--sai-e-4);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  font: inherit;
+  font-size: var(--sai-txt-sm);
+  cursor: pointer;
+  transition: background var(--sai-rapido) var(--sai-curva), border-color var(--sai-rapido) var(--sai-curva);
+}
+.sai-fd-chip::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
+@media (hover: hover) { .sai-fd-chip:hover { border-color: var(--sai-filete-fuerte); } }
+.sai-fd-chip[aria-pressed="true"] { background: var(--sai-tinta); color: var(--sai-lienzo); border-color: transparent; }
+.sai-fd-conteo { margin-left: auto; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
+
+/* ── Las fichas ─────────────────────────────────────────────────────────── */
+.sai-fd-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sai-e-4); }
+.sai-fd-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sai-e-3);
+  min-height: 220px;
+  padding: var(--sai-e-5);
+  text-align: left;
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--sai-medio) var(--sai-curva),
+    box-shadow var(--sai-medio) var(--sai-curva),
+    border-color var(--sai-medio) var(--sai-curva);
+}
+@media (hover: hover) {
+  .sai-fd-ficha:hover { transform: translateY(-3px); border-color: var(--sai-filete-fuerte); box-shadow: var(--sai-sombra-3); }
+  .sai-fd-ficha:hover .sai-fd-entrar { color: var(--sai-tinta); gap: var(--sai-e-2); }
+}
+.sai-fd-escena { display: flex; align-items: center; gap: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-g { font-size: var(--sai-txt-md); letter-spacing: var(--sai-track-medio); line-height: 1.4; }
+.sai-fd-ficha-pie { margin-top: auto; display: flex; align-items: center; gap: var(--sai-e-2); flex-wrap: wrap; }
+.sai-fd-entrar {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-e-1);
   font-size: var(--sai-txt-sm);
   color: var(--sai-tinta-3);
+  transition: color var(--sai-rapido) var(--sai-curva), gap var(--sai-rapido) var(--sai-curva);
 }
-.sai-fd-fila dd {
-  margin: 0;
-  font-size: var(--sai-txt-md);
+.sai-fd-vacio { grid-column: 1 / -1; text-align: center; padding: var(--sai-e-9) 0; color: var(--sai-tinta-3); }
+.sai-fd-nota { margin: var(--sai-e-6) 0 0; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); max-width: var(--sai-medida); }
+
+/* ── El caso ────────────────────────────────────────────────────────────── */
+.sai-fd-barra-caso { display: flex; align-items: center; gap: var(--sai-e-2); flex-wrap: wrap; margin-bottom: var(--sai-e-6); }
+/* El conmutador de modo. Los dos se pintan chicos y se tocan a 44. */
+.sai-fd-modo {
+  margin-left: auto;
+  display: inline-flex;
+  gap: var(--sai-e-1);
+  padding: var(--sai-e-1);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+}
+.sai-fd-modo button {
+  position: relative;
+  min-height: 36px;
+  padding: 0 var(--sai-e-4);
+  border: 0;
+  border-radius: var(--sai-r-pastilla);
+  background: transparent;
+  color: var(--sai-tinta-2);
+  font: inherit;
+  font-size: var(--sai-txt-sm);
+  cursor: pointer;
+  transition: background var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva);
+}
+.sai-fd-modo button::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
+.sai-fd-modo button[aria-pressed="true"] { background: var(--sai-tinta); color: var(--sai-lienzo); }
+/* Apagado con color, no con opacidad: el que quedó fijo se sigue leyendo. */
+.sai-fd-modo button:disabled { cursor: default; color: var(--sai-tinta-3); }
+.sai-fd-modo button:disabled[aria-pressed="true"] { color: var(--sai-lienzo); }
+
+.sai-fd-pregunta {
+  margin: 0 0 var(--sai-e-5);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-medio);
+  line-height: var(--sai-alto-apretado);
+  letter-spacing: var(--sai-track-display);
   color: var(--sai-tinta);
 }
 
-.sai-dx-manana {
-  margin: var(--sai-e-6) 0 0;
+.sai-fd-pistas { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sai-e-2); }
+.sai-fd-pista {
+  display: flex;
+  gap: var(--sai-e-3);
+  align-items: flex-start;
+  padding: var(--sai-e-4) var(--sai-e-5);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta);
+}
+/* La viñeta lleva un cuerpo más que las pistas del fármaco: es prosa clínica
+   que hay que parsear, no un dato. */
+.sai-fd-pista[data-vineta="si"] { font-size: var(--sai-txt-lg); line-height: 1.5; letter-spacing: var(--sai-track-medio); }
+@media (prefers-reduced-motion: no-preference) {
+  .sai-fd-pista:last-child { animation: sai-fd-entra var(--sai-medio) var(--sai-curva) both; }
+}
+@keyframes sai-fd-entra {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.sai-fd-num {
+  flex: none;
+  width: var(--sai-e-6);
+  height: var(--sai-e-6);
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  font-size: var(--sai-txt-xs);
+  color: var(--sai-tinta-3);
+  font-variant-numeric: var(--sai-cifras);
+}
+.sai-fd-contador { display: flex; justify-content: space-between; align-items: center; gap: var(--sai-e-3); flex-wrap: wrap; margin-top: var(--sai-e-3); }
+
+.sai-fd-responder { display: flex; gap: var(--sai-e-3); align-items: center; margin-top: var(--sai-e-6); }
+.sai-fd-campo { position: relative; flex: 1; }
+
+.sai-fd-opciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sai-e-2); margin-top: var(--sai-e-6); }
+.sai-fd-opcion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sai-e-2);
+  min-height: var(--sai-tactil);
+  padding: var(--sai-e-4) var(--sai-e-5);
+  text-align: left;
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-md);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  font: inherit;
+  font-size: var(--sai-txt-md);
+  cursor: pointer;
+  transition: background var(--sai-rapido) var(--sai-curva), border-color var(--sai-rapido) var(--sai-curva);
+}
+@media (hover: hover) {
+  .sai-fd-opcion:hover:not(:disabled) { border-color: var(--sai-filete-fuerte); background: var(--sai-marco); }
+}
+.sai-fd-opcion:disabled { cursor: default; color: var(--sai-tinta-3); background: var(--sai-marco); }
+.sai-fd-opcion[data-estado="mal"], .sai-fd-opcion[data-estado="mal"]:disabled { background: var(--sai-error-suave); color: var(--sai-error-texto); border-color: transparent; }
+.sai-fd-opcion[data-estado="bien"], .sai-fd-opcion[data-estado="bien"]:disabled { background: var(--sai-exito-suave); color: var(--sai-exito-texto); border-color: transparent; }
+
+.sai-fd-intentos { margin: var(--sai-e-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sai-e-2); }
+.sai-fd-intento {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-e-2);
+  padding: var(--sai-e-2) var(--sai-e-4);
+  border-radius: var(--sai-r-md);
   font-size: var(--sai-txt-sm);
+}
+.sai-fd-intento b { flex: 1; font-weight: var(--sai-peso-normal); }
+.sai-fd-intento[data-ok="no"] { background: var(--sai-error-suave); color: var(--sai-error-texto); }
+.sai-fd-intento[data-ok="si"] { background: var(--sai-exito-suave); color: var(--sai-exito-texto); }
+
+.sai-fd-veredicto {
+  margin: var(--sai-e-6) 0 0;
+  padding: var(--sai-e-4) var(--sai-e-5);
+  border-radius: var(--sai-r-md);
+  font-size: var(--sai-txt-lg);
+  letter-spacing: var(--sai-track-medio);
+}
+.sai-fd-veredicto[data-acierto="si"] { background: var(--sai-exito-suave); color: var(--sai-exito-texto); }
+.sai-fd-veredicto[data-acierto="no"] { background: var(--sai-error-suave); color: var(--sai-error-texto); }
+.sai-fd-veredicto .sai-fd-chico { color: inherit; }
+
+/* ── El cierre: tres etiquetas de color fijo ────────────────────────────── */
+.sai-fd-cierre { margin-top: var(--sai-e-6); padding-top: var(--sai-e-5); border-top: 1px solid var(--sai-filete); }
+.sai-fd-cierre-titulo { margin: 0; font-size: var(--sai-txt-lg); font-weight: var(--sai-peso-normal); letter-spacing: var(--sai-track-medio); color: var(--sai-tinta); }
+.sai-fd-cierre-sub { margin: 3px 0 var(--sai-e-4); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-fd-etiquetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sai-e-3); align-items: stretch; }
+/* Paleta «tierra»: diagnóstico en pizarra, fármaco en oliva, familia en
+   rosa. El relleno es el lavado —se lee como superficie, no como estado— y
+   el texto va en el corte `-texto`, medido sobre ese lavado. */
+.sai-fd [data-tipo="dx"]  { --sai-fd-tono: var(--sai-pizarra); --sai-fd-suave: var(--sai-pizarra-suave); --sai-fd-texto: var(--sai-pizarra-texto); }
+.sai-fd [data-tipo="fx"]  { --sai-fd-tono: var(--sai-oliva);   --sai-fd-suave: var(--sai-oliva-suave);   --sai-fd-texto: var(--sai-oliva-texto); }
+.sai-fd [data-tipo="fam"] { --sai-fd-tono: var(--sai-rosa);    --sai-fd-suave: var(--sai-rosa-suave);    --sai-fd-texto: var(--sai-rosa-texto); }
+.sai-fd-etiqueta {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 16px;
+  column-gap: var(--sai-e-3);
+  align-items: start;
+  min-height: 78px;
+  padding: var(--sai-e-4);
+  text-align: left;
+  border: 1px solid var(--sai-fd-tono);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-fd-suave);
+  color: var(--sai-tinta);
+  font: inherit;
+  cursor: pointer;
+  transition: transform var(--sai-rapido) var(--sai-curva), box-shadow var(--sai-rapido) var(--sai-curva);
+}
+@media (hover: hover) {
+  .sai-fd-etiqueta:hover { transform: translateY(-2px); box-shadow: var(--sai-sombra-2); }
+}
+.sai-fd-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-fd-tono);
+  color: var(--sai-sobre-pasto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.sai-fd-etiqueta-txt { min-width: 0; padding-top: 1px; }
+.sai-fd-k { display: block; margin-bottom: var(--sai-e-1); font-size: var(--sai-txt-xs); line-height: 1.2; color: var(--sai-fd-texto); }
+.sai-fd-v { display: block; font-size: var(--sai-txt-base); line-height: 1.3; overflow-wrap: anywhere; }
+.sai-fd-ir { width: 16px; height: 16px; margin-top: 11px; color: var(--sai-fd-texto); display: flex; align-items: center; justify-content: center; transition: transform var(--sai-rapido) var(--sai-curva); }
+@media (hover: hover) { .sai-fd-etiqueta:hover .sai-fd-ir { transform: translateX(3px); } }
+
+/* ── La ventana de consulta ─────────────────────────────────────────────── */
+.sai-fd-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--sai-e-7) var(--sai-e-4);
+  overflow-y: auto;
+  background: var(--sai-velo);
+  box-sizing: border-box;
+}
+.sai-fd-ventana {
+  width: min(780px, 100%);
+  border-radius: var(--sai-r-hoja);
+  overflow: hidden;
+  background: var(--sai-lienzo);
+  box-shadow: var(--sai-sombra-modal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sai-fd-ventana { animation: sai-fd-sube var(--sai-medio) var(--sai-curva); }
+}
+@keyframes sai-fd-sube {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.sai-fd-ventana-cabeza {
+  position: relative;
+  padding: var(--sai-e-6) var(--sai-e-7) var(--sai-e-5);
+  background: var(--sai-malla-clara), var(--sai-malla-clara-base);
+  color: var(--sai-tinta);
+}
+.sai-fd-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-e-2);
+  margin-bottom: var(--sai-e-3);
+  padding: 3px var(--sai-e-3) 3px 3px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  font-size: var(--sai-txt-xs);
+  color: var(--sai-fd-texto);
+}
+.sai-fd-tag .sai-fd-ico { width: 22px; height: 22px; }
+.sai-fd-tag .sai-fd-ico svg { width: 13px; height: 13px; }
+.sai-fd-ventana-titulo {
+  margin: 0;
+  padding-right: var(--sai-e-8);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-normal);
+  letter-spacing: var(--sai-track-cerrado);
+  line-height: 1.25;
+}
+.sai-fd-ventana-meta { margin-top: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); }
+.sai-fd-cerrar {
+  position: absolute;
+  top: var(--sai-e-4);
+  right: var(--sai-e-4);
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  border: 0;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta);
+  font: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sai-fd-ventana-cuerpo { padding: var(--sai-e-6) var(--sai-e-7) var(--sai-e-7); max-height: 70vh; overflow-y: auto; }
+.sai-fd-bloque { margin-bottom: var(--sai-e-5); }
+.sai-fd-bloque:last-child { margin-bottom: 0; }
+.sai-fd-lbl { margin-bottom: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-bloque p { margin: 0; font-size: var(--sai-txt-base); line-height: var(--sai-alto-lectura); color: var(--sai-tinta-2); }
+.sai-fd-puntos { margin: 0; display: grid; gap: var(--sai-e-2); }
+.sai-fd-punto-fila { display: flex; gap: var(--sai-e-3); padding: var(--sai-e-3) var(--sai-e-4); border-radius: var(--sai-r-md); background: var(--sai-crema); }
+.sai-fd-punto-fila dt { flex: none; width: 150px; padding-top: 2px; font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-punto-fila dd { margin: 0; font-size: var(--sai-txt-sm); line-height: 1.5; color: var(--sai-tinta); }
+/* La tabla se desplaza dentro de su marco: un cuadro de cuatro columnas en
+   un teléfono no cabe y no se recorta; se desliza. */
+.sai-fd-tabla-marco { overflow-x: auto; }
+.sai-fd-tabla { width: 100%; border-collapse: collapse; font-size: var(--sai-txt-sm); line-height: 1.45; }
+.sai-fd-tabla th {
+  text-align: left;
+  padding: var(--sai-e-2) var(--sai-e-2);
+  border-bottom: 1px solid var(--sai-filete-fuerte);
+  font-size: var(--sai-txt-xs);
+  font-weight: var(--sai-peso-ligero);
   color: var(--sai-tinta-3);
 }
+.sai-fd-tabla td { padding: var(--sai-e-2); border-bottom: 1px solid var(--sai-filete); vertical-align: top; color: var(--sai-tinta); }
+.sai-fd-tabla td:first-child { white-space: nowrap; font-weight: var(--sai-peso-normal); }
+/* La fila del fármaco del caso, en el lavado de `sol`. */
+.sai-fd-tabla tr[data-este="si"] td { background: var(--sai-aviso-suave); }
+.sai-fd-fuentes { margin: 0; padding-left: var(--sai-e-5); font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
+.sai-fd-ventana-pie { display: flex; justify-content: flex-end; gap: var(--sai-e-2); padding: var(--sai-e-4) var(--sai-e-7) var(--sai-e-5); border-top: 1px solid var(--sai-filete); }
 
-@media (max-width: 480px) {
-  .sai-fd-fila { grid-template-columns: 1fr; gap: 2px; }
+/* ── Anchos ─────────────────────────────────────────────────────────────── */
+@media (max-width: 1040px) {
+  .sai-fd-rejilla, .sai-fd-unidades { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .sai-fd-etiquetas { grid-template-columns: 1fr; }
+  .sai-fd-etiqueta { min-height: 0; }
+}
+@media (max-width: 680px) {
+  .sai-fd-rejilla, .sai-fd-unidades, .sai-fd-opciones { grid-template-columns: 1fr; }
+  .sai-fd-hoy { padding: var(--sai-e-6) var(--sai-e-5); }
+  .sai-fd-modo { margin-left: 0; }
+  .sai-fd-buscar { max-width: none; }
+  .sai-fd-conteo { margin-left: 0; }
+  .sai-fd-responder { flex-direction: column; align-items: stretch; }
+  .sai-fd-ventana-cabeza, .sai-fd-ventana-cuerpo, .sai-fd-ventana-pie { padding-left: var(--sai-e-5); padding-right: var(--sai-e-5); }
+  .sai-fd-punto-fila { flex-direction: column; gap: var(--sai-e-1); }
+  .sai-fd-punto-fila dt { width: auto; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .sai-fd-pista:last-child, .sai-fd-ventana, .sai-fd-latido { animation: none; }
+  .sai-fd-barra i { transition: none; }
+}

@@ -168,7 +168,11 @@ for ruta in ARCHIVOS:
     hs = revisar(ruta)
     if hs: todo[ruta] = hs
 
-io.open('/private/tmp/claude-501/-Users-sairammg/ade71d2a-5c4f-49c5-a260-d5638c79e726/scratchpad/auditoria.json','w',encoding='utf-8').write(
+# El informe completo va al directorio temporal del sistema: la ruta fija de
+# antes apuntaba al scratchpad de una sesión que ya no existe y el script
+# reventaba al escribir, con los hallazgos ya calculados y sin enseñar.
+import os, tempfile
+io.open(os.path.join(tempfile.gettempdir(), 'auditoria.json'),'w',encoding='utf-8').write(
     json.dumps(todo, ensure_ascii=False, indent=1))
 
 cats = {}

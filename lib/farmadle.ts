@@ -1,133 +1,183 @@
-import { FARMACOS, type Farmaco } from "./farmacos";
-
-/*
- * Aquí vivía el motor del Farmadle tipo Wordle: la lista de atributos, la
- * comparación celda por celda con sus verdes y amarillos, el mapa de sistemas
- * vecinos, el pozo filtrado por parcial y el barajado con semilla para el
- * fármaco del día.
- *
- * Se fue con el juego. Sairam lo probó y dijo «no se entiende, es ambiguo a
- * pesar de tener instrucciones» — y para jugarlo había que saberse ya el
- * mecanismo, la vía y el efecto adverso de un fármaco elegido por ti para
- * deducir los de otro que no conoces. Todo eso está en el historial si algún
- * día hace falta.
- */
+import { normalizar, sugerenciasDe } from "./practica";
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
- * EL FARMADLE DE PISTAS
+ * FARMADLE — casos clínicos, cuatro pistas, «¿De qué fármaco se trata?»
  * ══════════════════════════════════════════════════════════════════════════
  *
- * ── Qué sustituye, y por qué ──────────────────────────────────────────────
+ * ── Qué sustituye ─────────────────────────────────────────────────────────
  *
- * El juego anterior era una rejilla tipo Wordle: tirabas con un fármaco
- * cualquiera y te decía, columna por columna, qué tenía en común con el
- * secreto. Sairam lo probó y el veredicto fue «no se entiende, es ambiguo a
- * pesar de tener instrucciones».
+ * Aquí vivieron dos juegos. Primero una rejilla tipo Wordle —tirabas con un
+ * fármaco y te decía, columna por columna, qué tenía en común con el
+ * secreto—; Sairam la probó y dijo «no se entiende, es ambiguo a pesar de
+ * tener instrucciones». Después, seis pistas generadas a partir de la ficha
+ * de los 28 fármacos de `lib/farmacos.ts`: funcionaba, pero las pistas eran
+ * la ficha destapada de una en una, no un caso.
  *
- * Tenía razón, y el motivo no es la explicación: es que para jugarlo hay que
- * saber PRIMERO el mecanismo, la vía y el efecto adverso de un fármaco que
- * eliges tú, para deducir los de otro que no conoces. Es un juego de
- * eliminación para quien ya se sabe el temario — justo lo contrario de lo que
- * necesita alguien estudiando.
+ * Ahora son 200 CASOS ESCRITOS A MANO para el Parcial 1 (T01–T23), con el
+ * formato de doctordle: una viñeta clínica con su sospecha diagnóstica y
+ * tres pistas del fármaco, de la familia a lo que casi lo delata. La fuente
+ * de verdad son los `scripts/farmadle/unidad*.md`; se exportan a `data/` con
+ * `python3 scripts/farmadle/exportar.py` y llegan por `/api/contenido`,
+ * detrás del muro como todo lo demás.
  *
- * Ahora las pistas se dan, de vago a evidente, y solo hay que nombrarlo.
+ * ── Las reglas del juego, que vienen del README del banco ─────────────────
  *
- * ── Las pistas NO SE INVENTAN ─────────────────────────────────────────────
+ *   · Una sola pregunta. Las pistas se revelan una por una y la ÚNICA forma
+ *     de avanzar es responder: cada fallo revela la siguiente. No hay botón
+ *     de «otra pista» ni de «ver respuesta».
+ *   · Dos modos, y el primer intento lo fija: ESCRIBIR (5 intentos, con
+ *     autocompletado) u OPCIÓN MÚLTIPLE (2 intentos: la respuesta y los tres
+ *     del diferencial, barajados con semilla fija por caso).
+ *   · Al agotar los intentos el caso queda sin resolver y se enseña la
+ *     respuesta. El cierre es el mismo en los dos casos: diagnóstico,
+ *     fármaco y familia, con fuentes.
  *
- * Cada una es un campo que ya está escrito en `FARMACOS`: la indicación, el
- * sistema, la clase, la vía, el efecto adverso y el mecanismo. Lo único que
- * pongo yo es la frase que los envuelve, que es redacción y no farmacología.
- * Si un dato está mal, está mal en el banco y se corrige ahí una vez.
- *
- * ── El orden ──────────────────────────────────────────────────────────────
- *
- *   1. para qué lo toma   lo que diría el paciente
- *   2. la familia         ya acota mucho: betabloqueador, opioide…
- *   3. el sistema         dónde actúa
- *   4. la vía             estrecha poco, pero descarta
- *   5. el efecto adverso  casi lo canta
- *   6. el mecanismo       lo canta
- *
- * El mecanismo va al final a propósito: es la pista que un alumno que estudió
- * reconoce de inmediato, y ponerla antes haría que las cinco anteriores no se
- * llegaran a leer nunca.
+ * Este archivo solo sabe de datos: comparar, barajar, elegir el del día y
+ * guardar el avance. La pantalla está en `components/app/farmadle.tsx`.
  */
+
+export type Dificultad = "facil" | "media" | "dificil";
+
+export type CasoFarmadle = {
+  /** `T09-05`: tema + consecutivo. Es la llave del avance. */
+  id: string;
+  tema: string;
+  tema_titulo: string;
+  unidad: number;
+  unidad_titulo: string;
+  concepto: string;
+  /** El nombre canónico, DCI en español. */
+  respuesta: string;
+  /** Otras formas aceptadas al escribir: inglés, marca, apodo. */
+  alias: string[];
+  /** Los tres fármacos que encajan con las pistas 1–3. Son las otras opciones. */
+  diferencial: string[];
+  tipo: string;
+  dificultad: Dificultad;
+  diagnostico: string;
+  familia: string;
+  dx_info: string;
+  /** Fuentes separadas por «; ». */
+  dx_fuente: string;
+  principio?: string;
+  /** Exactamente cuatro. La primera es la viñeta. */
+  pistas: string[];
+  pregunta: string;
+  explicacion: string;
+  perla: string;
+};
+
+export type TablaFamilia = {
+  columnas: string[];
+  filas: string[][];
+  fuentes: string[];
+};
+
+export type CatalogoFarmadle = {
+  farmaco: string[];
+  familias_tabla: Record<string, TablaFamilia>;
+};
+
+export type ModoRespuesta = "escribir" | "opciones";
+
+/** Intentos por modo. Cada fallo revela la siguiente pista. */
+export const MAX_INTENTOS: Record<ModoRespuesta, number> = { escribir: 5, opciones: 2 };
+
+export const PISTAS_POR_CASO = 4;
 
 /**
- * Dónde ocurre. Es AMBIENTACIÓN, no dato clínico: da igual para la respuesta.
- * Está para que se lea como un caso y no como una ficha, que es lo que Sairam
- * pidió — «como si te lo dijera un paciente».
- *
- * Se elige por el nombre del fármaco y no al azar: el mismo fármaco tiene que
- * leerse igual las dos veces que salga, o parece otro caso.
+ * Cómo se cerró un caso. Es lo que el README pide persistir, tal cual:
+ * `{ id: { ok, pistas, fallos } }`.
  */
-const ESCENARIOS = [
-  "tu consultorio",
-  "un centro de salud de una comunidad rural",
-  "urgencias de un hospital público",
-  "la consulta externa de un hospital privado",
-  "una brigada de salud",
-];
+export type Cierre = { ok: boolean; pistas: number; fallos: number };
+export type ProgresoFarmadle = Record<string, Cierre>;
 
-function escenarioDe(nombre: string): string {
-  let h = 0;
-  for (let i = 0; i < nombre.length; i++) h = (h * 31 + nombre.charCodeAt(i)) | 0;
-  return ESCENARIOS[Math.abs(h) % ESCENARIOS.length];
+/* ── Comparar ────────────────────────────────────────────────────────────── */
+
+/**
+ * La normalización de Práctica, con las letras griegas delante.
+ *
+ * `normalizar` tira todo lo que no sea a–z o 0–9, así que «α1» quedaría en
+ * «1» y «alfa-1» en «alfa1»: dos escrituras válidas del mismo receptor que no
+ * coincidirían. Se traducen antes, igual que hace el validador del banco.
+ */
+export function normalizaFarmadle(s: string): string {
+  return normalizar(
+    (s || "")
+      .replace(/α/g, "alfa")
+      .replace(/β/g, "beta")
+      .replace(/µ|μ/g, "mu")
+      .replace(/κ/g, "kappa")
+      .replace(/δ/g, "delta")
+  );
 }
 
 /**
- * Baja la inicial para que el dato entre en una frase… salvo si es una sigla.
+ * ¿Lo que escribió es la respuesta? Igualdad exacta tras normalizar, contra
+ * el nombre canónico o cualquier alias.
  *
- * Mi primera versión hacía `.toLowerCase()` a secas y el banco está lleno de
- * siglas: «SNC» quedaba en «snc», «AINE» en «aine», «IECA» en «ieca» y «HTA /
- * arritmia» en «hTA / arritmia». Cuatro datos correctos escritos mal por una
- * comodidad de redacción.
- *
- * La regla: si la primera palabra está toda en mayúsculas, no se toca.
+ * SIN la tolerancia de prefijo que usa el Caso del día. Allá «colchic» vale
+ * por «colchicina» porque no hay lista; aquí el autocompletado ya escribe el
+ * nombre entero, y con prefijos «propranolol» le valdría a «propranol», que
+ * no es un fármaco. Un intento es un intento.
  */
-function enFrase(s: string): string {
-  const primera = s.split(/[\s/]/)[0] ?? "";
-  if (primera.length >= 2 && primera === primera.toUpperCase()) return s;
-  return s.charAt(0).toLowerCase() + s.slice(1);
+export function esCorrecta(caso: CasoFarmadle, valor: string): boolean {
+  const v = normalizaFarmadle(valor);
+  if (!v) return false;
+  return [caso.respuesta, ...(caso.alias ?? [])].some((a) => normalizaFarmadle(a) === v);
 }
 
-/** Las pistas de un fármaco, de la más vaga a la que lo canta. */
-export function pistasDe(f: Farmaco): string[] {
-  const donde = escenarioDe(f.nombre);
-
-  // La primera cambia de voz según la vía: un paciente cuenta lo que toma en
-  // casa, pero nadie dice «lo tomo para el paro». Si no es oral, el caso se
-  // narra desde el lado de quien lo indica.
-  const apertura =
-    f.via === "VO"
-      ? `Acude un paciente a ${donde} y te comenta que lleva días tomando algo para ${enFrase(f.indicacion)}.`
-      : `En ${donde} recibes un caso en el que se está usando un fármaco para ${enFrase(f.indicacion)}.`;
-
-  /*
-   * De la segunda en adelante, el dato va ROTULADO y no metido en una frase.
-   *
-   * Escribí «corresponde a la familia de los ${clase}» y salía «la familia de
-   * los benzodiacepina» —femenino— y «la familia de los aine». Concordar
-   * género y número con veintidós clases que además incluyen siglas es pelear
-   * una batalla que no hace falta: rotulado, cualquier valor que Sairam
-   * escriba mañana entra bien sin tocar el código.
-   *
-   * Y se lee como lo que es: la ficha del fármaco, destapada de una en una.
-   */
-  return [
-    apertura,
-    `Familia: ${f.clase}.`,
-    `Sistema: ${f.sistema}.`,
-    `Vía: ${f.via}.`,
-    `Efectos adversos: ${f.efectoAdverso}.`,
-    `Mecanismo: ${f.mecanismo}.`,
-  ];
+/** Las sugerencias del campo: prefijo primero, inicio de palabra después. */
+export function sugerirFarmaco(texto: string, catalogo: string[]): string[] {
+  return sugerenciasDe(texto, catalogo);
 }
 
-/** El fármaco de hoy, igual para todos y estable hasta medianoche local. */
-export function farmacoDelDia(pozo: Farmaco[], hoy = new Date()): Farmaco | null {
-  if (!pozo.length) return null;
+/* ── Barajar ─────────────────────────────────────────────────────────────── */
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * Barajado con semilla: el mismo caso enseña sus opciones siempre en el
+ * mismo orden. Si fueran al azar, quien falló ayer «la segunda» y hoy vuelve
+ * a por él no podría usar lo que recuerda.
+ */
+function mezclar<T>(arr: T[], semilla: string): T[] {
+  let s = 7;
+  for (const ch of semilla) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * Las cuatro opciones: la respuesta y el diferencial. Si el diferencial
+ * trae menos de tres —no debería, el validador lo exige—, se rellena con
+ * fármacos del catálogo elegidos por el id, para que siga siendo estable.
+ */
+export function opcionesDe(caso: CasoFarmadle, catalogo: string[]): string[] {
+  const set = new Set<string>([caso.respuesta]);
+  for (const d of caso.diferencial ?? []) if (set.size < 4) set.add(cap(d));
+  let k = 0;
+  while (set.size < 4 && catalogo.length) {
+    set.add(catalogo[(caso.id.charCodeAt(4) * 13 + k * 37) % catalogo.length]);
+    k++;
+  }
+  return mezclar([...set], caso.id);
+}
+
+/* ── El caso de hoy ──────────────────────────────────────────────────────── */
+
+/**
+ * El mismo para todos los del mismo plan, y cambia a medianoche de
+ * Monterrey, no de UTC. La misma semilla que el Caso del día.
+ */
+export function casoDelDia(casos: CasoFarmadle[], hoy = new Date()): CasoFarmadle | null {
+  if (!casos.length) return null;
   const clave = hoy.getFullYear() * 10000 + (hoy.getMonth() + 1) * 100 + hoy.getDate();
   let x = clave;
   x = (x ^ 61) ^ (x >>> 16);
@@ -135,5 +185,76 @@ export function farmacoDelDia(pozo: Farmaco[], hoy = new Date()): Farmaco | null
   x = x ^ (x >>> 4);
   x = Math.imul(x, 0x27d4eb2d);
   x = x ^ (x >>> 15);
-  return pozo[Math.abs(x) % pozo.length];
+  return casos[Math.abs(x) % casos.length];
+}
+
+/** La primera oración de la viñeta: lo que enseña la ficha sin destapar el caso. */
+export function primeraOracion(s: string): string {
+  const i = s.indexOf(". ");
+  return i > 40 ? s.slice(0, i + 1) : s;
+}
+
+/* ── Para el dominio ─────────────────────────────────────────────────────── */
+
+/**
+ * El tema del BANCO al que suma cada unidad del Farmadle, para que el caso
+ * cuente en el dominio como cualquier otro reactivo.
+ *
+ * Los temas del Farmadle (T01–T23) son más finos que los del temario de la
+ * app —«Catecolaminas» es una parte de «Sistema autónomo»—, así que se
+ * agrupan por unidad. Antihipertensivos (T23) es la excepción: en el temario
+ * de la app vive en «Cardiovascular», no con los diuréticos.
+ */
+const TEMA_DE_UNIDAD: Record<number, string> = {
+  1: "Generalidades y farmacocinética",
+  2: "Sistema autónomo",
+  3: "Sistema nervioso central",
+  4: "Dolor e inflamación",
+  5: "Diuréticos",
+};
+
+export function temaDominio(caso: CasoFarmadle): string {
+  if (caso.tema === "T23") return "Cardiovascular";
+  return TEMA_DE_UNIDAD[caso.unidad] ?? caso.unidad_titulo;
+}
+
+/* ── El avance ───────────────────────────────────────────────────────────── */
+
+const CLAVE = "sai-farmadle-progreso";
+
+/**
+ * Qué casos cerró y cómo. Vive en el navegador: es lo que pinta las barras
+ * de las unidades y el «resuelto» de cada ficha al instante.
+ *
+ * Cada cierre se registra ADEMÁS como intento en la cuenta —tema, acierto y
+ * el detalle del reactivo— por `registrarIntento`, así que cuenta para el
+ * dominio, la racha y «Lo fallado» igual que todo lo demás. Lo que no cruza
+ * de dispositivo es este mapa de fichas: quien cambie de teléfono ve sus
+ * intentos en Progreso pero las fichas de nuevo sin marcar.
+ */
+export function leerProgresoFarmadle(): ProgresoFarmadle {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(CLAVE);
+    const v = raw ? JSON.parse(raw) : {};
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+export function guardarCierre(id: string, cierre: Cierre): ProgresoFarmadle {
+  const p = leerProgresoFarmadle();
+  /* Un caso resuelto no se «desresuelve» por repetirlo y fallar: el avance
+     mide lo que ya sabes, no la última partida. Sí se actualiza si mejora. */
+  const previo = p[id];
+  if (!previo || cierre.ok || !previo.ok) {
+    p[id] = previo?.ok && cierre.ok && previo.pistas < cierre.pistas ? previo : cierre;
+  }
+  try {
+    localStorage.setItem(CLAVE, JSON.stringify(p));
+  } catch {
+    /* sin almacenamiento: se pinta esta sesión y ya */
+  }
+  return p;
 }

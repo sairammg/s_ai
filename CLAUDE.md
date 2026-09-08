@@ -296,7 +296,7 @@ contrarreloj.tsx 90 segundos, opción múltiple, mazo ponderado
 progreso.tsx     dominio ponderado + mapa de estudio con IA
 chat.tsx         el tutor conversacional, con el revelado palabra por palabra
 flashcards.tsx   mazos y repaso
-farmadle.tsx     el juego
+farmadle.tsx     el Farmadle: 200 casos clínicos, cuatro pistas, escribir u opción múltiple
 cuenta.tsx       plan, canje y salida
 muro.tsx         el modal de pago
 ```
@@ -480,6 +480,16 @@ sin decir por qué y desde fuera se veía igual de sano.
   que se subió del localStorage al migrar: cuentan para el dominio, no para el
   calendario, porque el registro viejo no guardaba qué tema fue qué día.
   Se crea con `supabase/intentos.sql`.
+- **El Farmadle** — `data/casos-farmadle.json` (200 casos) y
+  `data/farmadle-catalogo.json` (457 nombres para el autocompletado y 89
+  tablas por familia). La verdad son los `scripts/farmadle/unidad*.md`, con
+  el esquema en `scripts/farmadle/README_esquema.md`; se exportan con
+  `python3 scripts/farmadle/exportar.py`, que valida antes de escribir. Llegan
+  por `/api/contenido` como `CASOS_FARMADLE` (dos por tema en free, 46 de 200)
+  y `FARMADLE_CATALOGO` (entero: los nombres traen distractores a propósito y
+  una tabla solo se abre al cerrar un caso que ya se tenía). Cada caso cerrado
+  entra en `intentos` con su detalle —cuenta para el dominio y «Lo fallado»—;
+  el mapa de fichas resueltas vive en localStorage (`sai-farmadle-progreso`).
 - `leads` — quién apartó su lugar en la portada. Antes existía SOLO como
   mensaje de Telegram, y un aviso que no llega era un alumno perdido sin
   rastro. Ahora la base es el registro y Telegram el aviso. Escribe `anon`

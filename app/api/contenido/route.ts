@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 // El banco completo vive en el servidor. Antes viajaba dentro de app.html:
 // cualquiera con la consola del navegador abierta lo tenía entero sin pagar.
-type Banco = Record<string, any[]>;
+type Banco = Record<string, any>;
 let CACHE: Banco | null = null;
 
 function banco(): Banco {
@@ -40,6 +40,32 @@ function banco(): Banco {
     } catch {
       CACHE!.CASOS_DX = [];
     }
+    /*
+     * El Farmadle: 200 casos escritos a mano en `scripts/farmadle/unidad*.md`
+     * y exportados con `python3 scripts/farmadle/exportar.py`. Mismo trato
+     * que el Dxdle —archivo propio, pegado aquí, detrás del muro—, y por la
+     * misma razón: si viviera en `/public` sería descargable sin pagar.
+     *
+     * El catálogo (los 457 nombres del autocompletado y las 89 tablas por
+     * familia) va aparte y NO se recorta: los nombres incluyen distractores
+     * a propósito para que la lista no delate las respuestas, y una tabla
+     * solo se abre al cerrar un caso que ya se tenía.
+     */
+    try {
+      const fd = JSON.parse(
+        readFileSync(join(process.cwd(), "data", "casos-farmadle.json"), "utf8")
+      );
+      CACHE!.CASOS_FARMADLE = Array.isArray(fd) ? fd : [];
+    } catch {
+      CACHE!.CASOS_FARMADLE = [];
+    }
+    try {
+      CACHE!.FARMADLE_CATALOGO = JSON.parse(
+        readFileSync(join(process.cwd(), "data", "farmadle-catalogo.json"), "utf8")
+      );
+    } catch {
+      CACHE!.FARMADLE_CATALOGO = { farmaco: [], familias_tabla: {} };
+    }
   }
   return CACHE!;
 }
@@ -69,6 +95,13 @@ const LIMITES: Record<string, { modo: "porTema" | "temasCompletos"; n: number }>
    * en resolverlos, no en leerlos. La probadita aquí sería peor que no tenerlo.
    */
   CASOS_DX:     { modo: "porTema",        n: 999 },
+  /*
+   * El Farmadle son 200 casos en 23 temas. Dos por tema deja probar los 23
+   * —46 casos, el 77 % tras el muro, en la línea de los otros bancos— y como
+   * el «caso de hoy» se elige con la fecha sobre lo que cada alumno recibió,
+   * sigue siendo el mismo para todos los del mismo plan.
+   */
+  CASOS_FARMADLE: { modo: "porTema",      n: 2 }, // 46 gratis de 200 · 77%
 };
 
 const tema = (x: any) => String(x?.tema ?? "_");
@@ -169,10 +202,12 @@ export async function GET() {
 
   const b = banco();
   const cuerpo: Banco = {};
-  for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS", "CASOS_DX"]) {
+  for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS", "CASOS_DX", "CASOS_FARMADLE"]) {
     const arr = b[nombre] ?? [];
     cuerpo[nombre] = deep ? arr : probadita(nombre, arr);
   }
+  // El catálogo del Farmadle no es un banco: va entero, ver `banco()`.
+  cuerpo.FARMADLE_CATALOGO = b.FARMADLE_CATALOGO ?? { farmaco: [], familias_tabla: {} };
 
   return NextResponse.json(
     { deep, asesinos: temasAsesinos(b), contenido: cuerpo },

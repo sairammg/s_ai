@@ -23,6 +23,10 @@ echo "── banco del caso del día ──────────────�
 python3 scripts/revisa-casos-dx.py || fallo=1
 
 echo
+echo "── banco del farmadle ──────────────────────────────"
+python3 scripts/farmadle/casos_a_jsonl.py scripts/farmadle | tail -n 2 || fallo=1
+
+echo
 echo "── tipos ───────────────────────────────────────────"
 if npx tsc --noEmit; then echo "  ✓ sin errores"; else fallo=1; fi
 

@@ -27,6 +27,10 @@ export const CASOS_CLINICOS = 519;
 
 export const FLASHCARDS = 154;
 
+/** Los casos del Farmadle: viñeta, sospecha diagnóstica y cuatro pistas.
+ *  Se cuentan al exportar: `python3 scripts/farmadle/exportar.py`. */
+export const CASOS_FARMADLE = 200;
+
 export const TEMAS = 31;
 
 /** Los que más caen y más se fallan. Pesan ×1.6 en el dominio. */
