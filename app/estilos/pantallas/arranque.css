@@ -50,7 +50,7 @@
   font-size: clamp(30px, 5vw, 44px);
   /* Peso 500 e interlínea NEGATIVA, como el resto de titulares: el renglón
      mide menos que la letra y la frase se lee como un bloque. */
-  font-weight: 500;
+  font-weight: var(--sai-peso-medio);
   line-height: .95;
   letter-spacing: -.03em;
   color: var(--sai-tinta);

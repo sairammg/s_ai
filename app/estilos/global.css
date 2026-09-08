@@ -394,7 +394,7 @@
      en silencio. */
   input:not([type="checkbox"]):not([type="radio"]):not(.sai-tipo-propia),
   textarea:not(.sai-tipo-propia) {
-    font-size: 16px !important;
+    font-size: var(--sai-txt-md) !important;
   }
 
   /* 3. La barra inferior se metía bajo el indicador de inicio del iPhone: los

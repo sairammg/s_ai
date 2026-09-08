@@ -34,7 +34,7 @@
 .hero-soft .btn{margin-top:20px}
 .topic{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--sai-filete)}
 .topic:last-child{border-bottom:0;padding-bottom:0}
-.topic .pc{font-size:13.5px;color:var(--sai-tinta-3);font-variant-numeric:tabular-nums}
+.topic .pc{font-size: var(--sai-txt-sm);color:var(--sai-tinta-3);font-variant-numeric:tabular-nums}
 .topic .bar{grid-column:1/3;height:4px;border-radius:99px;background:var(--sai-marco);overflow:hidden}
 .topic .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sai-cielo),var(--sai-pasto));transition:width 1s var(--sai-curva)}
 .topic.weak .bar i{background:linear-gradient(90deg,var(--sai-sol),var(--sai-ambar))}
@@ -55,9 +55,9 @@
 .stat{padding:18px;border:1px solid var(--sai-filete);border-radius:14px}
 .stat .num{font-size:28px;display:block;line-height:1.1}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.day{text-align:center;padding:14px 0;border-radius:12px;background:var(--sai-marco);font-size:12.5px;color:var(--sai-tinta-3)}
+.day{text-align:center;padding:14px 0;border-radius:12px;background:var(--sai-marco);font-size: var(--sai-txt-xs);color:var(--sai-tinta-3)}
 .day.on{background:var(--sai-exito-suave);color:var(--sai-exito-texto)}
-.day b{display:block;font-size:16px;font-weight:var(--sai-peso-normal);color:var(--sai-tinta);margin-top:4px}
+.day b{display:block;font-size: var(--sai-txt-md);font-weight:var(--sai-peso-normal);color:var(--sai-tinta);margin-top:4px}
 .day.on b{color:var(--sai-exito-texto)}
 
 /* El pie de la tarjeta de la semana. El prototipo lo escribía en línea

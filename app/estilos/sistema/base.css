@@ -50,7 +50,7 @@ input,textarea,select{font:inherit;color:inherit}
 svg{display:block}
 
 /* ── EL PÁRRAFO NO VA EN LIGHT ────────────────────────────────────────────
-   El prototipo trae `h1,h2,h3,p { font-weight: 300 }`, así que TODO párrafo de
+   El prototipo trae `h1,h2,h3,p { font-weight: var(--sai-peso-ligero) }`, así que TODO párrafo de
    la app salía en Light. En un titular de 34 px el 300 es el gesto de la
    dirección y se queda; en un párrafo de 15 px es lo que hace que el texto se
    lea desvaído — Sairam, usándolo: «que la letra no esté muy pegada y se

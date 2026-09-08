@@ -7,6 +7,17 @@
   --sai-peso-fino:200;
   --sai-peso-ligero:300;
   --sai-peso-normal:400;
+  /* EL CUARTO PESO, Y SOLO PARA DISPLAY GRANDE.
+     Había cinco `font-weight: 500` sueltos en el CSS —el logotipo del pie, la
+     pregunta del cuestionario de arranque, la ruleta y el juego de pistas— y
+     500 no era ninguno de los tres tokens. Sobre una página de 300 y 400, un
+     500 se lee como si cambiara de tipografía, que es justo lo que Sairam
+     notó: «veo letras de tamaños inconsistentes y pesos y tipografía».
+
+     No se baja a 400: en tipografía de 40 px para arriba el 500 sostiene el
+     trazo y el 400 se afina de más. Se le pone nombre, que es lo que faltaba.
+     Por debajo de 26 px NO se usa: ahí el sitio es de `normal`. */
+  --sai-peso-medio:500;
 
   /* escala */
   --sai-txt-xs:12.5px;

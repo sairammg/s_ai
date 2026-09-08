@@ -23,11 +23,11 @@ import { Repaso } from "@/components/app/repaso";
 import { Contrarreloj } from "@/components/app/contrarreloj";
 import { Modos, type Modo as ModoLibre } from "@/components/app/modos";
 import { Chat } from "@/components/app/chat";
-import { Guia, guiaPendiente } from "@/components/app/guia";
+import { Guia } from "@/components/app/guia";
 import { Recorrido, recorridoPendiente, marcarRecorridoVisto } from "@/components/app/recorrido";
 import { CambiarMateria } from "@/components/app/cambiar-materia";
 import { ConfigurarAsistente, type Perfil } from "@/components/app/perfil-ia";
-import { Arranque, arranquePendiente } from "@/components/app/arranque";
+import { Arranque, arranquePendiente, marcarArranqueHecho } from "@/components/app/arranque";
 import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso, leerDias, AVISO_PROGRESO } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
@@ -122,8 +122,19 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
      * pantalla es un callejón—, y el recorrido termina ofreciendo la guía a
      * quien quiera el detalle.
      */
+    /*
+     * SOLO EL RECORRIDO. LA GUÍA YA NO SE ABRE SOLA.
+     *
+     * Sairam: «al entrar, que quite el panel que aparece largo de Cómo usar
+     * s.ai lab». Es este —`Modal title="Cómo funciona s.ai"`, seis párrafos y
+     * la escala de niveles— y se abría solo al segundo arranque.
+     *
+     * No se borra: sigue en Ayuda y en Cuenta, para quien la busque. Lo que se
+     * quita es que se plante delante de alguien que solo venía a estudiar. El
+     * recorrido se queda porque hace otra cosa —señala DÓNDE está cada botón,
+     * en una tarjeta pequeña— y dura ocho toques.
+     */
     if (recorridoPendiente()) setRecorrido(true);
-    else if (guiaPendiente()) setGuia(true);
   }, [perfil, perfilFallo]);
 
   /**
@@ -144,7 +155,42 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
    * tiene.
    */
   React.useEffect(() => {
-    if (arranquePendiente()) setSaludo(true);
+    /*
+     * MANDA LA CUENTA, NO EL NAVEGADOR.
+     *
+     * Sairam: «quita el cuestionario de cuando alguien inicia sesión, quiero
+     * que salga una vez y ya, en el nuevo estudiante nada más».
+     *
+     * Aquí solo se leía `localStorage`, y eso NO es «una vez»: es una vez por
+     * navegador. El mismo alumno lo volvía a ver en el celular, en otra
+     * computadora, en una ventana privada o al limpiar el sitio. Yo mismo me
+     * lo topé cuatro veces esta semana probando en otro puerto — otro origen,
+     * otro `localStorage`.
+     *
+     * La señal buena ya existía y no hacía falta tocar la base: al terminar,
+     * el propio cuestionario manda `{ anio, alta: true }` a `/api/perfil`, y
+     * el servidor sella `alta_en`. Si esa fecha está, este alumno ya pasó por
+     * aquí, en el aparato que sea.
+     *
+     * `localStorage` se conserva como atajo: evita el parpadeo mientras la
+     * consulta viaja, y es la única respuesta posible si la red falla. Pero
+     * quien decide es el servidor.
+     */
+    let vivo = true;
+    if (!arranquePendiente()) return;          // ya contestó AQUÍ: ni preguntar
+    setSaludo(true);                            // se pinta ya, sin esperar
+    void fetch("/api/perfil")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!vivo) return;
+        // Ya se dio de alta en otro aparato: se cierra y se marca en este.
+        if (d?.perfil?.alta_en) { setSaludo(false); marcarArranqueHecho(); }
+      })
+      .catch(() => {
+        /* Sin red no se decide nada: se queda lo que ya se pintó. Cerrarlo
+           aquí dejaría a un alumno NUEVO sin elegir materia. */
+      });
+    return () => { vivo = false; };
   }, []);
 
   // El cuestionario del asistente se lanza solo al alumno que nunca lo

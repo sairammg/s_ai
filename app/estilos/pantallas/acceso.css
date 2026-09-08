@@ -37,7 +37,7 @@
    daba el centrado en la pantalla de entrar — la que se ve primero. */
 .auth-form{padding:44px 52px;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto}
 .auth-form .logo{margin-bottom:var(--sai-e-9)}
-.auth-foot{margin-top:auto;padding-top:30px;font-size:12.5px;color:var(--sai-tinta-3)}
+.auth-foot{margin-top:auto;padding-top:30px;font-size: var(--sai-txt-xs);color:var(--sai-tinta-3)}
 .auth-art{position:relative;display:flex;align-items:flex-end;padding:40px}
 .auth-art .q{max-width:30ch}
 
@@ -68,7 +68,7 @@
 .tabs button.on{background:var(--sai-lienzo);color:var(--sai-tinta);box-shadow:0 1px 3px rgba(13,13,12,.10)}
 
 /* ── El «o» entre las dos formas de entrar ───────────────────────────────── */
-.divider{display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--sai-tinta-3);font-size:12.5px}
+.divider{display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--sai-tinta-3);font-size: var(--sai-txt-xs)}
 .divider::before,.divider::after{content:"";height:1px;background:var(--sai-filete);flex:1}
 
 /* ── Los seis dígitos ────────────────────────────────────────────────────── */
@@ -158,7 +158,7 @@
 /* ── PERFIL · la racha, el año y los logros · pantalla 15 ─────────────────── */
 
 .perfil-racha { margin-left: auto; text-align: right; }
-.perfil-racha .num { font-size: 34px; display: block; line-height: 1.1; }
+.perfil-racha .num { font-size: var(--sai-txt-2xl); display: block; line-height: 1.1; }
 
 .tarjeta-ano { overflow-x: auto; }
 .tarjeta-ano .tiny { margin-top: 14px; }
@@ -204,7 +204,7 @@
 .aviso:hover { background: var(--sai-crema); }
 .aviso .b { min-width: 0; }
 .aviso .h-sm { display: block; }
-.aviso .p { display: block; font-size: 13.5px; color: var(--sai-tinta-2); margin-top: 4px; line-height: 1.5; }
+.aviso .p { display: block; font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); margin-top: 4px; line-height: 1.5; }
 .aviso .tiny { white-space: nowrap; margin-left: auto; padding-left: var(--sai-e-3); }
 
 .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--sai-ambar); flex: none; margin-top: 7px; }

@@ -150,7 +150,7 @@
   font-family: var(--sai-fuente);
   /* Peso 500 e interlínea NEGATIVA: el renglón mide menos que la letra, y eso
      es lo que hace que las líneas se toquen y el titular se lea como bloque. */
-  font-weight: 500; line-height: .95; letter-spacing: -.03em;
+  font-weight: var(--sai-peso-medio); line-height: .95; letter-spacing: -.03em;
   text-wrap: balance;
 }
 .sai-lp-titular { font-size: clamp(38px, 6.4vw, 68px); }
@@ -518,7 +518,7 @@
   margin: 36px calc(var(--sai-pie-lados) * -1) -.22em;
   font-family: var(--sai-fuente);
   font-size: calc((100cqi + var(--sai-pie-lados) * 2) / 2.5517);
-  font-weight: 500;
+  font-weight: var(--sai-peso-medio);
   letter-spacing: -.05em;
   line-height: 1;
   text-align: center;

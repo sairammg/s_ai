@@ -78,6 +78,11 @@ export function arranquePendiente(): boolean {
   }
 }
 
+/** Marca el arranque como hecho EN ESTE APARATO. Lo llama `aplicacion.tsx`
+ *  cuando el servidor dice que el alumno ya se dio de alta en otro: así el
+ *  atajo local queda al día y la próxima carga ni siquiera pregunta. */
+export function marcarArranqueHecho() { marcarHecho(); }
+
 function marcarHecho() {
   try {
     localStorage.setItem(CLAVE, "1");

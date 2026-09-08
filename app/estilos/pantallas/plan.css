@@ -15,7 +15,7 @@
 /* ══════════  PLAN / FALLADOS / NOTAS  ══════════ */
 .plan-day{padding:18px 0;border-bottom:1px solid var(--sai-filete)}
 .plan-day:last-child{border-bottom:0}
-.plan-day .d{font-family:var(--sai-mono);font-size:11.5px;letter-spacing:.08em;color:var(--sai-tinta-3);margin-bottom:12px}
+.plan-day .d{font-family:var(--sai-mono);font-size: var(--sai-txt-xs);letter-spacing:.08em;color:var(--sai-tinta-3);margin-bottom:12px}
 .task{display:flex;align-items:flex-start;gap:12px;padding:9px 0;cursor:pointer}
 .check{width:20px;height:20px;border-radius:99px;border:1.5px solid var(--sai-filete-fuerte);flex:none;margin-top:1px;
   display:grid;place-items:center;color:transparent;transition:.3s var(--sai-curva)}
@@ -23,11 +23,11 @@
    no cambia de noche, así que seguirlo con un token lo rompería. */
 .task.done .check{background:var(--sai-pasto);border-color:var(--sai-pasto);color:#fff}
 .task.done .nm{color:var(--sai-tinta-3);text-decoration:line-through}
-.task .when{margin-left:auto;font-size:12.5px;color:var(--sai-tinta-3);white-space:nowrap}
+.task .when{margin-left:auto;font-size: var(--sai-txt-xs);color:var(--sai-tinta-3);white-space:nowrap}
 .fail{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--sai-filete)}
 .fail:last-child{border-bottom:0}
 .fail .body{flex:1}
-.fail .body p{font-size:13.5px;color:var(--sai-tinta-2);margin-top:6px;line-height:1.55}
+.fail .body p{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);margin-top:6px;line-height:1.55}
 .notes{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
 .note-list button{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:12px;transition:.22s var(--sai-curva)}
 .note-list button:hover{background:var(--sai-marco)}
@@ -35,8 +35,8 @@
 .note-list .t{font-size:14.5px}
 .note-body{padding:26px;border:1px solid var(--sai-filete);border-radius:16px}
 .note-body h3{font-size:22px;margin-bottom:6px}
-.note-body p{font-size:15px;line-height:1.7;color:var(--sai-tinta-2);margin-top:14px}
-.note-body .k{font-family:var(--sai-mono);font-size:11.5px;letter-spacing:.08em;color:var(--sai-tinta-3)}
+.note-body p{font-size: var(--sai-txt-base);line-height:1.7;color:var(--sai-tinta-2);margin-top:14px}
+.note-body .k{font-family:var(--sai-mono);font-size: var(--sai-txt-xs);letter-spacing:.08em;color:var(--sai-tinta-3)}
 
 /* ── EL TELÉFONO ──────────────────────────────────────────────────────────
    Aquí había ONCE reglas más, y nueve no eran de esta pantalla: `.app`,
@@ -100,7 +100,7 @@
 /* 44 de alto de VERDAD, no con el pseudo-elemento que usan los botones
    chicos: un `<select>` es un elemento reemplazado y no pinta `::after` de
    forma fiable, así que ahí el truco no sirve. Medido: 232×34. */
-.nota-tema { width: auto; max-width: 260px; height: var(--sai-tactil); padding: 0 12px; border-radius: 10px; font-size: 13.5px; }
+.nota-tema { width: auto; max-width: 260px; height: var(--sai-tactil); padding: 0 12px; border-radius: 10px; font-size: var(--sai-txt-sm); }
 .nota-estado { margin-left: auto; font-variant-numeric: var(--sai-cifras); }
 
 .nota-titulo {
@@ -134,7 +134,7 @@
   border: 0;
   background: none;
   font-family: var(--sai-fuente);
-  font-size: 15px;
+  font-size: var(--sai-txt-base);
   font-weight: var(--sai-peso-ligero);
   line-height: 1.7;
   color: var(--sai-tinta-2);
@@ -208,14 +208,14 @@
 .plan-aro circle { fill: none; stroke-width: 4; }
 .plan-aro .f0 { stroke: var(--sai-filete-fuerte); }
 .plan-aro .f1 { stroke: var(--sai-tinta); stroke-linecap: round; transition: stroke-dashoffset .9s var(--sai-curva); }
-.plan-pc { font-size: 26px; font-weight: var(--sai-peso-ligero); letter-spacing: var(--sai-track-medio); line-height: 1.15; }
+.plan-pc { font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-ligero); letter-spacing: var(--sai-track-medio); line-height: 1.15; }
 .plan-dato { border-left: 1px solid var(--sai-filete); min-width: 132px; }
-.plan-dato .num { font-size: 26px; display: block; line-height: 1.1; font-weight: var(--sai-peso-ligero); font-variant-numeric: var(--sai-cifras); }
+.plan-dato .num { font-size: var(--sai-txt-xl); display: block; line-height: 1.1; font-weight: var(--sai-peso-ligero); font-variant-numeric: var(--sai-cifras); }
 
 .plan-aviso {
   display: flex; align-items: center; gap: 10px; margin-top: 18px;
   padding: 11px 15px; border-radius: 11px;
-  background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); font-size: 13.5px;
+  background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); font-size: var(--sai-txt-sm);
 }
 .plan-cargando { display: grid; gap: 12px; margin-top: 18px; }
 
@@ -229,10 +229,10 @@
 .plan-fila:first-child { border-top: 0; }
 .plan-fila.hoy { background: var(--sai-crema); }
 .plan-dia { padding-top: 2px; }
-.plan-dia .n { font-size: 15px; text-transform: capitalize; }
-.plan-dia .f { font-size: 12.5px; color: var(--sai-tinta-3); margin-top: 2px; font-variant-numeric: var(--sai-cifras); }
+.plan-dia .n { font-size: var(--sai-txt-base); text-transform: capitalize; }
+.plan-dia .f { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); margin-top: 2px; font-variant-numeric: var(--sai-cifras); }
 .plan-hoy-et {
-  display: inline-block; margin-top: 6px; font-size: 11.5px; padding: 2px 8px;
+  display: inline-block; margin-top: 6px; font-size: var(--sai-txt-xs); padding: 2px 8px;
   border-radius: 999px; background: var(--sai-tinta); color: var(--sai-lienzo);
 }
 .plan-tareas { display: flex; flex-wrap: wrap; gap: 9px; min-height: var(--sai-tactil); }
@@ -267,8 +267,8 @@
 .plan-cuerpo .t { font-size: 14px; line-height: 1.4; display: block; }
 .plan-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
 .plan-pt { width: 7px; height: 7px; border-radius: 999px; flex: none; display: block; }
-.plan-meta .min { font-size: 12px; color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
-.plan-origen { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--sai-crema); color: var(--sai-tinta-2); }
+.plan-meta .min { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
+.plan-origen { font-size: var(--sai-txt-xs); padding: 2px 7px; border-radius: 999px; background: var(--sai-crema); color: var(--sai-tinta-2); }
 .plan-origen.auto { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
 
 /* Los botones de mover salen al pasar el ratón EN EL PROTOTIPO. Aquí también
@@ -284,7 +284,7 @@
 .plan-mas {
   display: inline-flex; align-items: center; gap: 7px; height: var(--sai-tactil);
   padding: 0 14px; border-radius: 12px; border: 1px dashed var(--sai-filete-fuerte);
-  color: var(--sai-tinta-2); font-size: 13.5px; transition: .22s var(--sai-curva);
+  color: var(--sai-tinta-2); font-size: var(--sai-txt-sm); transition: .22s var(--sai-curva);
 }
 .plan-mas:hover { border-style: solid; color: var(--sai-tinta); background: var(--sai-crema); }
 
@@ -294,7 +294,7 @@
   margin-top: var(--sai-e-4); padding: var(--sai-e-4);
   border: 1px solid var(--sai-filete); border-radius: 16px; background: var(--sai-crema);
 }
-.plan-compositor .field { height: var(--sai-tactil); width: auto; font-size: 13.5px; }
+.plan-compositor .field { height: var(--sai-tactil); width: auto; font-size: var(--sai-txt-sm); }
 .plan-compositor .plan-campo { flex: 1; min-width: 190px; }
 
 /* ── 5 · pie ── */
@@ -336,7 +336,7 @@
   gap: 6px;
   align-items: center;
 }
-.plan-dias-cab { padding: 0 8px 7px; font-size: 11.5px; color: var(--sai-tinta-2); }
+.plan-dias-cab { padding: 0 8px 7px; font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); }
 .plan-dias-cab span { text-align: center; }
 .plan-dias-cab span:first-child { text-align: left; }
 .plan-dias-cab span:last-child { text-align: right; }
@@ -350,10 +350,10 @@
 .plan-sem::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
 .plan-sem:hover { background: var(--sai-crema); }
 .plan-sem.on { background: var(--sai-crema); box-shadow: inset 0 0 0 1px var(--sai-filete-fuerte); }
-.plan-sem .et { font-size: 12.5px; color: var(--sai-tinta-2); font-variant-numeric: var(--sai-cifras); }
+.plan-sem .et { font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); font-variant-numeric: var(--sai-cifras); }
 .plan-sem.on .et { color: var(--sai-tinta); }
 .plan-sem .foco {
-  font-size: 12.5px; color: var(--sai-tinta-2); text-align: right;
+  font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); text-align: right;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .plan-previsto { color: var(--sai-tinta-3); }

@@ -19,7 +19,11 @@ import { BotonVivo } from "@/components/app/boton-vivo";
 
 const CLAVE_VISTA = "sai-guia-vista";
 
-/** ¿Es la primera vez de este alumno en este navegador? */
+/** ¿Es la primera vez de este alumno en este navegador?
+ *
+ *  YA NO LA USA NADIE PARA ABRIRLA SOLA. Se conserva porque `marcarGuiaVista`
+ *  sigue escribiendo la marca al cerrarla, y borrar la mitad de un par deja un
+ *  archivo que miente. Si algún día se quiere volver a lanzar sola, está. */
 export function guiaPendiente(): boolean {
   if (typeof window === "undefined") return false;
   try {

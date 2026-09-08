@@ -359,7 +359,7 @@
 .sai-car-titulo {
   margin: 0;
   font-size: var(--sai-txt-2xl);
-  font-weight: 500;
+  font-weight: var(--sai-peso-medio);
   line-height: .95;
   letter-spacing: -.03em;
   color: var(--sai-tinta);
@@ -382,7 +382,7 @@
 .sai-car-cifra { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
 .sai-car-num {
   font-size: var(--sai-txt-2xl);
-  font-weight: 300;
+  font-weight: var(--sai-peso-ligero);
   font-variant-numeric: tabular-nums;
   color: var(--sai-tinta);
 }

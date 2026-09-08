@@ -22,14 +22,14 @@
 .game-card .ic.b{background:linear-gradient(150deg,#A9D6EF,#BFDCA9)}
 .game-card .ic.c{background:linear-gradient(150deg,#F4EE9B,#EFC48D)}
 .game-card .ic.d{background:linear-gradient(150deg,#D8CDEA,#A9D6EF)}
-.game-card p{font-size:13.5px;color:var(--sai-tinta-2);line-height:1.55;margin-top:7px}
+.game-card p{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);line-height:1.55;margin-top:7px}
 .game-stage{display:none}
 .game-stage.on{display:block}
 .game-top{display:flex;align-items:center;gap:14px;margin-bottom:24px}
 .game-top .score{margin-left:auto;display:flex;gap:10px;align-items:center}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--sai-marco);
-  border:1px solid var(--sai-filete);font-size:13.5px;font-weight:var(--sai-peso-normal)}
-.badge b{font-weight:400;font-variant-numeric:tabular-nums}
+  border:1px solid var(--sai-filete);font-size: var(--sai-txt-sm);font-weight:var(--sai-peso-normal)}
+.badge b{font-weight: var(--sai-peso-normal);font-variant-numeric:tabular-nums}
 
 /* ruleta */
 .wheel-wrap{display:grid;place-items:center;gap:26px;padding:8px 0 4px}
@@ -39,7 +39,7 @@
 .wheel{position:absolute;inset:0;border-radius:99px;border:8px solid var(--sai-lienzo);
   box-shadow:0 14px 40px rgba(13,13,12,.16),0 0 0 1px var(--sai-filete);
   transition:transform 4.4s cubic-bezier(.16,.86,.2,1)}
-.wheel .lbl{position:absolute;left:50%;top:50%;transform-origin:0 0;font-size:12.5px;font-weight:var(--sai-peso-normal);color:var(--sai-tinta);white-space:nowrap}
+.wheel .lbl{position:absolute;left:50%;top:50%;transform-origin:0 0;font-size: var(--sai-txt-xs);font-weight:var(--sai-peso-normal);color:var(--sai-tinta);white-space:nowrap}
 .wheel-hub{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:99px;z-index:2;
   background:var(--sai-lienzo);box-shadow:0 4px 14px rgba(13,13,12,.14);display:grid;place-items:center}
 .wheel-res{text-align:center;min-height:96px}
@@ -51,7 +51,7 @@
 .mem-in{position:relative;width:100%;height:100%;transition:transform .5s var(--sai-curva);transform-style:preserve-3d}
 .mem.up .mem-in{transform:rotateY(180deg)}
 .mem .f{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;padding:12px;text-align:center;
-  backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--sai-filete);font-size:13.5px;line-height:1.35}
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--sai-filete);font-size: var(--sai-txt-sm);line-height:1.35}
 .mem .cover{background:linear-gradient(150deg,#F4EE9B,#C6DCAC)}
 .mem .cover span{width:20px;height:20px;border-radius:99px;background:rgba(13,13,12,.16)}
 .mem .face{transform:rotateY(180deg);background:var(--sai-lienzo)}
@@ -61,21 +61,21 @@
 
 /* rondas rápidas */
 .q-card{border:1px solid var(--sai-filete);border-radius:16px;padding:28px;text-align:center}
-.q-card .q{font-size:22px;font-weight:300;letter-spacing:-.022em;line-height:1.3;max-width:32ch;margin:0 auto}
+.q-card .q{font-size:22px;font-weight: var(--sai-peso-ligero);letter-spacing:-.022em;line-height:1.3;max-width:32ch;margin:0 auto}
 .q-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
-.q-opt{padding:16px;border-radius:12px;border:1px solid var(--sai-filete);background:var(--sai-lienzo);font-size:16px;font-weight:var(--sai-peso-normal);
+.q-opt{padding:16px;border-radius:12px;border:1px solid var(--sai-filete);background:var(--sai-lienzo);font-size: var(--sai-txt-md);font-weight:var(--sai-peso-normal);
   transition:.22s var(--sai-curva);font-variant-numeric:tabular-nums}
 .q-opt:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco)}
 .q-opt.right{border-color:var(--sai-pasto);background:var(--sai-exito-suave)}
 .q-opt.wrong{border-color:var(--sai-rosa);background:var(--sai-error-suave)}
-.q-note{margin-top:18px;font-size:13.5px;color:var(--sai-tinta-2);min-height:20px}
+.q-note{margin-top:18px;font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);min-height:20px}
 .q-bar{height:3px;border-radius:99px;background:var(--sai-marco);overflow:hidden;margin-top:22px}
 .q-bar i{display:block;height:100%;background:var(--sai-tinta);border-radius:99px;transition:width .3s linear}
 .binary-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
 .big-btn{padding:22px;border-radius:14px;border:1px solid var(--sai-filete);background:var(--sai-lienzo);font-size:17px;font-weight:var(--sai-peso-normal);transition:.2s var(--sai-curva)}
 .big-btn:hover{border-color:var(--sai-tinta);background:var(--sai-marco)}
 .result{text-align:center;padding:30px 0}
-.result .big{font-size:44px;font-weight:300;letter-spacing:-.04em}
+.result .big{font-size:44px;font-weight: var(--sai-peso-ligero);letter-spacing:-.04em}
 @media (max-width:1000px){.games,.q-opts{grid-template-columns:1fr}.mem-grid{grid-template-columns:repeat(3,1fr)}}
 
 /* El rótulo de flujo de la tarjeta de modo: dice si pide tema o no. Es la
