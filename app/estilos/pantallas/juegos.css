@@ -18,10 +18,10 @@
   align-items:flex-start;background:var(--sai-lienzo);transition:.3s var(--sai-curva)}
 .game-card:hover{border-color:var(--sai-filete-fuerte);box-shadow:var(--sai-sombra-2);transform:translateY(-2px)}
 .game-card .ic{width:46px;height:46px;border-radius:var(--sai-r-md);display:grid;place-items:center;flex:none;
-  background:linear-gradient(150deg,#F0D178,#C6DCAC)}
-.game-card .ic.b{background:linear-gradient(150deg,#A9D6EF,#BFDCA9)}
-.game-card .ic.c{background:linear-gradient(150deg,#F4EE9B,#EFC48D)}
-.game-card .ic.d{background:linear-gradient(150deg,#D8CDEA,#A9D6EF)}
+  background:var(--sai-azulejo-sol)}
+.game-card .ic.b{background:var(--sai-azulejo-cielo)}
+.game-card .ic.c{background:var(--sai-azulejo-ambar)}
+.game-card .ic.d{background:var(--sai-azulejo-lila)}
 .game-card p{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);line-height:1.55;margin-top:7px}
 .game-stage{display:none}
 .game-stage.on{display:block}
@@ -52,8 +52,8 @@
 .mem.up .mem-in{transform:rotateY(180deg)}
 .mem .f{position:absolute;inset:0;border-radius:var(--sai-r-lg);display:grid;place-items:center;padding:12px;text-align:center;
   backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--sai-filete);font-size: var(--sai-txt-sm);line-height:1.35}
-.mem .cover{background:linear-gradient(150deg,#F4EE9B,#C6DCAC)}
-.mem .cover span{width:20px;height:20px;border-radius:var(--sai-r-pastilla);background:rgba(13,13,12,.16)}
+.mem .cover{background:var(--sai-azulejo-pasto)}
+.mem .cover span{width:20px;height:20px;border-radius:var(--sai-r-pastilla);background:color-mix(in srgb, var(--sai-noche) 16%, transparent)}
 .mem .face{transform:rotateY(180deg);background:var(--sai-lienzo)}
 .mem.got .face{background:var(--sai-exito-suave);border-color:var(--sai-pasto)}
 .mem.got{pointer-events:none}

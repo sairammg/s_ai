@@ -210,6 +210,10 @@
 
      Tramos asimétricos a propósito: 16 % por la izquierda —por donde se van
      de verdad— y 6 % por la derecha, que solo suaviza una ficha muy larga. */
+  /* Los `#000` de aquí abajo NO son un color y no deben pasar a token: esto
+     es una máscara, y en una máscara el negro significa «opaco» y el
+     `transparent` significa «recortado». Cambiarlos por un token de la paleta
+     dejaría la máscara con el alfa de ese token. */
   --sai-car-velo:
     linear-gradient(to right, transparent 0%, #000 16%, #000 94%, transparent 100%),
     linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);

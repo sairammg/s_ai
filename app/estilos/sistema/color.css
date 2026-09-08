@@ -129,6 +129,47 @@
     linear-gradient(150deg,#F0D178,#C6DCAC);
 
   /* malla clara: bloques de acento con texto en tinta */
+  /* ── LA FAMILIA DE LA ESFERA ───────────────────────────────────────────
+     `--sai-esfera` es la marca. Estas son sus hermanas: mismo lenguaje —dos
+     pasteles a 150° — para las piezas decorativas que necesitan distinguirse
+     entre sí sin significar nada. Los azulejos de Juegos son `.ic`, `.ic.b`,
+     `.ic.c`, `.ic.d`: letras, no colores. Nombrarlos por su tono dominante es
+     lo único que hace falta para poder buscarlos.
+
+     Estaban los doce hexadecimales escritos a mano en cuatro hojas. */
+  --sai-esfera-avatar:
+    radial-gradient(58% 58% at 32% 28%,#F4EE84,transparent 70%),
+    linear-gradient(150deg,#E9C07A,#7FC0E4);
+
+  --sai-azulejo-sol:linear-gradient(150deg,#F0D178,#C6DCAC);
+  --sai-azulejo-cielo:linear-gradient(150deg,#A9D6EF,#BFDCA9);
+  --sai-azulejo-ambar:linear-gradient(150deg,#F4EE9B,#EFC48D);
+  --sai-azulejo-lila:linear-gradient(150deg,#D8CDEA,#A9D6EF);
+  --sai-azulejo-pasto:linear-gradient(150deg,#F4EE9B,#C6DCAC);
+
+  /* ── EL RIEL, QUE ES OSCURO EN LOS DOS MODOS ───────────────────────────
+     `.side` se pinta con `--sai-noche` siempre, así que sus filetes NO pueden
+     salir de `--sai-filete` —ese es oscuro de día y se perdería—. Para eso
+     existía ya `--sai-filete-noche`; faltaban el fuerte y el relleno, y por
+     eso había siete `rgba(243,242,237,…)` sueltos en `armazon.css` con seis
+     alfas distintas para tres papeles. */
+  --sai-filete-noche-fuerte:rgba(243,242,237,.18);
+  --sai-relleno-noche:rgba(243,242,237,.14);
+  --sai-noche-4:#2C2C2A;   /* el hover de `.new-chat`, un paso sobre noche-3 */
+
+  /* ── EL BOTÓN DE VIDRIO ────────────────────────────────────────────────
+     Blanco puro y no `--sai-lienzo`: el vidrio va sobre foto y sobre la malla
+     verde de la portada, no sobre el fondo de la app, así que no debe girar
+     con el modo. Es una decisión, y por eso tiene nombre. */
+  --sai-vidrio:rgba(255,255,255,.14);
+  --sai-vidrio-hover:rgba(255,255,255,.26);
+  --sai-vidrio-borde:rgba(255,255,255,.85);
+  --sai-vidrio-reflejo:rgba(255,255,255,.6);
+
+  /* Blanco fijo sobre el verde de «hecho». `--sai-lienzo` no sirve: de noche
+     vale #141413 y la palomita desaparecería sobre el pasto. */
+  --sai-sobre-pasto:#FFFFFF;
+
   --sai-malla-clara:
     radial-gradient(46% 62% at 18% 26%, rgba(237,229,94,.55), transparent 66%),
     radial-gradient(48% 60% at 74% 24%, rgba(122,196,232,.55), transparent 66%),

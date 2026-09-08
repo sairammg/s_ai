@@ -21,7 +21,7 @@
   display:grid;place-items:center;color:transparent;transition:.3s var(--sai-curva)}
 /* El blanco de la palomita es literal a propósito: va SOBRE el verde, que
    no cambia de noche, así que seguirlo con un token lo rompería. */
-.task.done .check{background:var(--sai-pasto);border-color:var(--sai-pasto);color:#fff}
+.task.done .check{background:var(--sai-pasto);border-color:var(--sai-pasto);color:var(--sai-sobre-pasto)}
 .task.done .nm{color:var(--sai-tinta-3);text-decoration:line-through}
 .task .when{margin-left:auto;font-size: var(--sai-txt-xs);color:var(--sai-tinta-3);white-space:nowrap}
 .fail{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--sai-filete)}

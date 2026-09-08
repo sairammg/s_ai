@@ -92,7 +92,7 @@
 .tile .ic{width:42px;height:42px;border-radius:var(--sai-r-md);display:grid;place-items:center;background:var(--sai-marco);border:1px solid var(--sai-filete);margin-bottom:16px}
 .tile h3{margin-bottom:8px}
 .tile p{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);line-height:1.5}
-.tile.accent .ic{background:linear-gradient(150deg,#F0D178,#C6DCAC);border-color:transparent}
+.tile.accent .ic{background:var(--sai-azulejo-sol);border-color:transparent}
 .thread{width:100%;display:none;flex-direction:column;gap:18px;padding-bottom:20px}
 .thread.on{display:flex}
 .stage.chatting .welcome,.stage.chatting .sub,.stage.chatting .cards,.stage.chatting .chips{display:none}

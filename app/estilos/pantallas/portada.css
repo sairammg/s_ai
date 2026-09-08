@@ -30,7 +30,7 @@
   /* «flex» y no «block»: la pista mide lo que miden sus dos copias juntas, y
      con «block» el ancho se caparía al del contenedor. */
   display: flex;
-  border-bottom: 1px solid rgba(242, 245, 243, .10);
+  border-bottom: 1px solid color-mix(in srgb, var(--sai-sobre-pie) 10%, transparent);
 }
 .sai-lp-tira-pista {
   display: flex;
@@ -60,10 +60,10 @@
   white-space: nowrap;
   font-family: var(--sai-fuente);
   font-size: var(--sai-txt-sm);
-  color: rgba(242, 245, 243, .62);
+  color: color-mix(in srgb, var(--sai-sobre-pie) 62%, transparent);
 }
 .sai-lp-tira-item strong { font-weight: var(--sai-peso-normal); color: var(--sai-sobre-banda); }
-.sai-lp-tira-suave { color: rgba(242, 245, 243, .62); }
+.sai-lp-tira-suave { color: color-mix(in srgb, var(--sai-sobre-pie) 62%, transparent); }
 /* El punto de la lima, que es lo único de color en la tira. */
 .sai-lp-tira-punto { width: 5px; height: 5px; border-radius: var(--sai-r-pastilla); background: var(--sai-tinta); flex: none; }
 
