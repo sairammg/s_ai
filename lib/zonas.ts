@@ -50,6 +50,13 @@ export const ZONAS = [
   "Tutor",
   "Casos",
   "Diagnóstico",
+  /* Flashcards: los exámenes completos con tiempo. Sairam los llamó así el 9
+     de septiembre de 2026, y el nombre manda aunque por dentro sigan siendo
+     `simulacros.tsx` y `/api/simulacros`: el mazo viejo de 154 tarjetas
+     (`flashcards.tsx`) no tiene puerta y no es esto. Va pegado a Diagnóstico:
+     los dos son «contéstalo como en el examen». Es de pago, pero el free lo
+     ve en el riel: lo que no se ve no se compra. */
+  "Flashcards",
   "Notas",
   "Plan semanal",
   "Progreso",
@@ -79,6 +86,7 @@ export const RUTA_DE_ZONA: Record<Zona, string> = {
   Tutor: "tutor",
   Casos: "casos",
   "Diagnóstico": "diagnostico",
+  Flashcards: "flashcards",
   Notas: "notas",
   "Plan semanal": "plan",
   Progreso: "progreso",
@@ -131,4 +139,4 @@ export const ZONAS_MOVIL = ["Tutor", "Casos", "Progreso", "Lo fallado"] as const
  * que estar — sin ella, canjear el código que llega por WhatsApp seguiría sin
  * tener puerta en el teléfono, que es como se paga esto.
  */
-export const ZONAS_MAS = ["Diagnóstico", "Notas", "Plan semanal", "Juegos", "Mesa", "Cuenta"] as const satisfies readonly Zona[];
+export const ZONAS_MAS = ["Diagnóstico", "Flashcards", "Notas", "Plan semanal", "Juegos", "Mesa", "Cuenta"] as const satisfies readonly Zona[];

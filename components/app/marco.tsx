@@ -103,6 +103,14 @@ export const ICONOS: Record<Zona, (p: IconoProps) => JSX.Element> = {
       <path d="M3 13h4l2-6 3 12 2.5-8 1.5 2h5" />
     </svg>
   ),
+  /* Flashcards: la hoja de examen. Es el mismo glifo que anunciaba la tarjeta
+     de «próximamente» en el índice de Casos, para que quien la vio lo
+     reconozca en el riel. */
+  Flashcards: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" />
+    </svg>
+  ),
   Notas: ({ size = 18 }) => (
     <svg {...caja(size)}>
       <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />

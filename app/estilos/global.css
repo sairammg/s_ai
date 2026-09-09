@@ -76,6 +76,7 @@
 @import "./pantallas/seleccion.css";
 @import "./pantallas/tutor.css";
 @import "./pantallas/casos.css";
+@import "./pantallas/simulacros.css";
 @import "./pantallas/diagnostico.css";
 @import "./pantallas/plan.css";
 /* Las dos públicas. Iban dentro del componente hasta hoy. */

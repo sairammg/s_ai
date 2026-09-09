@@ -112,11 +112,7 @@
    ratón resolvería la partida sin jugarla. */
 .mem .f { user-select: none; -webkit-user-select: none; }
 
-/* La tarjeta de «próximamente» (Simulacros): se lee, no se toca. Apagada con
-   color y sin el gesto de elevarse, que es lo que promete que hay algo
-   detrás. Vive al final del índice de Casos. */
-.game-card-proximo { cursor: default; color: var(--sai-tinta-2); background: var(--sai-marco); }
-.game-card-proximo .h-sm { color: var(--sai-tinta-2); }
-@media (hover: hover) {
-  .game-card-proximo:hover { transform: none; box-shadow: none; border-color: var(--sai-filete); }
-}
+/* Aquí vivió `.game-card-proximo`, la tarjeta de «próximamente» de los
+   Simulacros. Desde el 9 de septiembre de 2026 existen y tienen su zona; la
+   tarjeta del índice de Casos es una puerta normal y la cerrada por plan
+   viste en `pantallas/simulacros.css`. */

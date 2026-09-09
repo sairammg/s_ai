@@ -182,6 +182,49 @@ export function registrarRepaso(tema: string, seLaSabia: boolean): void {
   registrar(tema, seLaSabia, false);
 }
 
+/**
+ * Suma MUCHAS respuestas de una vez: un simulacro entrega 165 al terminar.
+ *
+ * No es azúcar sobre `registrarIntento`: llamarlo 165 veces seguidas dispara
+ * 165 `subirCola` a la vez, y cada uno manda la cola ENTERA tal como está en
+ * ese instante y después recorta por el tamaño de su lote. Con dos en vuelo
+ * ya se duplica en la cuenta lo que el segundo alcanzó a ver. En uso normal
+ * no pasa —entre una respuesta y la siguiente hay segundos—, pero al entregar
+ * un examen sí. Aquí se anota todo en memoria, se encola de una vez y se sube
+ * una sola vez.
+ */
+export function registrarLote(
+  lote: { tema: string; acierto: boolean; detalle?: Detalle }[],
+): Progreso {
+  const dia = claveDia();
+  for (const { tema, acierto } of lote) anotar(tema, acierto, true, dia);
+  escribirCache(CLAVE, memoria.temas);
+  escribirCache(CLAVE_POR_DIA, memoria.porDia);
+  escribirCache(CLAVE_DIAS, memoria.dias);
+  escribirCache(CLAVE_COLA, [
+    ...cola(),
+    ...lote.map(({ tema, acierto, detalle }) => ({ tema, acierto, dia, cuentaDominio: true, detalle })),
+  ]);
+  avisar();
+  void subirCola();
+  return memoria.temas;
+}
+
+/** Suma una respuesta a la copia en memoria, sin escribir ni avisar. */
+function anotar(tema: string, acierto: boolean, cuentaDominio: boolean, dia: string) {
+  if (cuentaDominio) {
+    const t = (memoria.temas[tema] ??= { intentos: 0, aciertos: 0 });
+    t.intentos++;
+    if (acierto) t.aciertos++;
+    const pt = ((memoria.porDia[dia] ??= {})[tema] ??= { intentos: 0, aciertos: 0 });
+    pt.intentos++;
+    if (acierto) pt.aciertos++;
+  }
+  const d = (memoria.dias[dia] ??= { intentos: 0, aciertos: 0 });
+  d.intentos++;
+  if (acierto) d.aciertos++;
+}
+
 function registrar(tema: string, acierto: boolean, cuentaDominio: boolean, detalle?: Detalle): Progreso {
   const dia = claveDia();
 

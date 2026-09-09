@@ -77,14 +77,21 @@ const TONO: Partial<Record<Modo, string>> = { contrarreloj: "b", escribir: "c", 
  * escrita: «una rueda de tres fichas es un gesto que sobra para elegir entre
  * tres cosas que caben a la vista». Aquí son cuatro y valía lo mismo.
  */
-export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => void }) {
+export function Modos({
+  onElegir,
+  onSimulacros,
+}: {
+  onElegir: (m: Modo, pideTema: boolean) => void;
+  /** La tarjeta de Simulacros lleva a su zona. */
+  onSimulacros: () => void;
+}) {
   return (
     <div className="wide">
       <div className="view-head">
         <h2 className="h-lg">Cómo quieres practicar</h2>
         <p>
-          Cuatro formas de resolver el mismo banco. Las dos de abajo piden un
-          tema; las de arriba cruzan el temario entero.
+          Cuatro formas de resolver el mismo banco, y las Flashcards. Las dos
+          que piden tema lo dicen; el resto cruza el temario entero.
         </p>
       </div>
 
@@ -102,21 +109,23 @@ export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => 
             </div>
           </button>
         ))}
-        {/* LO QUE VIENE. Una tarjeta que se lee y no se toca: anuncia los
-            simulacros —exámenes completos con tiempo— sin fingir que ya
-            existen. Sairam: «añade: próximamente un apartado de simulacros». */}
-        <div className="game-card game-card-proximo" aria-disabled="true">
+        {/* FLASHCARDS: los exámenes completos con tiempo. Esta tarjeta fue
+            «próximamente» hasta el 9 de septiembre de 2026. Es la puerta desde
+            Casos a su zona —tienen la suya en el riel— y no un modo más: un
+            examen con reloj no cabe en el patrón de sesión corta de esta
+            rejilla. */}
+        <button type="button" className="game-card" onClick={onSimulacros}>
           <span className="ic" aria-hidden>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
               <rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" />
             </svg>
           </span>
           <div>
-            <span className="h-sm">Simulacros</span>
-            <p>Un examen completo con tiempo, con el formato del parcial y del ENARM.</p>
-            <span className="pill modo-pista">próximamente</span>
+            <span className="h-sm">Flashcards</span>
+            <p>Exámenes completos con tiempo y el formato del parcial. Se corrigen al entregar, como en el aula.</p>
+            <span className="pill modo-pista">planes de pago</span>
           </div>
-        </div>
+        </button>
       </div>
     </div>
   );

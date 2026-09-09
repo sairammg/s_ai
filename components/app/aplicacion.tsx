@@ -11,6 +11,7 @@ import { Fallado } from "@/components/app/fallado";
 import { Notas } from "@/components/app/notas";
 import { Plan } from "@/components/app/plan";
 import { Mesa } from "@/components/app/mesa";
+import { Simulacros } from "@/components/app/simulacros";
 import { armarAvisos, leerLeidos, fechaUltimoDiagnostico, sinLeer, AVISO_LEIDOS, type FalloPendiente } from "@/lib/avisos";
 import { diasDeSemana, type Tarea } from "@/lib/plan";
 import { Cuenta } from "@/components/app/cuenta";
@@ -498,6 +499,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       } else if (libre === null) {
         cuerpo = (
           <Modos
+            onSimulacros={() => irA("Flashcards")}
             onElegir={(m, pideTema) => {
               /* LOS DOS QUE NECESITAN TEMA ABREN EL BUSCADOR.
                  Antes mandaban al Temario, que era el selector. Al salir
@@ -634,6 +636,10 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         onDiagnostico={() => irA("Diagnóstico")}
       />
     );
+  } else if (zona === "Flashcards") {
+    /* Los exámenes completos con tiempo, que Sairam llamó Flashcards. El muro
+       lo pone `/api/simulacros`; la pantalla solo abre el modal de planes. */
+    cuerpo = <Simulacros onMuro={abrirMuro} />;
   } else if (zona === "Mesa") {
     cuerpo = <Mesa />;
   } else if (zona === "Progreso") {

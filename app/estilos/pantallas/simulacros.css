@@ -1,0 +1,119 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SIMULACROS · el índice de los veinte, el examen y el resultado
+   ───────────────────────────────────────────────────────────────────────────
+   Reusa las piezas de Casos —`.case-head`, `.vignette`, `.qtext`, `.opts`,
+   `.opt`, `.case-foot`, el cierre— y las tarjetas de Juegos (`.games`,
+   `.game-card`). Lo único propio es lo que un examen tiene y una sesión no:
+   el reloj que aprieta, el mapa de 165 celdas y la tarjeta cerrada del plan
+   free.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── El índice ──────────────────────────────────────────────────────────── */
+.sim-cerrado { margin-bottom: var(--sai-e-5); }
+
+/* El número del examen hace de icono: es lo único que distingue veinte
+   tarjetas iguales, y se lee mejor que veinte hojas idénticas. */
+.sim-card .sim-num {
+  font-family: var(--sai-mono);
+  font-size: var(--sai-txt-md);
+  color: var(--sai-tinta);
+  font-variant-numeric: var(--sai-cifras);
+}
+
+/* Cerrada por el plan: apagada con color, no con opacidad (regla 8), y sin el
+   gesto de elevarse, que promete que hay algo detrás. */
+.sim-card[data-cerrada] {
+  cursor: default;
+  color: var(--sai-tinta-2);
+  background: var(--sai-marco);
+}
+.sim-card[data-cerrada] .h-sm { color: var(--sai-tinta-2); }
+.sim-card[data-cerrada] .sim-num { background: var(--sai-crema-honda); color: var(--sai-tinta-3); }
+@media (hover: hover) {
+  .sim-card[data-cerrada]:hover { transform: none; box-shadow: none; border-color: var(--sai-filete); }
+}
+
+/* ── El examen ──────────────────────────────────────────────────────────── */
+/* El reloj va a la derecha con cifras de ancho fijo, como el del diagnóstico;
+   en los últimos cinco minutos cambia a la familia de atención. */
+.sim-reloj[data-urgente] { color: var(--sai-aviso-texto); }
+
+@media (max-width: 640px) {
+  /* Reloj y píldora en el primer renglón, la barra debajo: es la misma regla
+     que `.case-head` ya aplica, con el reloj ocupando el sitio del tema. */
+  .sim-cabeza .sim-reloj { margin-left: auto; }
+}
+
+/* La pregunta de «¿entregar?» sustituye al pie mientras está abierta: una sola
+   acción primaria a la vista, que es la que decide. */
+.sim-entrega { padding: var(--sai-e-5); margin-top: var(--sai-e-6); }
+.sim-entrega .mute { margin-top: var(--sai-e-2); font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); }
+.sim-entrega .case-foot { margin-top: var(--sai-e-4); }
+
+/* El mapa: plegado, y al abrir una rejilla de celdas de 44 —lo que pide el
+   dedo— que se reparten el ancho de la columna. */
+.sim-mapa { margin-top: var(--sai-e-6); }
+.sim-mapa summary {
+  display: inline-flex;
+  list-style: none;
+  cursor: pointer;
+  width: auto;
+}
+.sim-mapa summary::-webkit-details-marker { display: none; }
+.sim-mapa-celdas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--sai-tactil), 1fr));
+  gap: var(--sai-e-1);
+  margin-top: var(--sai-e-3);
+}
+.sim-celda {
+  min-height: var(--sai-tactil);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-sm);
+  background: var(--sai-lienzo);
+  color: var(--sai-tinta-3);
+  font-family: var(--sai-mono);
+  font-size: var(--sai-txt-xs);
+  font-variant-numeric: var(--sai-cifras);
+  cursor: pointer;
+  transition: border-color var(--sai-rapido) var(--sai-curva), background var(--sai-rapido) var(--sai-curva);
+}
+.sim-celda[data-hecha] {
+  background: var(--sai-marco);
+  border-color: var(--sai-filete-fuerte);
+  color: var(--sai-tinta);
+}
+.sim-celda[aria-current] {
+  border-color: var(--sai-tinta);
+  color: var(--sai-tinta);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sim-celda:hover { border-color: var(--sai-filete-fuerte); }
+}
+
+/* Las salidas secundarias, abajo del todo y en pequeño: «Entregar ahora» y
+   «Guardar y salir» existen, pero no compiten con Siguiente. */
+.sim-salida {
+  display: flex;
+  gap: var(--sai-e-3);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: var(--sai-e-6);
+  padding-top: var(--sai-e-4);
+  border-top: 1px solid var(--sai-filete);
+}
+
+/* Apagado con color: el pie común no trae estado apagado para `.btn-line`. */
+.sim-examen .case-foot .btn[disabled] {
+  background: var(--sai-marco);
+  border-color: var(--sai-filete);
+  color: var(--sai-tinta-3);
+  pointer-events: none;
+}
+
+/* ── El resultado ───────────────────────────────────────────────────────── */
+/* El denominador de la cifra grande, en pequeño: «118 / 150» se lee como una
+   fracción y no como dos números sueltos. */
+.kpi .num .sim-de { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sim-temas { margin-top: var(--sai-e-2); }
+.sim-nota { margin: var(--sai-e-2) 0 var(--sai-e-3); font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); }
