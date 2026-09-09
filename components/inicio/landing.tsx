@@ -102,12 +102,16 @@ const TEMAS = [
 ];
 
 type HerramientaId = "casos" | "reactivos" | "flashcards" | "dosis" | "explica" | "temario";
+/* El tutor va PRIMERO —es la pestaña abierta al llegar— porque es lo que más
+   llama la atención: Sairam, «pon el tutor al principio». Su demo escribe
+   la respuesta con la fuente delante del alumno en cuanto la sección entra
+   en pantalla. */
 const HERRAMIENTAS: { id: HerramientaId; nombre: string; texto: string }[] = [
+  { id: "explica", nombre: "Explicaciones con fuente", texto: "Pregunta lo que no quedó claro y recibe la respuesta con su referencia." },
   { id: "casos", nombre: "Casos clínicos", texto: "Un caso abierto cada día para todos y el archivo completo, por unidad y tema, para quien está adentro." },
   { id: "reactivos", nombre: "Reactivos de práctica", texto: "Incisos donde no basta reconocer la respuesta, con la explicación de por qué las otras opciones no." },
   { id: "flashcards", nombre: "Flashcards", texto: "Repetición espaciada: lo que fallas vuelve pronto; lo que ya dominas, casi nunca." },
   { id: "dosis", nombre: "Cálculo de dosis", texto: "Ejercicios resueltos paso a paso, con las unidades como se piden en el examen." },
-  { id: "explica", nombre: "Explicaciones con fuente", texto: "Pregunta lo que no quedó claro y recibe la respuesta con su referencia." },
   { id: "temario", nombre: "Temario por parcial", texto: "El programa completo ordenado por parcial y unidad, con tu avance en cada tema." },
 ];
 
@@ -161,10 +165,10 @@ function useVisto<T extends HTMLElement>(umbral = 0.25, margen = "0px"): [React.
  * no lo usa: ya tiene su propia entrada al cargar. Con «menos movimiento»
  * la hoja lo apaga y todo está visible desde el principio.
  */
-function Aparece({ i = 0, className = "", children }: { i?: number; className?: string; children: React.ReactNode }) {
-  const [ref, visto] = useVisto<HTMLDivElement>(0.15, "0px 0px -8% 0px");
+function Aparece({ i = 0, suave = false, className = "", children }: { i?: number; suave?: boolean; className?: string; children: React.ReactNode }) {
+  const [ref, visto] = useVisto<HTMLDivElement>(0.12, "0px 0px -10% 0px");
   return (
-    <div ref={ref} className={("aparece " + className).trim()} data-visto={visto ? "si" : undefined} style={{ "--sl-i": i } as React.CSSProperties}>
+    <div ref={ref} className={("aparece " + (suave ? "suave " : "") + className).trim()} data-visto={visto ? "si" : undefined} style={{ "--sl-i": i } as React.CSSProperties}>
       {children}
     </div>
   );
@@ -434,7 +438,7 @@ function DemoCasos() {
       <div className="rotulo"><span>Archivo de casos, farmacología</span><span>{CASOS_FARMADLE_ANUNCIO} casos en 5 unidades</span></div>
       <div className="fichas">
         {fichas.map((f, k) => (
-          <div key={f.t} className={"fichita" + (f.hoy ? " hoy" : "")} style={{ "--sl-retraso": `${k * 60}ms` } as React.CSSProperties}>
+          <div key={f.t} className={"fichita" + (f.hoy ? " hoy" : "")} style={{ "--sl-retraso": `${k * 90}ms` } as React.CSSProperties}>
             <span className="u">{f.u}</span>
             <span className="t">{f.t}</span>
             <span className="estado"><i className={f.ok ? "ok" : ""} />{f.hoy ? "El caso de hoy" : f.ok ? "Resuelto" : "Pendiente"}</span>
@@ -554,6 +558,10 @@ function Herramientas() {
   const [on, setOn] = React.useState<HerramientaId>(HERRAMIENTAS[0].id);
   const Demo = DEMOS[on];
   const activa = HERRAMIENTAS.find((h) => h.id === on) ?? HERRAMIENTAS[0];
+  /* La demo se monta al llegar, no al cargar la página: su movimiento —el
+     tutor escribiendo, las fichas entrando— tiene que ocurrir delante del
+     alumno, no haber pasado ya cuando baja hasta aquí. */
+  const [escRef, escVisto] = useVisto<HTMLDivElement>(0.2);
   return (
     <section id="herramientas">
       <div className="wrap">
@@ -572,10 +580,10 @@ function Herramientas() {
               </Aparece>
             ))}
           </div>
-          <Aparece i={2}>
+          <Aparece i={2} suave>
             <p className="desc-movil">{activa.texto}</p>
-            <div className="escenario" role="tabpanel">
-              <Demo key={on} />
+            <div className="escenario" role="tabpanel" ref={escRef}>
+              {escVisto && <Demo key={on} />}
             </div>
           </Aparece>
         </div>
@@ -615,7 +623,7 @@ function Adentro() {
   return (
     <section>
       <div className="wrap">
-        <div className="adentro aparece" ref={ref} data-visto={visto ? "si" : undefined}>
+        <div className="adentro aparece suave" ref={ref} data-visto={visto ? "si" : undefined}>
           <div>
             <span className="blob grande" aria-hidden="true" />
             <h2 className="titulo">Hecho para repasar.</h2>
@@ -692,7 +700,7 @@ function Final({ onEntrar }: { onEntrar: () => void }) {
   return (
     <section className="final">
       <div className="wrap">
-        <Aparece className="campo">
+        <Aparece className="campo" suave>
           <div className="manchas" aria-hidden="true"><div className="mancha m1" /><div className="mancha m2" /><div className="mancha m3" /></div>
           <div className="grano" aria-hidden="true" />
           <div className="contenido">
@@ -730,7 +738,7 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
       <Adentro />
       <Precio />
       <section id="apartar" className="apartar">
-        <div className="wrap"><Aparece><Apartar /></Aparece></div>
+        <div className="wrap"><Aparece suave><Apartar /></Aparece></div>
       </section>
       <Preguntas />
       <Final onEntrar={entrar} />

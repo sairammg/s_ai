@@ -59,12 +59,17 @@
 @keyframes slcorre{to{transform:translateX(-50%)}}
 @keyframes slmarca{from{border-color:var(--filete);background:var(--lienzo);color:var(--tinta)}to{border-color:var(--pasto);background:var(--exito-suave);color:var(--exito-txt)}}
 @keyframes slpunto{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes slaparece{from{opacity:0;transform:translateY(26px);filter:blur(8px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+@keyframes slaparece-suave{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 
 /* ── aparece al hacer scroll ──
-   Cada tarjeta observa su entrada en pantalla y sube con un fundido corto;
-   `--sl-i` escalona a las hermanas de un grupo. Se apaga con menos movimiento. */
-.sl .aparece{opacity:0;transform:translateY(22px);transition:opacity .75s var(--ease-out),transform .75s var(--ease-out);transition-delay:calc(var(--sl-i,0)*90ms)}
-.sl .aparece[data-visto="si"]{opacity:1;transform:none}
+   Cada tarjeta observa su entrada en pantalla; al llegar corre UNA vez la
+   animación de aparición —sube y se enfoca— y `--sl-i` escalona a las
+   hermanas de un grupo (80 ms por índice). `.suave` es para bloques grandes,
+   sin desenfoque. Se apaga con menos movimiento. */
+.sl .aparece{opacity:0}
+.sl .aparece[data-visto="si"]{animation:slaparece .85s var(--ease-out) both;animation-delay:calc(var(--sl-i,0)*80ms)}
+.sl .aparece.suave[data-visto="si"]{animation-name:slaparece-suave;animation-duration:.9s}
 /* El envoltorio del índice es un bloque normal —NO `display:contents`: un
    elemento sin caja no intersecta nunca y el observador no dispararía—. En la
    columna ocupa el ancho; en la fila del teléfono no se encoge. */
@@ -175,7 +180,7 @@
 .sl .demo .rotulo{font-size:12.5px;color:var(--tinta-3);font-weight:300;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px}
 
 .sl .fichas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.sl .fichita{border:1px solid var(--filete);border-radius:16px;padding:14px;min-height:118px;display:flex;flex-direction:column;gap:5px;animation:slsube .55s var(--ease-out) var(--sl-retraso,0ms) backwards;background:var(--lienzo)}
+.sl .fichita{border:1px solid var(--filete);border-radius:16px;padding:14px;min-height:118px;display:flex;flex-direction:column;gap:5px;animation:slaparece .7s var(--ease-out) var(--sl-retraso,0ms) backwards;background:var(--lienzo)}
 .sl .fichita .u{font-size:12px;color:var(--tinta-3);font-weight:300}
 .sl .fichita .t{font-weight:600;font-size:14.5px;letter-spacing:-.01em}
 .sl .fichita .estado{margin-top:auto;font-size:12px;color:var(--tinta-3);font-weight:300;display:flex;align-items:center;gap:6px}
@@ -343,5 +348,5 @@
 @media (prefers-reduced-motion:reduce){
   .sl *,.sl *::before,.sl *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .sl .mancha{animation:none} .sl .banda .tira{animation:none;width:auto} .sl .banda .grupo{flex-wrap:wrap} .sl .banda .grupo+.grupo{display:none}
-  .sl .aparece{opacity:1;transform:none;transition:none}
+  .sl .aparece{opacity:1;animation:none}
 }
