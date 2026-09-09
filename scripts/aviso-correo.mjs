@@ -27,9 +27,11 @@ const prueba = opcion("--prueba");
 const lista = opcion("--lista");
 const confirmado = args.includes("--si");
 
+/** `--html` escupe el correo a stdout para verlo en el navegador, sin llave. */
+const soloHtml = args.includes("--html");
 const LLAVE = process.env.RESEND_API_KEY;
-if (!LLAVE) { console.error("Falta RESEND_API_KEY en el entorno."); process.exit(1); }
-if (!prueba && !lista) { console.error("Uso: --prueba correo | --lista archivo [--si]"); process.exit(1); }
+if (!soloHtml && !LLAVE) { console.error("Falta RESEND_API_KEY en el entorno."); process.exit(1); }
+if (!soloHtml && !prueba && !lista) { console.error("Uso: --prueba correo | --lista archivo [--si] | --html"); process.exit(1); }
 
 const REMITENTE = "s.ai lab <hola@sailab.com.mx>";
 const RESPONDER_A = "hola@sailab.com.mx";
@@ -172,6 +174,8 @@ const HTML = `<!doctype html>
 </table>
 </body>
 </html>`;
+
+if (soloHtml) { process.stdout.write(HTML); process.exit(0); }
 
 /* ── Los destinatarios ──────────────────────────────────────────────────── */
 
