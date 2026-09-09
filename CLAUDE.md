@@ -34,7 +34,7 @@ después de esa fecha sirve para esta ventana de venta.
 | `/admin/reglas` | Editor de esa memoria. **Exige sesión y `es_admin()`** | listo |
 | `/privacidad` · `/terminos` | Los legales. Portados de la app FastAPI del apex, que era donde vivían | listo |
 | `/api/lead` | «Apartar mi lugar». **La única ruta pública que escribe** | listo |
-| `/app/flashcards` · `/api/simulacros` | Las Flashcards: 20 exámenes completos con tiempo. **Solo planes de pago**: el índice lo ve cualquiera con sesión, el examen exige `deep` (402 `plan_free`). Contenido vacío hasta que Sairam lo meta | listo, sin contenido |
+| `/app/flashcards` · `/api/simulacros` | Las Flashcards: 20 exámenes completos con tiempo, del primer parcial. **Solo planes de pago**: el índice lo ve cualquiera con sesión, el examen exige `deep` (402 `plan_free`) | listo |
 
 Los bancos de prueba `/v2` y `/v3` se borraron: quedaron publicados en
 producción sin candado, y `/v3` montaba la aplicación entera. Si alguna vez se
@@ -546,9 +546,16 @@ sin decir por qué y desde fuera se veía igual de sano.
   tiempo, **para los planes de pago**. Sairam los pidió el 9 de septiembre
   de 2026 primero como «simulacros» de 150 preguntas y 5 problemas armados
   sobre el banco, y ese mismo día los renombró a Flashcards y pidió **vaciar
-  el contenido** para sustituirlo con el suyo. Hoy los veinte huecos están
-  vacíos; la pantalla los lista como «próximamente» y no los abre. El formato
-  para llenarlos está en `docs/flashcards-formato.md`: preguntas y problemas
+  el contenido** para sustituirlo con el suyo. Ese contenido llegó el mismo día: la
+  carpeta «examenes farma s_ai» (Descargas), con 20 exámenes del primer
+  parcial de 150 preguntas y 5 problemas de 3 incisos, armados por su propio
+  generador sobre un banco de 1 547 reactivos. Se importan con
+  `node scripts/importar-flashcards.mjs <carpeta>`, que traduce sus cinco
+  unidades a los temas del banco de la app (U1 Generalidades, U2 Autónomo,
+  U3 SNC, U4 Dolor, U5 Diuréticos; T23 Antihipertensivos a Cardiovascular)
+  para que sumen al mismo dominio, y guarda el tema fino en `subtema`. Un
+  hueco sin reactivos se lista como «próximamente» y no se abre. El formato
+  del archivo está en `docs/flashcards-formato.md`: preguntas y problemas
   escritos a mano, o referencias `{ i, h }` al banco —la API acepta las dos
   formas mezcladas y descarta lo inválido avisando en el log—. Cada examen
   puede traer sus `minutos`; sin ellos, 150. `scripts/generar-simulacros.mjs`

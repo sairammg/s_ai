@@ -1,0 +1,130 @@
+/**
+ * Importa los exámenes de la carpeta de Sairam a `data/simulacros.json`.
+ *
+ *   node scripts/importar-flashcards.mjs "/ruta/a/examenes farma s_ai"
+ *
+ * La carpeta trae `salida/examen_NN.json`, uno por examen, con 150 reactivos
+ * de teoría y 5 problemas de laboratorio de 3 incisos (README_examenes.md).
+ * Aquí se traducen al formato a mano que lee `/api/simulacros`
+ * (`docs/flashcards-formato.md`), y el archivo queda con reactivos ESCRITOS,
+ * no referencias: este contenido no vive en `contenido.json`.
+ *
+ * ── El tema ────────────────────────────────────────────────────────────────
+ *
+ * Los exámenes vienen con 23 temas finos (T01 Absorción … T23
+ * Antihipertensivos) en cinco unidades. El dominio, «Lo fallado» y el plan
+ * hablan en los temas del banco de la app, así que `tema` se traduce a esos
+ * —U1 es «Generalidades y farmacocinética», U2 «Sistema autónomo»…— para que
+ * un fallo en Flashcards sume al mismo tema que un fallo en Casos, y el
+ * botón «Practicar» de «Lo fallado» abra algo. El tema fino se conserva en
+ * `subtema`, que la pantalla enseña en el desglose sin usarlo para nada más.
+ *
+ * ── La explicación ─────────────────────────────────────────────────────────
+ *
+ * Cada reactivo trae UNA explicación —de la correcta— y no una por opción
+ * como el banco de Casos. Va como `why` de la correcta; al fallar, el
+ * resultado dice «La correcta era X» seguido de ese texto. En los problemas
+ * la explicación es el procedimiento del cálculo y se repite en los tres
+ * incisos, porque es el mismo problema.
+ */
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+const carpeta = process.argv[2];
+if (!carpeta || !existsSync(join(carpeta, "salida"))) {
+  console.error("Uso: node scripts/importar-flashcards.mjs <carpeta con salida/examen_NN.json>");
+  process.exit(1);
+}
+
+const raiz = new URL("../", import.meta.url);
+
+/** Unidad del examen → tema del banco de la app (`lib/temario.ts`). */
+const TEMA_DE_UNIDAD = {
+  1: "Generalidades y farmacocinética",
+  2: "Sistema autónomo",
+  3: "Sistema nervioso central",
+  4: "Dolor e inflamación",
+  5: "Diuréticos",
+};
+/* T23 Antihipertensivos va en la unidad 5 del examen pero en el banco es
+   Cardiovascular; se respeta el banco para que el dominio no mienta. */
+const TEMA_DE_CODIGO = { T23: "Cardiovascular" };
+
+const temaDe = (codigo, unidad) => TEMA_DE_CODIGO[codigo] ?? TEMA_DE_UNIDAD[unidad] ?? "Sin tema";
+
+/**
+ * La explicación del examen empieza con «Respuesta: <la correcta>.» y el
+ * resultado de la app ya dice «La correcta era <la correcta>» justo antes:
+ * se quita ese arranque para no leer la misma respuesta dos veces seguidas.
+ */
+function sinRespuestaRepetida(why, correcta) {
+  if (!why) return why;
+  const limpio = why.replace(/^Respuesta:\s*/i, "");
+  const t = correcta.trim().replace(/\.$/, "");
+  if (limpio.toLowerCase().startsWith(t.toLowerCase())) {
+    return limpio.slice(t.length).replace(/^[.\s]+/, "") || why;
+  }
+  return limpio;
+}
+
+/** `{A, B, C, D}` + letra correcta → opciones del formato de la app. */
+function opciones(op, correcta, why) {
+  const letras = Object.keys(op).sort();
+  if (!op[correcta]) throw new Error(`correcta «${correcta}» no está entre ${letras.join("")}`);
+  return letras.map((L) =>
+    L === correcta ? { t: op[L], ok: true, why: sinRespuestaRepetida(why, op[L]) } : { t: op[L] },
+  );
+}
+
+const examenes = [];
+let totalPreguntas = 0;
+let totalIncisos = 0;
+
+for (let n = 1; n <= 20; n++) {
+  const ruta = join(carpeta, "salida", `examen_${String(n).padStart(2, "0")}.json`);
+  if (!existsSync(ruta)) { console.warn(`falta ${ruta}; el hueco ${n} queda vacío`); examenes.push({ n, nombre: `Flashcards ${n}`, semilla: 20260911 + n, minutos: 150, preguntas: [], problemas: [] }); continue; }
+  const e = JSON.parse(readFileSync(ruta, "utf8"));
+
+  const preguntas = (e.teoria ?? []).map((t) => ({
+    tema: temaDe(t.tema, t.unidad),
+    subtema: t.tema_titulo,
+    parcial: "1P",
+    vineta: "",
+    q: t.pregunta,
+    opts: opciones(t.opciones, t.correcta, t.explicacion),
+  }));
+
+  const problemas = (e.laboratorio ?? []).map((l) => ({
+    tema: temaDe(l.tema, l.unidad),
+    subtema: l.tema_titulo,
+    parcial: "1P",
+    vineta: l.titulo ? `${l.titulo}. ${l.problema}` : l.problema,
+    incisos: l.incisos.map((inc) => ({
+      q: inc.pregunta,
+      opts: opciones(inc.opciones, inc.correcta, l.explicacion),
+    })),
+  }));
+
+  totalPreguntas += preguntas.length;
+  totalIncisos += problemas.reduce((a, p) => a + p.incisos.length, 0);
+
+  examenes.push({
+    n,
+    nombre: `Flashcards ${n}`,
+    semilla: 20260911 + n,
+    minutos: 150,
+    preguntas,
+    problemas,
+  });
+}
+
+writeFileSync(
+  new URL("data/simulacros.json", raiz),
+  JSON.stringify({
+    generado: new Date().toISOString().slice(0, 10),
+    fuente: "examenes farma s_ai/salida (importado con scripts/importar-flashcards.mjs)",
+    examenes,
+  }),
+);
+
+console.log(`${examenes.length} exámenes · ${totalPreguntas} preguntas + ${totalIncisos} incisos de problemas`);

@@ -66,7 +66,12 @@ log del servidor, así que un error de captura no tira el examen entero.
 - **`tema`** es por lo que se desglosa el resultado y por lo que entra al
   dominio y a «Lo fallado». Usa los nombres del banco (`data/contenido.json`)
   cuando el tema exista ahí, para que sume al mismo dominio que Casos.
+- **`subtema`** es opcional: el tema fino del examen («Anticonvulsivantes II»).
+  Solo se enseña en el desglose de fallos; no suma a nada.
 - **`parcial`** es opcional (`"1P"`, `"2P"`, `"3P"`).
+- Los 20 de hoy vienen de la carpeta de Sairam «examenes farma s_ai» y se
+  importan con `node scripts/importar-flashcards.mjs <carpeta>`, que traduce
+  sus unidades a los temas del banco.
 - Un examen con `preguntas` y `problemas` vacíos se lista como «próximamente»
   y no se abre.
 

@@ -54,8 +54,8 @@ type Opcion = OpcionSimulacro;
 type Inciso = { q: string; opts: Opcion[] };
 type Ref = { i: number; h: string };
 type RefProblema = Ref & { incisos?: number[] };
-type PreguntaMano = { tema: string; parcial?: string; vineta: string; q: string; opts: Opcion[] };
-type ProblemaMano = { tema: string; parcial?: string; vineta: string; incisos: Inciso[] };
+type PreguntaMano = { tema: string; subtema?: string; parcial?: string; vineta?: string; q: string; opts: Opcion[] };
+type ProblemaMano = { tema: string; subtema?: string; parcial?: string; vineta?: string; incisos: Inciso[] };
 type Examen = {
   n: number;
   nombre?: string;
@@ -126,7 +126,7 @@ function preguntasDe(e: Examen, teoria: CasoBanco[]): ReactivoSimulacro[] {
       console.warn(`[simulacros] examen ${e.n}: una pregunta escrita a mano no tiene texto o correcta; se descarta`);
       continue;
     }
-    salida.push({ tema: m.tema || "Sin tema", parcial: m.parcial ?? "", vineta: m.vineta ?? "", q: m.q, opts });
+    salida.push({ tema: m.tema || "Sin tema", subtema: m.subtema, parcial: m.parcial ?? "", vineta: m.vineta ?? "", q: m.q, opts });
   }
   return salida;
 }
@@ -134,7 +134,7 @@ function preguntasDe(e: Examen, teoria: CasoBanco[]): ReactivoSimulacro[] {
 /** Los problemas de un examen: cada inciso es un reactivo que comparte viñeta. */
 function problemasDe(e: Examen, lab: CasoBanco[]): ReactivoSimulacro[] {
   const salida: ReactivoSimulacro[] = [];
-  const validos: { c: { tema: string; parcial?: string; vineta: string }; incisos: { q: string; opts: Opcion[] }[] }[] = [];
+  const validos: { c: { tema: string; subtema?: string; parcial?: string; vineta: string }; incisos: { q: string; opts: Opcion[] }[] }[] = [];
 
   for (const p of e.problemas ?? []) {
     if (esRef(p)) {
@@ -158,13 +158,14 @@ function problemasDe(e: Examen, lab: CasoBanco[]): ReactivoSimulacro[] {
       console.warn(`[simulacros] examen ${e.n}: un problema escrito a mano no tiene incisos válidos; se descarta`);
       continue;
     }
-    validos.push({ c: { tema: m.tema || "Sin tema", parcial: m.parcial, vineta: m.vineta ?? "" }, incisos });
+    validos.push({ c: { tema: m.tema || "Sin tema", subtema: m.subtema, parcial: m.parcial, vineta: m.vineta ?? "" }, incisos });
   }
 
   validos.forEach(({ c, incisos }, k) => {
     incisos.forEach((inc, j) => {
       salida.push({
         tema: c.tema,
+        subtema: c.subtema,
         parcial: c.parcial ?? "",
         vineta: c.vineta,
         q: inc.q,

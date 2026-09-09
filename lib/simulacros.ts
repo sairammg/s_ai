@@ -47,8 +47,12 @@ export type OpcionSimulacro = { t: string; ok?: boolean; why?: string };
  * pasar de a) a b).
  */
 export type ReactivoSimulacro = {
+  /** El tema del banco de la app: es por lo que suma al dominio. */
   tema: string;
+  /** El tema fino del examen («Anticonvulsivantes II»). Solo se enseña. */
+  subtema?: string;
   parcial: string;
+  /** Puede ir vacía: una pregunta directa no tiene caso. */
   vineta: string;
   q: string;
   opts: OpcionSimulacro[];

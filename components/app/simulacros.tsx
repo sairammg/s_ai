@@ -400,7 +400,9 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
         </span>
       </div>
 
-      <div className="vignette" key={claveVineta}>{r.vineta}</div>
+      {/* Sin viñeta no hay tarjeta: una pregunta directa no tiene caso que
+          leer, y una caja vacía encima se lee como que falta algo. */}
+      {r.vineta && <div className="vignette" key={claveVineta}>{r.vineta}</div>}
       <p className="qtext">{r.q}</p>
 
       <div className="opts" key={`o${i}`} role="radiogroup" aria-label="Opciones">
@@ -576,7 +578,7 @@ function Resultado({
                     La correcta era {letra(f.correcta)}{f.correcta}.
                   </p>
                   <p>{f.porque}</p>
-                  <p className="tiny">{r.tema}</p>
+                  <p className="tiny">{r.subtema ? `${r.subtema} · ${r.tema}` : r.tema}</p>
                 </div>
               </div>
             );
