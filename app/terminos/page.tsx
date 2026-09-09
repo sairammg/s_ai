@@ -123,7 +123,7 @@ export default function Terminos() {
       <Apartado titulo="Independencia">
         <p>
           s.ai lab es material de apoyo independiente. No tiene relación
-          institucional con la UANL ni con ninguna facultad, ni está avalado
+          institucional con ninguna universidad ni facultad, ni está avalado
           por ellas.
         </p>
       </Apartado>
