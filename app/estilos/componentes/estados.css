@@ -145,3 +145,27 @@
   .sin-conexion .btn,
   .sin-conexion .sai-boton { flex: 1; }
 }
+
+/* ── La IA cerrada ────────────────────────────────────────────────────────
+   Lo que ve un alumno free donde iría el tutor, «explícamelo» o el mapa:
+   una tarjeta neutra que dice que el recurso está desactivado y el botón a
+   los planes. Neutra y no de aviso: no pasó nada malo, es el plan. */
+.sai-ia-cerrada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sai-e-3);
+  padding: var(--sai-e-4) var(--sai-e-5);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema-honda);
+  border: 1px solid var(--sai-filete);
+  font-family: var(--sai-fuente);
+}
+.sai-ia-cerrada p {
+  margin: 0;
+  flex: 1 1 24ch;
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}

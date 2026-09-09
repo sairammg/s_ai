@@ -637,7 +637,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   } else if (zona === "Mesa") {
     cuerpo = <Mesa />;
   } else if (zona === "Progreso") {
-    cuerpo = <Progreso onPracticar={() => irA("Casos")} />;
+    cuerpo = <Progreso onPracticar={() => irA("Casos")} onMuro={abrirMuro} />;
   } else {
     cuerpo = (
       <Cuenta

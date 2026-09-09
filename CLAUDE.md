@@ -426,8 +426,14 @@ interno del contenedor y los correos mandan al alumno a `0.0.0.0:3000`.
 
 ## La IA
 
-Tres funciones con Haiku. El mapa va detrás del plan `deep`; **las
-explicaciones ya no**: se pagan con saldo.
+Tres funciones con Haiku, y **las tres exigen el plan `deep`** desde el 8 de
+septiembre de 2026 (Sairam: «que la API de Claude se conecte solo en planes
+de pago»). Un alumno free no llega a la cortesía ni al saldo: las rutas
+devuelven 402 `plan_free` antes de cobrar, y las pantallas —tutor,
+«explícamelo» y mapa— enseñan `MENSAJE_IA_FREE` con un botón a los planes en
+vez de ofrecer el campo. Todo vive en `lib/acceso.ts` (navegador) y
+`lib/acceso-servidor.ts` (candado real). Dentro del plan, las explicaciones
+se siguen pagando con saldo.
 
 - `/api/mapa-estudio` — el plan de ataque sobre el dominio real. Cae a un mapa
   determinista si la IA no responde: el alumno siempre recibe algo.

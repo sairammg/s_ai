@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
+import { tieneDeep } from "@/lib/acceso-servidor";
+import { MENSAJE_IA_FREE, ERROR_PLAN_FREE } from "@/lib/acceso";
 import { memoria } from "@/lib/memoria";
 import { claveHilo } from "@/lib/hilo";
 
@@ -110,6 +112,13 @@ export async function POST(req: NextRequest) {
       { error: "no_auth", mensaje: "Tu sesión expiró. Vuelve a entrar." },
       { status: 401 }
     );
+  }
+
+  /* LA IA ES DEL PLAN DE PAGO: se comprueba antes de cobrar. Un alumno free
+     no gasta cortesía ni saldo; se le dice que el recurso está desactivado.
+     Ver `lib/acceso.ts`. */
+  if (!(await tieneDeep(supabase, user.id))) {
+    return NextResponse.json({ error: ERROR_PLAN_FREE, mensaje: MENSAJE_IA_FREE }, { status: 402 });
   }
 
   let c: Cuerpo;

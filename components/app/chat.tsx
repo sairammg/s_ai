@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { esDeep, MENSAJE_IA_FREE } from "@/lib/acceso";
 import { Franja } from "@/components/app/franja";
 import type { Zona } from "@/lib/zonas";
 
@@ -126,6 +127,15 @@ export function Chat({ onMuro, onZona }: {
   const [escribiendo, setEscribiendo] = React.useState(false);
   const [aviso, setAviso] = React.useState<string | null>(null);
   const [restantes, setRestantes] = React.useState<number | null>(null);
+  /* `null` mientras se pregunta el plan; `true` = free, y el compositor se
+     sustituye por el aviso. Se decide ANTES de dejar escribir: ofrecer el
+     campo y rebotar la pregunta es peor que decirlo de entrada. */
+  const [cerrado, setCerrado] = React.useState<boolean | null>(null);
+  React.useEffect(() => {
+    let vivo = true;
+    esDeep().then((deep) => { if (vivo) setCerrado(!deep); });
+    return () => { vivo = false; };
+  }, []);
   const fin = React.useRef<HTMLDivElement>(null);
   /** El anillo de foco vive en la píldora, no en el textarea que va sin borde. */
   /** Vivo mientras la respuesta llega, para poder cortarla. */
@@ -189,7 +199,10 @@ export function Chat({ onMuro, onZona }: {
         // Se quita la burbuja vacía del tutor: dejarla haría ver una respuesta
         // en blanco como si la IA no hubiera tenido nada que decir.
         setTurnos(conmigo);
-        if (r.status === 402) onMuro?.();
+        if (r.status === 402) {
+          if (d?.error === "plan_free") setCerrado(true);
+          onMuro?.();
+        }
         return;
       }
 
@@ -287,6 +300,14 @@ export function Chat({ onMuro, onZona }: {
           de micrófono ni subida de archivos— y un botón que no hace nada es
           peor que su ausencia. El selector de modelo sí se queda, en su sitio
           y sin menú, porque dice de qué está hablando el tutor. */}
+      {cerrado === true ? (
+        /* EL TUTOR EN PLAN FREE: el compositor no se ofrece. Sairam pidió que
+           la IA se conecte solo en planes de pago y que aquí se diga. */
+        <div className="sai-ia-cerrada" role="status">
+          <p>{MENSAJE_IA_FREE}</p>
+          {onMuro && <button type="button" className="btn btn-dark" onClick={onMuro}>Ver planes</button>}
+        </div>
+      ) : (
       <div className="composer">
         <div className="composer-in">
           <div className="composer-top">
@@ -333,15 +354,19 @@ export function Chat({ onMuro, onZona }: {
         </div>
       </div>
 
+      )}
+
+      {cerrado !== true && (
       <p className="tutor-pie">
         Generado con IA. Si algo no cuadra con tu clase, gana tu clase.
         {restantes != null && ` · Te ${restantes === 1 ? "queda" : "quedan"} ${restantes}.`}
       </p>
+      )}
 
       {/* Las píldoras: las que propuso la IA sobre lo que acaba de decir si
           hay conversación, y tres de arranque si no. Solo al terminar de
           escribir — aparecer a media respuesta las vuelve un blanco móvil. */}
-      {!escribiendo && (
+      {!escribiendo && cerrado !== true && (
         <div className="chips">
           {(sugerencias.length > 0
             ? sugerencias

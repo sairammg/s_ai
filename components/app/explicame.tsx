@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { esDeep, MENSAJE_IA_FREE } from "@/lib/acceso";
 import { Button, Skeleton, TextField } from "@/components/sai";
 
 /**
@@ -93,6 +94,14 @@ export function Explicame({
   const [hilo, setHilo] = React.useState<Turno[]>([]);
   const [pregunta, setPregunta] = React.useState("");
   const [aviso, setAviso] = React.useState<string | null>(null);
+  /* `true` = plan free: en vez del botón se enseña que la IA está
+     desactivada. Se sabe antes de ofrecerlo, con una sola consulta cacheada. */
+  const [cerrado, setCerrado] = React.useState<boolean | null>(null);
+  React.useEffect(() => {
+    let vivo = true;
+    esDeep().then((deep) => { if (vivo) setCerrado(!deep); });
+    return () => { vivo = false; };
+  }, []);
   const [restantes, setRestantes] = React.useState<number | null>(null);
   /** El hilo se rescató de lo guardado y todavía no se ha gastado nada en él. */
   const [rescatado, setRescatado] = React.useState(false);
@@ -142,6 +151,7 @@ export function Explicame({
       if (r.status === 402) {
         // Se dice ANTES de abrir el muro: un modal de compra que aparece solo,
         // sin explicar qué pasó, se lee como un anuncio y se cierra sin leer.
+        if (d?.error === "plan_free") setCerrado(true);
         setAviso(d?.mensaje ?? "Te quedaste sin explicaciones.");
         setRestantes(0);
         setEstado(hilo.length ? "listo" : "error");
@@ -170,6 +180,15 @@ export function Explicame({
     if (!q) return;
     setPregunta("");
     void conversar([...hilo, { rol: "alumno", texto: q }]);
+  }
+
+  if (cerrado === true && !hilo.length) {
+    return (
+      <div className="sai-ia-cerrada" role="status">
+        <p>{MENSAJE_IA_FREE}</p>
+        {onMuro && <button type="button" className="btn btn-line btn-sm" onClick={onMuro}>Ver planes</button>}
+      </div>
+    );
   }
 
   if (estado === "idle" || estado === "error") {

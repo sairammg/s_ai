@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { esDeep, MENSAJE_IA_FREE } from "@/lib/acceso";
 import {
   Badge,
   Banner,
@@ -91,13 +92,21 @@ type Mapa = {
   cierre: string;
 };
 
-export function Progreso({ onPracticar }: { onPracticar: () => void }) {
+export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onMuro?: () => void }) {
   const [registro, setRegistro] = React.useState<Registro>({});
   const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
   const [mapa, setMapa] = React.useState<Mapa | null>(null);
   const [fuente, setFuente] = React.useState<"ia" | "fallback" | null>(null);
   const [armando, setArmando] = React.useState(false);
   const [avisoMapa, setAvisoMapa] = React.useState<string | null>(null);
+  /* `true` = plan free: el botón del mapa no se ofrece; se dice que la IA
+     está desactivada. Ver `lib/acceso.ts`. */
+  const [cerrado, setCerrado] = React.useState<boolean | null>(null);
+  React.useEffect(() => {
+    let vivo = true;
+    esDeep().then((deep) => { if (vivo) setCerrado(!deep); });
+    return () => { vivo = false; };
+  }, []);
 
   React.useEffect(() => {
     const refrescar = () => setRegistro({ ...leerProgreso() });
@@ -150,7 +159,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
           })),
         }),
       });
-      if (r.status === 402) { setAvisoMapa("El mapa con IA es del plan semestral."); return; }
+      if (r.status === 402) { setCerrado(true); setAvisoMapa(MENSAJE_IA_FREE); return; }
       if (r.status === 401) { setAvisoMapa("Inicia sesión para usar la IA."); return; }
       if (!r.ok) { setAvisoMapa("No se pudo armar el mapa. Intenta de nuevo."); return; }
       const d = await r.json();
@@ -308,7 +317,13 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
             `BotonVivo` —ese se queda para el muro, la bienvenida y el
             arranque—. Mientras arma, el botón se apaga y lo dice con la
             etiqueta, que es lo que un lector de pantalla puede leer. */}
-        {!mapa && (
+        {cerrado === true && !mapa && (
+          <div className="sai-ia-cerrada" role="status">
+            <p>{MENSAJE_IA_FREE}</p>
+            {onMuro && <button type="button" className="btn btn-dark" onClick={onMuro}>Ver planes</button>}
+          </div>
+        )}
+        {!mapa && cerrado !== true && (
           <button
             type="button"
             className="btn btn-dark"
@@ -319,7 +334,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
             {armando ? "Armando tu mapa…" : "Armar mi mapa"}
           </button>
         )}
-        {avisoMapa && (
+        {avisoMapa && cerrado !== true && (
           <div className="sai-progreso-mapa-aviso">
             <Banner tone="aviso">{avisoMapa}</Banner>
           </div>

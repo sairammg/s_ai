@@ -1,5 +1,7 @@
 import { NextRequest } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
+import { tieneDeep } from "@/lib/acceso-servidor";
+import { MENSAJE_IA_FREE, ERROR_PLAN_FREE } from "@/lib/acceso";
 import { memoria } from "@/lib/memoria";
 
 export const runtime = "nodejs";
@@ -62,6 +64,14 @@ export async function POST(req: NextRequest) {
   const supabase = createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "no_auth", mensaje: "Tu sesión expiró." }, { status: 401 });
+
+  /* LA IA ES DEL PLAN DE PAGO. Se comprueba antes de leer el cuerpo y antes
+     de cobrar: un alumno free no gasta cortesía ni toca el saldo, se le
+     dice que el recurso está desactivado y ya. El detalle está en
+     `lib/acceso.ts`. */
+  if (!(await tieneDeep(supabase, user.id))) {
+    return Response.json({ error: ERROR_PLAN_FREE, mensaje: MENSAJE_IA_FREE }, { status: 402 });
+  }
 
   let c: { turnos?: { rol: "alumno" | "tutor"; texto: string }[]; hilo?: string };
   try { c = await req.json(); } catch {
