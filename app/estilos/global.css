@@ -240,6 +240,9 @@
   border-radius: var(--sai-r-lg);
   padding: var(--sai-e-7);
   box-sizing: border-box;
+  /* Iba en línea en `marco.tsx`. Es lo que impide que un hijo ancho —una
+     tabla, un svg— estire la columna: el mínimo por omisión es `auto`. */
+  min-width: 0;
 }
 
 /* ── EN EL TELÉFONO EL RELLENO ADELGAZA ───────────────────────────────────
@@ -612,13 +615,9 @@
   .sai-pie { padding: var(--sai-e-3) var(--sai-e-6); }
 }
 
-/* El filo que separa Cuenta de las seis zonas en la barra del teléfono. En el
-   riel esa distinción la dibuja un hueco —«margin-top: auto» manda Cuenta al
-   fondo— pero aquí la fila reparte el ancho a partes iguales y no hay hueco
-   que dar. Un filo dice lo mismo con un píxel. */
-.sai-movil-cuenta {
-  border-left: 1px solid var(--sai-filete) !important;
-}
+/* Aquí vivía `.sai-movil-cuenta`, el filo que separaba Cuenta de las zonas
+   en la barra del teléfono, con un `!important`. Cuenta ya no tiene celda:
+   es la última fila del menú «Más», y ningún componente monta la clase. */
 
 /* ═══════════════════════════════════════════════════════════════════════════
    EL SUELO DE «prefers-reduced-motion»

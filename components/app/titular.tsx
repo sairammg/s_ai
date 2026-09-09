@@ -42,8 +42,11 @@ export function TituloSeccion({
     <header className="sai-titular">
       <div className="sai-titular-texto">
         <p className="sai-eyebrow">{rotulo}</p>
-        <h1 className="sai-display">{titulo}</h1>
-        {contexto ? <p className="sai-cuerpo sai-titular-contexto">{contexto}</p> : null}
+        {/* `.h-xl` y no `.sai-display`: es el título de la PANTALLA, y la
+            regla 11 le da un solo vestido. La entradilla viste como
+            `.view-head p` desde `controles.css`. */}
+        <h1 className="h-xl">{titulo}</h1>
+        {contexto ? <p className="sai-titular-contexto">{contexto}</p> : null}
       </div>
       {accion ? <div className="sai-titular-accion">{accion}</div> : null}
     </header>

@@ -68,11 +68,10 @@
  *
  * Para la V3.7: esa línea debe decir `var(--sai-exito-texto)`.
  */
-[data-modo="nocturno"] [style*="#123B31"],
-[data-modo="nocturno"] [style*="rgb(18, 59, 49)"] {
-  /* menta-900 nocturno sobre menta-050 nocturno: 10.26:1. */
-  color: var(--sai-exito-texto) !important;
-}
+/* LA REGLA SE FUE. `FeedbackState.jsx` ya no escribe el `#123B31` en línea
+   —su color sale del token desde que el paquete se absorbió—, así que el
+   selector por atributo no alcanzaba a ningún nodo. Comprobado a grep: el hex
+   solo sobrevive en su propio comentario. Con ella se va un `!important`. */
 
 /**
  * Los rótulos de sección (MATERIAS, PARCIAL, HOY, 1ER PARCIAL…).
@@ -205,13 +204,11 @@
  * misma salida de los dos parches de arriba, y solo aplica a quien pida la
  * clase.
  */
-.sai-boton-quieto { color: var(--sai-tinta-3) !important; }
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-boton-quieto:hover { color: var(--sai-tinta) !important; }
-}
-/* En táctil no hay hover: la respuesta al dedo es la presión. */
-.sai-boton-quieto:active { color: var(--sai-tinta) !important; }
+/* `.sai-boton-quieto` VIVE AHORA EN `componentes/boton.css`, y sin
+   `!important`: el motivo de los tres —«Button.jsx escribe el color en
+   línea»— dejó de ser cierto cuando el paquete se absorbió y el botón pasó a
+   vestir con `data-variante`. Un selector con la variante delante gana por
+   especificidad normal. */
 
 /**
  * Solo para el lector de pantalla.
@@ -515,19 +512,10 @@
 /* SIN FILO ARRIBA. Separaba esta barra de la fila del logotipo, y esa fila ya
    no existe: ahora sería una línea contra el canto de la ventana, dibujando la
    frontera de nada. */
-.sai-barra-caja {
-  max-width: var(--sai-ancho-contenido);
-  margin: 0 auto;
-  /* 14 y no 8. Con la fila del logotipo encima, los 8 bastaban —el aire lo
-     ponía la fila—. Sin ella los rótulos quedan pegados al canto superior de
-     la ventana. Cuesta 12 px de los 56 que se recuperaron; la cabecera acaba
-     en 99 contra los 143 de antes. */
-  padding: 14px 20px;
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  box-sizing: border-box;
-}
+/* `.sai-barra-caja` SE FUE: la barra de estudio la sustituyó la barra del
+   prototipo (`barra-superior.tsx`) y `barra.tsx` ya no está en el repo. La
+   clase solo sobrevivía en un comentario de `aplicacion.tsx`. De esta familia
+   queda `.sai-barra-valor`, que `pomodoro.tsx` todavía cita. */
 
 /* Los tres tramos tienen que arrancar a la misma altura, y el conmutador de
    materia es más alto que una línea de texto: sin esto su rótulo subía 8 px y
@@ -564,66 +552,11 @@
   text-overflow: ellipsis;
 }
 
-/* Y sobre el PROPIO valor cuando el texto va suelto dentro, sin envoltorio.
-   La red de arriba solo alcanzaba a los hijos, y «18 en el temario» es texto
-   directo: a 1024 px se salía 5 px de su caja. Se excluye el tramo que lleva
-   el conmutador dentro, porque ahí `overflow: hidden` recortaría su anillo de
-   foco. */
-.sai-barra-tramo:not(:has(.sai-barra-switch)) > .sai-barra-valor {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}/* ── El atajo al juego del día ─────────────────────────────────────────────
-   Va SOBRIO —blanco con filo— y no en lima, aunque sea el que quiero que
-   toquen. La lima ya es el «Iniciar» del pomodoro, que está justo al lado: dos
-   rellenos de acento en la misma esquina se pelean y ninguno de los dos dice
-   ya «esto es lo principal». El acento se reserva; el atajo se gana el toque
-   por estar donde está, no por gritar. */
-
-@media (hover: hover) and (pointer: fine) {
-  .sai-barra-boton:hover {
-    background: var(--sai-lienzo);
-    box-shadow: inset 0 0 0 1px var(--sai-tinta);
-  }
-}
-
-/* En el teléfono la barra ya iba justa: el rótulo se va y queda el botón, que
-   es lo único que se toca. El nombre lo dice el propio botón. */
-@media (max-width: 639px) {
-  .sai-barra-juego .sai-eyebrow { display: none; }
-  .sai-barra-juego .sai-barra-valor { min-height: 0; }
-}/* El conmutador de materia. Píldora dentro de pista, igual que las pestañas
-   de zona: lo que se mueve es la píldora dentro de un marco que no cambia. */
-
-.sai-barra-switch button {
-  border: 0;
-  cursor: pointer;
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-sm);
-  /* 44, como todo lo que se toca en esta app. Llegué a poner 32 con un
-     comentario que decía que `.sai-tocable` extendía el área tocable por
-     fuera: NO lo hace — solo define transiciones y estados del cursor. Una
-     justificación falsa en un comentario es peor que no tener comentario,
-     porque el siguiente que lo lea se la va a creer. */
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--sai-r-pastilla);
-  background: transparent;
-  color: var(--sai-tinta-3);
-  transition: background var(--sai-rapido) var(--sai-curva),
-              color var(--sai-rapido) var(--sai-curva);
-}
-.sai-barra-switch button[data-puesta="si"] {
-  background: var(--sai-lienzo);
-  color: var(--sai-tinta);
-  box-shadow: var(--sai-sombra-1);
-}
-@media (hover: hover) and (pointer: fine) {
-  .sai-barra-switch button:not([data-puesta="si"]):hover {
-    color: var(--sai-tinta);
-  }
-}
+/* AQUÍ VIVÍAN `.sai-barra-tramo`, `.sai-barra-boton`, `.sai-barra-juego` y
+   `.sai-barra-switch`: el tramo con puntos suspensivos, el atajo al juego del
+   día y el conmutador de materia de la barra de estudio. Ninguna clase la
+   monta ya un componente —comprobado a grep en `components/` y `app/`—: la
+   materia se conmuta desde el riel y desde «Más», y el juego tiene su zona. */
 
 /* En el teléfono caben la materia y el pomodoro, que son el mando y el
    cronómetro. «Temas» se va: el número está en el propio temario, a un dedo
@@ -642,15 +575,8 @@
  * «18 en el temario» lo dice la pantalla de Temario, y el nombre largo de la
  * materia lo dice el conmutador que tiene al lado.
  */
-@media (max-width: 1099px) {
-  /* «18 en el temario» se va ANTES que el resto: medido a 1024 px, pedía 121
-     y tenía 116. Y no se pierde nada — el titular de Temario ya dice «18
-     temas, 7 sin practicar», con más información y en el sitio donde importa. */
-  .sai-barra-opcional { display: none; }
-}
-@media (max-width: 959px) {
-  .sai-barra-ancha { display: none; }
-}
+/* `.sai-barra-opcional` y `.sai-barra-ancha` —los dos cortes que escondían
+   tramos de la barra de estudio— se fueron con ella: nada los monta. */
 
 @media (max-width: 639px) {
   /*
@@ -673,8 +599,7 @@
    * entre una fila y dos: elige entre dos filas y cuatro controles pegados. La
    * segunda fila además solo aparece cuando hace falta.
    */
-  .sai-barra-caja { gap: 10px 12px; padding: 6px 20px; flex-wrap: wrap; }
-  .sai-barra-boton { padding: 0 14px; }
+  /* `.sai-barra-caja` y `.sai-barra-boton` ya no existen; ver arriba. */
 
   /*
    * Y LA FILA DEL LOGOTIPO SE VA, QUE ES DE DONDE SALE EL ALTO.
@@ -699,13 +624,9 @@
      que es un Android corriente. Apretar la separación y el relleno de los
      dos controles la deja en 338: 22 px de holgura en el ancho real más
      estrecho que vamos a ver. */
-  .sai-barra-switch button { padding: 0 12px; }
-  /* `.sai-barra-opcional` y `.sai-barra-ancha` ya se fueron en el corte de
-     960: aquí abajo hace rato que no están. */
-  /* Sin rótulos: en una sola línea el valor se explica solo, y son 21 px de
-     alto que en un teléfono valen más que la etiqueta. */
-  .sai-barra .sai-eyebrow { display: none; }
-
+  /* `.sai-barra-switch` y `.sai-barra .sai-eyebrow` se fueron con la barra
+     de estudio; el bloque queda por el comentario, que cuenta por qué la
+     barra se partía en dos. */
 }
 
 /* `.sai-accion` se eliminó en la Fase 2. Existía porque `Button` escribía sus
@@ -744,56 +665,19 @@
   flex-direction: column;
 }
 
-.sai-riel {
-  flex: none;
-  width: 56px;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 0;
-  box-sizing: border-box;
-  border-right: 1px solid var(--sai-filete);
-  background: var(--sai-marco);
-  /* Pegajoso a la ventana entera: el riel es navegación y tiene que estar
-     siempre, no solo arriba de la página. */
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  z-index: 25;
-}
-.sai-riel-zonas { display: flex; flex-direction: column; gap: 8px; }
+/* EL RIEL YA NO SE DECLARA AQUÍ. Vivía en dos sitios: este —la columna
+   clara de 56 px con círculos de tinta— y `componentes/riel.css` —la barra
+   oscura de 264—, y el segundo se importa después, así que casi todo lo de
+   aquí perdía. Casi: el hover `.sai-riel-destino:not([data-puesta]):hover`
+   tenía UNA clase más de especificidad que el de `riel.css`, y era el que
+   ganaba — pintaba crema-honda con tinta oscura sobre la barra NEGRA al pasar
+   el cursor. Ese era «el botón que se ve raro» del riel en el MacBook.
 
-.sai-riel-destino {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--sai-r-pastilla);
-  background: transparent;
-  color: var(--sai-tinta-3);
-  cursor: pointer;
-  transition:
-    background var(--sai-rapido) var(--sai-curva),
-    color var(--sai-rapido) var(--sai-curva);
-}
-/* La zona puesta: círculo lleno de tinta, como en la referencia. Es un solo
-   estado y no un indicador que viaja — en un riel todos los destinos miden lo
-   mismo, así que no hay nada que medir. */
-.sai-riel-destino[data-puesta="si"] {
-  background: var(--sai-tinta);
-  color: var(--sai-lienzo);
-}
-@media (hover: hover) and (pointer: fine) {
-  .sai-riel-destino:not([data-puesta="si"]):hover {
-    background: var(--sai-crema-honda);
-    color: var(--sai-tinta);
-  }
-}
-/* Cuenta al fondo: no es un destino de estudio, es donde se sale. */
-.sai-riel-cuenta { margin-top: auto; }/* LA MARCA, DENTRO DE LA BARRA.
+   Las cinco declaraciones que `riel.css` no redeclaraba —`flex: none`,
+   `align-self`, `position: sticky`, `top`, `height`, `z-index`— se mudaron
+   allí tal cual. `.sai-riel-zonas` lo cubre `.nav` en `armazon.css`;
+   `.sai-riel-cuenta` no lo montaba nadie (Cuenta va en `.side-foot`). */
+/* LA MARCA, DENTRO DE LA BARRA.
    Tenía una fila para ella sola: 1 423 px de ancho para un logotipo de 54, o
    sea el 96 % vacío, y 56 px de alto en todas las zonas. Ahora va como primer
    tramo de la barra —que ya existía y tenía sitio de sobra— y la cabecera baja
@@ -805,9 +689,7 @@
 /* En el teléfono no se dibuja, por lo mismo que no se dibujaba su fila: ahí el
    navegador ya dice «sailab.com.mx» dos centímetros más arriba, y ese ancho lo
    necesitan los cuatro controles para no tocarse. */
-@media (max-width: 639px) {
-  .sai-barra-marca { display: none; }
-}
+/* `.sai-barra-marca` se fue: la marca vive en `.logo`, dentro del riel. */
 
 /* En el teléfono el riel se esconde entero: ahí manda la barra inferior, que
    ya existía. Un riel de 56 px en una pantalla de 360 se come el 16 % del

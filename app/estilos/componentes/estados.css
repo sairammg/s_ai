@@ -126,7 +126,7 @@
    taparle la sesión le quitaría justo lo que sí funciona. */
 .sin-conexion {
   display: flex; align-items: center; gap: var(--sai-e-3);
-  flex-wrap: wrap; padding: 10px var(--sai-e-5);
+  flex-wrap: wrap; padding: var(--sai-e-3) var(--sai-e-5);
   background: var(--sai-aviso-suave); color: var(--sai-aviso-texto);
   border-bottom: 1px solid var(--sai-filete);
 }
@@ -139,6 +139,9 @@
   background: var(--sai-aviso-texto);
 }
 @media (max-width: 640px) {
-  .sin-conexion { padding: 10px var(--sai-e-4); }
-  .sin-conexion .btn { flex: 1; }
+  .sin-conexion { padding: var(--sai-e-3) var(--sai-e-4); }
+  /* Los dos botones —«Reintentar» en `.btn` y la salida en `Button texto`—
+     se reparten la fila a partes iguales. */
+  .sin-conexion .btn,
+  .sin-conexion .sai-boton { flex: 1; }
 }

@@ -17,8 +17,12 @@
 .view.on{display:block}
 .wide{max-width:940px;margin:0 auto}
 .narrow{max-width:760px;margin:0 auto}
-.view-head{margin-bottom:26px}
-.view-head p{margin-top:8px;color:var(--sai-tinta-2);font-size: var(--sai-txt-base);max-width:56ch}
+/* La cabecera de pantalla. El título es `.h-xl` (h1) o `.h-lg` (h2), de
+   `sistema/texto.css`; aquí solo el aire de abajo y la entradilla. Los tres
+   valores salen del token: 26 es `e-6`, 8 es `e-2`, y la medida es la de
+   lectura de toda la app. */
+.view-head{margin-bottom:var(--sai-e-6)}
+.view-head p{margin-top:var(--sai-e-2);color:var(--sai-tinta-2);font-size: var(--sai-txt-base);max-width:var(--sai-medida)}
 .card{background:var(--sai-lienzo);border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg)}
 .soft{background:var(--sai-marco)}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--sai-r-pastilla);background:var(--sai-marco);
@@ -41,9 +45,17 @@
 /* 44 y no los 42 del primer prototipo. Los dos archivos no coinciden —el
    catálogo de pantallas, que es el posterior, lo escribe a 44— y 44 es además
    el suelo que pide un dedo. */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border-radius:var(--sai-r-md);
-  font-size: var(--sai-txt-base);transition:.28s var(--sai-curva)}
-.btn:active{transform:scale(.98)}
+/* ── LA FAMILIA DE BOTONES, COMPLETA ──────────────────────────────────────
+   Lo que el prototipo daba por hecho —letra, borde, cursor— aquí se declara:
+   `base.css` ya reinicia `button`, pero un `<a class="btn">` no pasa por ahí.
+   Foco: el anillo de `global.css`, por `outline`; esta hoja no lo toca.
+   `white-space: nowrap` porque un rótulo partido en dos dentro de 44 px se
+   sale por abajo; si una fila no cabe, la que se parte es la fila (`.btn-fila`). */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border:0;border-radius:var(--sai-r-md);
+  box-sizing:border-box;font-family:var(--sai-fuente);font-size: var(--sai-txt-base);white-space:nowrap;cursor:pointer;
+  transition:background var(--sai-medio) var(--sai-curva),color var(--sai-medio) var(--sai-curva),
+    border-color var(--sai-medio) var(--sai-curva),transform var(--sai-medio) var(--sai-curva)}
+.btn:active:not(:disabled){transform:scale(.98)}
 /* ── EL BOTÓN PRINCIPAL, Y EL BUG QUE TRAÍA ───────────────────────────────
    El prototipo lo escribe `background: --ink; color: --on-void`, y en modo
    claro es correcto: tinta casi negra con texto casi blanco.
@@ -59,17 +71,36 @@
    la tinta negra, y de noche es #141413 sobre la tinta clara. Se invierte solo,
    que es lo que tiene que hacer un par de colores opuestos. */
 .btn-dark{background:var(--sai-tinta);color:var(--sai-lienzo)}
-.btn-dark:hover{transform:translateY(-1px)}
-.btn-dark[disabled]{opacity:.32;pointer-events:none;transform:none}
-.btn-line{border:1px solid var(--sai-filete-fuerte);background:var(--sai-lienzo)}
-.btn-line:hover{background:var(--sai-marco)}
+.btn-line{border:1px solid var(--sai-filete-fuerte);background:var(--sai-lienzo);color:var(--sai-tinta)}
+/* Hover solo donde hay cursor: a secas se queda pegado tras un toque (regla 7). */
+@media (hover: hover) and (pointer: fine){
+  .btn-dark:hover:not(:disabled){transform:translateY(-1px)}
+  .btn-line:hover:not(:disabled){background:var(--sai-marco)}
+}
+/* ── APAGADO CON COLOR, NO CON OPACIDAD ───────────────────────────────────
+   Era `opacity:.32`, que deja el rótulo por debajo de cualquier mínimo de
+   contraste (regla 8). Relleno gris y texto gris: se sigue leyendo, y se lee
+   que no se puede. Vale para las tres variantes; `:disabled` pesa más que
+   `.btn-dark` y `.btn-line` por llevar la pseudoclase. */
+.btn:disabled{background:var(--sai-crema-honda);border-color:transparent;color:var(--sai-tinta-3);cursor:default;transform:none;pointer-events:none}
 /* El chico mide 34 de alto, como en los dos prototipos, pero su ÁREA TÁCTIL
    llega a 44 con un pseudo-elemento invisible: el dedo tiene su objetivo sin
    que la fila se infle. */
 .btn-sm{height:34px;padding:0 14px;font-size: var(--sai-txt-sm);border-radius:var(--sai-r-sm);position:relative}
 .btn-sm::after{content:"";position:absolute;inset:50% 0 auto 0;height:var(--sai-tactil);transform:translateY(-50%)}
+/* El glifo propio (`glifos.tsx`): en bloque y sin encogerse en una fila. */
+.sai-glifo{display:block;flex-shrink:0}
 .rowsep{border-bottom:1px solid var(--sai-filete)}
 .rowsep:last-child{border-bottom:0}
+
+/* ── LA FILA DE ACCIONES ──────────────────────────────────────────────────
+   Una sola forma de poner dos botones uno al lado del otro. `.case-foot`
+   (Casos) y `.sai-dx-acciones` (Juego de pistas) hacían lo mismo con otros
+   números; ésta es la que sube a comunes. `flex-wrap` es lo que la hace
+   servir en 390 px: cuando no caben, la que se parte es la fila, no el rótulo.
+   Un `.tiny` dentro con `margin-right:auto` se va al lado contrario. */
+.btn-fila{display:flex;gap:var(--sai-e-3);flex-wrap:wrap;align-items:center;margin-top:var(--sai-e-6)}
+.btn-fila .tiny{margin-right:auto}
 
 
 /* ── LO QUE EL PROTOTIPO ESCRIBE POR DEBAJO DE 12 px ──────────────────────
@@ -84,3 +115,16 @@
 .kbd, .model { font-size: var(--sai-txt-xs); }
 .cal-grid span { font-size: var(--sai-txt-xs); }
 .cal-grid .wd { font-size: var(--sai-txt-xs); }
+
+/* ── LA FILA DE LISTA Y SU PUNTO ─────────────────────────────────────────
+   Los montan ocho pantallas —los cierres de Casos, Práctica, Repaso y
+   Contrarreloj, el vacío, los avisos, Mesa y el diagnóstico del curso— y
+   vivían en `pantallas/casos.css`, con una segunda copia de `.dot` en
+   `pantallas/acceso.css` (8 px, ámbar) que el orden de importación dejaba
+   siempre debajo. Los valores son los que ganaban: los del prototipo. */
+.list-row { display: flex; align-items: flex-start; gap: var(--sai-e-4); padding: var(--sai-e-4) 0; border-bottom: 1px solid var(--sai-filete); }
+.list-row:last-child { border-bottom: 0; }
+.list-row .b { flex: 1; }
+.list-row .b p { font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); margin-top: var(--sai-e-1); line-height: var(--sai-alto-normal); }
+.dot { width: 7px; height: 7px; border-radius: var(--sai-r-pastilla); background: var(--sai-pasto); flex: none; margin-top: 7px; }
+.dot.off { background: var(--sai-filete-fuerte); }

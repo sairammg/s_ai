@@ -17,6 +17,15 @@
    quinta parte del ancho útil — con el panel blanco flotando dentro de un
    marco crema, ese ancho ya no se pelea con el contenido de la misma forma. */
 .sai-riel {
+  /* Lo que `ajustes.css` declaraba y esta hoja no: la columna no se encoge,
+     llega al fondo del armazón y se queda pegada a la ventana. Se mudó tal
+     cual, para que el riel se declare en UN sitio y no en dos que se pisan. */
+  flex: none;
+  align-self: stretch;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 25;
   width: var(--sai-ancho-riel);
   align-items: stretch;
   gap: 0;
@@ -43,7 +52,16 @@
   font-weight: var(--sai-peso-normal);
   letter-spacing: var(--sai-track-normal);
   text-align: left;
+  /* La transición y la presión van AQUÍ y no en `.sai-tocable`: esa utilidad
+     trae un hover de especificidad 0,5,0 que pinta crema-honda con tinta
+     oscura, y sobre la barra NEGRA ganaba al de abajo. Era el botón «raro» del
+     riel al pasar el cursor en el MacBook. */
+  transition:
+    background var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
 }
+.sai-riel-destino:active { transform: scale(.98); }
 .sai-riel-etiqueta {
   font-family: var(--sai-fuente);
   font-size: var(--sai-txt-sm);
@@ -143,7 +161,11 @@
   position: absolute;
   bottom: calc(100% + var(--sai-e-2));
   right: 0;
-  min-width: 200px;
+  /* 240 y no 200: «Cambiar a Teoría · Farmacología» con su icono pide unos
+     236 px a 13.5, y a 200 se partía en dos renglones. El tope evita que en un
+     Android de 360 el menú se salga por la izquierda. */
+  min-width: 240px;
+  max-width: calc(100vw - var(--sai-e-4));
   padding: var(--sai-e-2);
   border-radius: var(--sai-r-lg);
   background: var(--sai-lienzo);

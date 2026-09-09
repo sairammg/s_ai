@@ -129,12 +129,31 @@
 }
 
 /* ── Apagado ──────────────────────────────────────────────────────────────
-   La razón por la que está apagado se escribe al lado; nunca se adivina. */
-.sai-boton:disabled {
-  opacity: .32;
-  pointer-events: none;
+   La razón por la que está apagado se escribe al lado; nunca se adivina.
+   Con COLOR y no con opacidad (regla 8): `opacity:.32` atenuaba también el
+   icono y dejaba el rótulo por debajo de cualquier mínimo. El segundo
+   selector lleva el atributo para pesar lo mismo que `.sobre-malla … primaria`
+   y ganarle por orden; el de texto no tiene relleno que apagar. */
+.sai-boton:disabled,
+.sai-boton[data-variante]:disabled {
+  background: var(--sai-crema-honda);
+  border-color: transparent;
+  color: var(--sai-tinta-3);
   box-shadow: none;
+  pointer-events: none;
 }
+.sai-boton[data-variante="texto"]:disabled { background: transparent; }
+
+/* ── El botón de texto CALLADO ───────────────────────────────────────────
+   «Atrás», «Ahorita no» al lado de un `BotonVivo` en reposo: en `tinta-2` la
+   salida se veía MÁS que la acción, y la jerarquía quedaba invertida durante
+   todo el reposo, que es cuando se decide a dónde ir. `tinta-3` da 6.99:1 de
+   día y 6.47:1 de noche: sigue en AA con holgura. Vivía en `ajustes.css` con
+   tres `!important` porque `Button.jsx` escribía el color en línea; ya no lo
+   hace, así que basta con nombrar la variante delante. El hover lo cubre el
+   de abajo, que pesa más y pinta el mismo `tinta`. */
+.sai-boton[data-variante="texto"].sai-boton-quieto { color: var(--sai-tinta-3); }
+.sai-boton[data-variante="texto"].sai-boton-quieto:active { color: var(--sai-tinta); }
 
 /* ── Hover · SOLO donde hay cursor ───────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {

@@ -190,7 +190,9 @@ export function BarraSuperior({
             cifra encima de un icono de 18px no se lee. */}
         <button
           type="button"
-          className={`campana${avisos ? " con-avisos" : ""}`}
+          /* Es un `.icon-btn` como el conmutador de tema: mismo 36, mismo radio
+             y mismo hover. `.campana` solo aporta el punto. */
+          className={`icon-btn campana${avisos ? " con-avisos" : ""}`}
           onClick={onCuenta}
           aria-label={avisos ? `Avisos · ${avisos} sin leer` : "Avisos"}
         >

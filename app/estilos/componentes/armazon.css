@@ -21,19 +21,31 @@
 .orb{width:22px;height:22px;border-radius:var(--sai-r-pastilla);flex:none;
   background:var(--sai-esfera)}
 .side-top .collapse{margin-left:auto;color:var(--sai-sobre-noche-2);padding:5px;border-radius:var(--sai-r-sm);transition:.25s var(--sai-curva)}
-.side-top .collapse:hover{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
+@media (hover: hover) and (pointer: fine){
+  .side-top .collapse:hover{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
+}
 .workspace{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border-radius:var(--sai-r-md);
   border:1px solid var(--sai-filete-noche-fuerte);font-weight:var(--sai-peso-normal);font-size: var(--sai-txt-base);letter-spacing:-.01em;transition:.25s var(--sai-curva)}
-.workspace:hover{background:var(--sai-noche-2)}
+@media (hover: hover) and (pointer: fine){
+  .workspace:hover{background:var(--sai-noche-2)}
+}
 .workspace .chev{margin-left:auto;color:var(--sai-sobre-noche-2)}
 .new-chat{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;margin:12px 0 20px;border-radius:var(--sai-r-md);
   background:var(--sai-noche-3);border:1px solid var(--sai-filete-noche);font-weight:var(--sai-peso-normal);font-size: var(--sai-txt-base);letter-spacing:-.01em;
   box-shadow:var(--sai-brillo-interior);transition:.25s var(--sai-curva)}
-.new-chat:hover{background:var(--sai-noche-4)}
+@media (hover: hover) and (pointer: fine){
+  .new-chat:hover{background:var(--sai-noche-4)}
+}
 .nav{display:flex;flex-direction:column;gap:1px}
 .nav button{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:var(--sai-r-md);
   font-weight:var(--sai-peso-normal);font-size: var(--sai-txt-base);letter-spacing:-.01em;color:var(--sai-sobre-noche-2);text-align:left;transition:.22s var(--sai-curva)}
-.nav button:hover,.nav button.on{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
+.nav button.on{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
+/* Todos los hover de esta hoja van bajo `(hover: hover)`: el prototipo es de
+   escritorio y los escribía a secas, y en un teléfono un hover a secas se
+   queda pegado tras el toque (regla 7). */
+@media (hover: hover) and (pointer: fine){
+  .nav button:hover{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
+}
 .nav .count{margin-left:auto;font-size: var(--sai-txt-xs);font-weight:var(--sai-peso-normal);padding:2px 8px;border-radius:var(--sai-r-pastilla);background:var(--sai-relleno-noche);color:var(--sai-sobre-noche);font-variant-numeric:tabular-nums}
 /* ── EL RESTO DEL 300 A TAMAÑO DE LECTURA ─────────────────────────────────
    El prototipo escribe `font-weight: var(--sai-peso-ligero)` a mano en el riel, en el rótulo de
@@ -55,7 +67,9 @@
 .started .bar i{display:block;height:100%;width:60%;background:var(--sai-sobre-noche);border-radius:var(--sai-r-pastilla)}
 .plan-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:16px;padding:12px;border-radius:var(--sai-r-md);
   border:1px solid var(--sai-filete-noche-fuerte);font-weight:var(--sai-peso-normal);font-size: var(--sai-txt-sm);letter-spacing:-.01em;transition:.25s var(--sai-curva)}
-.plan-btn:hover{background:var(--sai-noche-2)}
+@media (hover: hover) and (pointer: fine){
+  .plan-btn:hover{background:var(--sai-noche-2)}
+}
 
 /* ══════════  MARCO  ══════════ */
 .main{display:flex;flex-direction:column;padding:14px 16px 16px;overflow:hidden}
@@ -64,15 +78,25 @@
 .search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--sai-tinta-3)}
 .search input{width:100%;height:44px;padding:0 62px 0 42px;border-radius:var(--sai-r-md);background:var(--sai-lienzo);border:1px solid var(--sai-filete);font-weight:var(--sai-peso-normal);font-size: var(--sai-txt-base);letter-spacing:-.01em;transition:.25s var(--sai-curva)}
 .search input::placeholder{color:var(--sai-tinta-3)}
-.search input:focus{outline:none;border-color:var(--sai-filete-fuerte);box-shadow:var(--sai-sombra-foco)}
+/* Sin `outline:none` ni sombra de foco: el anillo es el de `global.css`, por
+   `outline`, que ninguna sombra puede pisar (regla 6). Aquí solo se oscurece
+   el filete. */
+.search input:focus{border-color:var(--sai-filete-fuerte)}
 .kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--sai-fuente);font-weight:var(--sai-peso-normal);font-size: var(--sai-txt-xs);color:var(--sai-tinta-3);
   background:var(--sai-marco);border:1px solid var(--sai-filete);border-radius:var(--sai-r-sm);padding:4px 7px}
 .bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
 .icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:var(--sai-r-md);color:var(--sai-tinta-2);transition:.25s var(--sai-curva)}
-.icon-btn:hover{background:var(--sai-lienzo);color:var(--sai-tinta)}
-.plan-pill{display:flex;align-items:center;gap:9px;height:38px;padding:0 16px;border-radius:var(--sai-r-md);background:var(--sai-lienzo);
+@media (hover: hover) and (pointer: fine){
+  .icon-btn:hover{background:var(--sai-lienzo);color:var(--sai-tinta)}
+}
+/* 36 y no los 38 del prototipo: en la fila van el conmutador de tema, la
+   campana y el avatar, todos a 36. Una píldora dos píxeles más alta entre tres
+   círculos de 36 es exactamente lo que se ve «desalineado» sin saber por qué. */
+.plan-pill{display:flex;align-items:center;gap:9px;height:36px;padding:0 16px;border-radius:var(--sai-r-md);background:var(--sai-lienzo);
   border:1px solid var(--sai-filete);font-weight:var(--sai-peso-normal);font-size: var(--sai-txt-sm);letter-spacing:-.01em;transition:.25s var(--sai-curva)}
-.plan-pill:hover{border-color:var(--sai-filete-fuerte)}
+@media (hover: hover) and (pointer: fine){
+  .plan-pill:hover{border-color:var(--sai-filete-fuerte)}
+}
 .avatar{width:36px;height:36px;border-radius:var(--sai-r-pastilla);flex:none;
   background:var(--sai-esfera-avatar)}
 .panel{flex:1;background:var(--sai-lienzo);border-radius:var(--sai-r-xl);border:1px solid var(--sai-filete);overflow-y:auto;padding:44px 34px}
@@ -108,7 +132,9 @@
   font-weight: var(--sai-peso-ligero);
   transition: background .2s var(--sai-curva);
 }
-.search-lista button:hover { background: var(--sai-marco); }
+@media (hover: hover) and (pointer: fine){
+  .search-lista button:hover { background: var(--sai-marco); }
+}
 /* El tópico de donde cuelga el tema, a la derecha y sin robarle sitio. */
 .search-lista .tiny { margin-left: auto; text-align: right; }
 
@@ -129,6 +155,12 @@
 .side[data-cerrado="si"] .side-top { justify-content: center; padding-bottom: 14px; }
 .side[data-cerrado="si"] .new-chat { justify-content: center; padding: 12px 0; }
 .side[data-cerrado="si"] .sai-riel-destino { justify-content: center; padding: 10px 0; }
+/* Cerrado, el botón de colapsar era el único hijo de `.side-top` y su
+   `margin-left:auto` lo mandaba al canto derecho mientras los iconos de abajo
+   iban centrados: una columna de iconos y uno suelto a la derecha. Y el
+   bloque «Tu plan» dejaba su filo y su relleno aunque el botón ya no estuviera. */
+.side[data-cerrado="si"] .collapse { margin-left: 0; }
+.side[data-cerrado="si"] .started { display: none; }
 
 /* ── EL ÁREA TÁCTIL DE LOS CONTROLES CHICOS ───────────────────────────────
    El prototipo dibuja el botón de colapsar a 27 px y los iconos de la barra a
@@ -172,15 +204,11 @@
 }
 
 /* ── La campana de avisos ─────────────────────────────────────────────────
-   Mismo tamaño y trato que el conmutador de tema que tiene al lado, para que
-   la esquina derecha no tenga dos gramáticas. */
-.campana {
-  width: 34px; height: 34px; display: grid; place-items: center;
-  border-radius: var(--sai-r-md); color: var(--sai-tinta-2);
-  transition: .22s var(--sai-curva); position: relative;
-}
-.campana::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
-.campana:hover { background: var(--sai-crema); color: var(--sai-tinta); }
+   Es un `.icon-btn` más —36, mismo radio, mismo hover, misma área táctil— y
+   lleva las dos clases. El comentario anterior decía «mismo tamaño y trato
+   que el conmutador de tema» y medía 34 con un hover en crema propio: dos
+   píxeles y otro color en la misma fila. Aquí solo queda el punto. */
+.campana { position: relative; }
 /* El punto va ENCIMA del icono y no dentro del SVG: así no hereda el trazo ni
    se escala con él, y sigue el color de acento de la app. */
 .campana.con-avisos::before {
@@ -221,4 +249,10 @@
      `onCuenta`, el MISMO que el del avatar que tiene pegado a la derecha. Dos
      controles al mismo sitio en una fila donde no cabe ninguno de sobra. */
   .bar .right .plan-pill { display: none; }
+
+  /* La tecla «⌘K» no existe en un teléfono y se llevaba 62 px del campo: en
+     un iPhone de 390 el buscador se queda con ~200, y el placeholder «Buscar
+     un tema…» necesita cada uno. */
+  .search .kbd { display: none; }
+  .search input { padding-right: 14px; }
 }

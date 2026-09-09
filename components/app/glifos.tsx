@@ -77,7 +77,10 @@ function envoltura(hijos: React.ReactNode, { size = 23, label, style }: GlifoPro
       role={label ? "img" : "presentation"}
       aria-hidden={label ? undefined : true}
       aria-label={label}
-      style={{ display: "block", flexShrink: 0, ...style }}
+      /* `display:block` y `flex-shrink:0` van en `.sai-glifo` (comunes.css);
+         `style` sigue abierto para lo dinámico que llegue por prop. */
+      className="sai-glifo"
+      style={style}
     >
       {label ? <title>{label}</title> : null}
       {hijos}

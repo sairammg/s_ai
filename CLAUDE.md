@@ -245,6 +245,40 @@ equivocado cuesta el doble justo cuando ya está molesto.
 Y en el `fetch`, `comprobarRespuesta` en vez de `r.ok ? r.json() : null` — con
 el ternario, un 401 ni siquiera llega al `catch`.
 
+**11 · Un solo vocabulario de títulos y de botones. Medido el 8 de
+septiembre de 2026 en la auditoría de Sairam: «cada apartado tiene pantallas
+con diferentes pesos y tamaños de letra».**
+
+Títulos, en `sistema/texto.css` y ningún otro sitio:
+
+    .h-xl        el título de la PANTALLA (h1). clamp(26–36) · 300
+    .h-lg        el título de un bloque (h2). 26 · 300
+    .h-md        el de una tarjeta grande. 19 · 400
+    .h-sm        el de una tarjeta o fila. 16 · 400
+    .sai-eyebrow el rótulo encima del título. 12.5 · 300 · tinta-3
+    .view-head p la entradilla bajo el título. base · tinta-2
+
+Ninguna pantalla define su propio título (`.sai-fd-titulo`, `.sai-dx-titulo`,
+`.sai-cambio-titulo`… se fueron por esto). Cuerpo de lectura: `txt-md` a
+400; secundario: `txt-sm` en tinta-2; metadato: `txt-xs` en tinta-3. Los
+únicos 500 son display de 26 px para arriba; las únicas cifras fuera de
+escala son las que se leen de lejos, y llevan el comentario que lo dice.
+
+Botones, una familia:
+
+    .btn.btn-dark   la acción primaria. 44 · r-md. Una por pantalla
+    .btn.btn-line   la secundaria, a su lado. Misma altura, mismo radio
+    .btn.btn-sm     dentro de una fila densa (34, tocable a 44)
+    Button texto    la salida: «Salir», «Atrás», sin forma
+
+`BotonVivo` se queda SOLO en los momentos que son un solo botón en toda la
+pantalla y valen el gesto: el muro (cobrar), la bienvenida y el arranque.
+`Button primaria/secundaria` del paquete ya no se monta en pantallas: tiene
+otra letra (13.5) y otro relleno que `.btn`, y en la misma fila se notaba.
+
+Nada de `fontSize`/`fontWeight` en `style={{}}`: es la regla 2 dicha otra
+vez, porque se rompió otra vez —90 ocurrencias en 19 componentes—.
+
 ### El kit
 
 `/diseno/preview` enseña todos los componentes base juntos, con sus estados.

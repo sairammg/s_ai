@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@/components/sai";
 
 /**
  * SIN CONEXIÓN · pantalla 17 del catálogo.
@@ -104,13 +105,11 @@ export function Conexion() {
       <button type="button" className="btn btn-line btn-sm" onClick={reintentar} disabled={probando}>
         {probando ? "Probando…" : "Reintentar"}
       </button>
-      <button
-        type="button"
-        className="btn btn-ghost btn-sm"
-        onClick={() => setCerrada(true)}
-      >
+      {/* La salida va en `Button texto` (regla 11), no en `.btn-ghost`, que
+          es una clase de la hoja de Acceso y no de la familia común. */}
+      <Button variant="texto" size="chico" onClick={() => setCerrada(true)}>
         Seguir sin conexión
-      </button>
+      </Button>
     </div>
   );
 }

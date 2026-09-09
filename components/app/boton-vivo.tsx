@@ -32,18 +32,26 @@ const ALTOS = { grande: 52, medio: 44, chico: 38 } as const;
 /** Aire a los lados y ancho mínimo. El mínimo le da pista al deslizamiento:
  *  sin él, una etiqueta de dos letras deja el efecto sin recorrido. */
 /*
- * Los lados y el cuerpo de letra salen de `components/sai/.../Button.jsx`, no
- * de una escala paralela: 30px y 15.5 en grande, 22px y 14 en todo lo demás.
- * Antes iban 24/14.5 en medio y 20/14 en chico, y como este botón convive con
- * el del paquete en la misma fila —el «Seguir» vivo junto al «Atrás» de
- * texto— esos dos píxeles y esa media unidad se veían como un desnivel sin
- * causa aparente. La única medida propia es el ancho mínimo, que el paquete
- * no tiene porque su etiqueta no se desliza.
+ * Los lados salen de `components/sai/.../Button.jsx`, no de una escala
+ * paralela: 30px en grande, 22px en todo lo demás. Antes iban 24 en medio y
+ * 20 en chico, y como este botón convive con el del paquete en la misma fila
+ * —el «Seguir» vivo junto al «Atrás» de texto— esos dos píxeles se veían como
+ * un desnivel sin causa aparente. La única medida propia es el ancho mínimo,
+ * que el paquete no tiene porque su etiqueta no se desliza.
+ *
+ * EL CUERPO DE LETRA YA NO VA AQUÍ. Iba como `fontSize: 15.5 | 14` en línea,
+ * que es la regla 11 rota, y además dos valores fuera de la escala. Ahora lo
+ * pone `boton-vivo.css` por `data-tamano`, con los mismos tokens que
+ * `.sai-boton`: `txt-base` en grande y `txt-sm` en medio y chico.
+ *
+ * Lo que sigue aquí son MEDIDAS, y salen como variables CSS (`--vivo-alto`,
+ * `--vivo-minimo`, `--vivo-lados`, `--vivo-desliz`): es la excepción que la
+ * regla 1 admite para un valor que llega por prop.
  */
 const AIRES = {
-  grande: { lados: 30, minimo: 128, fuente: 15.5, desliz: 28 },
-  medio: { lados: 22, minimo: 116, fuente: 14, desliz: 24 },
-  chico: { lados: 22, minimo: 104, fuente: 14, desliz: 20 },
+  grande: { lados: 30, minimo: 128, desliz: 28 },
+  medio: { lados: 22, minimo: 116, desliz: 24 },
+  chico: { lados: 22, minimo: 104, desliz: 20 },
 } as const;
 
 type Tamano = keyof typeof ALTOS;
@@ -132,7 +140,7 @@ export type BotonVivoProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 function Aro() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-         style={{ flex: "0 0 auto" }} aria-hidden="true">
+         className="sai-vivo-glifo" aria-hidden="true">
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.6" opacity=".3" />
       <circle className="sai-vivo-aro" cx="12" cy="12" r="9"
               stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"
@@ -153,7 +161,7 @@ function Flecha() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ flex: "0 0 auto" }}
+      className="sai-vivo-glifo"
       aria-hidden="true"
     >
       <path d="M5 12h14M13 6l6 6-6 6" />
@@ -223,11 +231,11 @@ export function BotonVivo({
       data-encendido={encendido ? "si" : undefined}
       data-ocupado={cargando ? "si" : undefined}
       onPointerDown={alBajarElDedo}
+      data-tamano={tamano}
       style={{
-        height: ALTOS[tamano],
-        minWidth: aire.minimo,
-        padding: `0 ${aire.lados}px`,
-        fontSize: aire.fuente,
+        ["--vivo-alto" as string]: `${ALTOS[tamano]}px`,
+        ["--vivo-minimo" as string]: `${aire.minimo}px`,
+        ["--vivo-lados" as string]: `${aire.lados}px`,
         ["--vivo-desliz" as string]: `${aire.desliz}px`,
         ...style,
       }}

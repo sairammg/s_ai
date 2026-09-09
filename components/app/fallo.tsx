@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button, EmptyState } from "@/components/sai";
+import { EmptyState } from "@/components/sai";
 
 /**
  * EL ESTADO DE FALLO, HONESTO.
@@ -87,9 +87,11 @@ export function EstadoFallo({
           : "Revisa tu conexión y vuelve a intentarlo. Lo que ya resolviste está guardado."
       }
       action={
-        <Button
-          variant="secundaria"
-          size="medio"
+        /* `.btn.btn-dark` y no `Button secundaria`: es la ÚNICA acción de la
+           pantalla, y la regla 11 no monta ya el botón del paquete. */
+        <button
+          type="button"
+          className="btn btn-dark"
           onClick={() => {
             if (sesion) { window.location.href = "/entrar"; return; }
             if (onReintentar) { onReintentar(); return; }
@@ -97,7 +99,7 @@ export function EstadoFallo({
           }}
         >
           {sesion ? "Entrar de nuevo" : "Reintentar"}
-        </Button>
+        </button>
       }
     />
   );

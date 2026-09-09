@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Icon } from "@/components/sai";
 import { BarraSuperior } from "@/components/app/barra-superior";
 import { Conexion } from "@/components/app/conexion";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -216,29 +215,10 @@ export function Marco({
     meta: `${TEMARIO[id].topicos.length} temas`,
   }));
 
-  const enlace = (z: Zona, compacto = false): React.CSSProperties => ({
-    border: 0,
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    height: 34,
-    padding: compacto ? "0 12px" : "0 14px",
-    borderRadius: "var(--sai-r-md)",
-    fontFamily: "var(--sai-fuente)",
-    fontSize: "var(--sai-txt-md)",
-    letterSpacing: "-.014em",
-    cursor: "pointer",
-    // Relleno del sistema, no un azul escrito a mano: en nocturno se invierte solo.
-    // La activa YA NO pinta su fondo: lo pone un único indicador que se
-    // desliza por debajo. Cinco fondos que se encienden y apagan se leen como
-    // cinco elementos; uno que se mueve se lee como el mismo elemento
-    // cambiando de sitio, que es lo que de verdad pasa.
-    background: "transparent",
-    color: zona === z ? "var(--sai-tinta)" : "var(--sai-tinta-3)",
-    position: "relative",
-    zIndex: 1,
-    transition: "color var(--sai-rapido) var(--sai-curva)",
-  });
+  /* Aquí vivía `enlace()`, el estilo en línea de las pestañas horizontales
+     de zona —34 de alto, `fontSize`, `letterSpacing`—. Nada lo llamaba desde
+     que las zonas pasaron al riel; era la última letra escrita en `style`
+     de este archivo. */
 
   return (
     <div className="sai-armazon">
@@ -320,7 +300,7 @@ export function Marco({
               {ROTULOS_RIEL[z] && <div className="nav-label">{ROTULOS_RIEL[z]}</div>}
               <button
                 type="button"
-                className="sai-tocable sai-riel-destino"
+                className="sai-riel-destino"
                 /* El ancla del recorrido guiado. Apuntaba a `[aria-label="…"]`
                    y esos rótulos desaparecieron cuando el riel pasó de iconos
                    sueltos a etiquetas escritas: el `aria-label` sobraba con el
@@ -352,7 +332,7 @@ export function Marco({
           <nav className="nav" aria-label="Cuenta">
             <button
               type="button"
-              className="sai-tocable sai-riel-destino"
+              className="sai-riel-destino"
               data-zona="Cuenta"
               data-puesta={zona === "Cuenta" ? "si" : undefined}
               aria-current={zona === "Cuenta" ? "page" : undefined}
@@ -362,7 +342,7 @@ export function Marco({
               <span className="sai-riel-etiqueta">Ajustes</span>
             </button>
             {onAyuda && (
-              <button type="button" className="sai-tocable sai-riel-destino" onClick={onAyuda}>
+              <button type="button" className="sai-riel-destino" onClick={onAyuda}>
                 <IconoAyuda size={20} />
                 <span className="sai-riel-etiqueta">Ayuda</span>
               </button>
@@ -428,7 +408,7 @@ export function Marco({
           —así el crossfade arranca de cero cada vez— y el atributo es lo que
           engancha la animación.
         */}
-        <div key={zona} data-zona={zona} className="sai-contenido" style={{ minWidth: 0 }}>
+        <div key={zona} data-zona={zona} className="sai-contenido">
           {children}
         </div>
 

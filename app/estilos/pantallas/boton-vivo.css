@@ -30,6 +30,13 @@
      la etiqueta. En el original caía al 20%/40% y se le montaba al texto. */
   --vivo-punto: 8px;
 
+  /* Las medidas llegan del JSX como variables —alto, ancho mínimo y aire a
+     los lados por tamaño—; la letra la pone `data-tamano` más abajo, con los
+     mismos tokens que `.sai-boton`. Antes las cuatro iban en `style`. */
+  height: var(--vivo-alto, 52px);
+  min-width: var(--vivo-minimo, 128px);
+  padding: 0 var(--vivo-lados, 30px);
+
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -56,6 +63,15 @@
     border-color var(--sai-medio) var(--sai-curva),
     transform var(--sai-rapido) var(--sai-curva);
 }
+
+/* El cuerpo por tamaño. Iba en línea a 15.5 y 14, fuera de la escala; ahora
+   son los cortes de `.sai-boton`, que es con quien comparte fila. */
+.sai-vivo[data-tamano=grande] { font-size: var(--sai-txt-base); }
+.sai-vivo[data-tamano=medio],
+.sai-vivo[data-tamano=chico] { font-size: var(--sai-txt-sm); }
+
+/* La flecha y el aro no se encogen aunque la etiqueta apriete. */
+.sai-vivo-glifo { flex: 0 0 auto; }
 
 /* Las dos etiquetas comparten celda de rejilla, así que el botón mide lo que
    mide la más ancha —la que trae flecha— y no cambia de tamaño al encenderse.
@@ -145,10 +161,11 @@
   .sai-vivo:hover:not(:disabled) { --vivo: 1; }
 }
 
-/* El anillo de foco es el único del sistema y ya lo pinta «global.css» sobre
-   cualquier «button»; aquí solo se quita el contorno del navegador para que no
-   se encimen dos. El anillo no lo recorta el «overflow»: se dibuja fuera. */
-.sai-vivo:focus-visible { outline: none; }
+/* SIN `outline: none`. Aquí lo había, con un comentario que decía que el
+   anillo lo pintaba «global.css» y esto solo quitaba «el del navegador». No
+   hay dos: el de «global.css» ES un outline, y esta regla —una clase más que
+   su `:where()`— lo apagaba. El botón que cobra no enseñaba el foco de
+   teclado. El anillo no lo recorta el «overflow»: se dibuja fuera. */
 
 .sai-vivo:active:not(:disabled) { transform: scale(.98); }
 

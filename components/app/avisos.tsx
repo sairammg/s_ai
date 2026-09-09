@@ -98,7 +98,7 @@ export function Avisos({ onZona }: { onZona?: (z: Zona) => void }) {
           {pendientes ? `${pendientes} sin leer` : "Todo leído"}
         </h3>
         {pendientes > 0 && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={leerTodo}>
+          <button type="button" className="btn btn-line btn-sm" onClick={leerTodo}>
             Marcar todo como leído
           </button>
         )}
