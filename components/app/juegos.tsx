@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CASOS_FARMADLE } from "@/lib/banco";
+import { CASOS_FARMADLE_ANUNCIO } from "@/lib/banco";
 
 /**
  * EL PANEL DE JUEGOS.
@@ -53,12 +53,12 @@ const FICHAS: Ficha[] = [
   {
     id: "farmadle",
     nombre: "Farmadle",
-    que: `${CASOS_FARMADLE} casos clínicos del parcial. Cuatro pistas, una a la vez: ¿de qué fármaco se trata?`,
+    que: `${CASOS_FARMADLE_ANUNCIO} casos clínicos del parcial. Cuatro pistas, una a la vez: ¿de qué fármaco se trata?`,
   },
   {
     id: "dxdle",
     nombre: "Caso del día",
-    que: "Pistas de una en una: primero el diagnóstico, después con qué se trata.",
+    que: "Un caso del Farmadle cada día, el mismo para todos. Gratis, con o sin plan.",
     tono: "b",
   },
   {
@@ -68,6 +68,14 @@ const FICHAS: Ficha[] = [
     tono: "c",
   },
 ];
+
+/* EL CASO DEL DÍA ES UN CASO DEL FARMADLE, no un juego aparte. Lo fue: un
+   «Dxdle» de diagnóstico y después tratamiento, con su propio banco en
+   `data/casos-dx.json`. Ese banco nunca pasó de la plantilla y la pantalla
+   llevaba semanas diciendo «todavía no hay casos». Se cambió por el caso del
+   día del Farmadle —el servidor lo elige sobre los 200 con la fecha como
+   semilla y lo entrega a todos, deep o free— y el Dxdle se borró; está en el
+   historial. El id `dxdle` se conserva porque es lo que abre la tarjeta. */
 
 /* Los iconos del prototipo, uno por juego. Van aquí y no en un archivo de
    iconos porque no se usan en ningún otro sitio. */

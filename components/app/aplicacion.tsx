@@ -14,10 +14,9 @@ import { Mesa } from "@/components/app/mesa";
 import { armarAvisos, leerLeidos, fechaUltimoDiagnostico, sinLeer, AVISO_LEIDOS, type FalloPendiente } from "@/lib/avisos";
 import { diasDeSemana, type Tarea } from "@/lib/plan";
 import { Cuenta } from "@/components/app/cuenta";
-import { Farmadle } from "@/components/app/farmadle";
+import { Farmadle, CasoDelDia } from "@/components/app/farmadle";
 import { Juegos, type Juego } from "@/components/app/juegos";
 import { Memorama } from "@/components/app/memorama";
-import { Dxdle } from "@/components/app/dxdle";
 import { Muro } from "@/components/app/muro";
 import { Repaso } from "@/components/app/repaso";
 import { Contrarreloj } from "@/components/app/contrarreloj";
@@ -533,7 +532,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       } else if (libre === "farmadle") {
         cuerpo = <Farmadle onSalir={() => setLibre(null)} />;
       } else if (libre === "dxdle") {
-        cuerpo = <Dxdle onSalir={() => setLibre(null)} />;
+        cuerpo = <CasoDelDia onSalir={() => setLibre(null)} />;
       } else {
         cuerpo = (
           <Repaso
@@ -600,7 +599,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
     if (juego === "farmadle") {
       cuerpo = <Farmadle onSalir={() => setJuego(null)} />;
     } else if (juego === "dxdle") {
-      cuerpo = <Dxdle onSalir={() => setJuego(null)} />;
+      cuerpo = <CasoDelDia onSalir={() => setJuego(null)} />;
     } else if (juego === "memorama") {
       cuerpo = <Memorama onSalir={() => setJuego(null)} />;
     } else {

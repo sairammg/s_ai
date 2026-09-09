@@ -55,7 +55,8 @@
 @import "./pantallas/chat.css";
 @import "./pantallas/contrarreloj.css";
 @import "./pantallas/cuenta.css";
-@import "./pantallas/dxdle.css";
+/* `pantallas/dxdle.css` se borró con el Dxdle: el Caso del día es ahora el
+   caso de hoy del Farmadle y viste con `pantallas/farmadle.css`. */
 /* `pantallas/entrar.css` se borró: sus 13 `.sai-entrar-*` son de la pantalla de
    acceso ANTERIOR. La migración que cuenta `informes/entrar.md` la dejó usando
    `auth-*` de `pantallas/acceso.css`, y esta hoja sobrevivió sin que nada la

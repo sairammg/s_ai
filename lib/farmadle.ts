@@ -172,20 +172,58 @@ export function opcionesDe(caso: CasoFarmadle, catalogo: string[]): string[] {
 
 /* ── El caso de hoy ──────────────────────────────────────────────────────── */
 
+const mcd = (a: number, b: number): number => (b ? mcd(b, a % b) : a);
+
 /**
- * El mismo para todos los del mismo plan, y cambia a medianoche de
- * Monterrey, no de UTC. La misma semilla que el Caso del día.
+ * Qué índice le toca a un día, dado `YYYYMMDD` como número.
+ *
+ * Es una función pura para que la usen los dos lados: el SERVIDOR, que
+ * elige el caso del día sobre el banco completo y se lo manda a todos, y el
+ * navegador, como respaldo si la respuesta no trae el id.
+ *
+ * ── POR QUÉ UN PASO Y NO UN REVOLTIJO ─────────────────────────────────────
+ *
+ * La primera versión mezclaba la fecha con el hash del Caso del día viejo y
+ * tomaba el módulo. Probado sobre los 200 casos, el 9 y el 10 de septiembre
+ * de 2026 caían en el MISMO caso: un hash de 32 bits reducido a 200 no
+ * promete nada sobre días seguidos.
+ *
+ * Esto sí lo promete: se cuenta el día desde la época y se multiplica por un
+ * paso coprimo con el tamaño del banco. Un paso coprimo recorre los `total`
+ * índices sin repetir ninguno antes de dar la vuelta, así que hay `total`
+ * días seguidos —doscientos, hoy— con un caso distinto cada uno. El paso se
+ * toma cerca del 61.8 % del total (la proporción áurea) para que dos días
+ * seguidos caigan lejos en el archivo, o sea en unidades distintas: medido,
+ * los primeros ocho días van T03, T19, T11, T23, T17, T09, T22, T15.
  */
+export function indiceDelDia(total: number, clave: number): number {
+  if (total <= 1) return 0;
+  const y = Math.floor(clave / 10000);
+  const m = Math.floor(clave / 100) % 100;
+  const d = clave % 100;
+  const dia = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  let paso = Math.round(total * 0.6180339887);
+  while (mcd(paso, total) !== 1) paso++;
+  return (dia * (paso % total || 1)) % total;
+}
+
+/**
+ * `YYYYMMDD` en hora de Monterrey, como número. El caso del día tiene que
+ * cambiar a medianoche de aquí, no de UTC —allí son las seis de la tarde y
+ * el caso cambiaría a media tarde de estudio—. En el servidor el reloj está
+ * en UTC, así que la zona se pone explícita en vez de leer `getDate()`.
+ */
+export function claveDeHoy(hoy = new Date()): number {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Monterrey", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(hoy); // «2026-09-08»
+  return Number(partes.replace(/-/g, ""));
+}
+
+/** El caso de hoy sobre una lista. Igual para todos los que reciban la misma lista. */
 export function casoDelDia(casos: CasoFarmadle[], hoy = new Date()): CasoFarmadle | null {
   if (!casos.length) return null;
-  const clave = hoy.getFullYear() * 10000 + (hoy.getMonth() + 1) * 100 + hoy.getDate();
-  let x = clave;
-  x = (x ^ 61) ^ (x >>> 16);
-  x = x + (x << 3);
-  x = x ^ (x >>> 4);
-  x = Math.imul(x, 0x27d4eb2d);
-  x = x ^ (x >>> 15);
-  return casos[Math.abs(x) % casos.length];
+  return casos[indiceDelDia(casos.length, claveDeHoy(hoy))];
 }
 
 /** La primera oración de la viñeta: lo que enseña la ficha sin destapar el caso. */

@@ -28,8 +28,17 @@ export const CASOS_CLINICOS = 519;
 export const FLASHCARDS = 154;
 
 /** Los casos del Farmadle: viñeta, sospecha diagnóstica y cuatro pistas.
- *  Se cuentan al exportar: `python3 scripts/farmadle/exportar.py`. */
+ *  Se cuentan al exportar: `python3 scripts/farmadle/exportar.py`.
+ *  **No se le enseña al alumno**: ver `CASOS_FARMADLE_ANUNCIO`. */
 export const CASOS_FARMADLE = 200;
+
+/**
+ * Lo que se anuncia del Farmadle. Sairam pidió que no fuera el conteo
+ * exacto —«que no se refleje el trabajo detrás»— sino un piso: «+150». Es
+ * la única cifra del banco que se escribe así, y por eso vive aquí y no en
+ * las dos pantallas que la enseñan.
+ */
+export const CASOS_FARMADLE_ANUNCIO = "+150";
 
 export const TEMAS = 31;
 

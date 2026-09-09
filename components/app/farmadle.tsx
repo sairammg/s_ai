@@ -7,7 +7,7 @@ import { Button, EmptyState, Skeleton } from "@/components/sai";
 import { Sugerencias } from "@/components/app/sugerencias";
 import { useModalAccesible } from "@/components/app/modal-accesible";
 import { registrarIntento } from "@/lib/progreso";
-import { CASOS_FARMADLE } from "@/lib/banco";
+import { CASOS_FARMADLE_ANUNCIO } from "@/lib/banco";
 import {
   MAX_INTENTOS,
   PISTAS_POR_CASO,
@@ -110,7 +110,11 @@ export function Farmadle({ onSalir }: { onSalir: () => void }) {
         setDeep(!!datos?.deep);
         setCasos(banco);
         setProgreso(leerProgresoFarmadle());
-        setHoy(casoDelDia(banco)?.id ?? null);
+        /* El id del día lo manda el servidor, elegido sobre el banco completo
+           y añadido a la probadita si hacía falta: así es el mismo para free
+           y para deep. El cálculo local es solo respaldo. */
+        const hoyId = typeof datos?.contenido?.FARMADLE_HOY === "string" ? datos.contenido.FARMADLE_HOY : null;
+        setHoy(hoyId && banco.some((c) => c.id === hoyId) ? hoyId : casoDelDia(banco)?.id ?? null);
         setFase(banco.length ? "listo" : "sin-casos");
       })
       .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
@@ -151,13 +155,7 @@ export function Farmadle({ onSalir }: { onSalir: () => void }) {
   }
 
   function cerrar(c: CasoFarmadle, cierre: Cierre, contesto: string) {
-    setProgreso(guardarCierre(c.id, cierre));
-    registrarIntento(temaDominio(c), cierre.ok, {
-      pregunta: `${c.id} · ${c.pistas[0]}`,
-      eligio: contesto,
-      correcta: c.respuesta,
-      porque: c.explicacion,
-    });
+    setProgreso(registrarCierre(c, cierre, contesto));
   }
 
   return (
@@ -190,6 +188,102 @@ export function Farmadle({ onSalir }: { onSalir: () => void }) {
           onSalir={onSalir}
         />
       )}
+    </div>
+  );
+}
+
+/** Guarda el cierre en el navegador y lo registra en la cuenta como un intento. */
+function registrarCierre(c: CasoFarmadle, cierre: Cierre, contesto: string): ProgresoFarmadle {
+  const p = guardarCierre(c.id, cierre);
+  registrarIntento(temaDominio(c), cierre.ok, {
+    pregunta: `${c.id} · ${c.pistas[0]}`,
+    eligio: contesto,
+    correcta: c.respuesta,
+    porque: c.explicacion,
+  });
+  return p;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CASO DEL DÍA · el mismo caso para todos, gratis, uno cada día
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * La tarjeta «Caso del día» de Juegos. Es el caso de hoy del Farmadle, sin
+ * el índice alrededor: se entra y ya está el caso.
+ *
+ * Lo elige el SERVIDOR sobre los 200 con la fecha de Monterrey como semilla
+ * y lo manda a todos, con plan o sin él —ver `/api/contenido`—. Aquí solo se
+ * busca por su id. Si la respuesta no lo trae, se cae al cálculo local sobre
+ * lo que llegó, que es lo que hacía antes.
+ *
+ * Sustituye al Dxdle —diagnóstico y después tratamiento—, cuyo banco nunca
+ * pasó de la plantilla; está en el historial de git.
+ */
+export function CasoDelDia({ onSalir }: { onSalir: () => void }) {
+  const [fase, setFase] = React.useState<Fase>("cargando");
+  const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
+  const [caso, setCaso] = React.useState<CasoFarmadle | null>(null);
+  const [catalogo, setCatalogo] = React.useState<CatalogoFarmadle>({ farmaco: [], familias_tabla: {} });
+  const [modo, setModo] = React.useState<ModoRespuesta>("escribir");
+  const [intento, setIntento] = React.useState(0);
+
+  React.useEffect(() => {
+    let vivo = true;
+    setFase("cargando");
+    fetch("/api/contenido")
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
+      .then((datos) => {
+        if (!vivo) return;
+        const banco: CasoFarmadle[] = datos?.contenido?.CASOS_FARMADLE ?? [];
+        const cat = datos?.contenido?.FARMADLE_CATALOGO;
+        setCatalogo({
+          farmaco: Array.isArray(cat?.farmaco) ? cat.farmaco : [],
+          familias_tabla: cat?.familias_tabla && typeof cat.familias_tabla === "object" ? cat.familias_tabla : {},
+        });
+        const hoyId = typeof datos?.contenido?.FARMADLE_HOY === "string" ? datos.contenido.FARMADLE_HOY : null;
+        const hoy = (hoyId && banco.find((c) => c.id === hoyId)) || casoDelDia(banco);
+        setCaso(hoy);
+        setFase(hoy ? "listo" : "sin-casos");
+      })
+      .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
+    return () => { vivo = false; };
+  }, [intento]);
+
+  if (fase === "fallo") {
+    return <EstadoFallo motivo={motivo} que="el caso del día" onReintentar={() => setIntento((n) => n + 1)} />;
+  }
+  if (fase === "cargando") {
+    return <div className="sai-esqueleto"><Skeleton /><Skeleton /><Skeleton /></div>;
+  }
+  if (fase === "sin-casos" || !caso) {
+    return (
+      <EmptyState
+        level={0}
+        title="Todavía no hay caso del día"
+        description="Sale de los casos del Farmadle. En cuanto haya, aquí aparece uno nuevo cada día."
+        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Volver</Button>}
+      />
+    );
+  }
+
+  return (
+    <div className="sai-fd">
+      <header className="sai-fd-cabecera">
+        <div className="sai-fd-hoy-rotulo"><span className="sai-fd-latido" aria-hidden />El caso de hoy · el mismo para todos</div>
+      </header>
+      <Caso
+        key={caso.id}
+        caso={caso}
+        catalogo={catalogo.farmaco}
+        tabla={catalogo.familias_tabla[caso.familia]}
+        modo={modo}
+        setModo={setModo}
+        onCerrar={(cierre, contesto) => { registrarCierre(caso, cierre, contesto); }}
+        onVolver={onSalir}
+        volver="← Juegos"
+      />
     </div>
   );
 }
@@ -360,7 +454,7 @@ function Inicio({
         /* La probadita, dicha sin rodeos: dos casos por tema. El muro se abre
            desde Cuenta o desde Casos; aquí solo se avisa de qué se está viendo. */
         <p className="sai-fd-nota">
-          Estás viendo dos casos por tema. El banco completo tiene {CASOS_FARMADLE} y se abre con el plan completo.
+          Estás viendo dos casos por tema y el caso de hoy. El banco completo tiene {CASOS_FARMADLE_ANUNCIO} y se abre con el plan completo.
         </p>
       )}
 
@@ -378,7 +472,7 @@ function Inicio({
 type Intento = { texto: string; ok: boolean };
 
 function Caso({
-  caso, catalogo, tabla, modo, setModo, onCerrar, onVolver, onSiguiente,
+  caso, catalogo, tabla, modo, setModo, onCerrar, onVolver, onSiguiente, volver,
 }: {
   caso: CasoFarmadle;
   catalogo: string[];
@@ -387,7 +481,10 @@ function Caso({
   setModo: (m: ModoRespuesta) => void;
   onCerrar: (cierre: Cierre, contesto: string) => void;
   onVolver: () => void;
-  onSiguiente: () => void;
+  /** Sin esto no hay «Siguiente caso»: es el caso del día, y mañana hay otro. */
+  onSiguiente?: () => void;
+  /** El rótulo de la barra: «← Casos» en el Farmadle, «Terminar» en el del día. */
+  volver?: string;
 }) {
   const [reveladas, setReveladas] = React.useState(1);
   const [intentos, setIntentos] = React.useState<Intento[]>([]);
@@ -446,7 +543,7 @@ function Caso({
   return (
     <div className="narrow">
       <div className="sai-fd-barra-caso">
-        <button type="button" className="btn btn-line btn-sm" onClick={onVolver}>← Casos</button>
+        <button type="button" className="btn btn-line btn-sm" onClick={onVolver}>{volver ?? "← Casos"}</button>
         <span className="pill"><i className="sai-fd-punto" data-unidad={caso.unidad} aria-hidden />{caso.tema_titulo}</span>
         <span className="pill">{caso.id}</span>
         <span className="pill"><Dificultad d={caso.dificultad} /></span>
@@ -573,9 +670,16 @@ function Caso({
               ))}
             </div>
             <div className="sai-dx-acciones">
-              <button type="button" className="btn btn-dark" onClick={onSiguiente}>Siguiente caso</button>
-              <button type="button" className="btn btn-line" onClick={onVolver}>Ver todos los casos</button>
+              {onSiguiente ? (
+                <>
+                  <button type="button" className="btn btn-dark" onClick={onSiguiente}>Siguiente caso</button>
+                  <button type="button" className="btn btn-line" onClick={onVolver}>Ver todos los casos</button>
+                </>
+              ) : (
+                <button type="button" className="btn btn-dark" onClick={onVolver}>Terminar</button>
+              )}
             </div>
+            {!onSiguiente && <p className="sai-fd-nota">Mañana sale otro caso.</p>}
           </section>
         </>
       )}

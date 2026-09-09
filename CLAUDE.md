@@ -492,6 +492,13 @@ sin decir por qué y desde fuera se veía igual de sano.
   una tabla solo se abre al cerrar un caso que ya se tenía). Cada caso cerrado
   entra en `intentos` con su detalle —cuenta para el dominio y «Lo fallado»—;
   el mapa de fichas resueltas vive en localStorage (`sai-farmadle-progreso`).
+  **El caso del día** (`FARMADLE_HOY`) lo elige el servidor sobre los 200 con
+  la fecha de Monterrey como semilla y va **gratis para todos**: si al free no
+  le tocó en su probadita, se le añade. Es lo que abre la tarjeta «Caso del
+  día» de Juegos; el Dxdle anterior —diagnóstico y después tratamiento, con
+  `data/casos-dx.json`— se borró porque su banco nunca pasó de la plantilla.
+  Al alumno se le anuncia «+150 casos clínicos», nunca el 200: es
+  `CASOS_FARMADLE_ANUNCIO` en `lib/banco.ts`, a petición de Sairam.
 - `leads` — quién apartó su lugar en la portada. Antes existía SOLO como
   mensaje de Telegram, y un aviso que no llega era un alumno perdido sin
   rastro. Ahora la base es el registro y Telegram el aviso. Escribe `anon`

@@ -19,10 +19,6 @@ echo "── tokens y contraste ────────────────
 python3 scripts/auditoria-visual.py | tail -n +1 | head -8 || fallo=1
 
 echo
-echo "── banco del caso del día ──────────────────────────"
-python3 scripts/revisa-casos-dx.py || fallo=1
-
-echo
 echo "── banco del farmadle ──────────────────────────────"
 python3 scripts/farmadle/casos_a_jsonl.py scripts/farmadle | tail -n 2 || fallo=1
 

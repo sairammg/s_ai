@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createServerClient } from "@/lib/supabase/server";
+import { claveDeHoy, indiceDelDia } from "@/lib/farmadle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,34 +18,13 @@ function banco(): Banco {
       readFileSync(join(process.cwd(), "data", "contenido.json"), "utf8")
     );
     /*
-     * Los casos del Dxdle viven en su PROPIO archivo y se pegan aquí.
-     *
-     * Aparte porque los escribe una persona a mano, caso por caso, y mezclarlos
-     * con los 864 elementos de `contenido.json` haría que cada corrección
-     * ortográfica tocara el archivo grande. Pegados aquí, en cambio, pasan por
-     * el mismo muro que todo lo demás: si vivieran en `/public` para ahorrarse
-     * esta línea, dejarían de estar detrás del muro y esa es la regla 1.
-     *
-     * Si el archivo no existe todavía, el banco se queda sin esa llave y el
-     * juego enseña su estado vacío. No revienta: no tener casos aún es un
-     * estado normal, no un error.
-     */
-    try {
-      const dx = JSON.parse(
-        readFileSync(join(process.cwd(), "data", "casos-dx.json"), "utf8")
-      );
-      // Los renglones con `_ejemplo` son la plantilla del archivo, no casos.
-      CACHE!.CASOS_DX = Array.isArray(dx)
-        ? dx.filter((c) => c && !c._ejemplo)
-        : [];
-    } catch {
-      CACHE!.CASOS_DX = [];
-    }
-    /*
      * El Farmadle: 200 casos escritos a mano en `scripts/farmadle/unidad*.md`
-     * y exportados con `python3 scripts/farmadle/exportar.py`. Mismo trato
-     * que el Dxdle —archivo propio, pegado aquí, detrás del muro—, y por la
-     * misma razón: si viviera en `/public` sería descargable sin pagar.
+     * y exportados con `python3 scripts/farmadle/exportar.py`. Archivo propio
+     * y pegado aquí, detrás del muro: si viviera en `/public` sería
+     * descargable sin pagar.
+     *
+     * Aquí vivió también `CASOS_DX`, el banco del Dxdle. Nunca pasó de la
+     * plantilla y el juego se sustituyó por el caso del día del Farmadle.
      *
      * El catálogo (los 457 nombres del autocompletado y las 89 tablas por
      * familia) va aparte y NO se recorta: los nombres incluyen distractores
@@ -86,20 +66,15 @@ const LIMITES: Record<string, { modo: "porTema" | "temasCompletos"; n: number }>
   DR_CASOS:     { modo: "porTema",        n: 2 }, // 30 gratis de 135 · 78%
   FLASHCARDS:   { modo: "porTema",        n: 2 }, // 36 gratis de 154 · 77%
   /*
-   * El Dxdle es UN caso al día para todos, elegido con la fecha como semilla.
-   * Recortarlo «n por tema» le daría a un alumno free un banco distinto del de
-   * uno de pago, y con eso el caso del día dejaría de ser el mismo para los dos
-   * — que es lo único que hace que se lo cuenten en el pasillo.
-   *
-   * Va entero, y no es regalar el banco: son unos pocos casos y el valor está
-   * en resolverlos, no en leerlos. La probadita aquí sería peor que no tenerlo.
-   */
-  CASOS_DX:     { modo: "porTema",        n: 999 },
-  /*
    * El Farmadle son 200 casos en 23 temas. Dos por tema deja probar los 23
-   * —46 casos, el 77 % tras el muro, en la línea de los otros bancos— y como
-   * el «caso de hoy» se elige con la fecha sobre lo que cada alumno recibió,
-   * sigue siendo el mismo para todos los del mismo plan.
+   * —46 casos, el 77 % tras el muro, en la línea de los otros bancos—.
+   *
+   * Aparte va EL CASO DEL DÍA: uno de los 200, elegido con la fecha de
+   * Monterrey como semilla, el mismo para todos y GRATIS aunque no esté
+   * entre los 46. Si se eligiera sobre lo que cada alumno recibió, el de
+   * free y el de deep tendrían casos distintos y dejaría de ser «el del
+   * día» — que es lo único que hace que se lo cuenten en el pasillo. Ver
+   * `GET`, donde se añade a la respuesta de free.
    */
   CASOS_FARMADLE: { modo: "porTema",      n: 2 }, // 46 gratis de 200 · 77%
 };
@@ -202,12 +177,25 @@ export async function GET() {
 
   const b = banco();
   const cuerpo: Banco = {};
-  for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS", "CASOS_DX", "CASOS_FARMADLE"]) {
+  for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS", "CASOS_FARMADLE"]) {
     const arr = b[nombre] ?? [];
     cuerpo[nombre] = deep ? arr : probadita(nombre, arr);
   }
   // El catálogo del Farmadle no es un banco: va entero, ver `banco()`.
   cuerpo.FARMADLE_CATALOGO = b.FARMADLE_CATALOGO ?? { farmaco: [], familias_tabla: {} };
+
+  /* EL CASO DEL DÍA, GRATIS PARA TODOS. Se elige sobre el banco COMPLETO
+     —ver `LIMITES`— y, si el alumno es free y no le tocó en su probadita,
+     se le añade. El id viaja aparte para que el navegador no tenga que
+     volver a calcularlo sobre una lista que puede ser distinta. */
+  const todos: any[] = b.CASOS_FARMADLE ?? [];
+  if (todos.length) {
+    const hoy = todos[indiceDelDia(todos.length, claveDeHoy())];
+    cuerpo.FARMADLE_HOY = hoy.id;
+    if (!cuerpo.CASOS_FARMADLE.some((c: any) => c.id === hoy.id)) {
+      cuerpo.CASOS_FARMADLE = [...cuerpo.CASOS_FARMADLE, hoy];
+    }
+  }
 
   return NextResponse.json(
     { deep, asesinos: temasAsesinos(b), contenido: cuerpo },
