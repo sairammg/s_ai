@@ -63,6 +63,7 @@
 @keyframes slcorre{to{transform:translateX(-50%)}}
 @keyframes slmarca{from{border-color:var(--filete);background:var(--lienzo);color:var(--tinta)}to{border-color:var(--pasto);background:var(--exito-suave);color:var(--exito-txt)}}
 @keyframes slpunto{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes slpop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 @keyframes slaparece{from{opacity:0;transform:translateY(26px);filter:blur(8px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
 @keyframes slaparece-suave{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes slaparece-izq{from{opacity:0;transform:translateX(-36px);filter:blur(8px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
@@ -280,20 +281,68 @@
 .sl .cifra .n{font-size:40px;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1}
 .sl .cifra .e{font-size:13.5px;color:var(--tinta-3);font-weight:300;margin-top:6px}
 
-/* ── precio ──
-   Dos tarjetas con el dibujo de la del diseño: se venden dos planes, de un
-   solo pago. La que manda lleva la sombra y el botón en tinta. */
-.sl .planes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:900px;margin:44px auto 0;text-align:left;align-items:stretch}
-.sl .plan{display:flex;flex-direction:column;background:var(--lienzo);border:1px solid var(--filete);border-radius:30px;padding:36px}
-.sl .plan.manda{box-shadow:0 34px 64px -34px rgba(13,13,12,.22)}
-.sl .plan .nombre{font-weight:600;font-size:16px}
-.sl .plan .cuota{display:flex;align-items:baseline;gap:7px;margin-top:10px}
-.sl .plan .cuota .m{font-size:58px;font-weight:600;letter-spacing:-.045em;line-height:1}
-.sl .plan .cuota .p{font-size:15px;color:var(--tinta-3);font-weight:300}
-.sl .plan ul{display:grid;gap:10px;margin:26px 0 28px}
-.sl .plan li{display:flex;gap:10px;font-size:15px;align-items:flex-start} .sl .plan li svg{flex:none;margin-top:4px;color:var(--pasto)}
-.sl .plan .btn{width:100%;margin-top:auto}
-.sl #precio .pie{margin-top:18px;text-align:center}
+/* ── precios ── */
+.sl .precios-barra{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:40px;flex-wrap:wrap}
+.sl .unico{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--lienzo);border:1px solid var(--filete);font-size:14px;color:var(--tinta-2)}
+.sl .unico b{font-weight:600;background:var(--tinta);color:var(--claro);padding:6px 11px;border-radius:999px;font-size:12.5px}
+.sl .guia{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--tinta-2)}
+.sl .guia .chip{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;border:1px solid var(--filete);background:var(--lienzo);font-size:13.5px;color:var(--tinta);transition:background .22s var(--ease),color .22s var(--ease),border-color .22s var(--ease)}
+.sl .guia .chip:hover{border-color:var(--filete-fuerte)} .sl .guia .chip.on{background:var(--tinta);color:var(--claro);border-color:transparent}
+/* Las tarjetas APILADAS: cada capa es pegajosa con un escalón de 22 px sobre
+   la anterior, así que al bajar la siguiente sube y se acomoda encima, y las
+   de abajo asoman su canto. El relleno inferior de cada capa es el recorrido
+   que tarda la siguiente en llegar. La última no lleva. */
+.sl .planes{display:grid;margin-top:30px;text-align:left;--sl-cima:96px}
+.sl .capa{position:sticky;top:calc(var(--sl-cima) + var(--sl-i,0) * 22px);padding-bottom:56px}
+.sl .capa:last-child{padding-bottom:0}
+.sl .plan{position:relative;max-width:640px;margin:0 auto;border-radius:28px;padding:28px;background:var(--lienzo);border:1px solid var(--filete);display:flex;flex-direction:column;gap:18px;
+  box-shadow:0 -12px 40px -24px rgba(13,13,12,.25);transition:box-shadow .5s var(--ease)}
+.sl .plan>*{position:relative;z-index:1}
+.sl .plan.plus{border-color:transparent;background:var(--grad-base);box-shadow:0 -12px 40px -20px rgba(13,13,12,.35)}
+.sl .plan.plus::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(70% 55% at 8% 0%,rgba(110,190,232,.6),transparent 70%),radial-gradient(70% 60% at 100% 100%,rgba(140,180,94,.55),transparent 70%),radial-gradient(40% 30% at 90% 10%,rgba(237,229,94,.5),transparent 70%)}
+.sl .plan.plus::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.1;mix-blend-mode:multiply;background:var(--grano)}
+.sl .plan.ultra{background:var(--tinta);color:var(--claro);border-color:transparent;box-shadow:0 -12px 40px -20px rgba(13,13,12,.45)}
+.sl .plan.para-ti{box-shadow:0 0 0 3px var(--sol),0 -12px 40px -20px rgba(13,13,12,.4)}
+.sl .plan .cima{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sl .plan .nombre{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.sl .insignia{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--rosa);color:#fff;letter-spacing:.01em;animation:slpop .4s var(--ease-out) .5s backwards}
+.sl .insignia.mejor{background:var(--sol);color:var(--tinta)}
+.sl .insignia.parati{position:absolute;top:-13px;left:26px;z-index:3;background:var(--sol);color:var(--tinta);box-shadow:0 6px 16px rgba(13,13,12,.18);animation:slpop .4s var(--ease-out)}
+.sl .plan .para{font-size:14.5px;color:var(--tinta-2);margin-top:-8px} .sl .plan.ultra .para{color:rgba(243,242,237,.65)}
+.sl .creditos{border-radius:18px;padding:16px 18px;background:var(--crema);border:1px solid var(--filete)}
+.sl .plan.plus .creditos{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.7)}
+.sl .plan.ultra .creditos{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+.sl .creditos .n{font-size:19px;font-weight:600;letter-spacing:-.02em;display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.sl .creditos .n svg{color:var(--pasto)} .sl .plan.ultra .creditos .n svg{color:var(--sol)}
+.sl .creditos .eq{margin-top:6px;font-size:13.5px;color:var(--tinta-2);display:grid;gap:2px;font-variant-numeric:tabular-nums} .sl .plan.ultra .creditos .eq{color:rgba(243,242,237,.65)}
+.sl .creditos .fija{margin-top:12px;font-size:12.5px;padding:8px 12px;border-radius:12px;border:1px solid var(--filete);display:flex;gap:8px;align-items:center;color:var(--tinta-2)}
+.sl .creditos .fija svg{color:var(--pasto);flex:none}
+.sl .plan.ultra .creditos .fija{border-color:rgba(255,255,255,.14);color:rgba(243,242,237,.75)} .sl .plan.ultra .creditos .fija svg{color:var(--sol)}
+.sl .bolsa{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px}
+/* El cursor se desplaza por `--sl-bolsa` (0, 1 o 2): lo dinámico viaja como variable. */
+.sl .bolsa .cursor{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:9px;background:var(--claro);transition:transform .35s var(--ease);transform:translateX(calc(var(--sl-bolsa,0) * 100%))}
+.sl .bolsa button{position:relative;padding:8px 4px;text-align:center;font-size:13px;border-radius:9px;color:rgba(243,242,237,.7);transition:color .25s var(--ease);font-variant-numeric:tabular-nums}
+.sl .bolsa button.on{color:var(--tinta)}
+.sl .cuota{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sl .cuota s{color:var(--rosa);font-size:24px;font-weight:600;letter-spacing:-.02em;text-decoration-thickness:2px} .sl .plan.ultra .cuota s{color:#E48F8F}
+.sl .cuota .m{font-size:44px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.sl .cuota .p{font-size:13.5px;color:var(--tinta-3);font-weight:300} .sl .plan.ultra .cuota .p{color:rgba(243,242,237,.6)}
+.sl .plan .btn{width:100%}
+.sl .btn-sol{background:var(--sol);color:var(--tinta);box-shadow:0 8px 22px rgba(237,229,94,.22)} .sl .btn-sol:hover{box-shadow:0 12px 28px rgba(237,229,94,.32)}
+.sl .ahorro{font-size:13.5px;color:var(--tinta-2);text-align:center;margin-top:-8px} .sl .ahorro b{font-weight:600} .sl .plan.ultra .ahorro{color:rgba(243,242,237,.7)}
+.sl .incluye{border-top:1px solid var(--filete);padding-top:6px} .sl .plan.ultra .incluye{border-color:rgba(255,255,255,.12)}
+.sl .incluye .fila{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px}
+.sl .incluye .fila svg{flex:none;color:var(--pasto)} .sl .plan.ultra .incluye .fila svg{color:var(--sol)}
+.sl .incluye .fila.no{color:var(--tinta-3)} .sl .incluye .fila.no svg{color:var(--tinta-3)} .sl .plan.ultra .incluye .fila.no{color:rgba(243,242,237,.4)} .sl .plan.ultra .incluye .fila.no svg{color:rgba(243,242,237,.4)}
+.sl .incluye .pill{margin-left:auto;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--crema);color:var(--tinta-2);white-space:nowrap}
+.sl .incluye .pill.on{background:var(--exito-suave);color:var(--exito-txt)}
+.sl .plan.plus .incluye .pill{background:rgba(255,255,255,.65)} .sl .plan.plus .incluye .pill.on{background:var(--exito-suave)}
+.sl .plan.ultra .incluye .pill{background:rgba(255,255,255,.1);color:rgba(243,242,237,.7)} .sl .plan.ultra .incluye .pill.on{background:var(--sol);color:var(--tinta)}
+.sl .acceso{border-radius:16px;padding:14px 16px;background:var(--crema-honda)}
+.sl .acceso.si{background:rgba(90,169,224,.16)} .sl .plan.ultra .acceso.si{background:rgba(90,169,224,.24)}
+.sl .acceso .t{font-weight:600;font-size:13.5px} .sl .acceso .x{font-size:13px;color:var(--tinta-2);margin-top:3px;line-height:1.5} .sl .plan.ultra .acceso .x{color:rgba(243,242,237,.7)}
+.sl .precios-pie{margin-top:22px;text-align:center}
 
 /* ── apartar ──
    El formulario que el diseño no traía y esta portada sí: de aquí salen los
@@ -354,7 +403,7 @@
   .sl .desc-movil{display:block}
   .sl .pasos3{grid-template-columns:1fr;gap:34px} .sl .linea{display:none}
   .sl .adentro{grid-template-columns:1fr;gap:28px;padding:30px}
-  .sl .planes{grid-template-columns:1fr;max-width:520px}
+  .sl .precios-barra{justify-content:center}
 }
 @media (max-width:680px){
   .sl .wrap{padding:0 16px} .sl section{padding:64px 0}
@@ -365,7 +414,9 @@
   .sl .fichas{grid-template-columns:1fr 1fr}
   .sl .cifras{grid-template-columns:1fr;gap:18px}
   .sl .escenario{padding:20px;min-height:0;border-radius:22px}
-  .sl .plan{padding:26px}
+  .sl .plan{padding:24px}
+  .sl .planes{--sl-cima:80px}
+  .sl .capa{padding-bottom:40px}
   .sl .temario .barra{width:90px}
   .sl footer{flex-direction:column;align-items:flex-start}
 }

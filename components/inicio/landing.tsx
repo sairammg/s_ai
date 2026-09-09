@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { Apartar } from "@/components/inicio/apartar";
 import { CASOS_FARMADLE_ANUNCIO, PREGUNTAS } from "@/lib/banco";
-import { PLANES, MONEDA, enlaceWhatsApp } from "@/lib/planes";
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -94,6 +93,67 @@ const CASOS_DEMO: CasoDemo[] = [
   },
 ];
 
+/* ── LOS PRECIOS DE LA PORTADA ──────────────────────────────────────────────
+   Vienen de `sailab_landing (2).jsx`, tal cual: pago único en MXN, «anterior»
+   es el precio tachado y los créditos de IA son el costo variable real. Una
+   explicación con fuente cuesta 1 crédito; un mapa de estudio, 5. Ultra deja
+   escoger el tamaño de la bolsa.
+
+   OJO: son los precios que se ANUNCIAN. Lo que la app cobra por WhatsApp
+   sigue en `lib/planes.ts` (Semestre completo y Semestre + tutor); cuando
+   Sairam decida que estos tres son los que se venden, ahí es donde se cambia. */
+const CREDITOS_POR_MAPA = 5;
+
+type Bolsa = { n: number; precio: number; anterior?: number };
+type Incluye = { t: string; v?: string; on?: boolean; no?: boolean };
+type PlanLp = {
+  id: "starter" | "plus" | "ultra"; nombre: string; para: string;
+  destacado?: boolean; oscuro?: boolean; mejor?: boolean; descuento?: string;
+  bolsas: Bolsa[]; ahorro?: number; nota?: string; incluye: Incluye[];
+  acceso: { si: boolean; t: string; x: string };
+};
+const PLANES_LP: PlanLp[] = [
+  {
+    id: "starter", nombre: "Starter", para: "Para pasar el parcial que viene",
+    bolsas: [{ n: 60, precio: 99 }],
+    nota: "Un parcial de farmacología, el que tú elijas.",
+    incluye: [
+      { t: "Casos clínicos", v: "1 parcial" }, { t: "Reactivos de práctica", v: "1 parcial" }, { t: "Cálculo de dosis", v: "1 parcial" },
+      { t: "Flashcards", v: "1 parcial" }, { t: "Explicaciones con fuente", v: "60 créditos" },
+      { t: "Materias nuevas", no: true }, { t: "Banco ENARM", no: true }, { t: "Dudas con Sairam", no: true },
+    ],
+    acceso: { si: false, t: "Sin acceso al archivo completo", x: "Solo los casos, reactivos y tarjetas del parcial que elijas." },
+  },
+  {
+    id: "plus", nombre: "Plus", para: "Para toda la materia", destacado: true, descuento: "-25%",
+    bolsas: [{ n: 300, precio: 299, anterior: 399 }],
+    ahorro: 100,
+    incluye: [
+      { t: "Casos clínicos", v: "3 parciales", on: true }, { t: "Reactivos de práctica", v: "3 parciales", on: true }, { t: "Cálculo de dosis", v: "3 parciales", on: true },
+      { t: "Flashcards", v: "3 parciales", on: true }, { t: "Explicaciones con fuente", v: "300 créditos", on: true },
+      { t: "Materias nuevas", no: true }, { t: "Banco ENARM", no: true }, { t: "Dudas con Sairam", no: true },
+    ],
+    acceso: { si: true, t: "Acceso a farmacología completa", x: `Los tres parciales, el archivo de ${CASOS_FARMADLE_ANUNCIO} casos y todo lo que se agregue a la materia.` },
+  },
+  {
+    id: "ultra", nombre: "Ultra", para: "Para llegar al ENARM con todo", oscuro: true, descuento: "-20%", mejor: true,
+    bolsas: [{ n: 1000, precio: 799, anterior: 999 }, { n: 2500, precio: 1199, anterior: 1499 }, { n: 5000, precio: 1999, anterior: 2499 }],
+    ahorro: 200,
+    incluye: [
+      { t: "Casos clínicos", v: "Completo", on: true }, { t: "Reactivos de práctica", v: "Completo", on: true }, { t: "Cálculo de dosis", v: "Completo", on: true },
+      { t: "Flashcards", v: "Completo", on: true }, { t: "Explicaciones con fuente", v: "Bolsa a tu medida", on: true },
+      { t: "Materias nuevas", v: "Incluidas", on: true }, { t: "Banco ENARM", v: "Al salir", on: true }, { t: "Dudas con Sairam", v: "1 sesión", on: true },
+    ],
+    acceso: { si: true, t: "Acceso a todas las materias", x: "Farmacología hoy; semiología, patología clínica y el banco ENARM en cuanto salgan, sin pagar de nuevo." },
+  },
+];
+/* «¿No sabes qué plan elegir?»: una respuesta, un plan. */
+const GUIA: { t: string; plan: PlanLp["id"] }[] = [
+  { t: "Me falta un parcial", plan: "starter" },
+  { t: "Quiero toda la materia", plan: "plus" },
+  { t: "Voy hasta el ENARM", plan: "ultra" },
+];
+
 const TEMAS = [
   "Absorción", "Distribución", "Metabolismo y eliminación", "Farmacodinamia", "Vías y presentaciones", "Interacciones y RAM",
   "Catecolaminas", "Otros simpaticomiméticos", "Simpaticolíticos", "Parasimpaticomiméticos", "Parasimpaticolíticos",
@@ -122,7 +182,8 @@ const PASOS = [
 ];
 
 const PREGUNTAS_FRECUENTES = [
-  { p: "¿Qué incluye mi plan?", r: "Semestre completo trae el banco entero: más de 700 preguntas de examen, más de 500 casos clínicos con desglose y el mapa de estudio ordenado por lo que más te pesa. Semestre + tutor suma 400 explicaciones con el tutor de IA, que tiene la explicación del banco delante y la reformula en vez de inventarla, con tus conversaciones guardadas. Los dos son un solo pago por semestre, entran por código y no vencen antes del parcial." },
+  { p: "¿Qué incluye mi plan?", r: "Starter trae un parcial de farmacología, el que elijas, con 60 créditos de IA. Plus trae la materia completa, los tres parciales y el archivo de casos, con 300 créditos. Ultra trae todas las materias, las nuevas en cuanto salgan y el banco ENARM, con una bolsa de créditos a tu medida y una sesión de dudas con Sairam. Los créditos son explicaciones con fuente del tutor de IA, que tiene la explicación del banco delante y la reformula en vez de inventarla." },
+  { p: "¿Hay mensualidad?", r: `No. Cada plan es un pago único, sin renovaciones. Los créditos de IA son una bolsa fija que gastas a tu ritmo: una explicación con fuente cuesta 1 y un mapa de estudio, ${CREDITOS_POR_MAPA}.` },
   { p: "¿Qué materias hay?", r: "Hoy, farmacología. Semiología y patología clínica están en preparación y se van sumando con las mismas herramientas." },
   { p: "¿Funciona en el celular?", r: "Sí. Es una web app: entras desde el navegador del teléfono o la computadora, sin instalar nada." },
   { p: "¿Quién escribe el contenido?", r: "Cada caso y cada reactivo se redacta a partir de fuentes clínicas, cita su referencia y pasa por revisión antes de publicarse." },
@@ -699,27 +760,134 @@ function Adentro() {
   );
 }
 
+const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+/* Tuerce el número de un precio al nuevo (el selector de bolsa de Ultra). */
+function useTween(valor: number, dur = 450) {
+  const [v, setV] = React.useState(valor);
+  const prev = React.useRef(valor);
+  React.useEffect(() => {
+    const desde = prev.current, hasta = valor;
+    prev.current = valor;
+    if (desde === hasta || reducido()) { setV(hasta); return; }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      setV(Math.round(desde + (hasta - desde) * e));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [valor, dur]);
+  return v;
+}
+
+const Tick = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const Equis = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+);
+const Chispa = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z" /></svg>
+);
+
+function Plan({ plan, paraTi }: { plan: PlanLp; paraTi: boolean }) {
+  const [b, setB] = React.useState(0);
+  const bolsa = plan.bolsas[b];
+  const precio = useTween(bolsa.precio);
+  const anterior = useTween(bolsa.anterior || 0);
+  const clase = "plan " + plan.id + (paraTi ? " para-ti" : "");
+  return (
+    <article className={clase} id={"plan-" + plan.id} aria-label={"Plan " + plan.nombre}>
+      {paraTi && <span className="insignia parati">Para ti</span>}
+      <div className="cima">
+        <span className="nombre">{plan.nombre}</span>
+        {plan.descuento && <span className="insignia">{plan.descuento}</span>}
+        {plan.mejor && <span className="insignia mejor">Mejor oferta</span>}
+      </div>
+      <p className="para">{plan.para}</p>
+      <div className="creditos">
+        <div className="n"><Chispa />{fmt(bolsa.n)} créditos de IA</div>
+        <div className="eq">
+          <span>= {fmt(bolsa.n)} explicaciones con fuente</span>
+          <span>~ {fmt(Math.round(bolsa.n / CREDITOS_POR_MAPA))} mapas de estudio</span>
+        </div>
+        {plan.bolsas.length > 1 ? (
+          <div className="bolsa" role="group" aria-label="Tamaño de la bolsa de créditos">
+            <span className="cursor" aria-hidden="true" style={{ "--sl-bolsa": b } as React.CSSProperties} />
+            {plan.bolsas.map((x, k) => (
+              <button type="button" key={x.n} className={k === b ? "on" : ""} aria-pressed={k === b} onClick={() => setB(k)}>{fmt(x.n)}</button>
+            ))}
+          </div>
+        ) : (
+          <div className="fija"><Tick />Bolsa fija de {fmt(bolsa.n)} créditos, se gasta a tu ritmo</div>
+        )}
+      </div>
+      <div className="cuota">
+        {bolsa.anterior ? <s aria-label={"Antes " + fmt(bolsa.anterior)}>${fmt(anterior)}</s> : null}
+        <span className="m">${fmt(precio)}</span>
+        <span className="p">MXN, pago único</span>
+      </div>
+      <Link className={"btn btn-lg " + (plan.oscuro ? "btn-sol" : plan.destacado ? "btn-dark" : "btn-line")} href={`${ENLACES.crear}&plan=${plan.id}`}>Consigue {plan.nombre}</Link>
+      <p className="ahorro">{plan.ahorro ? <><b>Ahorra ${fmt(plan.ahorro)}</b> comparado con el precio normal</> : plan.nota}</p>
+      <div className="incluye">
+        {plan.incluye.map((f) => (
+          <div key={f.t} className={"fila" + (f.no ? " no" : "")}>
+            {f.no ? <Equis /> : <Tick />}
+            <span>{f.t}</span>
+            {f.v && <span className={"pill" + (f.on ? " on" : "")}>{f.v}</span>}
+          </div>
+        ))}
+      </div>
+      <div className={"acceso" + (plan.acceso.si ? " si" : "")}>
+        <div className="t">{plan.acceso.t}</div>
+        <div className="x">{plan.acceso.x}</div>
+      </div>
+    </article>
+  );
+}
+
+/* ── LAS TARJETAS, APILADAS CON EL SCROLL ────────────────────────────────
+   El diseño las ponía en tres columnas. Sairam: «acomoda las tarjetas encima
+   de otra con efecto de scroll reveal de cada plan». Cada plan es una capa
+   pegajosa con un escalón de 22 px respecto a la anterior: al bajar, Plus
+   sube y se acomoda encima de Starter, y Ultra encima de Plus, dejando
+   asomar el canto de las de abajo. Cada una entra además con la aparición
+   de la página. `Aparece` es el envoltorio pegajoso. */
 function Precio() {
+  const [guia, setGuia] = React.useState<PlanLp["id"] | null>(null);
+  const elegir = (g: { plan: PlanLp["id"] }) => {
+    const nuevo = guia === g.plan ? null : g.plan;
+    setGuia(nuevo);
+    if (nuevo) {
+      const el = document.getElementById("plan-" + nuevo);
+      el?.scrollIntoView?.({ behavior: reducido() ? "auto" : "smooth", block: "center" });
+    }
+  };
   return (
     <section id="precio" className="centro">
       <div className="wrap">
         <Aparece>
-          <h2 className="titulo">Un precio de estudiante.</h2>
-          <p className="lead">Un pago por semestre, sin renovación ni suscripción. El acceso entra por código y no vence antes del parcial.</p>
+          <h2 className="titulo">Un pago, sin mensualidades.</h2>
+          <p className="lead">Tres planes según cuánto te falta: un parcial, toda la materia o el camino hasta el ENARM.</p>
+        </Aparece>
+        <Aparece i={1} className="precios-barra">
+          <div className="unico"><b>Pago único</b>Sin renovaciones ni tarjeta guardada</div>
+          <div className="guia" role="group" aria-label="¿No sabes qué plan elegir?">
+            <span>¿No sabes cuál?</span>
+            {GUIA.map((g) => <button type="button" key={g.plan} className={"chip" + (guia === g.plan ? " on" : "")} aria-pressed={guia === g.plan} onClick={() => elegir(g)}>{g.t}</button>)}
+          </div>
         </Aparece>
         <div className="planes">
-          {PLANES.map((plan, k) => (
-            <Aparece className={"plan" + (plan.manda ? " manda" : "")} key={plan.id} i={k}>
-              <div className="nombre">{plan.nombre}{plan.distintivo && <span className="chico"> · {plan.distintivo}</span>}</div>
-              <div className="cuota"><span className="m">${plan.precio}</span><span className="p">{MONEDA} · un solo pago</span></div>
-              <ul>
-                {plan.incluye.map((t) => <li key={t}><Palomita />{t}</li>)}
-              </ul>
-              <a className={"btn btn-lg " + (plan.manda ? "btn-dark" : "btn-line")} href={enlaceWhatsApp(plan)} target="_blank" rel="noopener">Pedirlo por WhatsApp{plan.manda && <Flecha />}</a>
+          {PLANES_LP.map((p, k) => (
+            <Aparece key={p.id} i={k} className="capa" umbral={0.2} margen="0px 0px -12% 0px">
+              <Plan plan={p} paraTi={guia === p.id} />
             </Aparece>
           ))}
         </div>
-        <p className="chico pie">Se paga una vez por WhatsApp y el código llega el mismo día. ¿Ya tienes uno? Canjéalo en Cuenta.</p>
+        <p className="chico precios-pie">Precios en pesos mexicanos. Los créditos de IA son el único costo variable: una explicación con fuente cuesta 1, un mapa de estudio, {CREDITOS_POR_MAPA}.</p>
       </div>
     </section>
   );
