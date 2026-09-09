@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { Button, EmptyState, Skeleton } from "@/components/sai";
 import { BotonVivo } from "@/components/app/boton-vivo";
@@ -653,7 +654,15 @@ function Ventana({
     </div>
   ) : null;
 
-  return (
+  /* EN UN PORTAL, NO DENTRO DE LA PANTALLA. El panel de contenido entra con
+     una animación de `transform`, y un ancestro con transform convierte
+     cualquier `position: fixed` de dentro en fijo RESPECTO A ÉL: la ventana
+     salía recortada dentro del panel, con el caso asomando por debajo y sin
+     poder desplazarse. Medido en producción con la ventana de «Fármaco».
+     Colgada de `body`, el velo cubre la pantalla entera pase lo que pase con
+     el panel. `useModalAccesible` sigue funcionando: la referencia apunta al
+     velo, esté donde esté en el DOM. */
+  return createPortal(
     <div
       ref={caja}
       className="sai-fd-velo"
@@ -705,6 +714,7 @@ function Ventana({
           <Button variant="secundaria" size="medio" onClick={onCerrar}>Cerrar</Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

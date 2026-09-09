@@ -370,9 +370,9 @@
 /* Paleta «tierra»: diagnóstico en pizarra, fármaco en oliva, familia en
    rosa. El relleno es el lavado —se lee como superficie, no como estado— y
    el texto va en el corte `-texto`, medido sobre ese lavado. */
-.sai-fd [data-tipo="dx"]  { --sai-fd-tono: var(--sai-pizarra); --sai-fd-suave: var(--sai-pizarra-suave); --sai-fd-texto: var(--sai-pizarra-texto); }
-.sai-fd [data-tipo="fx"]  { --sai-fd-tono: var(--sai-oliva);   --sai-fd-suave: var(--sai-oliva-suave);   --sai-fd-texto: var(--sai-oliva-texto); }
-.sai-fd [data-tipo="fam"] { --sai-fd-tono: var(--sai-rosa);    --sai-fd-suave: var(--sai-rosa-suave);    --sai-fd-texto: var(--sai-rosa-texto); }
+.sai-fd [data-tipo="dx"], .sai-fd-velo [data-tipo="dx"]  { --sai-fd-tono: var(--sai-pizarra); --sai-fd-suave: var(--sai-pizarra-suave); --sai-fd-texto: var(--sai-pizarra-texto); }
+.sai-fd [data-tipo="fx"], .sai-fd-velo [data-tipo="fx"]  { --sai-fd-tono: var(--sai-oliva);   --sai-fd-suave: var(--sai-oliva-suave);   --sai-fd-texto: var(--sai-oliva-texto); }
+.sai-fd [data-tipo="fam"], .sai-fd-velo [data-tipo="fam"] { --sai-fd-tono: var(--sai-rosa);    --sai-fd-suave: var(--sai-rosa-suave);    --sai-fd-texto: var(--sai-rosa-texto); }
 .sai-fd-etiqueta {
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr) 16px;
@@ -410,6 +410,8 @@
 @media (hover: hover) { .sai-fd-etiqueta:hover .sai-fd-ir { transform: translateX(3px); } }
 
 /* ── La ventana de consulta ─────────────────────────────────────────────── */
+/* Se monta en un portal sobre `body`, fuera de `.sai-fd`: por eso los colores
+   por `data-tipo` de arriba también se declaran bajo `.sai-fd-velo`. */
 .sai-fd-velo {
   position: fixed;
   inset: 0;
