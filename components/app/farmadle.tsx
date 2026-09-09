@@ -4,7 +4,6 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { Button, EmptyState, Skeleton } from "@/components/sai";
-import { BotonVivo } from "@/components/app/boton-vivo";
 import { Sugerencias } from "@/components/app/sugerencias";
 import { useModalAccesible } from "@/components/app/modal-accesible";
 import { registrarIntento } from "@/lib/progreso";
@@ -283,8 +282,11 @@ function Inicio({
           {pd && <span className={"pill " + (pd.ok ? "ok" : "bad")}>{pd.ok ? "resuelto" : "sin resolver"}</span>}
         </div>
         <div className="sai-fd-acciones">
-          <BotonVivo tono="tinta" onClick={() => onEntrar(delDia.id)} texto={pd ? "Repetir el caso" : "Entrar al caso"} />
-          <Button variant="secundaria" size="medio" onClick={onOtro}>Enséñame otro</Button>
+          {/* El par `btn-dark` + `btn-line` de Casos: misma altura, mismo radio.
+             Antes iban un BotonVivo (píldora de 52) junto a un Button (44, radio
+             medio) y se veían de dos familias distintas. */}
+          <button type="button" className="btn btn-dark" onClick={() => onEntrar(delDia.id)}>{pd ? "Repetir el caso" : "Entrar al caso"}</button>
+          <button type="button" className="btn btn-line" onClick={onOtro}>Enséñame otro</button>
         </div>
       </section>
 
@@ -444,7 +446,7 @@ function Caso({
   return (
     <div className="narrow">
       <div className="sai-fd-barra-caso">
-        <Button variant="secundaria" size="chico" onClick={onVolver}>← Casos</Button>
+        <button type="button" className="btn btn-line btn-sm" onClick={onVolver}>← Casos</button>
         <span className="pill"><i className="sai-fd-punto" data-unidad={caso.unidad} aria-hidden />{caso.tema_titulo}</span>
         <span className="pill">{caso.id}</span>
         <span className="pill"><Dificultad d={caso.dificultad} /></span>
@@ -507,7 +509,7 @@ function Caso({
               />
             )}
           </div>
-          <BotonVivo tono="tinta" onClick={() => responder()} disabled={!texto.trim()} texto="Entregar" />
+          <button type="button" className="btn btn-dark" onClick={() => responder()} disabled={!texto.trim()}>Entregar</button>
         </div>
       )}
       {aviso && <p className="sai-dx-aviso" role="status">{aviso}</p>}
@@ -571,8 +573,8 @@ function Caso({
               ))}
             </div>
             <div className="sai-dx-acciones">
-              <BotonVivo tono="tinta" onClick={onSiguiente} texto="Siguiente caso" />
-              <Button variant="secundaria" size="medio" onClick={onVolver}>Ver todos los casos</Button>
+              <button type="button" className="btn btn-dark" onClick={onSiguiente}>Siguiente caso</button>
+              <button type="button" className="btn btn-line" onClick={onVolver}>Ver todos los casos</button>
             </div>
           </section>
         </>
@@ -711,7 +713,7 @@ function Ventana({
           )}
         </div>
         <div className="sai-fd-ventana-pie">
-          <Button variant="secundaria" size="medio" onClick={onCerrar}>Cerrar</Button>
+          <button type="button" className="btn btn-line btn-sm" onClick={onCerrar}>Cerrar</button>
         </div>
       </div>
     </div>,

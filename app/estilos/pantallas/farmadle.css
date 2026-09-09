@@ -14,6 +14,14 @@
    alcanza y la pantalla no lleva un solo valor escrito a mano.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* ── EL PESO: REGULAR EN EL CUERPO, LIGERO SOLO EN ETIQUETAS ─────────────
+   Es la regla de la plantilla del banco («cuerpo regular en el texto; light
+   solo en etiquetas») y Sairam la pidió al ver la viñeta en 300: «la
+   tipografía se ve muy ligera, no quiero que al alumno se le dificulte
+   leer». El 300 llega heredado del armazón, así que se fija aquí en la raíz
+   del juego y en el velo de la ventana, que vive fuera de `.sai-fd`. Lo que
+   sí va ligero —rótulos, contadores, cabeceras de tabla— lo dice cada regla. */
+.sai-fd, .sai-fd-velo { font-weight: var(--sai-peso-normal); }
 .sai-fd { max-width: var(--sai-ancho-contenido); margin-inline: auto; }
 
 /* ── Cabecera, la misma que el Caso del día ─────────────────────────────── */
@@ -34,7 +42,7 @@
   line-height: var(--sai-alto-normal);
   color: var(--sai-tinta-3);
 }
-.sai-fd-chico { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-fd-chico { font-weight: var(--sai-peso-ligero); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
 /* ── El punto de unidad: cinco acentos de la paleta, uno por unidad ─────── */
 .sai-fd-punto {
@@ -72,7 +80,7 @@
   color: var(--sai-tinta);
   margin-bottom: var(--sai-e-4);
 }
-.sai-fd-hoy-rotulo {
+.sai-fd-hoy-rotulo { font-weight: var(--sai-peso-ligero);
   display: inline-flex;
   align-items: center;
   gap: var(--sai-e-2);
@@ -132,7 +140,7 @@
   .sai-fd-unidad:hover { transform: translateY(-2px); border-color: var(--sai-filete-fuerte); box-shadow: var(--sai-sombra-2); }
 }
 .sai-fd-unidad[aria-pressed="true"] { border-color: var(--sai-tinta); }
-.sai-fd-unidad-n { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-unidad-n { font-weight: var(--sai-peso-ligero); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
 .sai-fd-unidad-t {
   margin-top: var(--sai-e-2);
   max-width: 20ch;
@@ -157,7 +165,7 @@
   background: var(--sai-fd-tono);
   transition: width var(--sai-lento) var(--sai-curva);
 }
-.sai-fd-unidad-pie { margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-fd-unidad-pie { font-weight: var(--sai-peso-ligero); margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
 /* ── Buscador y chips ───────────────────────────────────────────────────── */
 .sai-fd-filtros {
@@ -192,7 +200,7 @@
 .sai-fd-chip::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
 @media (hover: hover) { .sai-fd-chip:hover { border-color: var(--sai-filete-fuerte); } }
 .sai-fd-chip[aria-pressed="true"] { background: var(--sai-tinta); color: var(--sai-lienzo); border-color: transparent; }
-.sai-fd-conteo { margin-left: auto; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
+.sai-fd-conteo { font-weight: var(--sai-peso-ligero); margin-left: auto; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
 
 /* ── Las fichas ─────────────────────────────────────────────────────────── */
 .sai-fd-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sai-e-4); }
@@ -216,9 +224,9 @@
 }
 @media (hover: hover) {
   .sai-fd-ficha:hover { transform: translateY(-3px); border-color: var(--sai-filete-fuerte); box-shadow: var(--sai-sombra-3); }
-  .sai-fd-ficha:hover .sai-fd-entrar { color: var(--sai-tinta); gap: var(--sai-e-2); }
+  .sai-fd-ficha:hover .sai-fd-entrar { font-weight: var(--sai-peso-ligero); color: var(--sai-tinta); gap: var(--sai-e-2); }
 }
-.sai-fd-escena { display: flex; align-items: center; gap: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-escena { font-weight: var(--sai-peso-ligero); display: flex; align-items: center; gap: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
 .sai-fd-g { font-size: var(--sai-txt-md); letter-spacing: var(--sai-track-medio); line-height: 1.4; }
 .sai-fd-ficha-pie { margin-top: auto; display: flex; align-items: center; gap: var(--sai-e-2); flex-wrap: wrap; }
 .sai-fd-entrar {
@@ -296,6 +304,7 @@
   to   { opacity: 1; transform: none; }
 }
 .sai-fd-num {
+  font-weight: var(--sai-peso-ligero);
   flex: none;
   width: var(--sai-e-6);
   height: var(--sai-e-6);
@@ -365,7 +374,7 @@
 /* ── El cierre: tres etiquetas de color fijo ────────────────────────────── */
 .sai-fd-cierre { margin-top: var(--sai-e-6); padding-top: var(--sai-e-5); border-top: 1px solid var(--sai-filete); }
 .sai-fd-cierre-titulo { margin: 0; font-size: var(--sai-txt-lg); font-weight: var(--sai-peso-normal); letter-spacing: var(--sai-track-medio); color: var(--sai-tinta); }
-.sai-fd-cierre-sub { margin: 3px 0 var(--sai-e-4); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-fd-cierre-sub { font-weight: var(--sai-peso-ligero); margin: 3px 0 var(--sai-e-4); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 .sai-fd-etiquetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sai-e-3); align-items: stretch; }
 /* Paleta «tierra»: diagnóstico en pizarra, fármaco en oliva, familia en
    rosa. El relleno es el lavado —se lee como superficie, no como estado— y
@@ -404,7 +413,7 @@
   line-height: 0;
 }
 .sai-fd-etiqueta-txt { min-width: 0; padding-top: 1px; }
-.sai-fd-k { display: block; margin-bottom: var(--sai-e-1); font-size: var(--sai-txt-xs); line-height: 1.2; color: var(--sai-fd-texto); }
+.sai-fd-k { font-weight: var(--sai-peso-ligero); display: block; margin-bottom: var(--sai-e-1); font-size: var(--sai-txt-xs); line-height: 1.2; color: var(--sai-fd-texto); }
 .sai-fd-v { display: block; font-size: var(--sai-txt-base); line-height: 1.3; overflow-wrap: anywhere; }
 .sai-fd-ir { width: 16px; height: 16px; margin-top: 11px; color: var(--sai-fd-texto); display: flex; align-items: center; justify-content: center; transition: transform var(--sai-rapido) var(--sai-curva); }
 @media (hover: hover) { .sai-fd-etiqueta:hover .sai-fd-ir { transform: translateX(3px); } }
@@ -465,7 +474,7 @@
   letter-spacing: var(--sai-track-cerrado);
   line-height: 1.25;
 }
-.sai-fd-ventana-meta { margin-top: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); }
+.sai-fd-ventana-meta { font-weight: var(--sai-peso-ligero); margin-top: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); }
 .sai-fd-cerrar {
   position: absolute;
   top: var(--sai-e-4);
@@ -484,11 +493,11 @@
 .sai-fd-ventana-cuerpo { padding: var(--sai-e-6) var(--sai-e-7) var(--sai-e-7); max-height: 70vh; overflow-y: auto; }
 .sai-fd-bloque { margin-bottom: var(--sai-e-5); }
 .sai-fd-bloque:last-child { margin-bottom: 0; }
-.sai-fd-lbl { margin-bottom: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-lbl { font-weight: var(--sai-peso-ligero); margin-bottom: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
 .sai-fd-bloque p { margin: 0; font-size: var(--sai-txt-base); line-height: var(--sai-alto-lectura); color: var(--sai-tinta-2); }
 .sai-fd-puntos { margin: 0; display: grid; gap: var(--sai-e-2); }
 .sai-fd-punto-fila { display: flex; gap: var(--sai-e-3); padding: var(--sai-e-3) var(--sai-e-4); border-radius: var(--sai-r-md); background: var(--sai-crema); }
-.sai-fd-punto-fila dt { flex: none; width: 150px; padding-top: 2px; font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-punto-fila dt { font-weight: var(--sai-peso-ligero); flex: none; width: 150px; padding-top: 2px; font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
 .sai-fd-punto-fila dd { margin: 0; font-size: var(--sai-txt-sm); line-height: 1.5; color: var(--sai-tinta); }
 /* La tabla se desplaza dentro de su marco: un cuadro de cuatro columnas en
    un teléfono no cabe y no se recorta; se desliza. */
