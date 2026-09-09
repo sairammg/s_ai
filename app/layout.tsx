@@ -5,13 +5,22 @@ export const metadata: Metadata = {
   title: "s_ai · Farmacología",
   description:
     "Herramienta de repaso de Farmacología: diagnóstico, casos clínicos, reactivos y un tutor con fuente, para el parcial o para el ENARM.",
-  /* EL ICONO EN LA PANTALLA DE INICIO. `app/icon.png` es el favicon de la
-     pestaña (Next lo enlaza solo). iOS no lee el manifiesto: pide su propio
-     `apple-touch-icon` de 180 px, cuadrado hasta el borde porque él redondea,
-     y el nombre bajo el icono sale de `appleWebApp.title`. Android lee
-     `app/manifest.ts`. */
+  /* EL FAVICON Y EL ICONO EN LA PANTALLA DE INICIO. Al declarar `icons` a
+     mano Next deja de enlazar `app/icon.png` solo, así que aquí va todo
+     explícito: `favicon.ico` (lo que el navegador pide por defecto en la
+     raíz del dominio, sailab.com.mx incluido), el SVG del símbolo para
+     pantallas nítidas y el PNG de respaldo. iOS no lee el manifiesto: pide
+     su propio `apple-touch-icon` de 180 px, cuadrado hasta el borde porque
+     él redondea, y el nombre bajo el icono sale de `appleWebApp.title`.
+     Android lee `app/manifest.ts`. */
   manifest: "/manifest.webmanifest",
   icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
   appleWebApp: {
