@@ -41,3 +41,7 @@ tsconfig.tsbuildinfo
 scripts/farmadle/casos_parcial1.jsonl
 scripts/farmadle/catalogos.json
 scripts/farmadle/__pycache__/
+
+# Listas de correos de alumnos: nunca al repo.
+*.csv
+usuarios*.txt

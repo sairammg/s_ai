@@ -1,0 +1,230 @@
+/**
+ * Manda un aviso por correo a los alumnos registrados, con Resend.
+ *
+ *   node --env-file=.env.local scripts/aviso-correo.mjs --prueba tu@correo.com
+ *   node --env-file=.env.local scripts/aviso-correo.mjs --lista ~/Desktop/usuarios.csv
+ *
+ * `--prueba` manda UN correo a la dirección que le des, para verlo en la
+ * bandeja antes de mandarlo a todos. `--lista` lee un CSV o un archivo de
+ * texto con un correo por renglón (acepta la exportación de Supabase:
+ * Authentication → Users → columna `email`) y lo manda a todos, de cien en
+ * cien, por el endpoint de lotes de Resend. Sin `--si` solo dice cuántos
+ * mandaría y a quién: nada sale hasta que se confirme.
+ *
+ * El remitente es el mismo del código de acceso —`hola@sailab.com.mx`, con
+ * el dominio ya verificado en Resend— para que llegue a la misma bandeja
+ * donde el alumno ya recibió su código y no caiga en promociones.
+ *
+ * La lista de correos NO se sube al repo: vive en el escritorio, y
+ * `.gitignore` ignora `*.csv`. La llave va por variable de entorno, nunca
+ * escrita aquí.
+ */
+import { readFileSync } from "node:fs";
+
+const args = process.argv.slice(2);
+const opcion = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
+const prueba = opcion("--prueba");
+const lista = opcion("--lista");
+const confirmado = args.includes("--si");
+
+const LLAVE = process.env.RESEND_API_KEY;
+if (!LLAVE) { console.error("Falta RESEND_API_KEY en el entorno."); process.exit(1); }
+if (!prueba && !lista) { console.error("Uso: --prueba correo | --lista archivo [--si]"); process.exit(1); }
+
+const REMITENTE = "s.ai lab <hola@sailab.com.mx>";
+const RESPONDER_A = "hola@sailab.com.mx";
+const ASUNTO = "Nuevo en s.ai lab: 20 exámenes simulacro para el parcial del jueves";
+const ENLACE = "https://app.sailab.com.mx/app/simulacros";
+
+/* ── El correo ──────────────────────────────────────────────────────────── */
+
+const TEXTO = `Hola:
+
+Ya está en s.ai lab el apartado de Exámenes Simulacros: 20 exámenes completos del primer parcial, con el formato real.
+
+· 150 preguntas de opción múltiple y 5 problemas de laboratorio de 3 incisos.
+· Con reloj: 150 minutos, y se entrega solo al agotarse, como en el aula.
+· Sin corregir hasta que entregas. Al final ves tu calificación, el desglose por tema y cada pregunta fallada con su explicación.
+· Lo que falles se va a «Lo fallado» y suma a tu dominio, como cualquier sesión.
+· Puedes cerrar y retomar donde ibas.
+
+Entra aquí: ${ENLACE}
+
+Los simulacros son parte de los planes de pago. Si todavía no tienes plan, en la app tocas «Ver planes» y lo activas por WhatsApp en dos minutos.
+
+El parcial es el jueves 11. Un simulacro al día de aquí al jueves es la mejor forma de llegar sabiendo exactamente qué te falta.
+
+Suerte,
+s.ai lab
+
+Si no quieres recibir avisos como este, responde a este correo y te quito de la lista.`;
+
+/*
+ * La versión HTML viste con la app: el encabezado lleva la malla verde honda
+ * de la portada (el mismo degradado de `--sai-malla-honda`, aplanado a lo
+ * que un correo aguanta) con el lockup blanco encima, el cuerpo va sobre el
+ * marco #F4F3EF con una tarjeta blanca, la acción es la lima #D2F0A3 con
+ * texto oscuro —la regla 2c: la lima solo rellena y lleva tinta encima— y
+ * el pie es el verde del pie de la portada, #1F3634 con blanco.
+ *
+ * Tablas y estilos en línea a propósito: es lo único que Gmail, Outlook y
+ * el correo del iPhone pintan igual. El degradado lleva un color plano de
+ * respaldo (#276B57) para los clientes que no lo soportan; el logotipo es
+ * PNG servido desde la app, porque Gmail no pinta SVG ni imágenes embebidas.
+ */
+const LOGO = "https://app.sailab.com.mx/assets/logo/lockup-sai-lab-blanco.png";
+const ISOTIPO = "https://app.sailab.com.mx/assets/logo/isotipo-circulo-papel.png";
+
+const HTML = `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>${ASUNTO}</title>
+</head>
+<body style="margin:0;padding:0;background:#F4F3EF;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">20 exámenes completos del primer parcial, con reloj y con el formato real. Ya están en la app.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F3EF">
+<tr><td align="center" style="padding:28px 16px 40px">
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
+
+    <!-- Encabezado: la malla verde con el lockup -->
+    <tr><td style="border-radius:22px 22px 0 0;background:#276B57;background-image:linear-gradient(124deg,#2A6E96 0%,#2E7A5C 48%,#1F5A3C 100%);padding:36px 36px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+      <img src="${LOGO}" width="134" height="30" alt="s.ai lab" style="display:block;width:134px;height:30px;border:0">
+      <p style="margin:34px 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#D2F0A3">Nuevo en la app</p>
+      <h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:300;color:#FFFFFF;letter-spacing:-.01em">Exámenes Simulacros: veinte exámenes completos para el parcial del jueves</h1>
+    </td></tr>
+
+    <!-- Las tres cifras, sobre crema -->
+    <tr><td style="background:#F2F0E4;padding:0 36px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td width="33%" align="center" style="padding:22px 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;border-right:1px solid rgba(13,13,12,.11)">
+            <div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">20</div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">exámenes</div>
+          </td>
+          <td width="34%" align="center" style="padding:22px 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;border-right:1px solid rgba(13,13,12,.11)">
+            <div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">150<span style="font-size:14px;color:#5C5C55"> + 5</span></div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">preguntas y problemas</div>
+          </td>
+          <td width="33%" align="center" style="padding:22px 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+            <div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">150<span style="font-size:14px;color:#5C5C55"> min</span></div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">con reloj</div>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+
+    <!-- El cuerpo, tarjeta blanca -->
+    <tr><td style="background:#FFFFFF;padding:32px 36px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0D0D0C">
+      <p style="margin:0 0 20px;font-size:16px;line-height:1.6">Ya está en s.ai lab el apartado de <strong style="font-weight:500">Exámenes Simulacros</strong>: veinte exámenes completos del primer parcial, con el formato real y sin corregir hasta que entregas, como en el aula.</p>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        ${[
+          ["150 preguntas y 5 problemas", "Opción múltiple y problemas de laboratorio de tres incisos, con el peso de cada unidad."],
+          ["Con reloj", "150 minutos. Al agotarse se entrega solo, como en el examen de verdad."],
+          ["Se corrige al entregar", "Tu calificación, el desglose por tema y cada pregunta fallada con su explicación."],
+          ["Suma a tu dominio", "Lo que falles se va a «Lo fallado» y cuenta igual que cualquier sesión."],
+          ["Cierra y retoma", "Si sales a media prueba, vuelves justo donde ibas."],
+        ].map(([t, d]) => `
+        <tr>
+          <td width="28" valign="top" style="padding:10px 12px 10px 0"><div style="width:10px;height:10px;margin-top:6px;border-radius:5px;background:#5F9E52"></div></td>
+          <td valign="top" style="padding:10px 0;border-bottom:1px solid rgba(13,13,12,.11)">
+            <div style="font-size:16px;line-height:1.4;color:#0D0D0C">${t}</div>
+            <div style="margin-top:3px;font-size:14px;line-height:1.55;color:#5C5C55">${d}</div>
+          </td>
+        </tr>`).join("")}
+      </table>
+    </td></tr>
+
+    <!-- La acción: lima con tinta encima -->
+    <tr><td align="center" style="background:#FFFFFF;padding:22px 36px 30px">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        <tr><td align="center" style="border-radius:12px;background:#D2F0A3">
+          <a href="${ENLACE}" style="display:inline-block;padding:15px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:500;color:#14201E;text-decoration:none">Abrir los simulacros</a>
+        </td></tr>
+      </table>
+      <p style="margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;color:#686862">app.sailab.com.mx → Exámenes Simulacros</p>
+    </td></tr>
+
+    <!-- Plan y parcial -->
+    <tr><td style="background:#FFFFFF;border-top:1px solid rgba(13,13,12,.11);padding:24px 36px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0D0D0C">
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#5C5C55">Los simulacros son parte de los planes de pago. Si todavía no tienes plan, en la app tocas <strong style="font-weight:500;color:#0D0D0C">Ver planes</strong> y lo activas por WhatsApp en dos minutos.</p>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:#5C5C55">El parcial es el <strong style="font-weight:500;color:#0D0D0C">jueves 11</strong>. Un simulacro al día de aquí al jueves es la mejor forma de llegar sabiendo exactamente qué te falta.</p>
+    </td></tr>
+
+    <!-- El pie: el verde del pie de la portada -->
+    <tr><td style="border-radius:0 0 22px 22px;background:#1F3634;padding:26px 36px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td valign="middle" width="40"><img src="${ISOTIPO}" width="32" height="32" alt="" style="display:block;width:32px;height:32px;border-radius:16px;border:0"></td>
+          <td valign="middle" style="padding-left:12px;font-size:14px;line-height:1.5;color:#FFFFFF">Suerte en el parcial.<br><span style="color:rgba(255,255,255,.7)">s.ai lab · Farmacología, UANL</span></td>
+        </tr>
+      </table>
+      <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:rgba(255,255,255,.6)">Recibes este correo porque tienes cuenta en s.ai lab. Si no quieres avisos como este, responde a este correo y te quito de la lista.</p>
+    </td></tr>
+
+  </table>
+
+</td></tr>
+</table>
+</body>
+</html>`;
+
+/* ── Los destinatarios ──────────────────────────────────────────────────── */
+
+function leerCorreos(ruta) {
+  const crudo = readFileSync(ruta.replace(/^~/, process.env.HOME ?? ""), "utf8");
+  const patron = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
+  const vistos = new Set();
+  for (const m of crudo.match(patron) ?? []) vistos.add(m.toLowerCase());
+  return [...vistos];
+}
+
+const destinatarios = prueba ? [prueba] : leerCorreos(lista);
+if (!destinatarios.length) { console.error("No encontré ningún correo en la lista."); process.exit(1); }
+
+console.log(`${destinatarios.length} ${destinatarios.length === 1 ? "destinatario" : "destinatarios"}`);
+if (!prueba && !confirmado) {
+  console.log(destinatarios.slice(0, 10).join("\n") + (destinatarios.length > 10 ? "\n…" : ""));
+  console.log("\nNo se mandó nada. Para mandar de verdad, agrega --si.");
+  process.exit(0);
+}
+
+/* ── El envío ───────────────────────────────────────────────────────────── */
+
+async function mandarLote(correos) {
+  const cuerpo = correos.map((to) => ({
+    from: REMITENTE,
+    to: [to],
+    reply_to: RESPONDER_A,
+    subject: ASUNTO,
+    text: TEXTO,
+    html: HTML,
+  }));
+  const r = await fetch("https://api.resend.com/emails/batch", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${LLAVE}`, "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Resend ${r.status}: ${JSON.stringify(d)}`);
+  return d?.data?.length ?? correos.length;
+}
+
+let enviados = 0;
+for (let i = 0; i < destinatarios.length; i += 100) {
+  const lote = destinatarios.slice(i, i + 100);
+  try {
+    enviados += await mandarLote(lote);
+    console.log(`enviados ${enviados} de ${destinatarios.length}`);
+  } catch (e) {
+    console.error(`falló el lote que empieza en ${lote[0]}: ${e.message}`);
+    process.exit(1);
+  }
+  /* Resend admite dos peticiones por segundo; un respiro entre lotes. */
+  if (i + 100 < destinatarios.length) await new Promise((r) => setTimeout(r, 600));
+}
+console.log(prueba ? `Correo de prueba mandado a ${prueba}.` : `Listo: ${enviados} correos.`);
