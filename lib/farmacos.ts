@@ -1,7 +1,12 @@
 /**
- * Los 27 fármacos del farmadle, extraídos de la constante FARMACOS de
+ * Los 27 fármacos del Memorama, extraídos de la constante FARMACOS de
  * `public/app.html` — no transcritos a mano: se sacaron con un script para
  * que no se cuele una errata en un mecanismo o una reacción adversa.
+ *
+ * Nacieron para el Farmadle viejo, el de seis pistas generadas desde esta
+ * ficha. Ese juego se fue en septiembre de 2026 —lo sustituyeron los 200
+ * casos de `data/casos-farmadle.json`— y esta lista se queda solo porque el
+ * Memorama empareja fármaco con mecanismo a partir de ella.
  *
  * Este banco no está detrás del muro: ya viajaba en el HTML público, y el
  * juego es la carnada, no el producto.

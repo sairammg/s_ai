@@ -309,9 +309,11 @@ nombre de color (`azul`, `menta`, `lavanda`, `terracota`).
 ### La lógica, separada de la vista
 
 `lib/practica.ts` (normalización y respuestas), `lib/dominio.ts` (ponderación
-×1.6), `lib/farmadle.ts`, `lib/progreso.ts` (intentos por tema),
-`lib/temario.ts`, `lib/farmacos.ts`. Todo portado de `app.html` sin cambiar
-una regla.
+×1.6), `lib/progreso.ts` (intentos por tema), `lib/temario.ts`,
+`lib/farmacos.ts` (los 27 fármacos del Memorama). Todo portado de `app.html`
+sin cambiar una regla. `lib/farmadle.ts` es nuevo: el Farmadle de 200 casos
+no viene de `app.html`, y el viejo —seis pistas sobre esos 27 fármacos— se
+borró en septiembre de 2026; está en el historial de git.
 
 ---
 
