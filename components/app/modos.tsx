@@ -90,8 +90,8 @@ export function Modos({
       <div className="view-head">
         <h2 className="h-lg">Cómo quieres practicar</h2>
         <p>
-          Cuatro formas de resolver el mismo banco, y las Flashcards. Las dos
-          que piden tema lo dicen; el resto cruza el temario entero.
+          Cuatro formas de resolver el mismo banco, y los exámenes simulacros.
+          Las dos que piden tema lo dicen; el resto cruza el temario entero.
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export function Modos({
             </div>
           </button>
         ))}
-        {/* FLASHCARDS: los exámenes completos con tiempo. Esta tarjeta fue
+        {/* EXÁMENES SIMULACROS: los completos con tiempo. Esta tarjeta fue
             «próximamente» hasta el 9 de septiembre de 2026. Es la puerta desde
             Casos a su zona —tienen la suya en el riel— y no un modo más: un
             examen con reloj no cabe en el patrón de sesión corta de esta
@@ -121,7 +121,7 @@ export function Modos({
             </svg>
           </span>
           <div>
-            <span className="h-sm">Flashcards</span>
+            <span className="h-sm">Exámenes Simulacros</span>
             <p>Exámenes completos con tiempo y el formato del parcial. Se corrigen al entregar, como en el aula.</p>
             <span className="pill modo-pista">planes de pago</span>
           </div>

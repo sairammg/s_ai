@@ -3,10 +3,10 @@
  *
  *   node scripts/generar-simulacros.mjs
  *
- * ── NO ES LA FUENTE DE LAS FLASHCARDS. SOBRESCRIBE EL ARCHIVO. ─────────────
+ * ── NO ES LA FUENTE DE LOS SIMULACROS. SOBRESCRIBE EL ARCHIVO. ─────────────
  *
  * El 9 de septiembre de 2026 Sairam pidió vaciar estos exámenes para meter
- * su propio contenido a mano (formato en `docs/flashcards-formato.md`).
+ * su propio contenido a mano (formato en `docs/simulacros-formato.md`).
  * Correr esto PISA `data/simulacros.json` con veinte exámenes armados sobre
  * el banco. Se conserva como respaldo —si algún día hace falta rellenar
  * huecos con el banco— y como referencia del formato por referencia

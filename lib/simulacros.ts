@@ -1,14 +1,10 @@
 /**
- * LAS FLASHCARDS: los tipos, el reloj y el avance del alumno en cada examen.
+ * LOS EXÁMENES SIMULACROS: los tipos, el reloj y el avance del alumno.
  *
- * Una flashcard —así las llamó Sairam— es un examen completo con tiempo:
- * preguntas de opción múltiple y problemas de cálculo con incisos, que se
- * corrige solo al entregar. Viven en `data/simulacros.json`, detrás del muro:
+ * Un simulacro es un examen completo con tiempo: preguntas de opción
+ * múltiple y problemas de cálculo con incisos, que se corrige solo al
+ * entregar. Viven en `data/simulacros.json`, detrás del muro:
  * `/api/simulacros` solo entrega un examen a quien tiene plan de pago.
- *
- * Por dentro todo se sigue llamando «simulacros» —archivo, ruta, tipos—
- * porque el mazo viejo de 154 tarjetas (`flashcards.tsx`, sin puerta) ya
- * ocupa ese nombre en el código. Lo que el alumno lee es «Flashcards».
  *
  * Sin directiva `"use client"` a propósito: la ruta de la API importa los
  * tipos y las constantes, y la pantalla importa el avance. Nada de aquí toca
@@ -34,7 +30,7 @@ export const APROBATORIA = 70;
 export const ERROR_PLAN_FREE = "plan_free";
 
 export const MENSAJE_SIMULACROS_FREE =
-  "Las Flashcards son parte de los planes de pago. Actívalas con un plan y practica con el formato real del parcial.";
+  "Los exámenes simulacros son parte de los planes de pago. Actívalos con un plan y practica con el formato real del parcial.";
 
 // ── Lo que viaja de la API a la pantalla ──────────────────────────────────
 

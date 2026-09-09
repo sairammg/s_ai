@@ -499,7 +499,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       } else if (libre === null) {
         cuerpo = (
           <Modos
-            onSimulacros={() => irA("Flashcards")}
+            onSimulacros={() => irA("Exámenes Simulacros")}
             onElegir={(m, pideTema) => {
               /* LOS DOS QUE NECESITAN TEMA ABREN EL BUSCADOR.
                  Antes mandaban al Temario, que era el selector. Al salir
@@ -636,9 +636,9 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         onDiagnostico={() => irA("Diagnóstico")}
       />
     );
-  } else if (zona === "Flashcards") {
-    /* Los exámenes completos con tiempo, que Sairam llamó Flashcards. El muro
-       lo pone `/api/simulacros`; la pantalla solo abre el modal de planes. */
+  } else if (zona === "Exámenes Simulacros") {
+    /* Los exámenes completos con tiempo. El muro lo pone `/api/simulacros`;
+       la pantalla solo abre el modal de planes. */
     cuerpo = <Simulacros onMuro={abrirMuro} />;
   } else if (zona === "Mesa") {
     cuerpo = <Mesa />;

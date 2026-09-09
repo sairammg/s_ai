@@ -61,7 +61,7 @@ export function masDe(n: number): string {
 }
 
 /**
- * Las Flashcards: exámenes completos con tiempo, para los planes de pago.
+ * Los exámenes simulacros: completos y con tiempo, para los planes de pago.
  * Veinte huecos en `data/simulacros.json`, y el contenido lo pone Sairam —el
  * 9 de septiembre de 2026 pidió vaciar los que se armaron sobre el banco—.
  * Cuántas preguntas trae cada uno lo dice el archivo, no una constante.

@@ -17,7 +17,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * LAS FLASHCARDS —los exámenes completos con tiempo—, DETRÁS DEL MURO.
+ * LOS EXÁMENES SIMULACROS —completos, con tiempo—, DETRÁS DEL MURO.
  *
  *   GET /api/simulacros        el índice: qué exámenes hay, cuántos reactivos
  *                              trae cada uno y si el plan los abre. Lo recibe
@@ -35,7 +35,7 @@ export const dynamic = "force-dynamic";
  *   ESCRITO A MANO   `{ tema, parcial?, vineta, q, opts: [{ t, ok?, why? }] }`
  *                    y el problema `{ tema, parcial?, vineta, incisos: [{ q, opts }] }`.
  *                    Es la forma en que Sairam mete su contenido. Formato
- *                    completo en `docs/flashcards-formato.md`.
+ *                    completo en `docs/simulacros-formato.md`.
  *
  *   REFERENCIA       `{ i, h }` sobre `CASOS_TEORIA` (pregunta) o `CASOS`
  *                    (problema, con `incisos: [0, 1, 2]`). Es lo que escribe
@@ -184,7 +184,7 @@ function resolver(e: Examen): SimulacroCompleto {
   const reactivos = [...preguntas, ...problemas];
   return {
     n: e.n,
-    nombre: e.nombre ?? `Flashcards ${e.n}`,
+    nombre: e.nombre ?? `Simulacro ${e.n}`,
     preguntas: preguntas.length,
     problemas: problemas.length ? problemas[problemas.length - 1].problema!.de : 0,
     minutos: typeof e.minutos === "number" && e.minutos > 0 ? e.minutos : MINUTOS_SIMULACRO,

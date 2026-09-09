@@ -23,9 +23,7 @@ import {
 } from "@/lib/simulacros";
 
 /**
- * FLASHCARDS: el examen completo con tiempo. Así lo llamó Sairam; por dentro
- * sigue siendo «simulacros» porque el mazo viejo de 154 tarjetas ya ocupa el
- * nombre `flashcards.tsx` en el código.
+ * EXÁMENES SIMULACROS: el examen completo con tiempo.
  *
  * Tres pantallas en un componente, como Juegos: el ÍNDICE de los veinte, el
  * EXAMEN en curso, y el RESULTADO. Lo que lo distingue de Casos es que aquí
@@ -34,7 +32,7 @@ import {
  * que se comporta como el aula, y esa es su razón de existir.
  *
  * El contenido lo pone Sairam en `data/simulacros.json` (formato en
- * `docs/flashcards-formato.md`). Un examen sin reactivos se lista pero no se
+ * `docs/simulacros-formato.md`). Un examen sin reactivos se lista pero no se
  * abre: dice «todavía sin contenido» en vez de fingir un examen vacío.
  *
  * ── El muro ────────────────────────────────────────────────────────────────
@@ -78,7 +76,7 @@ export function Simulacros({ onMuro }: { onMuro?: () => void }) {
     return () => { vivo = false; };
   }, []);
 
-  if (fase === "fallo") return <EstadoFallo motivo={motivo} que="las Flashcards" />;
+  if (fase === "fallo") return <EstadoFallo motivo={motivo} que="los exámenes" />;
   if (fase === "cargando") {
     return <div className="casos-cargando"><Skeleton /><Skeleton /><Skeleton /></div>;
   }
@@ -125,7 +123,7 @@ function Indice({
   return (
     <div className="wide">
       <div className="view-head">
-        <h1 className="h-xl">Flashcards</h1>
+        <h1 className="h-xl">Exámenes Simulacros</h1>
         <p>
           Exámenes completos con tiempo y el formato del parcial: preguntas de
           opción múltiple y problemas de cálculo con incisos. Sin corregir hasta
@@ -143,7 +141,7 @@ function Indice({
       {lista.length === 0 && (
         <EmptyState
           level={0}
-          title="Todavía no hay Flashcards"
+          title="Todavía no hay exámenes"
           description="Los exámenes se están preparando. En cuanto haya uno, aparece aquí."
         />
       )}
@@ -350,7 +348,7 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
         level={0}
         title={`${examen.nombre} todavía no tiene contenido`}
         description="Se está preparando. Mientras, puedes abrir otro examen de la lista."
-        action={<button type="button" className="btn btn-dark" onClick={onVolver}>Volver a las Flashcards</button>}
+        action={<button type="button" className="btn btn-dark" onClick={onVolver}>Volver a los exámenes</button>}
       />
     );
   }
@@ -587,7 +585,7 @@ function Resultado({
       )}
 
       <div className="cierre-acciones">
-        <button type="button" className="btn btn-line" onClick={onVolver}>Volver a las Flashcards</button>
+        <button type="button" className="btn btn-line" onClick={onVolver}>Volver a los exámenes</button>
         <button type="button" className="btn btn-dark" onClick={onRepetir}>Repetir este examen</button>
       </div>
     </div>

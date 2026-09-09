@@ -6,7 +6,7 @@
  * La carpeta trae `salida/examen_NN.json`, uno por examen, con 150 reactivos
  * de teoría y 5 problemas de laboratorio de 3 incisos (README_examenes.md).
  * Aquí se traducen al formato a mano que lee `/api/simulacros`
- * (`docs/flashcards-formato.md`), y el archivo queda con reactivos ESCRITOS,
+ * (`docs/simulacros-formato.md`), y el archivo queda con reactivos ESCRITOS,
  * no referencias: este contenido no vive en `contenido.json`.
  *
  * ── El tema ────────────────────────────────────────────────────────────────
@@ -15,7 +15,7 @@
  * Antihipertensivos) en cinco unidades. El dominio, «Lo fallado» y el plan
  * hablan en los temas del banco de la app, así que `tema` se traduce a esos
  * —U1 es «Generalidades y farmacocinética», U2 «Sistema autónomo»…— para que
- * un fallo en Flashcards sume al mismo tema que un fallo en Casos, y el
+ * un fallo en un simulacro sume al mismo tema que un fallo en Casos, y el
  * botón «Practicar» de «Lo fallado» abra algo. El tema fino se conserva en
  * `subtema`, que la pantalla enseña en el desglose sin usarlo para nada más.
  *
@@ -82,7 +82,7 @@ let totalIncisos = 0;
 
 for (let n = 1; n <= 20; n++) {
   const ruta = join(carpeta, "salida", `examen_${String(n).padStart(2, "0")}.json`);
-  if (!existsSync(ruta)) { console.warn(`falta ${ruta}; el hueco ${n} queda vacío`); examenes.push({ n, nombre: `Flashcards ${n}`, semilla: 20260911 + n, minutos: 150, preguntas: [], problemas: [] }); continue; }
+  if (!existsSync(ruta)) { console.warn(`falta ${ruta}; el hueco ${n} queda vacío`); examenes.push({ n, nombre: `Simulacro ${n}`, semilla: 20260911 + n, minutos: 150, preguntas: [], problemas: [] }); continue; }
   const e = JSON.parse(readFileSync(ruta, "utf8"));
 
   const preguntas = (e.teoria ?? []).map((t) => ({
@@ -110,7 +110,7 @@ for (let n = 1; n <= 20; n++) {
 
   examenes.push({
     n,
-    nombre: `Flashcards ${n}`,
+    nombre: `Simulacro ${n}`,
     semilla: 20260911 + n,
     minutos: 150,
     preguntas,

@@ -34,7 +34,7 @@ después de esa fecha sirve para esta ventana de venta.
 | `/admin/reglas` | Editor de esa memoria. **Exige sesión y `es_admin()`** | listo |
 | `/privacidad` · `/terminos` | Los legales. Portados de la app FastAPI del apex, que era donde vivían | listo |
 | `/api/lead` | «Apartar mi lugar». **La única ruta pública que escribe** | listo |
-| `/app/flashcards` · `/api/simulacros` | Las Flashcards: 20 exámenes completos con tiempo, del primer parcial. **Solo planes de pago**: el índice lo ve cualquiera con sesión, el examen exige `deep` (402 `plan_free`) | listo |
+| `/app/simulacros` · `/api/simulacros` | «Exámenes Simulacros»: 20 exámenes completos con tiempo, del primer parcial. **Solo planes de pago**: el índice lo ve cualquiera con sesión, el examen exige `deep` (402 `plan_free`) | listo |
 
 Los bancos de prueba `/v2` y `/v3` se borraron: quedaron publicados en
 producción sin candado, y `/v3` montaba la aplicación entera. Si alguna vez se
@@ -334,8 +334,7 @@ flashcards.tsx   mazos y repaso
 farmadle.tsx     el Farmadle: 200 casos clínicos, cuatro pistas, escribir u opción múltiple
 cuenta.tsx       plan, canje y salida
 muro.tsx         el modal de pago
-simulacros.tsx   las Flashcards: 20 exámenes con reloj —índice, examen y resultado—. El nombre
-                 de archivo no coincide con el rótulo porque `flashcards.tsx` (el mazo viejo) ya existía
+simulacros.tsx   Exámenes Simulacros: 20 exámenes con reloj —índice, examen y resultado—
 ```
 
 `components/ui/` ya no existe. Era el sistema propio anterior y solo lo montaba
@@ -542,11 +541,12 @@ sin decir por qué y desde fuera se veía igual de sano.
   `data/casos-dx.json`— se borró porque su banco nunca pasó de la plantilla.
   Al alumno se le anuncia «+150 casos clínicos», nunca el 200: es
   `CASOS_FARMADLE_ANUNCIO` en `lib/banco.ts`, a petición de Sairam.
-- **Las Flashcards** — `data/simulacros.json`: 20 exámenes completos con
-  tiempo, **para los planes de pago**. Sairam los pidió el 9 de septiembre
-  de 2026 primero como «simulacros» de 150 preguntas y 5 problemas armados
-  sobre el banco, y ese mismo día los renombró a Flashcards y pidió **vaciar
-  el contenido** para sustituirlo con el suyo. Ese contenido llegó el mismo día: la
+- **Los Exámenes Simulacros** — `data/simulacros.json`: 20 exámenes
+  completos con tiempo, **para los planes de pago**. Sairam los pidió el 9
+  de septiembre de 2026 como «simulacros» de 150 preguntas y 5 problemas
+  armados sobre el banco; ese día los renombró a «Flashcards», pidió
+  **vaciar el contenido** para sustituirlo con el suyo, y al verlos en
+  producción fijó el rótulo «Exámenes Simulacros». Ese contenido llegó el mismo día: la
   carpeta «examenes farma s_ai» (Descargas), con 20 exámenes del primer
   parcial de 150 preguntas y 5 problemas de 3 incisos, armados por su propio
   generador sobre un banco de 1 547 reactivos. Se importan con
@@ -555,7 +555,7 @@ sin decir por qué y desde fuera se veía igual de sano.
   U3 SNC, U4 Dolor, U5 Diuréticos; T23 Antihipertensivos a Cardiovascular)
   para que sumen al mismo dominio, y guarda el tema fino en `subtema`. Un
   hueco sin reactivos se lista como «próximamente» y no se abre. El formato
-  del archivo está en `docs/flashcards-formato.md`: preguntas y problemas
+  del archivo está en `docs/simulacros-formato.md`: preguntas y problemas
   escritos a mano, o referencias `{ i, h }` al banco —la API acepta las dos
   formas mezcladas y descarta lo inválido avisando en el log—. Cada examen
   puede traer sus `minutos`; sin ellos, 150. `scripts/generar-simulacros.mjs`
@@ -564,8 +564,6 @@ sin decir por qué y desde fuera se veía igual de sano.
   entregar, los intentos entran a `intentos` **de una vez** por
   `registrarLote` —uno por uno disparaba envíos simultáneos que se
   duplicaban— y cuentan para el dominio y «Lo fallado» como cualquier sesión.
-  Por dentro todo se llama «simulacros» (archivo, ruta, componente) porque
-  `flashcards.tsx` —el mazo de 154 tarjetas sin puerta— ya ocupa el nombre.
 - `leads` — quién apartó su lugar en la portada. Antes existía SOLO como
   mensaje de Telegram, y un aviso que no llega era un alumno perdido sin
   rastro. Ahora la base es el registro y Telegram el aviso. Escribe `anon`

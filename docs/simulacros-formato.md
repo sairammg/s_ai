@@ -1,6 +1,6 @@
-# Flashcards · cómo llenar `data/simulacros.json`
+# Exámenes Simulacros · cómo llenar `data/simulacros.json`
 
-Las Flashcards son exámenes completos con tiempo. El archivo trae veinte
+Los exámenes simulacros son exámenes completos con tiempo. El archivo trae veinte
 huecos; cada uno se llena a mano con este formato. La API descarta lo que no
 cumpla (una pregunta sin correcta, un problema sin incisos) y lo anota en el
 log del servidor, así que un error de captura no tira el examen entero.
@@ -10,7 +10,7 @@ log del servidor, así que un error de captura no tira el examen entero.
   "examenes": [
     {
       "n": 1,
-      "nombre": "Flashcards 1",
+      "nombre": "Simulacro 1",
       "minutos": 150,
       "preguntas": [
         {
@@ -53,7 +53,7 @@ log del servidor, así que un error de captura no tira el examen entero.
 
 - **`n`** es el número del hueco (1 a 20) y es lo que enlaza el avance guardado
   del alumno. No lo cambies de un examen ya publicado.
-- **`nombre`** es lo que ve el alumno. Si falta, sale «Flashcards n».
+- **`nombre`** es lo que ve el alumno. Si falta, sale «Simulacro n».
 - **`minutos`** es el tiempo del examen; al agotarse se entrega solo. Si falta,
   son 150.
 - **`preguntas`** son de opción múltiple, una pregunta cada una. `vineta` puede
