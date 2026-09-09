@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Button } from "@/components/sai";
-import { BotonVivo } from "@/components/app/boton-vivo";
 import { normalizar, sugerenciasDe } from "@/lib/practica";
 import { Sugerencias } from "@/components/app/sugerencias";
 
@@ -140,7 +139,9 @@ export function JuegoPistas({
       */}
       <header className="sai-dx-cabecera">
         <div className="sai-eyebrow">{titulo}</div>
-        <h1 className="sai-dx-titulo">{pregunta}</h1>
+        {/* `h1.h-xl`, el título de pantalla de toda la app. Tenía clase propia a
+            34 px y peso 500, que es justo lo que la regla 11 quitó. */}
+        <h1 className="h-xl">{pregunta}</h1>
         <p className="sai-dx-entrada">{entrada}</p>
       </header>
 
@@ -153,7 +154,9 @@ export function JuegoPistas({
         aria-valuemax={pistas.length}
         aria-label={`Pista ${abiertas} de ${pistas.length}`}
       >
-        <span style={{ width: `${(abiertas / pistas.length) * 100}%` }} />
+        {/* El único valor dinámico, y como variable CSS: la hoja lo convierte en
+            ancho. Nunca `style={{ width }}` (regla 1). */}
+        <span style={{ "--sai-avance": (abiertas / pistas.length) * 100 } as React.CSSProperties} />
       </div>
 
       <div className="sai-dx-cuerpo">
@@ -214,7 +217,10 @@ export function JuegoPistas({
               </ul>
             )}
             <div className="sai-dx-acciones">
-              <BotonVivo tono="tinta" onClick={comprobar} disabled={valor.trim().length < 3} texto="Comprobar" />
+              {/* `btn btn-dark`, la única acción primaria de la pantalla. Era un
+                  `BotonVivo`, que la regla 11 reserva al muro, la bienvenida y el
+                  arranque. */}
+              <button type="button" className="btn btn-dark" onClick={comprobar} disabled={valor.trim().length < 3}>Comprobar</button>
               <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
             </div>
             {aviso && <p className="sai-dx-aviso" role="status">{aviso}</p>}

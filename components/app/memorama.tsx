@@ -123,7 +123,10 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
       <div className="narrow">
         <header className="game-top">
           <div>
-            <h1 className="h-lg">Fármaco y mecanismo</h1>
+            {/* La misma cabecera que Farmadle y Caso del día: rótulo con el
+                nombre del juego, `h1.h-xl` y entradilla. Estaba en `h-lg`. */}
+            <div className="sai-eyebrow">memorama</div>
+            <h1 className="h-xl">Fármaco y mecanismo</h1>
             <p className="mute mem-sub">
               Destapa dos cartas. Si el mecanismo es el del fármaco, se quedan.
             </p>
@@ -138,7 +141,7 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
 
         {estado === "ganada" ? (
           <div className="result" role="status">
-            <h2 className="h-xl">Completo</h2>
+            <h2 className="h-lg">Completo</h2>
             <p className="mute mem-final-texto">
               Seis pares en {intentos} intentos. Limpieza:{" "}
               <strong>{limpieza(intentos, total)} %</strong>.

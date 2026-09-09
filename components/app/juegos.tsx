@@ -102,7 +102,8 @@ export function Juegos({ onElegir }: { onElegir: (j: Juego) => void }) {
   return (
     <div className="wide">
       <div className="view-head">
-        <h2 className="h-lg">Juegos</h2>
+        {/* Título de pantalla: `h1.h-xl`, como manda la regla 11. Iba en `h2.h-lg`. */}
+        <h1 className="h-xl">Juegos</h1>
         <p>
           Rondas cortas para fijar lo que ya practicaste. Usan tus temas, no una
           lista genérica, y cuentan para tu dominio igual que todo lo demás.

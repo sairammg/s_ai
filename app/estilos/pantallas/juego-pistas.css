@@ -24,22 +24,18 @@
   margin-inline: auto;
 }
 
-.sai-dx-cabecera { margin-bottom: var(--sai-e-7); }
-.sai-dx-titulo {
-  margin: var(--sai-e-2) 0 0;
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-2xl);
-  font-weight: var(--sai-peso-medio);
-  line-height: .95;
-  letter-spacing: -.03em;
-  color: var(--sai-tinta);
-}
+/* La misma cabecera que Farmadle y Memorama: eyebrow, `h1.h-xl` y entradilla.
+   `.sai-dx-titulo` (34 px, peso 500) se fue con la regla 11: el título lo
+   pone `.h-xl` de `sistema/texto.css`; aquí solo queda su separación del
+   rótulo. La entradilla se ve igual que `.view-head p`: base, tinta-2. */
+.sai-dx-cabecera { margin-bottom: var(--sai-e-6); }
+.sai-dx-cabecera .h-xl { margin-top: var(--sai-e-2); }
 .sai-dx .sai-dx-entrada {
   max-width: none;
-  margin: var(--sai-e-3) 0 0;
-  font-size: var(--sai-txt-md);
+  margin: var(--sai-e-2) 0 0;
+  font-size: var(--sai-txt-base);
   line-height: var(--sai-alto-normal);
-  color: var(--sai-tinta-3);
+  color: var(--sai-tinta-2);
 }
 
 /* La misma línea de 2 px que Práctica y Flashcards. Aquí mide PISTAS
@@ -52,9 +48,11 @@
   overflow: hidden;
   margin-bottom: var(--sai-e-8);
 }
+/* El ancho llega del componente como `--sai-avance` (0–100). */
 .sai-dx-avance > span {
   display: block;
   height: 100%;
+  width: calc(var(--sai-avance, 0) * 1%);
   background: var(--sai-tinta);
   transition: width var(--sai-lento) var(--sai-curva);
 }
@@ -125,7 +123,7 @@
   list-style: none;
 }
 .sai-dx-fallos li {
-  padding: 4px var(--sai-e-3);
+  padding: var(--sai-e-1) var(--sai-e-3);
   border-radius: var(--sai-r-pastilla);
   background: var(--sai-lienzo);
   font-size: var(--sai-txt-sm);
@@ -156,7 +154,7 @@
 }
 
 @media (max-width: 640px) {
-  .sai-dx-avance { margin-bottom: 44px; }
+  .sai-dx-avance { margin-bottom: var(--sai-e-8); }
 }
 
 @media (prefers-reduced-motion: reduce) {

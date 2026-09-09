@@ -24,23 +24,22 @@
 .sai-fd, .sai-fd-velo { font-weight: var(--sai-peso-normal); }
 .sai-fd { max-width: var(--sai-ancho-contenido); margin-inline: auto; }
 
-/* ── Cabecera, la misma que el Caso del día ─────────────────────────────── */
+/* ── Cabecera, la misma que el Caso del día y el Memorama ───────────────────
+   Eyebrow, `h1.h-xl` y entradilla. `.sai-fd-titulo` (34 px, peso 500) se fue
+   con la regla 11: el título lo pone `.h-xl` de `sistema/texto.css` y aquí
+   solo queda su separación del rótulo. La entradilla copia `.view-head p`
+   —base, tinta-2, 56ch— para que se lea igual que en cualquier pantalla. */
 .sai-fd-cabecera { margin-bottom: var(--sai-e-6); }
-.sai-fd-titulo {
-  margin: var(--sai-e-2) 0 0;
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-2xl);
-  font-weight: var(--sai-peso-medio);
-  line-height: var(--sai-alto-apretado);
-  letter-spacing: var(--sai-track-display);
-  color: var(--sai-tinta);
-}
+.sai-fd-cabecera .h-xl { margin-top: var(--sai-e-2); }
+/* En el Caso del día el rótulo del latido va bajo el eyebrow, a la misma
+   distancia que el título. */
+.sai-fd-cabecera .sai-fd-hoy-rotulo { margin: var(--sai-e-2) 0 0; }
 .sai-fd-entrada {
-  margin: var(--sai-e-3) 0 0;
-  max-width: var(--sai-medida);
-  font-size: var(--sai-txt-md);
+  margin: var(--sai-e-2) 0 0;
+  max-width: 56ch;
+  font-size: var(--sai-txt-base);
   line-height: var(--sai-alto-normal);
-  color: var(--sai-tinta-3);
+  color: var(--sai-tinta-2);
 }
 .sai-fd-chico { font-weight: var(--sai-peso-ligero); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
@@ -111,7 +110,11 @@
   line-height: 1.3;
 }
 .sai-fd-meta { display: flex; gap: var(--sai-e-2); align-items: center; flex-wrap: wrap; margin-top: var(--sai-e-5); }
-.sai-fd-acciones { display: flex; gap: var(--sai-e-3); flex-wrap: wrap; margin-top: var(--sai-e-5); }
+/* LA fila de acciones de esta hoja: la del caso de hoy, la de «Salir» del
+   índice y la del cierre. Antes dos de ellas tomaban `.sai-dx-acciones` de
+   `juego-pistas.css`; ahora las tres miden lo mismo y viven donde está el JSX. */
+.sai-fd-acciones { display: flex; gap: var(--sai-e-3); flex-wrap: wrap; align-items: center; margin-top: var(--sai-e-6); }
+.sai-fd-aviso { margin: var(--sai-e-3) 0 0; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
 /* ── Las unidades: tarjeta con barra de avance, y filtran ───────────────── */
 .sai-fd-unidades {
@@ -266,22 +269,22 @@
   transition: background var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva);
 }
 .sai-fd-modo button::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
+/* En un teléfono el conmutador se salía de la columna: «Escribir · 5 intentos»
+   más «Opción múltiple · 3 intentos» suman más de 390 px y `inline-flex` no
+   envuelve. Ocupa el ancho y reparte a partes iguales; el texto se parte. */
+@media (max-width: 680px) {
+  .sai-fd-modo { width: 100%; box-sizing: border-box; }
+  .sai-fd-modo button { flex: 1 1 0; min-width: 0; padding: var(--sai-e-2) var(--sai-e-3); line-height: var(--sai-alto-apretado); }
+}
 .sai-fd-modo button[aria-pressed="true"] { background: var(--sai-tinta); color: var(--sai-lienzo); }
 /* Apagado con color, no con opacidad: el que quedó fijo se sigue leyendo. */
 .sai-fd-modo button:disabled { cursor: default; color: var(--sai-tinta-3); }
 .sai-fd-modo button:disabled[aria-pressed="true"] { color: var(--sai-lienzo); }
 
-.sai-fd-pregunta {
-  margin: 0 0 var(--sai-e-5);
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-2xl);
-  font-weight: var(--sai-peso-medio);
-  line-height: var(--sai-alto-apretado);
-  letter-spacing: var(--sai-track-display);
-  color: var(--sai-tinta);
-}
-
-.sai-fd-pistas { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sai-e-2); }
+/* La pregunta del caso es `h1.h-xl`; el aire hasta la primera pista lo pone la
+   lista, que es lo que sigue. `.sai-fd-pregunta` (34 px, peso 500) se fue con
+   la regla 11. */
+.sai-fd-pistas { margin: var(--sai-e-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sai-e-2); }
 .sai-fd-pista {
   display: flex;
   gap: var(--sai-e-3);
@@ -319,7 +322,10 @@
 }
 .sai-fd-contador { display: flex; justify-content: space-between; align-items: center; gap: var(--sai-e-3); flex-wrap: wrap; margin-top: var(--sai-e-3); }
 
+/* `.field` mide 48 y `.btn` 44: en la misma fila se veían desnivelados. El
+   campo baja al alto táctil, que es el del botón. */
 .sai-fd-responder { display: flex; gap: var(--sai-e-3); align-items: center; margin-top: var(--sai-e-6); }
+.sai-fd-responder .field { height: var(--sai-tactil); }
 .sai-fd-campo { position: relative; flex: 1; }
 
 .sai-fd-opciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sai-e-2); margin-top: var(--sai-e-6); }
@@ -373,8 +379,8 @@
 
 /* ── El cierre: tres etiquetas de color fijo ────────────────────────────── */
 .sai-fd-cierre { margin-top: var(--sai-e-6); padding-top: var(--sai-e-5); border-top: 1px solid var(--sai-filete); }
-.sai-fd-cierre-titulo { margin: 0; font-size: var(--sai-txt-lg); font-weight: var(--sai-peso-normal); letter-spacing: var(--sai-track-medio); color: var(--sai-tinta); }
-.sai-fd-cierre-sub { font-weight: var(--sai-peso-ligero); margin: 3px 0 var(--sai-e-4); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+/* El título del cierre es `h2.h-lg`, sin clase propia. */
+.sai-fd-cierre-sub { font-weight: var(--sai-peso-ligero); margin: var(--sai-e-1) 0 var(--sai-e-4); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 .sai-fd-etiquetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sai-e-3); align-items: stretch; }
 /* Paleta «tierra»: diagnóstico en pizarra, fármaco en oliva, familia en
    rosa. El relleno es el lavado —se lee como superficie, no como estado— y
@@ -466,14 +472,9 @@
 }
 .sai-fd-tag .sai-fd-ico { width: 22px; height: 22px; }
 .sai-fd-tag .sai-fd-ico svg { width: 13px; height: 13px; }
-.sai-fd-ventana-titulo {
-  margin: 0;
-  padding-right: var(--sai-e-8);
-  font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
-  letter-spacing: var(--sai-track-cerrado);
-  line-height: 1.25;
-}
+/* El título de la ventana es `h2.h-lg`; esta clase solo le deja sitio al
+   botón de cerrar, que va absoluto en la esquina. */
+.sai-fd-ventana-titulo { padding-right: var(--sai-e-8); }
 .sai-fd-ventana-meta { font-weight: var(--sai-peso-ligero); margin-top: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); }
 .sai-fd-cerrar {
   position: absolute;

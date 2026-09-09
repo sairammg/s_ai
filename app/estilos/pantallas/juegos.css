@@ -16,7 +16,9 @@
 .games{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .game-card{border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg);padding:24px;text-align:left;display:flex;gap:18px;
   align-items:flex-start;background:var(--sai-lienzo);transition:.3s var(--sai-curva)}
-.game-card:hover{border-color:var(--sai-filete-fuerte);box-shadow:var(--sai-sombra-2);transform:translateY(-2px)}
+/* Los hover de esta hoja van bajo `(hover: hover)`: en un teléfono no hay
+   puntero y el estado se quedaba pegado tras el toque (regla 7). */
+@media (hover: hover){.game-card:hover{border-color:var(--sai-filete-fuerte);box-shadow:var(--sai-sombra-2);transform:translateY(-2px)}}
 .game-card .ic{width:46px;height:46px;border-radius:var(--sai-r-md);display:grid;place-items:center;flex:none;
   background:var(--sai-azulejo-sol)}
 .game-card .ic.b{background:var(--sai-azulejo-cielo)}
@@ -61,11 +63,13 @@
 
 /* rondas rápidas */
 .q-card{border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg);padding:28px;text-align:center}
-.q-card .q{font-size:22px;font-weight: var(--sai-peso-ligero);letter-spacing:-.022em;line-height:1.3;max-width:32ch;margin:0 auto}
+/* Estaba a 22 px a mano. Sube al token de al lado, `xl` (26): la pregunta es
+   el título del bloque, y así mide lo mismo que `.h-lg`. */
+.q-card .q{font-size:var(--sai-txt-xl);font-weight: var(--sai-peso-ligero);letter-spacing:-.022em;line-height:1.3;max-width:32ch;margin:0 auto}
 .q-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
 .q-opt{padding:16px;border-radius:var(--sai-r-md);border:1px solid var(--sai-filete);background:var(--sai-lienzo);font-size: var(--sai-txt-md);font-weight:var(--sai-peso-normal);
   transition:.22s var(--sai-curva);font-variant-numeric:tabular-nums}
-.q-opt:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco)}
+@media (hover: hover){.q-opt:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco)}}
 .q-opt.right{border-color:var(--sai-pasto);background:var(--sai-exito-suave)}
 .q-opt.wrong{border-color:var(--sai-rosa);background:var(--sai-error-suave)}
 .q-note{margin-top:18px;font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);min-height:20px}
@@ -73,7 +77,7 @@
 .q-bar i{display:block;height:100%;background:var(--sai-tinta);border-radius:var(--sai-r-pastilla);transition:width .3s linear}
 .binary-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
 .big-btn{padding:22px;border-radius:var(--sai-r-lg);border:1px solid var(--sai-filete);background:var(--sai-lienzo);font-size: var(--sai-txt-md);font-weight:var(--sai-peso-normal);transition:.2s var(--sai-curva)}
-.big-btn:hover{border-color:var(--sai-tinta);background:var(--sai-marco)}
+@media (hover: hover){.big-btn:hover{border-color:var(--sai-tinta);background:var(--sai-marco)}}
 .result{text-align:center;padding:30px 0}
 /* Fuera de escala a propósito: es una cifra que se lee de lejos, no un
    título. La razón entera está en `componentes/franja.css`, sobre `.clock`. */
@@ -82,14 +86,21 @@
 
 /* El rótulo de flujo de la tarjeta de modo: dice si pide tema o no. Es la
    única diferencia que cambia lo que pasa al pulsarla. */
-.game-card .modo-pista { margin-top: 12px; }
+.game-card .modo-pista { margin-top: var(--sai-e-3); }
 
 /* ── Lo que el memorama necesita y el catálogo no traía ───────────────────
    Su tablero está dibujado en el prototipo, pero sin cabecera ni pie: era una
    maqueta de cuatro cartas sin partida. Estas cuatro reglas son las medidas del
    propio prototipo aplicadas a las piezas que sí hacen falta. */
-.mem-sub { margin-top: 8px; max-width: 46ch; }
-.mem-final-texto { margin-top: 10px; }
+/* La cabecera del memorama es la misma que la del Farmadle: eyebrow, `h1.h-xl`
+   y entradilla. El título va a 8 px del rótulo y la entradilla se ve igual
+   que `.view-head p` (base, tinta-2, 56ch). */
+.game-top .h-xl { margin-top: var(--sai-e-2); }
+.mem-sub { margin-top: var(--sai-e-2); max-width: 56ch; font-size: var(--sai-txt-base); color: var(--sai-tinta-2); }
+.mem-final-texto { margin-top: var(--sai-e-3); }
+/* A 390 px el marcador «3 de 6» no cabe junto al título: baja de línea en vez
+   de estrujarlo. */
+.game-top { flex-wrap: wrap; }
 .mem-texto { display: block; }
 /* En el prototipo el volteador es un `<div>`; aquí es un `<span>` porque va
    dentro del botón de la carta, y un `<span>` es `inline`: su `width: 100%` y

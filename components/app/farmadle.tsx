@@ -133,7 +133,7 @@ export function Farmadle({ onSalir }: { onSalir: () => void }) {
         level={0}
         title="Todavía no hay casos"
         description="El banco del Farmadle se escribe a mano, caso por caso. En cuanto haya, aquí aparecen."
-        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Volver</Button>}
+        action={<button type="button" className="btn btn-line" onClick={onSalir}>Volver</button>}
       />
     );
   }
@@ -263,14 +263,17 @@ export function CasoDelDia({ onSalir }: { onSalir: () => void }) {
         level={0}
         title="Todavía no hay caso del día"
         description="Sale de los casos del Farmadle. En cuanto haya, aquí aparece uno nuevo cada día."
-        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Volver</Button>}
+        action={<button type="button" className="btn btn-line" onClick={onSalir}>Volver</button>}
       />
     );
   }
 
   return (
     <div className="sai-fd">
+      {/* El rótulo con el nombre del juego, como en Farmadle y Memorama. El
+          `h1.h-xl` de esta pantalla es la pregunta del caso, que pinta `Caso`. */}
       <header className="sai-fd-cabecera">
+        <div className="sai-eyebrow">caso del día</div>
         <div className="sai-fd-hoy-rotulo"><span className="sai-fd-latido" aria-hidden />El caso de hoy · el mismo para todos</div>
       </header>
       <Caso
@@ -359,7 +362,9 @@ function Inicio({
     <>
       <header className="sai-fd-cabecera">
         <div className="sai-eyebrow">farmadle</div>
-        <h1 className="sai-fd-titulo">¿De qué fármaco se trata?</h1>
+        {/* `h1.h-xl`, el mismo título de pantalla que el resto de la app. La
+            clase propia (34 px, peso 500) se fue con la regla 11. */}
+        <h1 className="h-xl">¿De qué fármaco se trata?</h1>
         <p className="sai-fd-entrada">
           Un caso clínico y cuatro pistas que se abren de una en una. Cada fallo abre la siguiente;
           la única forma de avanzar es responder.
@@ -458,7 +463,7 @@ function Inicio({
         </p>
       )}
 
-      <div className="sai-dx-acciones">
+      <div className="sai-fd-acciones">
         <Button variant="texto" className="sai-boton-quieto" onClick={onSalir}>Salir</Button>
       </div>
     </>
@@ -558,7 +563,9 @@ function Caso({
         {bloqueado && !terminado && <span className="sai-fd-chico">El modo se fija con el primer intento.</span>}
       </div>
 
-      <h1 className="sai-fd-pregunta">{caso.pregunta}</h1>
+      {/* `h1.h-xl`: la pregunta es el título de esta pantalla. La separación con
+          las pistas la pone `.sai-fd-pistas`, no una clase de título propia. */}
+      <h1 className="h-xl">{caso.pregunta}</h1>
 
       <ol className="sai-fd-pistas">
         {visibles.map((p, i) => (
@@ -609,7 +616,7 @@ function Caso({
           <button type="button" className="btn btn-dark" onClick={() => responder()} disabled={!texto.trim()}>Entregar</button>
         </div>
       )}
-      {aviso && <p className="sai-dx-aviso" role="status">{aviso}</p>}
+      {aviso && <p className="sai-fd-aviso" role="status">{aviso}</p>}
 
       {modo === "opciones" && (
         <div className="sai-fd-opciones" role="group" aria-label="Opciones">
@@ -655,7 +662,8 @@ function Caso({
           </p>
 
           <section className="sai-fd-cierre" aria-labelledby="sai-fd-cierre-titulo">
-            <h2 id="sai-fd-cierre-titulo" className="sai-fd-cierre-titulo">Explora los puntos clave de este caso</h2>
+            {/* h2 de bloque: `h-lg`, como en toda la app. */}
+            <h2 id="sai-fd-cierre-titulo" className="h-lg">Explora los puntos clave de este caso</h2>
             <p className="sai-fd-cierre-sub">Diagnóstico, fármaco y familia, con fuentes</p>
             <div className="sai-fd-etiquetas">
               {([["dx", caso.diagnostico], ["fx", caso.respuesta], ["fam", caso.familia]] as [Punto, string][]).map(([tipo, valor]) => (
@@ -669,7 +677,7 @@ function Caso({
                 </button>
               ))}
             </div>
-            <div className="sai-dx-acciones">
+            <div className="sai-fd-acciones">
               {onSiguiente ? (
                 <>
                   <button type="button" className="btn btn-dark" onClick={onSiguiente}>Siguiente caso</button>
@@ -777,7 +785,7 @@ function Ventana({
       <div className="sai-fd-ventana" role="dialog" aria-modal="true" aria-label={`${ROTULO[tipo]}: ${titulo}`}>
         <div className="sai-fd-ventana-cabeza" data-tipo={tipo}>
           <div className="sai-fd-tag"><span className="sai-fd-ico" aria-hidden><Icono tipo={tipo} /></span>{ROTULO[tipo]}</div>
-          <h2 className="sai-fd-ventana-titulo">{titulo}</h2>
+          <h2 className="h-lg sai-fd-ventana-titulo">{titulo}</h2>
           <div className="sai-fd-ventana-meta">{caso.id} · {caso.tema_titulo}</div>
           <button type="button" className="sai-fd-cerrar" onClick={onCerrar} aria-label="Cerrar">✕</button>
         </div>
