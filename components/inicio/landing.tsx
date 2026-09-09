@@ -108,7 +108,7 @@ type HerramientaId = "casos" | "reactivos" | "flashcards" | "dosis" | "explica" 
    en pantalla. */
 const HERRAMIENTAS: { id: HerramientaId; nombre: string; texto: string }[] = [
   { id: "explica", nombre: "Explicaciones con fuente", texto: "Pregunta lo que no quedó claro y recibe la respuesta con su referencia." },
-  { id: "casos", nombre: "Casos clínicos", texto: "Un caso abierto cada día para todos y el archivo completo, por unidad y tema, para quien está adentro." },
+  { id: "casos", nombre: "Casos clínicos", texto: "Un caso abierto cada día para todos y el archivo completo, por unidad y tema, para quien tiene cuenta." },
   { id: "reactivos", nombre: "Reactivos de práctica", texto: "Incisos donde no basta reconocer la respuesta, con la explicación de por qué las otras opciones no." },
   { id: "flashcards", nombre: "Flashcards", texto: "Repetición espaciada: lo que fallas vuelve pronto; lo que ya dominas, casi nunca." },
   { id: "dosis", nombre: "Cálculo de dosis", texto: "Ejercicios resueltos paso a paso, con las unidades como se piden en el examen." },
@@ -359,7 +359,7 @@ function CasoDemo() {
           <p className="expl">{caso.cierre}</p>
           <div className="ctas">
             <Link className="btn btn-dark btn-sm" href={ENLACES.crear}>Entrar al laboratorio<Flecha /></Link>
-            <span className="chico">Hay más de {CIFRAS[0].n} casos adentro.</span>
+            <span className="chico">Hay más de {CIFRAS[0].n} casos en el archivo.</span>
             <button type="button" className="enlace" onClick={() => reiniciar((i + 1) % CASOS_DEMO.length)}>Otro caso</button>
           </div>
         </div>
@@ -397,10 +397,10 @@ function Hero() {
           <div className="contenido hero-grid">
             <div>
               <h1><span>Cada materia.</span><span>Un solo</span><span>laboratorio.</span></h1>
-              <p className="lead">Casos clínicos, reactivos difíciles, cálculo de dosis y repaso espaciado para estudiantes de medicina en México. Empieza con farmacología, hecha por quien la enseña.</p>
+              <p className="lead">Casos clínicos, reactivos difíciles, cálculo de dosis y repaso espaciado para estudiantes de medicina en México. Empieza con farmacología.</p>
               <div className="ctas">
                 <Link className="btn btn-dark btn-lg" href={ENLACES.crear}>Crear cuenta gratis<Flecha /></Link>
-                <a className="btn btn-line btn-lg" href="#herramientas">Ver qué hay adentro</a>
+                <a className="btn btn-line btn-lg" href="#herramientas">Ver las herramientas</a>
               </div>
               <p className="nota">Empieza por el caso de hoy: se resuelve sin cuenta.</p>
             </div>
@@ -556,44 +556,89 @@ function DemoTemario() {
 
 const DEMOS: Record<HerramientaId, () => JSX.Element> = { casos: DemoCasos, reactivos: DemoReactivos, flashcards: DemoFlashcards, dosis: DemoDosis, explica: DemoExplica, temario: DemoTemario };
 
+/* ── LA SECCIÓN SE CUENTA CON EL SCROLL ──────────────────────────────────
+   Sairam: «necesito que se revele el mockup de al lado junto con la card y
+   su texto, o sea conforme scrolleo». El bloque —índice y escenario— se
+   queda fijo mientras la página baja por una pista de `n` tramos; cada tramo
+   activa la herramienta siguiente: su tarjeta abre el texto y el escenario
+   cambia al mockup de esa herramienta, que se monta de nuevo y corre su
+   animación. Picar una tarjeta te lleva a su tramo. En el teléfono, o en una
+   ventana baja, no hay pista: la fila de píldoras y el clic, como el diseño. */
+const TRAMO_VH = 60;
+
+function fijaPista() {
+  return window.matchMedia("(min-width: 901px) and (min-height: 640px)").matches;
+}
+
 function Herramientas() {
   const [on, setOn] = React.useState<HerramientaId>(HERRAMIENTAS[0].id);
   const Demo = DEMOS[on];
   const activa = HERRAMIENTAS.find((h) => h.id === on) ?? HERRAMIENTAS[0];
+  const n = HERRAMIENTAS.length;
+  const pista = React.useRef<HTMLDivElement>(null);
   /* La demo se monta al llegar, no al cargar la página: su movimiento —el
      tutor escribiendo, las fichas entrando— tiene que ocurrir delante del
      alumno, no haber pasado ya cuando baja hasta aquí. */
   const [escRef, escVisto] = useVisto<HTMLDivElement>(0.2);
+
+  React.useEffect(() => {
+    const el = pista.current;
+    if (!el) return;
+    let raf = 0;
+    const leer = () => {
+      raf = 0;
+      if (!fijaPista()) return;
+      const r = el.getBoundingClientRect();
+      const recorrido = r.height - window.innerHeight;
+      if (recorrido <= 0) return;
+      const p = Math.min(1, Math.max(0, -r.top / recorrido));
+      const k = Math.min(n - 1, Math.floor(p * n));
+      setOn(HERRAMIENTAS[k].id);
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(leer); };
+    leer();
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    return () => { window.removeEventListener("scroll", pedir); window.removeEventListener("resize", pedir); cancelAnimationFrame(raf); };
+  }, [n]);
+
+  /* Picar una tarjeta: en la pista, lleva al centro de su tramo y el scroll
+     hace el resto; sin pista, activa y ya. */
+  const irA = (id: HerramientaId) => {
+    const el = pista.current;
+    const k = HERRAMIENTAS.findIndex((h) => h.id === id);
+    if (!el || !fijaPista() || k < 0) { setOn(id); return; }
+    const r = el.getBoundingClientRect();
+    const recorrido = r.height - window.innerHeight;
+    window.scrollTo({ top: r.top + window.scrollY + ((k + 0.5) / n) * recorrido, behavior: reducido() ? "auto" : "smooth" });
+  };
+
   return (
     <section id="herramientas">
       <div className="wrap">
         <Aparece>
-          <h2 className="titulo">Lo que hay adentro</h2>
-          <p className="lead">Seis formas de trabajar la misma materia con el mismo temario del parcial. Elige una para verla.</p>
+          <h2 className="titulo">Las herramientas</h2>
+          <p className="lead">Seis formas de trabajar la misma materia con el mismo temario del parcial. Baja para verlas una por una.</p>
         </Aparece>
-        <div className="herr">
-          <div className="indice" role="tablist" aria-label="Herramientas">
-            {/* Sairam, viendo esta sección: «haz que tenga reveal scroll este
-                apartado». Lo tenía, pero entraba en cuanto asomaba por abajo y
-                con un desplazamiento vertical corto, y no se notaba. Ahora el
-                índice entra DESDE LA IZQUIERDA, ficha por ficha, y el escenario
-                desde la derecha, y los dos esperan a estar un cuarto dentro de
-                la pantalla para que el movimiento ocurra delante del ojo. */}
-            {HERRAMIENTAS.map((h, k) => (
-              <Aparece key={h.id} i={k} className="desde-izq" umbral={0.25} margen="0px 0px -15% 0px">
-                <button type="button" role="tab" aria-selected={on === h.id} className={"item" + (on === h.id ? " on" : "")} onClick={() => setOn(h.id)}>
-                  <span className="n"><i aria-hidden="true" />{h.nombre}</span>
-                  <span className="d">{h.texto}</span>
-                </button>
-              </Aparece>
-            ))}
-          </div>
-          <Aparece i={2} suave className="desde-der" umbral={0.25} margen="0px 0px -15% 0px">
-            <p className="desc-movil">{activa.texto}</p>
-            <div className="escenario" role="tabpanel" ref={escRef}>
-              {escVisto && <Demo key={on} />}
+        <div className="pista-scroll" ref={pista} style={{ "--sl-n": n, "--sl-tramo": `${TRAMO_VH}vh` } as React.CSSProperties}>
+          <div className="herr">
+            <div className="indice" role="tablist" aria-label="Herramientas">
+              {HERRAMIENTAS.map((h, k) => (
+                <Aparece key={h.id} i={k} className="desde-izq" umbral={0.25} margen="0px 0px -15% 0px">
+                  <button type="button" role="tab" aria-selected={on === h.id} className={"item" + (on === h.id ? " on" : "")} onClick={() => irA(h.id)}>
+                    <span className="n"><i aria-hidden="true" />{h.nombre}</span>
+                    <span className="d">{h.texto}</span>
+                  </button>
+                </Aparece>
+              ))}
             </div>
-          </Aparece>
+            <Aparece i={2} suave className="desde-der" umbral={0.25} margen="0px 0px -15% 0px">
+              <p className="desc-movil">{activa.texto}</p>
+              <div className="escenario" role="tabpanel" ref={escRef}>
+                {escVisto && <Demo key={on} />}
+              </div>
+            </Aparece>
+          </div>
         </div>
       </div>
     </section>
@@ -634,11 +679,11 @@ function Adentro() {
         <div className="adentro aparece suave" ref={ref} data-visto={visto ? "si" : undefined}>
           <div>
             <span className="blob grande" aria-hidden="true" />
-            <h2 className="titulo">Hecho para repasar.</h2>
+            <h2 className="titulo">Hecho por un estudiante, para estudiantes.</h2>
           </div>
           <div>
-            <p>s.ai lab lo programa Sairam, médico y profesor de farmacología. Cada caso y cada reactivo parte de guías de práctica clínica y libros de texto, cita su fuente y pasa por revisión antes de publicarse.</p>
-            <p>Empezó como una calculadora de dosis. Hoy es una herramienta de repaso completa de farmacología, para el parcial o para el ENARM; semiología y patología clínica vienen después.</p>
+            <p>s.ai lab lo hace Sairam, estudiante de medicina. Lo empezó porque le hubiera gustado que le enseñaran la farmacología completa, con todo conectado, y no por fracciones sueltas que después hay que unir uno solo.</p>
+            <p>Cada caso y cada reactivo parte de guías de práctica clínica y libros de texto, cita su fuente y pasa por revisión antes de publicarse. Empezó como una calculadora de dosis; hoy es una herramienta de repaso completa de farmacología, para el parcial o para el ENARM, y semiología y patología clínica vienen después.</p>
             <div className="cifras">
               {CIFRAS.map((c) => (
                 <div className="cifra" key={c.etiqueta}>
@@ -713,7 +758,7 @@ function Final({ onEntrar }: { onEntrar: () => void }) {
           <div className="grano" aria-hidden="true" />
           <div className="contenido">
             <h2>El caso de hoy ya está listo.</h2>
-            <p>Resuélvelo arriba y, si te quedaste con ganas de más, adentro hay cientos.</p>
+            <p>Resuélvelo arriba y, si te quedaste con ganas de más, en el archivo hay cientos.</p>
             <div className="ctas">
               <Link className="btn btn-dark btn-lg" href={ENLACES.crear}>Crear cuenta gratis<Flecha /></Link>
               <button type="button" className="btn btn-line btn-lg" onClick={onEntrar}>Ya tengo cuenta</button>
