@@ -102,6 +102,21 @@ export function Modos({ onElegir }: { onElegir: (m: Modo, pideTema: boolean) => 
             </div>
           </button>
         ))}
+        {/* LO QUE VIENE. Una tarjeta que se lee y no se toca: anuncia los
+            simulacros —exámenes completos con tiempo— sin fingir que ya
+            existen. Sairam: «añade: próximamente un apartado de simulacros». */}
+        <div className="game-card game-card-proximo" aria-disabled="true">
+          <span className="ic" aria-hidden>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+              <rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" />
+            </svg>
+          </span>
+          <div>
+            <span className="h-sm">Simulacros</span>
+            <p>Un examen completo con tiempo, con el formato del parcial y del ENARM.</p>
+            <span className="pill modo-pista">próximamente</span>
+          </div>
+        </div>
       </div>
     </div>
   );

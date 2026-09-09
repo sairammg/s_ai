@@ -692,6 +692,15 @@ function Herramientas() {
                   </button>
                 </Aparece>
               ))}
+              {/* LO QUE VIENE. Fuera del recorrido a propósito: no es un tramo
+                  ni cambia el escenario, solo anuncia. Sairam: «añade:
+                  próximamente un apartado de simulacros». */}
+              <Aparece i={HERRAMIENTAS.length} className="desde-izq" umbral={0.25} margen="0px 0px -15% 0px">
+                <div className="item proximo" aria-disabled="true">
+                  <span className="n"><i aria-hidden="true" />Simulacros<span className="pill">Próximamente</span></span>
+                  <span className="d">Exámenes completos con tiempo, con el formato del parcial y del ENARM.</span>
+                </div>
+              </Aparece>
             </div>
             <Aparece i={2} suave className="desde-der" umbral={0.25} margen="0px 0px -15% 0px">
               <p className="desc-movil">{activa.texto}</p>

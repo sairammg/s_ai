@@ -198,6 +198,14 @@
    que vas despliega su texto y las demás lo guardan. */
 .sl .item .d{font-size:14px;color:var(--tinta-2);line-height:1.5;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .35s var(--ease)}
 .sl .item.on .d{max-height:140px;opacity:1}
+/* La entrada de «próximamente»: se lee, no se toca. Apagada con color, no
+   con opacidad, y con su descripción siempre abierta. */
+.sl .item.proximo{cursor:default;color:var(--tinta-3)}
+.sl .item.proximo:hover{background:transparent}
+.sl .item.proximo .n{color:var(--tinta-2)}
+.sl .item.proximo .n i{background:var(--crema-honda)}
+.sl .item.proximo .d{max-height:140px;opacity:1}
+.sl .item.proximo .pill{margin-left:auto;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--crema-honda);color:var(--tinta-2);white-space:nowrap;font-weight:400}
 .sl .desc-movil{display:none;font-size:14.5px;color:var(--tinta-2);margin:6px 0 14px}
 .sl .escenario{background:var(--lienzo);border:1px solid var(--filete);border-radius:28px;min-height:440px;padding:28px;position:relative;overflow:hidden}
 .sl .demo{animation:slcambia .5s var(--ease-out) backwards}
@@ -421,6 +429,7 @@
   .sl .item .n{font-size:14.5px} .sl .item .d{display:none}
   .sl .indice>.aparece{width:auto;flex:none}
   .sl .item.on{background:var(--tinta);color:var(--claro);box-shadow:none;border-color:transparent} .sl .item.on .n i{background:var(--sol)}
+  .sl .item.proximo{background:var(--crema);border-color:transparent} .sl .item.proximo .pill{margin-left:8px}
   .sl .desc-movil{display:block}
   .sl .pasos3{grid-template-columns:1fr;gap:34px} .sl .linea{display:none}
   .sl .adentro{grid-template-columns:1fr;gap:28px;padding:30px}
