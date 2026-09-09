@@ -1,10 +1,33 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./estilos/global.css";
 
 export const metadata: Metadata = {
   title: "s_ai · Farmacología",
   description:
     "Herramienta de repaso de Farmacología: diagnóstico, casos clínicos, reactivos y un tutor con fuente, para el parcial o para el ENARM.",
+  /* EL ICONO EN LA PANTALLA DE INICIO. `app/icon.png` es el favicon de la
+     pestaña (Next lo enlaza solo). iOS no lee el manifiesto: pide su propio
+     `apple-touch-icon` de 180 px, cuadrado hasta el borde porque él redondea,
+     y el nombre bajo el icono sale de `appleWebApp.title`. Android lee
+     `app/manifest.ts`. */
+  manifest: "/manifest.webmanifest",
+  icons: {
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "s.ai lab",
+    statusBarStyle: "default",
+  },
+};
+
+/* El color de la barra del sistema al abrirla desde la pantalla de inicio:
+   el marco de día y la noche de noche, los mismos tokens de `color.css`. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4F3EF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0C0C0B" },
+  ],
 };
 
 /**
