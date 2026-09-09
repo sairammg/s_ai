@@ -122,7 +122,7 @@ const PASOS = [
 ];
 
 const PREGUNTAS_FRECUENTES = [
-  { p: "¿Solo sirve para una escuela?", r: "No. Es una herramienta de repaso: los casos y reactivos parten de guías de práctica clínica y libros de texto, así que sirven para repasar farmacología en cualquier escuela de medicina de México, para el parcial o para el ENARM." },
+  { p: "¿Qué incluye mi plan?", r: "Semestre completo trae el banco entero: más de 700 preguntas de examen, más de 500 casos clínicos con desglose y el mapa de estudio ordenado por lo que más te pesa. Semestre + tutor suma 400 explicaciones con el tutor de IA, que tiene la explicación del banco delante y la reformula en vez de inventarla, con tus conversaciones guardadas. Los dos son un solo pago por semestre, entran por código y no vencen antes del parcial." },
   { p: "¿Qué materias hay?", r: "Hoy, farmacología. Semiología y patología clínica están en preparación y se van sumando con las mismas herramientas." },
   { p: "¿Funciona en el celular?", r: "Sí. Es una web app: entras desde el navegador del teléfono o la computadora, sin instalar nada." },
   { p: "¿Quién escribe el contenido?", r: "Cada caso y cada reactivo se redacta a partir de fuentes clínicas, cita su referencia y pasa por revisión antes de publicarse." },
