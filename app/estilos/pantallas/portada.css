@@ -217,10 +217,21 @@
   margin-inline: calc(50% - 50vw);
   /* Sin radio ni margen: a sangre significa tocar los cuatro cantos. */
   border-radius: 0;
-  aspect-ratio: 2088 / 1175;
-  /* El suelo es para pantallas estrechas: a 390 px la proporción daría 219 de
-     alto y el texto no cabría. Ahí `cover` recorta y hace su trabajo. */
-  min-height: min(78svh, 620px);
+  /* ── EL ALTO SALE DE LA FOTO, PERO SIN `aspect-ratio` ─────────────────────
+     Estaba como `aspect-ratio: 2088 / 1175` más `min-height: min(78svh,
+     620px)`, y en un teléfono eso dejaba el héroe EN BLANCO: con `width:
+     auto`, cuando el mínimo de alto manda (a 390 px la proporción daría 219 y
+     el suelo son 620), el navegador resuelve el otro eje desde la proporción
+     y la sección pasa a medir 1102 px de ancho. El texto, centrado en esos
+     1102, quedaba casi entero fuera de la pantalla; medido el 8 de septiembre
+     de 2026 con la portada a 390 px: la píldora a 438 px del borde y el
+     titular a 231.
+
+     Ahora el alto es un mínimo calculado a mano con la misma proporción, y el
+     ancho nunca depende de él: en escritorio da lo mismo que antes (810 a
+     1440 px) y en el teléfono gana el suelo, donde `cover` recorta la foto y
+     hace su trabajo. */
+  min-height: max(min(78svh, 620px), calc(100vw * 1175 / 2088));
   padding-inline: var(--sai-e-7);
   display: flex;
   flex-direction: column;
@@ -339,8 +350,20 @@
 }
 
 /* ── Los números ────────────────────────────────────────────────────────── */
-.sai-lp-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 32px; margin-top: 44px; text-align: center; }
-.sai-lp-cifra { font-size: var(--sai-txt-display); font-weight: var(--sai-peso-fino); letter-spacing: var(--sai-track-medio); line-height: 1; font-variant-numeric: tabular-nums; color: var(--sai-tinta); }
+/* ── LAS CUATRO CIFRAS, EN UNA FILA ─────────────────────────────────────
+   Con `minmax(200px, 1fr)` la columna de 876 daba tres celdas y la cuarta
+   —«360 reactivos»— caía sola en una segunda fila, como añadida. Desde 760
+   son cuatro columnas fijas, y la cifra se mide contra SU CELDA («más de
+   500» es la larga: a 46 px no cabe en 219 y se partía en dos renglones):
+   `cqi` sobre el contenedor de la rejilla, con suelo en 30 y techo en el
+   display. En el teléfono se apilan de una en una y la cifra vuelve al
+   tamaño de display, como antes. */
+.sai-lp-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 32px; margin-top: 44px; text-align: center; container-type: inline-size; }
+.sai-lp-cifra { font-size: var(--sai-txt-display); font-weight: var(--sai-peso-fino); letter-spacing: var(--sai-track-medio); line-height: 1; font-variant-numeric: tabular-nums; color: var(--sai-tinta); white-space: nowrap; }
+@media (min-width: 760px) {
+  .sai-lp-numeros { grid-template-columns: repeat(4, 1fr); }
+  .sai-lp-cifra { font-size: clamp(30px, 4.6cqi, 46px); }
+}
 .sai-lp-cifra-pie { margin-top: 12px; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
 /* ── El cierre ──────────────────────────────────────────────────────────── */
@@ -517,7 +540,13 @@
      ancho o que sea bajo, no las dos. */
   margin: 36px calc(var(--sai-pie-lados) * -1) -.22em;
   font-family: var(--sai-fuente);
-  font-size: calc((100cqi + var(--sai-pie-lados) * 2) / 2.5517);
+  /* 2.62 y no 2.5517. Con el divisor exacto la CAJA del texto medía justo la
+     banda (942 px a 1440), pero la tinta de la «b» final sobresale de su
+     avance —el `letter-spacing` negativo se lo come— y `overflow: hidden` le
+     cortaba el lóbulo; en el teléfono pasaba lo mismo con la «s» del
+     principio. Un 5 % de aire y la palabra sale entera en los dos anchos:
+     con 2.62 la «b» aún perdía el canto en el teléfono. */
+  font-size: calc((100cqi + var(--sai-pie-lados) * 2) / 2.7);
   font-weight: var(--sai-peso-medio);
   letter-spacing: -.05em;
   line-height: 1;
