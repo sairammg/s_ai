@@ -165,8 +165,10 @@ function useVisto<T extends HTMLElement>(umbral = 0.25, margen = "0px"): [React.
  * no lo usa: ya tiene su propia entrada al cargar. Con «menos movimiento»
  * la hoja lo apaga y todo está visible desde el principio.
  */
-function Aparece({ i = 0, suave = false, className = "", children }: { i?: number; suave?: boolean; className?: string; children: React.ReactNode }) {
-  const [ref, visto] = useVisto<HTMLDivElement>(0.12, "0px 0px -10% 0px");
+function Aparece({ i = 0, suave = false, umbral = 0.12, margen = "0px 0px -10% 0px", className = "", children }: {
+  i?: number; suave?: boolean; umbral?: number; margen?: string; className?: string; children: React.ReactNode;
+}) {
+  const [ref, visto] = useVisto<HTMLDivElement>(umbral, margen);
   return (
     <div ref={ref} className={("aparece " + (suave ? "suave " : "") + className).trim()} data-visto={visto ? "si" : undefined} style={{ "--sl-i": i } as React.CSSProperties}>
       {children}
@@ -571,8 +573,14 @@ function Herramientas() {
         </Aparece>
         <div className="herr">
           <div className="indice" role="tablist" aria-label="Herramientas">
+            {/* Sairam, viendo esta sección: «haz que tenga reveal scroll este
+                apartado». Lo tenía, pero entraba en cuanto asomaba por abajo y
+                con un desplazamiento vertical corto, y no se notaba. Ahora el
+                índice entra DESDE LA IZQUIERDA, ficha por ficha, y el escenario
+                desde la derecha, y los dos esperan a estar un cuarto dentro de
+                la pantalla para que el movimiento ocurra delante del ojo. */}
             {HERRAMIENTAS.map((h, k) => (
-              <Aparece key={h.id} i={k}>
+              <Aparece key={h.id} i={k} className="desde-izq" umbral={0.25} margen="0px 0px -15% 0px">
                 <button type="button" role="tab" aria-selected={on === h.id} className={"item" + (on === h.id ? " on" : "")} onClick={() => setOn(h.id)}>
                   <span className="n"><i aria-hidden="true" />{h.nombre}</span>
                   <span className="d">{h.texto}</span>
@@ -580,7 +588,7 @@ function Herramientas() {
               </Aparece>
             ))}
           </div>
-          <Aparece i={2} suave>
+          <Aparece i={2} suave className="desde-der" umbral={0.25} margen="0px 0px -15% 0px">
             <p className="desc-movil">{activa.texto}</p>
             <div className="escenario" role="tabpanel" ref={escRef}>
               {escVisto && <Demo key={on} />}

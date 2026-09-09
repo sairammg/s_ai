@@ -61,6 +61,8 @@
 @keyframes slpunto{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
 @keyframes slaparece{from{opacity:0;transform:translateY(26px);filter:blur(8px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
 @keyframes slaparece-suave{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes slaparece-izq{from{opacity:0;transform:translateX(-36px);filter:blur(8px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+@keyframes slaparece-der{from{opacity:0;transform:translateX(40px) scale(.98)}to{opacity:1;transform:none}}
 
 /* ── aparece al hacer scroll ──
    Cada tarjeta observa su entrada en pantalla; al llegar corre UNA vez la
@@ -70,6 +72,11 @@
 .sl .aparece{opacity:0}
 .sl .aparece[data-visto="si"]{animation:slaparece .85s var(--ease-out) both;animation-delay:calc(var(--sl-i,0)*80ms)}
 .sl .aparece.suave[data-visto="si"]{animation-name:slaparece-suave;animation-duration:.9s}
+/* «Lo que hay adentro»: el índice entra desde la izquierda, ficha por ficha
+   (110 ms entre una y otra), y el escenario desde la derecha, un poco más
+   tarde y más despacio, para que se lea como dos piezas que se encuentran. */
+.sl .aparece.desde-izq[data-visto="si"]{animation-name:slaparece-izq;animation-duration:.8s;animation-delay:calc(var(--sl-i,0)*110ms)}
+.sl .aparece.desde-der[data-visto="si"]{animation-name:slaparece-der;animation-duration:1s;animation-delay:.25s}
 /* El envoltorio del índice es un bloque normal —NO `display:contents`: un
    elemento sin caja no intersecta nunca y el observador no dispararía—. En la
    columna ocupa el ancho; en la fila del teléfono no se encoge. */
