@@ -295,8 +295,19 @@
 .sl .planes{display:grid;margin-top:30px;text-align:left;--sl-cima:96px}
 .sl .capa{position:sticky;top:calc(var(--sl-cima) + var(--sl-i,0) * 22px);padding-bottom:56px}
 .sl .capa:last-child{padding-bottom:0}
-.sl .plan{position:relative;max-width:640px;margin:0 auto;border-radius:28px;padding:28px;background:var(--lienzo);border:1px solid var(--filete);display:flex;flex-direction:column;gap:18px;
+/* LA TARJETA TIENE QUE CABER ENTERA EN LA PANTALLA, o la pila no sirve: una
+   capa pegada arriba cuya base queda bajo el borde nunca se alcanza a leer,
+   porque la siguiente le pasa por encima antes. Sairam lo vio en Starter y
+   Plus: «se recorta y no se alcanza a ver hasta el final». En escritorio la
+   tarjeta va en dos columnas —nombre, créditos, precio y botón a la
+   izquierda; lo que incluye y el acceso a la derecha— y mide la mitad. En
+   teléfono, o en una ventana baja, la pila se apaga (más abajo). */
+.sl .plan{position:relative;max-width:900px;margin:0 auto;border-radius:28px;padding:28px;background:var(--lienzo);border:1px solid var(--filete);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:16px;align-content:start;
+  grid-template-areas:"cima incluye" "para incluye" "creditos incluye" "cuota incluye" "btn incluye" "ahorro acceso";
   box-shadow:0 -12px 40px -24px rgba(13,13,12,.25);transition:box-shadow .5s var(--ease)}
+.sl .plan .cima{grid-area:cima} .sl .plan .para{grid-area:para} .sl .plan .creditos{grid-area:creditos} .sl .plan .cuota{grid-area:cuota}
+.sl .plan .btn{grid-area:btn} .sl .plan .ahorro{grid-area:ahorro} .sl .plan .incluye{grid-area:incluye} .sl .plan .acceso{grid-area:acceso;align-self:end}
 .sl .plan>*{position:relative;z-index:1}
 .sl .plan.plus{border-color:transparent;background:var(--grad-base);box-shadow:0 -12px 40px -20px rgba(13,13,12,.35)}
 .sl .plan.plus::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -332,6 +343,7 @@
 .sl .btn-sol{background:var(--sol);color:var(--tinta);box-shadow:0 8px 22px rgba(237,229,94,.22)} .sl .btn-sol:hover{box-shadow:0 12px 28px rgba(237,229,94,.32)}
 .sl .ahorro{font-size:13.5px;color:var(--tinta-2);text-align:center;margin-top:-8px} .sl .ahorro b{font-weight:600} .sl .plan.ultra .ahorro{color:rgba(243,242,237,.7)}
 .sl .incluye{border-top:1px solid var(--filete);padding-top:6px} .sl .plan.ultra .incluye{border-color:rgba(255,255,255,.12)}
+@media (min-width:901px) and (min-height:761px){ .sl .incluye{border-top:0;padding-top:0} }
 .sl .incluye .fila{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px}
 .sl .incluye .fila svg{flex:none;color:var(--pasto)} .sl .plan.ultra .incluye .fila svg{color:var(--sol)}
 .sl .incluye .fila.no{color:var(--tinta-3)} .sl .incluye .fila.no svg{color:var(--tinta-3)} .sl .plan.ultra .incluye .fila.no{color:rgba(243,242,237,.4)} .sl .plan.ultra .incluye .fila.no svg{color:rgba(243,242,237,.4)}
@@ -390,6 +402,15 @@
 
 /* ── responsive ── */
 @media (max-width:1040px){.sl .hero-grid{gap:36px;grid-template-columns:minmax(0,1fr) minmax(340px,.9fr)}}
+/* Sin pila donde la tarjeta no cabe entera: teléfono o ventana baja. Los
+   planes van uno tras otro, en una columna, y entran con la aparición. */
+@media (max-width:900px), (max-height:760px){
+  .sl .capa{position:static;padding-bottom:20px}
+  .sl .plan{display:flex;flex-direction:column;gap:18px;max-width:640px}
+  /* En una columna, el bloque de acceso vuelve a su sitio: el `align-self`
+     de la rejilla lo mandaba a la derecha y lo dejaba angosto. */
+  .sl .plan .acceso{align-self:stretch}
+}
 @media (max-width:900px){
   .sl .hero-grid{grid-template-columns:1fr;gap:32px}
   .sl .pista-scroll{height:auto}
