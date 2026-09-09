@@ -512,6 +512,41 @@ export function Marco({
               <span>Más</span>
             </summary>
             <div className="sai-movil-menu" role="menu">
+              {/*
+                LA MATERIA, QUE EN EL TELÉFONO NO TENÍA PUERTA.
+
+                El conmutador Teoría/Lab vive en el riel, y el riel se esconde
+                entero por debajo de 900 px: en un teléfono no había forma de
+                pasar a los casos de cálculo. Sairam lo encontró usándolo: «no
+                se ve el panel para hacer cambio de teoría a farmacología lab».
+
+                Va como primera fila de «Más», que es el único menú del teléfono,
+                y dice a dónde lleva —«Cambiar a Lab»— y no dónde estás: el nombre
+                de la materia puesta ya lo lleva el buscador de arriba. Pasa por
+                el mismo `onMateria` que el riel, o sea por la pregunta de
+                confirmación, para que un toque sin querer no cambie el temario.
+              */}
+              {(() => {
+                const ids = Object.keys(TEMARIO) as Materia[];
+                const otra = ids[(ids.indexOf(materia) + 1) % ids.length];
+                if (otra === materia) return null;
+                return (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="sai-movil-menu-fila sai-movil-menu-materia"
+                    onClick={() => onMateria(otra)}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+                    </svg>
+                    <span className="sai-movil-menu-materia-txt">
+                      <span className="sai-movil-menu-materia-k">Materia · {TEMARIO[materia].nombre}</span>
+                      <span>Cambiar a {TEMARIO[otra].nombre}</span>
+                    </span>
+                  </button>
+                );
+              })()}
               {ZONAS_MAS.map((z) => (
                 <button
                   key={z}

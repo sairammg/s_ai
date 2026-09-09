@@ -172,3 +172,16 @@
 @media (hover: hover) and (pointer: fine) {
   .sai-movil-menu-fila:hover { background: var(--sai-crema-honda); }
 }
+
+/* La fila de materia, arriba del todo y separada de las zonas por un filo:
+   cambia de temario, no de pantalla, y no debe leerse como un destino más. */
+.sai-movil-menu-materia {
+  align-items: center;
+  padding-block: var(--sai-e-2);
+  margin-bottom: var(--sai-e-2);
+  border-radius: var(--sai-r-md) var(--sai-r-md) 0 0;
+  border-bottom: 1px solid var(--sai-filete);
+  color: var(--sai-tinta);
+}
+.sai-movil-menu-materia-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sai-movil-menu-materia-k { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
