@@ -65,6 +65,9 @@
 .sl .nav.pegada{background:rgba(244,243,239,.8);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--filete)}
 .sl .nav .fila{display:flex;align-items:center;gap:26px;height:66px}
 .sl .marca{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.02em;font-size:17.5px}
+/* El lockup mide 334.9 × 73.8: a 26 px de alto son 118 de ancho, lo que medía el círculo con el nombre. */
+.sl .marca img{display:block;height:26px;width:auto}
+.sl footer .marca img{height:22px}
 .sl .blob{width:26px;height:26px;border-radius:50%;flex:none;background:
   radial-gradient(circle at 30% 32%,rgba(110,190,232,1),rgba(110,190,232,0) 60%),
   radial-gradient(circle at 74% 70%,rgba(140,180,94,1),rgba(140,180,94,0) 62%),

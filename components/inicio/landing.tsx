@@ -189,11 +189,13 @@ const Cruz = () => (
   </svg>
 );
 
+/* El logotipo de la casa —el lockup del sistema de diseño— en vez del círculo
+   con el nombre en texto que traía el diseño. Sairam: «adjunta el logo de
+   s.ai». Es el mismo archivo que usa el resto del sitio, en `public/assets`. */
 function Marca() {
   return (
     <a className="marca" href="#inicio" aria-label="s.ai lab, inicio">
-      <span className="blob" aria-hidden="true" />
-      <span>s.ai lab</span>
+      <img src="/assets/logo/lockup-sai-lab-color.svg" alt="s.ai lab" width={334.9} height={73.8} decoding="async" />
     </a>
   );
 }
