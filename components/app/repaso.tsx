@@ -2,21 +2,9 @@
 
 import * as React from "react";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
-import {
-  Badge,
-  Button,
-  Card,
-  Chip,
-  EmptyState,
-  FeedbackState,
-  Icon,
-  ProgressBar,
-  Skeleton,
-  Table,
-} from "@/components/sai";
+import { EmptyState, FeedbackState, Skeleton, Table } from "@/components/sai";
 import { Ficha } from "@/components/app/controles";
 import { Opciones } from "@/components/app/opcion";
-import { BotonVivo } from "@/components/app/boton-vivo";
 import { Sugerencias } from "@/components/app/sugerencias";
 import { armarMazo, dominioSuave, LARGO_SESION } from "@/lib/repaso";
 import { barajar, esCorrecta, pista, sugerencias, type Caso } from "@/lib/practica";
@@ -214,7 +202,7 @@ export function Repaso({
   if (fase === "fallo") return <EstadoFallo motivo={motivo} que="el banco de repaso" />;
 
   if (fase === "cargando") {
-    return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
+    return <div className="casos-cargando"><Skeleton /><Skeleton /><Skeleton /></div>;
   }
 
   // ── configuración ────────────────────────────────────────────────────────
@@ -225,42 +213,34 @@ export function Repaso({
           level={0}
           title="Todavía no hay con qué armar un repaso"
           description="El repaso mezcla reactivos de todo el temario. Abre un tema desde el temario para practicarlo directo."
-          action={<Button variant="secundaria" size="medio" onClick={onTemario}>Ver el temario</Button>}
+          action={<button type="button" className="btn btn-line" onClick={onTemario}>Ver el temario</button>}
         />
       );
     }
     const progreso = leerProgreso();
     const nOpcion = disponibles.filter((r) => r.tipo === "opcion").length;
     const nEscribir = disponibles.length - nOpcion;
+    /* La misma cabecera que Casos y Práctica —`view-head` con `h-lg`— y no un
+       título propio a 34 px: es la regla 11 del CLAUDE.md, un solo vocabulario
+       de títulos. */
     return (
-      <>
-        <header style={{ marginBottom: 20 }}>
-          <div className="sai-eyebrow">repaso</div>
-          <h1
-            style={{
-              margin: "8px 0 0",
-              fontFamily: "var(--sai-fuente)",
-              fontSize: "var(--sai-txt-2xl)",
-              fontWeight: "var(--sai-peso-ligero)" as unknown as number,
-              letterSpacing: "var(--sai-track-display)",
-              color: "var(--sai-tinta)",
-            }}
-          >
-            Todo el temario, mezclado
-          </h1>
-          <p className="sai-medida" style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-md)", color: "var(--sai-tinta-3)" }}>
+      <div className="narrow">
+        <div className="view-head">
+          <p className="sai-eyebrow casos-rotulo">repaso</p>
+          <h2 className="h-lg">Todo el temario, mezclado</h2>
+          <p>
             {LARGO_SESION} reactivos de temas distintos, de opción múltiple y de
             escribir el fármaco. No salen al azar: caen más los de lo que peor
             dominas y los temas asesinos. Practicar lo que ya sabes se siente
             productivo y no lo es.
           </p>
-        </header>
+        </div>
 
-        <Card level={0} padding={20} style={{ marginBottom: 20 }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>
+        <div className="card repaso-panel">
+          <div className="sai-eyebrow repaso-rotulo">
             qué entra · toca para sacar un tema
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <div className="repaso-fichas">
             {topicos.map((t) => {
               const n = conteo[t.titulo] ?? 0;
               if (!n) return null;
@@ -286,16 +266,18 @@ export function Repaso({
               );
             })}
           </div>
-        </Card>
+        </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-          <BotonVivo tamano="medio" tono="tinta" onClick={empezar} texto="Empezar el repaso" />
-          <span style={{ fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+        {/* La misma fila de acciones que el pie de un caso: la nota a la
+            izquierda, la acción primaria a la derecha. */}
+        <div className="case-foot">
+          <span className="tiny">
             {nOpcion} de opción múltiple y {nEscribir} de escribir
             {!deep && " en tu plan"}
           </span>
+          <button type="button" className="btn btn-dark" onClick={empezar}>Empezar el repaso</button>
         </div>
-      </>
+      </div>
     );
   }
 
@@ -311,30 +293,24 @@ export function Repaso({
     }
     const pct = respondidos ? Math.round((aciertos / respondidos) * 100) : 0;
 
+    /* LA MISMA PANTALLA DE CIERRE que `casos.tsx` y `practica.tsx`: píldora,
+       cifra en `h-xl` y las acciones al pie. Antes tenía cabecera propia con
+       la cifra a tamaño display y un distintivo de porcentaje: la misma
+       sesión contada distinto según por qué puerta entraste. */
     return (
-      <>
-        <header style={{ marginBottom: 20 }}>
-          <div className="sai-eyebrow">repaso terminado</div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 8 }}>
-            <span
-              style={{
-                fontFamily: "var(--sai-fuente)",
-                fontSize: "var(--sai-txt-display)",
-                fontWeight: "var(--sai-peso-ligero)" as unknown as number,
-                color: "var(--sai-tinta)",
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              {aciertos}/{respondidos}
-            </span>
-            {respondidos > 0 && (
-              <Badge tone={pct >= 70 ? "verificado" : "revision"} dot>{pct} %</Badge>
-            )}
-          </div>
-        </header>
+      <div className="narrow cierre">
+        <div className="cierre-cabeza">
+          <span className={`pill${pct >= 70 ? " ok" : ""}`}>Repaso terminado</span>
+          <h1 className="h-xl">
+            {respondidos > 0 ? `${aciertos} de ${respondidos} correctos` : "Terminaste sin contestar"}
+          </h1>
+          <p className="mute">
+            {respondidos > 0 ? `${pct} % de aciertos.` : "La próxima ronda cuenta igual."}
+          </p>
+        </div>
 
         {Object.keys(porTema).length > 0 && (
-          <div style={{ marginBottom: 20 }}>
+          <div className="repaso-tabla">
             <Table
               dense
               columns={[
@@ -350,73 +326,74 @@ export function Repaso({
         )}
 
         {fallos.length > 0 && (
-          <Card level={0} padding={20} style={{ marginBottom: 20 }}>
-            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>lo que falló</div>
-            <div style={{ display: "grid", gap: 12 }}>
-              {fallos.map((f, k) => (
-                <div key={k}>
-                  <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta)" }}>{f.q}</p>
-                  <p style={{ margin: "4px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
-                    {f.tema} · era: {f.correcta}
-                  </p>
+          <div className="card card-p22 card-sep">
+            <span className="h-sm">Lo que falló</span>
+            {fallos.map((f, k) => (
+              <div className="list-row" key={k}>
+                <span className="pill bad">falló</span>
+                <div className="b">
+                  <span>{f.q}</span>
+                  <p>{f.tema} · era: {f.correcta}</p>
                 </div>
-              ))}
-            </div>
-          </Card>
+              </div>
+            ))}
+          </div>
         )}
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <BotonVivo tamano="medio" tono="tinta" onClick={() => setFase("config")} texto="Otra ronda" />
-          <Button variant="texto" size="medio" className="sai-boton-quieto" onClick={onTemario}>Ir al temario</Button>
+        <div className="cierre-acciones">
+          <button type="button" className="btn btn-line" onClick={onTemario}>Ir al temario</button>
+          <button type="button" className="btn btn-dark" onClick={() => setFase("config")}>Otra ronda</button>
         </div>
-      </>
+      </div>
     );
   }
 
   // ── sesión ───────────────────────────────────────────────────────────────
   const contestado = actual.tipo === "opcion" ? elegida != null : resuelto;
 
+  const avance = Math.round(((i + (contestado ? 1 : 0)) / Math.max(mazo.length, 1)) * 100);
+
+  /* LA MISMA CABECERA Y LA MISMA VIÑETA QUE `casos.tsx`: píldora con el
+     conteo, la línea de avance y el tema en `tiny`; la viñeta en `.vignette`
+     y la pregunta en `.qtext`. Antes llevaba un distintivo, un chip que no
+     era filtro y una barra propia: tres piezas para decir lo que Casos dice
+     con una fila. Un alumno que pasa de un modo a otro no debería notar que
+     cambió de pantalla. El tipo de reactivo —opción o escribir— va junto al
+     tema, que es lo único que aquí cambia entre uno y otro. */
   return (
-    <>
-      <header style={{ marginBottom: 20 }}>
-        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
-          <Badge tone={actual.asesino ? "revision" : "activo"} dot>
-            {actual.tema}
-          </Badge>
-          {/* Este NO es un filtro: dice qué tipo de reactivo es. Se queda como
-              etiqueta —convertirlo en botón sería prometer una acción que no
-              existe— pero sin el cursor de mano que trae el Chip por omisión. */}
-          <Chip active={false} style={{ cursor: "default" }}>
-            {actual.tipo === "opcion" ? "Opción múltiple" : "Escribir"}
-          </Chip>
-          <span style={{ marginLeft: "auto", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)", fontVariantNumeric: "tabular-nums" }}>
-            {i + 1} / {mazo.length} · {aciertos} {aciertos === 1 ? "acierto" : "aciertos"}
-          </span>
+    <div className="narrow">
+      <div className="case-head">
+        <span className="pill">
+          {i + 1} de {mazo.length} · {aciertos} bien
+        </span>
+        <div className="case-prog">
+          <i style={{ "--sai-avance": avance } as React.CSSProperties} />
         </div>
-        <ProgressBar value={((i + (contestado ? 1 : 0)) / mazo.length) * 100} height={6} />
-      </header>
+        <span className="tiny">
+          {actual.tema}
+          {actual.asesino && " · pesa ×1.6"}
+          {" · "}
+          {actual.tipo === "opcion" ? "opción múltiple" : "escribir"}
+        </span>
+      </div>
 
       {/* `key` fuerza el remontaje y con él la entrada. Solo la tarjeta:
           el campo de escribir lleva foco propio y remontarlo tiraría el
           cursor del alumno a media palabra. */}
       <div className="sai-reactivo" key={i}>
-        {/* Es lectura, no datos: se capa a una medida cómoda aunque el
-            armazón dé más ancho. Una viñeta clínica a 100 caracteres por
-            línea obliga a rastrear con el dedo para no perder el renglón. */}
-        <Card level={0} padding={28} style={{ maxWidth: 780, marginBottom: 20 }}>
-          <p style={{ margin: 0, fontSize: "var(--sai-txt-md)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta)" }}>
-            {actual.caso.vineta}
-          </p>
-          <p style={{ margin: "20px 0 0", fontSize: "var(--sai-txt-md)", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>
-            {actual.tipo === "opcion"
-              ? actual.caso.incisos[0].q
-              : actual.caso.q || "¿Qué fármaco corresponde?"}
-          </p>
-        </Card>
+        {/* Es lectura, no datos: la columna `narrow` la capa a una medida
+            cómoda. Una viñeta clínica a 100 caracteres por línea obliga a
+            rastrear con el dedo para no perder el renglón. */}
+        <div className="vignette">{actual.caso.vineta}</div>
+        <p className="qtext">
+          {actual.tipo === "opcion"
+            ? actual.caso.incisos[0].q
+            : actual.caso.q || "¿Qué fármaco corresponde?"}
+        </p>
       </div>
 
       {actual.tipo === "opcion" ? (
-        <div style={{ maxWidth: 780, marginBottom: 20 }}>
+        <div className="repaso-opciones">
           <Opciones opciones={orden} elegida={elegida} onElegir={responderOpcion} />
         </div>
       ) : (
@@ -433,15 +410,15 @@ export function Repaso({
       )}
 
       {actual.tipo === "escribir" && aviso && !resuelto && (
-        <div className="sai-acuse" data-tono="revisar">
-          <FeedbackState tone="revisar" hint={aviso} style={{ marginBottom: 20 }}>
+        <div className="sai-acuse repaso-acuse" data-tono="revisar">
+          <FeedbackState tone="revisar" hint={aviso}>
             Revisa tu respuesta
           </FeedbackState>
         </div>
       )}
 
       {contestado && (
-        <div className="sai-acuse" data-tono={(actual.tipo === "opcion" ? !!orden[elegida!]?.ok : acertoEscrito) ? "correcto" : "revisar"}>
+        <div className="sai-acuse repaso-acuse" data-tono={(actual.tipo === "opcion" ? !!orden[elegida!]?.ok : acertoEscrito) ? "correcto" : "revisar"}>
           <FeedbackState
             tone={
               (actual.tipo === "opcion" ? !!orden[elegida!]?.ok : acertoEscrito)
@@ -460,7 +437,6 @@ export function Repaso({
                   })()
                 : actual.caso.exp
             }
-            style={{ marginBottom: 20 }}
           >
             {actual.tipo === "opcion"
               ? orden[elegida!]?.ok ? "Correcto" : "Esa no"
@@ -493,24 +469,28 @@ export function Repaso({
         />
       )}
 
-      <div style={{ display: "flex", gap: 12 }}>
+      {/* El pie de un caso, como en `casos.tsx`: la salida en línea y la
+          acción que avanza en tinta. Cuando la opción múltiple aún no se
+          contestó no hay acción —se contesta tocando— y el pie solo trae la
+          salida. */}
+      <div className="case-foot">
+        <button type="button" className="btn btn-line" onClick={cerrar}>Terminar</button>
         {contestado ? (
-          <BotonVivo
-            tono="tinta"
-            onClick={siguiente}
-            texto={i >= mazo.length - 1 ? "Ver resultado" : "Siguiente"}
-          />
+          <button type="button" className="btn btn-dark" onClick={siguiente}>
+            {i >= mazo.length - 1 ? "Ver resultado" : "Siguiente"}
+          </button>
         ) : actual.tipo === "escribir" ? (
-          <BotonVivo
-            tono="tinta"
+          <button
+            type="button"
+            className="btn btn-dark"
             onClick={() => comprobarEscrito()}
             disabled={valor.trim().length < 3}
-            texto="Comprobar respuesta"
-          />
+          >
+            Comprobar respuesta
+          </button>
         ) : null}
-        <Button variant="texto" className="sai-boton-quieto" onClick={cerrar}>Terminar</Button>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -547,7 +527,7 @@ function Escribir({
   );
   if (resuelto) return null;
   return (
-    <div style={{ position: "relative", marginBottom: 20 }}>
+    <div className="escribir-campo">
       <input
         ref={campo}
         value={valor}

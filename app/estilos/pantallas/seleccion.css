@@ -9,17 +9,115 @@
    el ORDEN entre unas hojas y otras dependía de en qué pantalla hubiera
    entrado el alumno primero.
 
-   El contenido no se tocó: es el mismo CSS, movido.
+   En septiembre de 2026 llegó también la GEOMETRÍA: alto, relleno, marca y
+   colores de señal vivían como `style={{}}` en el componente. Las medidas son
+   las mismas; solo cambiaron de sitio.
    ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── EL GRUPO ─────────────────────────────────────────────────────────────
+   El aire entre filas lo pone el grupo, no cada fila (ver `seleccion.tsx`). */
+.sai-sel-grupo { display: grid; gap: var(--sai-e-2); }
+
+/* ── LA FILA ──────────────────────────────────────────────────────────────
+   El alto es 56 y no 44: 44 es el MÍNIMO táctil, no una medida de diseño, y
+   estas filas llevan dos líneas de texto la mitad de las veces. Las de
+   responder estaban en 44 y las del alta en 56 — se unifican hacia arriba,
+   porque bajar apretaría el enunciado de un reactivo.
+
+   El fondo SIEMPRE es papel. El color vive en el filo y en la marca. */
+.sai-sel-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-e-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--sai-e-3) var(--sai-e-5);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete);
+  font-family: var(--sai-fuente);
+  color: var(--sai-tinta);
+  transition:
+    border-color var(--sai-rapido) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
+}
+/* Apagada se sigue leyendo: el cursor cambia, el color no se atenúa. Lo que
+   dice «ya contestaste» es la señal de la fila correcta, no un fantasma. */
+.sai-sel-fila:disabled { cursor: default; }
+
+.sai-sel-texto { flex: 1; min-width: 0; }
+.sai-sel-titulo {
+  display: block;
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta);
+}
+.sai-sel-detalle {
+  display: block;
+  margin-top: var(--sai-e-1);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+.sai-sel-cola { flex: none; }
+
+/* ── LA MARCA ─────────────────────────────────────────────────────────────
+   22 px, siempre en el mismo sitio. Redonda si es una de varias; cuadrada si
+   son varias a la vez o si lleva letra. Apagada, la pista tiene que verse
+   sobre papel; encendida, el dibujo va en papel sobre el color de señal. */
+.sai-sel-marca {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--sai-r-md);
+  border: 1.5px solid var(--sai-filete-fuerte);
+  background: transparent;
+  color: var(--sai-tinta-3);
+  font-size: var(--sai-txt-xs);
+  font-weight: var(--sai-peso-normal);
+  line-height: var(--sai-alto-dato);
+  font-variant-numeric: var(--sai-cifras);
+  transition:
+    border-color var(--sai-rapido) var(--sai-curva),
+    background var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva);
+}
+.sai-sel-marca[data-forma="una"] { border-radius: var(--sai-r-pastilla); }
+.sai-sel-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sai-r-pastilla);
+  background: currentColor;
+}
+
+/* ── LAS SEÑALES ──────────────────────────────────────────────────────────
+   `elegida` es azul porque en v3.6 azul es «señal». `correcta` es menta
+   —«verificado»— y `fallada` es terracota —«atención, nunca rojo»—. La fila
+   toma el color en el filo y la marca se llena de él: un solo mecanismo. */
+.sai-sel-fila[data-senal] { --sai-sel-color: var(--sai-cielo); border-color: var(--sai-sel-color); }
+.sai-sel-fila[data-senal="correcta"] { --sai-sel-color: var(--sai-exito); }
+.sai-sel-fila[data-senal="fallada"]  { --sai-sel-color: var(--sai-aviso); }
+.sai-sel-fila[data-senal] .sai-sel-marca {
+  border-color: var(--sai-sel-color);
+  background: var(--sai-sel-color);
+  color: var(--sai-lienzo);
+}
 
 /* ── HOJA ──────────────────────────────────────────────── */
 .sai-sel-pista { opacity: 0; transition: opacity var(--sai-rapido) var(--sai-curva); }
 .sai-sel-fila[aria-checked=true] .sai-sel-pista,
 .sai-sel-fila[aria-pressed=true] .sai-sel-pista { opacity: 1; }
 
+/* El hover solo ensaya sobre una fila SIN señal: con señal, el filo ya dice
+   algo y el gris del hover lo pisaría —antes no pasaba porque la señal iba en
+   línea y ganaba a cualquier hoja. */
 @media (hover: hover) and (pointer: fine) {
-  .sai-sel-fila:hover:not(:disabled) { border-color: var(--sai-filete-fuerte); }
-  .sai-sel-fila:hover:not(:disabled) .sai-sel-marca { border-color: var(--sai-tinta-3); }
+  .sai-sel-fila:hover:not(:disabled):not([data-senal]) { border-color: var(--sai-filete-fuerte); }
+  .sai-sel-fila:hover:not(:disabled):not([data-senal]) .sai-sel-marca { border-color: var(--sai-tinta-3); }
   .sai-sel-fila:hover:not(:disabled) .sai-sel-pista { opacity: .45; }
   .sai-sel-fila[aria-checked=true]:hover .sai-sel-pista,
   .sai-sel-fila[aria-pressed=true]:hover .sai-sel-pista { opacity: 1; }
@@ -32,4 +130,3 @@
   .sai-sel-fila, .sai-sel-marca, .sai-sel-pista { transition: none; }
   .sai-sel-fila:active:not(:disabled) { transform: none; }
 }
-

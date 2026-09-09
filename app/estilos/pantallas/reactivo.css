@@ -23,9 +23,12 @@
   overflow: hidden;
   margin-bottom: 72px;
 }
+/* El ancho llega como `--sai-avance`, en porcentaje: es el único valor
+   dinámico y la regla 1 lo quiere como variable, no como `width` en línea. */
 .sai-caso-avance > span {
   display: block;
   height: 100%;
+  width: calc(var(--sai-avance, 0) * 1%);
   background: var(--sai-tinta);
   transition: width var(--sai-lento) var(--sai-curva);
 }

@@ -2,10 +2,9 @@
 
 import * as React from "react";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
-import { Button, Card, EmptyState, NumericValue } from "@/components/sai";
+import { Button, EmptyState } from "@/components/sai";
 import type { CasoMultiple } from "@/components/app/casos";
 import { Opciones } from "@/components/app/opcion";
-import { BotonVivo } from "@/components/app/boton-vivo";
 import { armarMazo } from "@/lib/repaso";
 import { leerProgreso, registrarIntento } from "@/lib/progreso";
 import { TEMARIO, type Materia } from "@/lib/temario";
@@ -185,107 +184,103 @@ export function Contrarreloj({
   if (fase === "fallo") return <EstadoFallo motivo={motivo} que="el contrarreloj" />;
 
   if (fase === "cargando") {
-    return <p style={{ fontSize: "var(--sai-txt-md)", color: "var(--sai-tinta-3)" }}>Cargando…</p>;
+    return <p className="mute">Cargando…</p>;
   }
 
   // ── Antes de empezar ─────────────────────────────────────────────────────
   if (fase === "listo") {
+    /* La misma cabecera que Casos —`view-head` con `h-lg`— en vez de una
+       tarjeta con título propio a 34 px. Regla 11: un solo vocabulario. */
     return (
-      <>
-        <Card level={0} padding={28} style={{ maxWidth: 620 }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>contrarreloj</div>
-          <h2 style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-2xl)", fontWeight: "var(--sai-peso-ligero)", letterSpacing: "var(--sai-track-display)", color: "var(--sai-tinta)" }}>
-            Noventa segundos
-          </h2>
-          <p style={{ margin: "0 0 8px", fontSize: "var(--sai-txt-md)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-2)" }}>
+      <div className="narrow">
+        <div className="view-head">
+          <p className="sai-eyebrow casos-rotulo">contrarreloj</p>
+          <h2 className="h-lg">Noventa segundos</h2>
+          <p>
             Los que puedas, sin pensarle. No hay explicación entre reactivos: lo
             que falles lo revisas al final, junto.
           </p>
-          <p style={{ margin: "0 0 20px", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
-            Salen los temas que traes más débiles, y los asesinos con más
-            frecuencia. En el parcial no hay tiempo de razonar cada reactivo
-            desde cero: esto entrena tenerlo a la mano.
+        </div>
+        <p className="cr-detalle">
+          Salen los temas que traes más débiles, y los asesinos con más
+          frecuencia. En el parcial no hay tiempo de razonar cada reactivo
+          desde cero: esto entrena tenerlo a la mano.
+        </p>
+        {record > 0 && (
+          <p className="cr-detalle">
+            Tu récord: <strong className="cr-record">{record}</strong> aciertos.
           </p>
-          {record > 0 && (
-            <p style={{ margin: "0 0 20px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
-              Tu récord: <strong style={{ fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>{record}</strong> aciertos.
-            </p>
-          )}
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <BotonVivo tono="tinta" onClick={empezar} disabled={!banco.length} texto="Empezar" />
-            <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onSalir}>Salir</Button>
-          </div>
+        )}
+        <div className="case-foot">
+          {/* La nota solo cuando hay algo que decir; con o sin ella los
+              botones quedan al borde de la columna, como en todos los pies
+              de la zona. */}
           {!banco.length && (
-            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
-              No hay reactivos de opción múltiple disponibles.
-            </p>
+            <span className="tiny">No hay reactivos de opción múltiple disponibles.</span>
           )}
-        </Card>
-      </>
+          <button type="button" className="btn btn-line" onClick={onSalir}>Salir</button>
+          <button type="button" className="btn btn-dark" onClick={empezar} disabled={!banco.length}>
+            Empezar
+          </button>
+        </div>
+      </div>
     );
   }
 
   // ── Resultados ───────────────────────────────────────────────────────────
   if (fase === "fin") {
     const pct = contestadas ? Math.round((aciertos / contestadas) * 100) : 0;
+    const esRecord = aciertos >= record && aciertos > 0;
+    /* LA MISMA PANTALLA DE CIERRE que Casos, Práctica y Repaso: píldora,
+       cifra en `h-xl`, las tres cifras en `grid3` y las acciones al pie. El
+       récord va en la píldora —en verde— y no en un renglón aparte. */
     return (
-      <>
-        <Card level={0} padding={28} style={{ maxWidth: 780 }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 12 }}>se acabó el tiempo</div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 32, marginBottom: 20 }}>
-            <div>
-              <NumericValue value={aciertos} size={36} decimals={0} />
-              <p style={{ margin: "4px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>aciertos</p>
-            </div>
-            <div>
-              <NumericValue value={pct} unit="%" size={36} decimals={0} />
-              <p style={{ margin: "4px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>de {contestadas}</p>
-            </div>
-            <div>
-              <NumericValue value={mejorRacha} size={36} decimals={0} />
-              <p style={{ margin: "4px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>mejor racha</p>
-            </div>
-          </div>
+      <div className="narrow cierre">
+        <div className="cierre-cabeza">
+          <span className={`pill${esRecord ? " ok" : ""}`}>
+            {esRecord ? "Récord nuevo" : "Se acabó el tiempo"}
+          </span>
+          <h1 className="h-xl">
+            {aciertos} {aciertos === 1 ? "acierto" : "aciertos"} en noventa segundos
+          </h1>
+          <p className="mute">
+            {contestadas > 0
+              ? `${pct} % de ${contestadas} ${contestadas === 1 ? "contestada" : "contestadas"}.`
+              : "No alcanzaste a contestar ninguna."}
+          </p>
+        </div>
 
-          {aciertos >= record && aciertos > 0 && (
-            <p style={{ margin: "0 0 20px", fontSize: "var(--sai-txt-md)", color: "var(--sai-exito-texto)" }}>
-              Récord nuevo.
-            </p>
-          )}
+        <div className="grid3">
+          <div className="kpi"><span className="num">{aciertos}</span><p className="tiny">aciertos</p></div>
+          <div className="kpi"><span className="num">{pct} %</span><p className="tiny">de {contestadas}</p></div>
+          <div className="kpi"><span className="num">{mejorRacha}</span><p className="tiny">mejor racha</p></div>
+        </div>
 
-          {fallos.length > 0 && (
-            <>
-              <div className="sai-eyebrow" style={{ marginBottom: 12 }}>lo que falló</div>
-              {fallos.map((f, k) => (
-                <div
-                  key={k}
-                  style={{
-                    paddingBottom: 12, marginBottom: 12,
-                    borderBottom: k === fallos.length - 1 ? "none" : "1px solid var(--sai-filete)",
-                  }}
-                >
-                  <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta)" }}>
-                    {f.q}
-                  </p>
-                  <p style={{ margin: "4px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-2)" }}>
-                    Era: {f.correcta} · <span style={{ color: "var(--sai-tinta-3)" }}>{f.tema}</span>
-                  </p>
+        {fallos.length > 0 && (
+          <div className="card card-p22 card-sep">
+            <span className="h-sm">Lo que falló</span>
+            {fallos.map((f, k) => (
+              <div className="list-row" key={k}>
+                <span className="pill bad">falló</span>
+                <div className="b">
+                  <span>{f.q}</span>
+                  <p>Era: {f.correcta} · {f.tema}</p>
                 </div>
-              ))}
-            </>
-          )}
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 20 }}>
-            <BotonVivo tono="tinta" onClick={empezar} texto="Otra vez" />
-            <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onSalir}>Salir</Button>
-            {!deep && onMuro && (
-              <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={onMuro}>
-                Jugar con el banco completo
-              </Button>
-            )}
+              </div>
+            ))}
           </div>
-        </Card>
-      </>
+        )}
+
+        <div className="cierre-acciones">
+          <button type="button" className="btn btn-line" onClick={onSalir}>Salir</button>
+          <button type="button" className="btn btn-dark" onClick={empezar}>Otra vez</button>
+          {!deep && onMuro && (
+            <Button variant="texto" className="sai-boton-quieto" onClick={onMuro}>
+              Jugar con el banco completo
+            </Button>
+          )}
+        </div>
+      </div>
     );
   }
 
@@ -294,65 +289,41 @@ export function Contrarreloj({
   if (!t) { return <EmptyState title="Se acabó el mazo" description="Empieza otra ronda." />; }
   const fallo = elegida != null && !t.opciones[elegida].ok;
 
+  /* Los últimos diez segundos se avisan con color; lo lee la hoja de
+     `data-urgente`. El ancho de la barra es el único valor dinámico y viaja
+     como variable, que es lo único que la regla 1 admite en línea. */
+  const urgente = restante <= 10 ? "si" : "no";
+
   return (
-    <>
+    <div className="narrow">
 
       {/* El reloj y la racha, siempre a la vista: son el juego. */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, maxWidth: 620 }}>
-        <span
-          style={{
-            // El reloj es la pantalla. Estaba a 26 px, más chico que el h1 de
-            // cualquier otra: peso 300 e interletra de dato, que es como el
-            // sistema pide que se pinte una cifra grande.
-            fontSize: "var(--sai-txt-display)",
-            fontWeight: "var(--sai-peso-fino)" as unknown as number,
-            letterSpacing: "var(--sai-track-medio)",
-            lineHeight: "var(--sai-alto-dato)",
-            fontVariantNumeric: "tabular-nums",
-            minWidth: 92,
-            color: restante <= 10 ? "var(--sai-aviso-texto)" : "var(--sai-tinta)",
-            transition: "color var(--sai-rapido) var(--sai-curva)",
-          }}
-        >
-          {restante}
-        </span>
-        <span
-          aria-hidden
-          style={{ flex: 1, height: 4, borderRadius: "var(--sai-r-pastilla)", background: "var(--sai-crema-honda)" }}
-        >
+      <div className="cr-cabeza">
+        <span className="cr-reloj" data-urgente={urgente}>{restante}</span>
+        <span className="cr-barra" aria-hidden>
           <span
-            style={{
-              display: "block", height: "100%", borderRadius: "var(--sai-r-pastilla)",
-              width: `${(restante / SEGUNDOS) * 100}%`,
-              background: restante <= 10 ? "var(--sai-aviso)" : "var(--sai-tinta)",
-              transition: "width 1s linear, background var(--sai-rapido) var(--sai-curva)",
-            }}
+            className="cr-barra-relleno"
+            data-urgente={urgente}
+            style={{ "--sai-avance": (restante / SEGUNDOS) * 100 } as React.CSSProperties}
           />
         </span>
         <span
           className="sai-cr-racha"
           data-sube={racha > 0 ? "si" : "no"}
+          data-caliente={racha >= 3 ? "si" : "no"}
           key={racha}
-          style={{
-            fontSize: "var(--sai-txt-sm)", color: racha >= 3 ? "var(--sai-exito-texto)" : "var(--sai-tinta-3)",
-            fontVariantNumeric: "tabular-nums", minWidth: 62, textAlign: "right",
-          }}
         >
           {racha > 0 ? `racha ${racha}` : `${aciertos} bien`}
         </span>
       </div>
 
-      {/* El temblor del fallo va en un envoltorio: `Card` no acepta `className`
-          ni atributos sueltos, y el paquete no se toca. */}
-      <div className="sai-cr-tarjeta" data-fallo={fallo ? "si" : "no"} style={{ maxWidth: 620 }}>
-      <Card level={0} padding={28}>
+      {/* La tarjeta y el temblor del fallo van en el mismo elemento: antes el
+          envoltorio existía porque `Card` no aceptaba `className`; con `.card`
+          de la hoja común ya no hace falta la caja de dentro. */}
+      <div className="card sai-cr-tarjeta cr-tarjeta" data-fallo={fallo ? "si" : "no"}>
         <div className="sai-cr-reactivo" key={i}>
-          <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-2)" }}>
-            {t.vineta}
-          </p>
-          <p style={{ margin: "0 0 20px", fontSize: "var(--sai-txt-md)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta)" }}>
-            {t.q}
-          </p>
+          <p className="cr-vineta">{t.vineta}</p>
+          <p className="cr-pregunta">{t.q}</p>
           {/* Sin etiquetas de estado: la pantalla avanza en cuatro décimas y
               nadie alcanza a leer «correcta». El filo sí se ve. */}
           <Opciones
@@ -362,14 +333,13 @@ export function Contrarreloj({
             etiquetas={false}
           />
         </div>
-      </Card>
       </div>
 
-      <div style={{ marginTop: 12 }}>
-        <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={() => setFase("fin")}>
+      <div className="case-foot">
+        <Button variant="texto" className="sai-boton-quieto" onClick={() => setFase("fin")}>
           Terminar antes
         </Button>
       </div>
-    </>
+    </div>
   );
 }

@@ -22,7 +22,99 @@
   .sai-cr-tarjeta[data-fallo=si] { animation: sai-cr-tiembla var(--sai-lento) var(--sai-curva) }
 
 
+  /* Sin `!important`: las animaciones van en clases de esta misma hoja, con
+     la misma especificidad, y esta regla viene después. Gana por orden. */
   @media (prefers-reduced-motion: reduce) {
-    .sai-cr-reactivo, .sai-cr-racha[data-sube=si], .sai-cr-tarjeta[data-fallo=si] { animation: none !important }
+    .sai-cr-reactivo, .sai-cr-racha[data-sube=si], .sai-cr-tarjeta[data-fallo=si] { animation: none }
   }
 
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LO QUE VIVÍA EN LÍNEA · septiembre de 2026
+   El reloj, la barra, la racha y la tarjeta traían sus medidas como
+   `style={{}}` en `contrarreloj.tsx` (32 ocurrencias). Mismas medidas, con
+   nombre y sacadas de un token.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* La segunda entradilla, debajo del `view-head`: secundario, `sm` en tinta-2. */
+.cr-detalle {
+  margin: 0 0 var(--sai-e-4);
+  max-width: 56ch;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+.cr-record { color: var(--sai-tinta); }
+
+/* ── El reloj y la racha ──────────────────────────────────────────────── */
+.cr-cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-e-3);
+  margin-bottom: var(--sai-e-3);
+}
+/* EL RELOJ SE LEE DE LEJOS: es lo único que está pasando, y el alumno lo mira
+   de reojo mientras contesta. Por eso va a tamaño display —fuera del cuerpo—
+   con peso 200 y cifras tabulares, que es como el sistema pinta una cifra
+   grande (`.sai-dato`). Estaba a 26 px, más chico que el h1 de cualquier otra
+   pantalla. */
+.cr-reloj {
+  min-width: 92px;
+  font-size: var(--sai-txt-display);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
+  line-height: var(--sai-alto-dato);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
+  transition: color var(--sai-rapido) var(--sai-curva);
+}
+.cr-reloj[data-urgente="si"] { color: var(--sai-aviso-texto); }
+
+.cr-barra {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+  overflow: hidden;
+}
+/* El ancho llega como `--sai-avance`. El `1s linear` NO es una transición de
+   interfaz: es el tic del reloj, y tiene que durar lo que dura un segundo. */
+.cr-barra-relleno {
+  display: block;
+  height: 100%;
+  border-radius: var(--sai-r-pastilla);
+  width: calc(var(--sai-avance, 0) * 1%);
+  background: var(--sai-tinta);
+  transition: width 1s linear, background var(--sai-rapido) var(--sai-curva);
+}
+.cr-barra-relleno[data-urgente="si"] { background: var(--sai-aviso); }
+
+.sai-cr-racha {
+  min-width: 62px;
+  text-align: right;
+  font-size: var(--sai-txt-sm);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta-3);
+}
+.sai-cr-racha[data-caliente="si"] { color: var(--sai-exito-texto); }
+
+/* ── La tarjeta del reactivo ──────────────────────────────────────────── */
+.cr-tarjeta { padding: var(--sai-e-6); }
+/* La viñeta va en secundario: aquí no se parsea, se reconoce. La pregunta
+   sí es lo que hay que leer, y va a cuerpo. */
+.cr-vineta {
+  margin: 0 0 var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+.cr-pregunta {
+  margin: 0 0 var(--sai-e-5);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-reloj, .cr-barra-relleno { transition: none; }
+}

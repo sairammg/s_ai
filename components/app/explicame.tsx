@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button, Card, Skeleton, TextField } from "@/components/sai";
+import { Button, Skeleton, TextField } from "@/components/sai";
 
 /**
  * «Explícamelo de otra forma».
@@ -35,7 +35,8 @@ function conFormato(linea: string, clave: string): React.ReactNode[] {
   linea.split(/\*\*(.+?)\*\*/gs).forEach((trozo, i) => {
     if (!trozo) return;
     if (i % 2) {
-      nodos.push(<strong key={`${clave}-n${i}`} style={{ fontWeight: "var(--sai-peso-normal)" }}>{trozo}</strong>);
+      // Sin peso en línea: `texto.css` ya pone el énfasis en 400.
+      nodos.push(<strong key={`${clave}-n${i}`}>{trozo}</strong>);
       return;
     }
     // Lo que no era negrita todavía puede traer cursivas: «lo que *quedó*».
@@ -57,14 +58,7 @@ function conFormato(linea: string, clave: string): React.ReactNode[] {
 function Parrafo({ texto, indice }: { texto: string; indice: number }) {
   const lineas = texto.split("\n");
   return (
-    <p
-      style={{
-        margin: indice ? "10px 0 0" : 0,
-        fontSize: "var(--sai-txt-md)",
-        lineHeight: "var(--sai-alto-normal)",
-        color: "var(--sai-tinta)",
-      }}
-    >
+    <p className="explicame-parrafo">
       {lineas.map((l, i) => (
         <React.Fragment key={i}>
           {i > 0 && <br />}
@@ -180,15 +174,11 @@ export function Explicame({
 
   if (estado === "idle" || estado === "error") {
     return (
-      <div style={{ marginBottom: 20 }}>
+      <div className="explicame-puerta">
         <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={() => void conversar([])}>
           No me quedó claro · explícamelo de otra forma
         </Button>
-        {aviso && (
-          <p style={{ margin: "8px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
-            {aviso}
-          </p>
-        )}
+        {aviso && <p className="explicame-nota">{aviso}</p>}
       </div>
     );
   }
@@ -199,13 +189,13 @@ export function Explicame({
     /* `aria-live` sobre la tarjeta: el alumno pidió que se lo expliquen de
        otra forma y, sin esto, quien usa lector de pantalla no se entera de que
        llegó la respuesta. */
-    <Card level={0} padding={20} style={{ marginBottom: 20 }}>
+    <div className="card explicame-panel">
       <div aria-live="polite">
-      <div className="sai-eyebrow" style={{ marginBottom: 12 }}>otra forma de verlo</div>
+      <div className="sai-eyebrow explicame-rotulo">otra forma de verlo</div>
 
       {hilo.map((t, i) =>
         t.rol === "tutor" ? (
-          <div key={i} style={{ marginTop: i ? 20 : 0 }}>
+          <div key={i} className="explicame-turno">
             {t.texto.split(/\n{2,}/).map((p, j) => (
               <Parrafo key={j} texto={p} indice={j} />
             ))}
@@ -213,41 +203,27 @@ export function Explicame({
         ) : (
           // La repregunta del alumno se distingue con un filo, no con un
           // relleno de color: en v3.6 el color va en trazos.
-          <p
-            key={i}
-            style={{
-              margin: "20px 0 0",
-              paddingLeft: 12,
-              borderLeft: "2px solid var(--sai-filete)",
-              fontSize: "var(--sai-txt-md)",
-              lineHeight: "var(--sai-alto-normal)",
-              color: "var(--sai-tinta-2)",
-            }}
-          >
+          <p key={i} className="explicame-turno explicame-repregunta">
             {t.texto}
           </p>
         )
       )}
 
       {pensando && (
-        <div style={{ marginTop: hilo.length ? 20 : 0 }}>
+        <div className="explicame-turno">
           {!hilo.length && (
-            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>explicándotelo…</div>
+            <div className="sai-eyebrow explicame-rotulo">explicándotelo…</div>
           )}
           <Skeleton />
         </div>
       )}
 
-      {aviso && (
-        <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-aviso-texto)" }}>
-          {aviso}
-        </p>
-      )}
+      {aviso && <p className="explicame-nota explicame-aviso">{aviso}</p>}
 
       {/* La repregunta solo aparece cuando ya hay algo que repreguntar. */}
       {!pensando && hilo.length > 0 && (
-        <div style={{ display: "flex", gap: 8, alignItems: "flex-end", marginTop: 20 }}>
-          <div style={{ flex: 1 }}>
+        <div className="explicame-repreguntar">
+          <div className="explicame-campo">
             <TextField
               value={pregunta}
               placeholder="¿Y por qué se suma en vez de restarse?"
@@ -256,18 +232,20 @@ export function Explicame({
               onKeyDown={(e) => { if (e.key === "Enter") repreguntar(); }}
             />
           </div>
-          <Button
-            variant="secundaria"
-            size="chico"
+          {/* Secundario y no primario: la acción que avanza en esta pantalla
+              es la del reactivo, y este panel vive dentro de ella. */}
+          <button
+            type="button"
+            className="btn btn-line"
             disabled={!pregunta.trim()}
             onClick={repreguntar}
           >
             Preguntar
-          </Button>
+          </button>
         </div>
       )}
 
-      <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
+      <p className="explicame-nota">
         Generado con IA a partir de la explicación del banco. Si algo no cuadra con
         tu clase, gana tu clase.
         {rescatado && " Esta ya la tenías guardada: releerla no cuesta."}
@@ -276,6 +254,6 @@ export function Explicame({
         {hilo.length > 0 && " Cada repregunta gasta una."}
       </p>
       </div>
-    </Card>
+    </div>
   );
 }

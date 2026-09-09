@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
-import { Button, EmptyState, Skeleton } from "@/components/sai";
+import { EmptyState, Skeleton } from "@/components/sai";
 import { barajar, limitarGratis } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
 import { Explicame } from "@/components/app/explicame";
@@ -182,7 +182,7 @@ export function Casos({
   if (fase === "fallo") return <EstadoFallo motivo={motivo} que="este tema" />;
 
   if (fase === "cargando") {
-    return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
+    return <div className="casos-cargando"><Skeleton /><Skeleton /><Skeleton /></div>;
   }
 
   if (fase === "sin-casos") {
@@ -191,7 +191,7 @@ export function Casos({
         level={0}
         title="Todavía no hay casos de este tema"
         description={`${titulo} no tiene casos en tu plan. Prueba otro tema del temario.`}
-        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Volver al temario</Button>}
+        action={<button type="button" className="btn btn-line" onClick={onSalir}>Volver al temario</button>}
       />
     );
   }
@@ -282,7 +282,7 @@ export function Casos({
           {caso.incisos.length > 1 && ` · inciso ${String.fromCharCode(97 + ii)})`}
         </span>
         <div className="case-prog">
-          <i style={{ width: `${avance}%` }} />
+          <i style={{ "--sai-avance": avance } as React.CSSProperties} />
         </div>
         <span className="tiny">{caso.tema}</span>
       </div>

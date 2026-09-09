@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@/components/sai";
 import { Ruleta, type OpcionRuleta } from "@/components/app/ruleta";
-import { TituloSeccion } from "@/components/app/titular";
 import { TEMARIO, PARCIALES, type Materia, type Topico } from "@/lib/temario";
 import { dominio, leerProgreso } from "@/lib/progreso";
 
@@ -88,11 +88,18 @@ export function ElegirTema({
 
   return (
     <>
-      <TituloSeccion
-        rotulo={modo}
-        titulo="¿De qué tema?"
-        contexto="Arrastra para elegir. Si prefieres buscarlo por nombre, el buscador de arriba sigue ahí."
-      />
+      {/* La misma cabecera que Modos, la pantalla de la que se viene:
+          `view-head` con `h-lg`. `TituloSeccion` montaba un `h1.sai-display`
+          a 34 px, y al volver atrás el título cambiaba de tamaño y de peso
+          entre dos pantallas que son el mismo paso. */}
+      <div className="view-head">
+        <p className="sai-eyebrow casos-rotulo">{modo}</p>
+        <h2 className="h-lg">¿De qué tema?</h2>
+        <p>
+          Arrastra para elegir. Si prefieres buscarlo por nombre, el buscador
+          de arriba sigue ahí.
+        </p>
+      </div>
 
       <Ruleta
         opciones={opciones}
@@ -121,9 +128,11 @@ export function ElegirTema({
           navegación, que es el mismo callejón que ya se arregló una vez en los
           modos: una pantalla sin puerta de atrás se siente rota aunque no lo
           esté. */}
-      <button type="button" className="btn btn-ghost boton-suelto" onClick={onVolver}>
-        Volver a los modos
-      </button>
+      <div className="case-foot">
+        <Button variant="texto" className="sai-boton-quieto" onClick={onVolver}>
+          Volver a los modos
+        </Button>
+      </div>
     </>
   );
 }

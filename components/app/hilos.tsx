@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button, Card } from "@/components/sai";
+import { Button } from "@/components/sai";
 
 /**
  * «Tus conversaciones»: lo que ya le preguntaste a la IA.
@@ -68,12 +68,12 @@ export function Hilos() {
   }
 
   if (hilos === null) {
-    return <p style={{ fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>Cargando…</p>;
+    return <p className="hilos-nota">Cargando…</p>;
   }
 
   if (!hilos.length) {
     return (
-      <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
+      <p className="hilos-nota">
         Todavía no le has pedido nada a la IA. Cuando falles un reactivo, el botón
         «explícamelo de otra forma» abre la conversación — y se guarda aquí.
       </p>
@@ -82,64 +82,49 @@ export function Hilos() {
 
   return (
     <>
-      {aviso && (
-        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-aviso-texto)" }}>{aviso}</p>
-      )}
+      {aviso && <p className="hilos-nota hilos-aviso">{aviso}</p>}
       {hilos.map((h) => {
         const activo = abierto === h.id;
         const vueltas = h.turnos.filter((t) => t.rol === "tutor").length;
         return (
-          <Card key={h.id} level={0} padding={20} style={{ marginBottom: 8 }}>
+          <div key={h.id} className="card hilos-hilo">
+            {/* La cabecera entera es el botón que abre: el título es lo que
+                el alumno reconoce, y la línea de abajo lo sitúa. */}
             <button
               type="button"
+              className="hilos-abrir"
+              aria-expanded={activo}
               onClick={() => setAbierto(activo ? null : h.id)}
-              style={{
-                display: "block", width: "100%", textAlign: "left",
-                background: "none", border: "none", padding: 0, cursor: "pointer",
-              }}
             >
-              <span style={{ display: "block", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta)" }}>
+              <span className="hilos-pregunta">
                 {h.pregunta.length > 120 ? `${h.pregunta.slice(0, 120)}…` : h.pregunta}
               </span>
-              <span style={{ display: "block", marginTop: 4, fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+              <span className="hilos-meta">
                 {[h.tema, cuando(h.actualizado_en), `${vueltas} ${vueltas === 1 ? "respuesta" : "respuestas"}`]
                   .filter(Boolean).join(" · ")}
               </span>
             </button>
 
             {activo && (
-              <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--sai-filete)" }}>
+              <div className="hilos-cuerpo">
                 {h.turnos.map((t, i) => (
-                  <p
-                    key={i}
-                    style={{
-                      margin: i ? "12px 0 0" : 0,
-                      fontSize: "var(--sai-txt-sm)",
-                      lineHeight: "var(--sai-alto-normal)",
-                      whiteSpace: "pre-wrap",
-                      color: t.rol === "alumno" ? "var(--sai-tinta-2)" : "var(--sai-tinta)",
-                      paddingLeft: t.rol === "alumno" ? 12 : 0,
-                      borderLeft: t.rol === "alumno" ? "2px solid var(--sai-filete)" : undefined,
-                    }}
-                  >
+                  <p key={i} className="hilos-turno" data-rol={t.rol}>
                     {/* Sin negritas ni cursivas aquí a propósito: esto es el
                         repaso, y los asteriscos sueltos se leen mejor que un
                         segundo intérprete de markdown que mantener aparte. */}
                     {t.texto}
                   </p>
                 ))}
-                <div style={{ marginTop: 12 }}>
+                <div className="hilos-pie">
                   {porBorrar === h.id ? (
                     /* `flex` con salto: a 360 px quedan ~206 px útiles y los
-                       tres elementos piden ~229. Sin el salto, la `Card` los
-                       recorta —es `overflow: hidden`— y «Cancelar» desaparece. */
-                    <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-                      <span style={{ fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-2)" }}>
-                        ¿Borrarla? No se recupera.
-                      </span>
-                      <Button variant="secundaria" size="chico" onClick={() => void borrar(h.id)}>
+                       tres elementos piden ~229. Sin el salto, la tarjeta los
+                       recortaría y «Cancelar» desaparecería. */
+                    <span className="hilos-confirmar">
+                      <span className="hilos-meta">¿Borrarla? No se recupera.</span>
+                      <button type="button" className="btn btn-line btn-sm" onClick={() => void borrar(h.id)}>
                         Sí, borrar
-                      </Button>
+                      </button>
                       <Button variant="texto" className="sai-boton-quieto" size="chico" onClick={() => setPorBorrar(null)}>
                         Cancelar
                       </Button>
@@ -152,7 +137,7 @@ export function Hilos() {
                 </div>
               </div>
             )}
-          </Card>
+          </div>
         );
       })}
     </>

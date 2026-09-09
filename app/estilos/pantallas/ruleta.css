@@ -100,16 +100,19 @@
   gap: var(--sai-e-3);
   padding: var(--sai-e-6);
 }
+/* Las mismas métricas que `.btn` de la hoja común —44 de alto, radio `md`,
+   letra `base`—: son los botones de la zona de Casos, y en el teléfono se
+   veían con otra forma que «Comprobar» y «Salir» de la pantalla siguiente. */
 .sai-car-paso-boton {
   flex: 1;
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-e-6);
+  padding: 0 var(--sai-e-5);
   border: 1px solid var(--sai-filete-fuerte);
-  border-radius: var(--sai-r-pastilla);
+  border-radius: var(--sai-r-md);
   background: var(--sai-lienzo);
   color: var(--sai-tinta);
   font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-md);
+  font-size: var(--sai-txt-base);
   cursor: pointer;
 }
 /* La lima solo RELLENA: contra blanco da 1.25:1, así que nunca es trazo ni
@@ -119,11 +122,15 @@
   background: var(--sai-tinta);
   color: var(--sai-lienzo);
 }
-.sai-car-paso-boton:disabled { opacity: .55; cursor: default; }
-.sai-car-paso-boton:focus-visible {
-  outline: none;
-  box-shadow: var(--sai-sombra-foco);
+/* Apagado con color, no con opacidad (regla 8): sigue siendo legible. */
+.sai-car-paso-boton:disabled {
+  cursor: default;
+  background: var(--sai-marco);
+  border-color: var(--sai-filete);
+  color: var(--sai-tinta-3);
 }
+/* El foco lo pinta la regla global en `outline` (regla 6): aquí iba en
+   `box-shadow`, que cualquier sombra propia pisa. */
 
 /* ── «¿Estás listo?» ──────────────────────────────────────────────────── */
 .sai-car-listo {
@@ -141,8 +148,10 @@
   font-size: var(--sai-txt-md);
   color: var(--sai-tinta-2);
 }
-/* La cifra manda en la pantalla porque es lo único que está pasando. Tabular
-   para que el 3, el 2 y el 1 no muevan nada al sucederse. */
+/* La cifra manda en la pantalla porque es lo único que está pasando, y SE
+   LEE DE LEJOS: es la cuenta atrás, con el teléfono apoyado. Por eso es la
+   única cifra de la zona fuera de la escala. Tabular para que el 3, el 2 y
+   el 1 no muevan nada al sucederse. */
 .sai-car-cuenta-atras {
   margin: var(--sai-e-7) 0;
   font-size: clamp(72px, 26vw, 128px);
@@ -397,17 +406,20 @@
   color: var(--sai-tinta-3);
 }
 
-.sai-car-acciones { display: flex; flex-wrap: wrap; gap: var(--sai-e-2); }
+.sai-car-acciones { display: flex; flex-wrap: wrap; gap: var(--sai-e-3); }
 .sai-car-vacio { margin: 0; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
+/* «Practicar este tema»: la acción primaria de la pantalla, con las métricas
+   de `.btn.btn-dark` —44, radio `md`, letra `base`— para que sea el mismo
+   botón que «Comprobar» dos pantallas más adelante. */
 .sai-car-boton {
   min-height: var(--sai-tactil);
-  padding: 0 var(--sai-e-6);
+  padding: 0 var(--sai-e-5);
   border: 0;
-  border-radius: var(--sai-r-pastilla);
+  border-radius: var(--sai-r-md);
   cursor: pointer;
   font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-sm);
+  font-size: var(--sai-txt-base);
   background: var(--sai-tinta);
   color: var(--sai-lienzo);
   transition: transform var(--sai-rapido) var(--sai-curva);

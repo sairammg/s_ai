@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button, EmptyState, Skeleton } from "@/components/sai";
+import { EmptyState, Skeleton } from "@/components/sai";
 import {
   barajar,
   esCorrecta,
@@ -156,7 +156,7 @@ export function Practica({
 
   if (fase === "cargando") {
     return (
-      <div style={{ display: "grid", gap: 12 }}>
+      <div className="casos-cargando">
         <Skeleton />
         <Skeleton />
         <Skeleton />
@@ -180,15 +180,15 @@ export function Practica({
             : "El banco no respondió. Revisa tu conexión y vuelve a intentarlo."
         }
         action={
-          <Button
-            variant="secundaria"
-            size="medio"
+          <button
+            type="button"
+            className="btn btn-line"
             onClick={() =>
               sesion ? (window.location.href = "/entrar") : window.location.reload()
             }
           >
             {sesion ? "Entrar de nuevo" : "Reintentar"}
-          </Button>
+          </button>
         }
       />
     );
@@ -200,7 +200,7 @@ export function Practica({
         level={0}
         title="Este tema todavía no está disponible"
         description={`${titulo} no tiene casos en tu plan. Busca otro tema en la barra de arriba.`}
-        action={<Button variant="secundaria" size="medio" onClick={onSalir}>Salir</Button>}
+        action={<button type="button" className="btn btn-line" onClick={onSalir}>Salir</button>}
       />
     );
   }
@@ -268,7 +268,7 @@ export function Practica({
 
       <div className="case-head">
         <span className="pill">Caso {idx + 1} de {ronda.length}</span>
-        <div className="case-prog"><i style={{ width: `${avance}%` }} /></div>
+        <div className="case-prog"><i style={{ "--sai-avance": avance } as React.CSSProperties} /></div>
         <span className="tiny">{caso.tema}</span>
       </div>
 

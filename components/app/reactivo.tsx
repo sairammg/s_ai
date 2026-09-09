@@ -59,7 +59,8 @@ export function Reactivo({
         aria-valuemax={total}
         aria-label={etiqueta}
       >
-        <span style={{ width: `${total ? (hechos / total) * 100 : 0}%` }} />
+        {/* El único valor dinámico, y como variable: es lo que la regla 1 admite. */}
+        <span style={{ "--sai-avance": total ? (hechos / total) * 100 : 0 } as React.CSSProperties} />
       </div>
 
       <div className="sai-caso-cuerpo">{children}</div>

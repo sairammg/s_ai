@@ -14,6 +14,14 @@
 
 /* ══════════  CASOS  ══════════ */
 .case-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+@media (max-width:640px){
+  /* A 390 la píldora y el tema no dejan sitio a la barra —se aplastaba a unos
+     píxeles—. Envuelve: píldora y tema en el primer renglón, la barra entera
+     debajo. Es la misma barra, no una distinta. */
+  .case-head{flex-wrap:wrap;gap:var(--sai-e-2) var(--sai-e-3)}
+  .case-head .tiny{margin-left:auto;text-align:right}
+  .case-head .case-prog{flex:1 0 100%;max-width:none;order:9}
+}
 .case-prog{flex:1;height:3px;border-radius:var(--sai-r-pastilla);background:var(--sai-marco);overflow:hidden;max-width:240px}
 .case-prog i{display:block;height:100%;background:var(--sai-tinta);border-radius:var(--sai-r-pastilla);transition:width .5s var(--sai-curva)}
 /* ── LA VIÑETA · DOS DESVIACIONES DEL PROTOTIPO, LAS DOS MEDIDAS ──────────
@@ -45,7 +53,11 @@
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-radius:var(--sai-r-md);border:1px solid var(--sai-filete);
   background:var(--sai-lienzo);text-align:left;width:100%;transition:.25s var(--sai-curva)}
-.opt:hover{border-color:var(--sai-filete-fuerte);background:var(--sai-marco)}
+/* Solo donde hay cursor: en un teléfono el hover se queda pegado tras el toque
+   (regla 7 del CLAUDE.md). El prototipo no lo condicionaba. */
+@media (hover: hover) and (pointer: fine) {
+  .opt:hover:not(:disabled){border-color:var(--sai-filete-fuerte);background:var(--sai-marco)}
+}
 .opt .k{font-family:var(--sai-mono);font-size: var(--sai-txt-xs);color:var(--sai-tinta-3);flex:none;margin-top:2px;width:14px}
 .opt.sel{border-color:var(--sai-tinta);background:var(--sai-marco)}
 .opt.right{border-color:var(--sai-pasto);background:var(--sai-exito-suave)}
@@ -57,28 +69,44 @@
 .explain.open{grid-template-rows:1fr}
 .explain>div{overflow:hidden}
 .explain-in{padding:22px;border-radius:var(--sai-r-lg);background:var(--sai-marco);border:1px solid var(--sai-filete)}
-.explain-in p{font-size: var(--sai-txt-base);line-height:1.65;color:var(--sai-tinta-2);margin-top:10px}
+/* Cuerpo de lectura, a `md`: el prototipo lo tenía a 15 y es el texto que el
+   alumno lee con más cuidado de toda la pantalla —el porqué de su fallo—. */
+.explain-in p{font-size: var(--sai-txt-md);line-height:1.65;color:var(--sai-tinta-2);margin-top:10px}
 .why{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--sai-filete)}
 .why div{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);display:flex;gap:10px}
 .why b{font-family:var(--sai-mono);font-size: var(--sai-txt-xs);color:var(--sai-tinta-3);font-weight: var(--sai-peso-normal);flex:none}
-.case-foot{display:flex;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}
+/* ── LA FILA DE ACCIONES, UNA SOLA EN TODA LA ZONA ────────────────────────
+   Gap `e-3` y margen superior `e-6`, los mismos que `.cierre-acciones` y
+   `.diag-pie`: Sairam veía «botones movidos» porque cada pie traía su gap
+   (10, 12) y su margen (20, 22, 24). Los botones van SIEMPRE al borde derecho
+   de la columna, haya nota o no: con nota, ella se queda a la izquierda por
+   su `margin-right: auto`; sin nota, `justify-content` los deja en el mismo
+   sitio, y así no saltan de lado entre una pantalla y la siguiente. */
+.case-foot{display:flex;gap:var(--sai-e-3);margin-top:var(--sai-e-6);align-items:center;justify-content:flex-end;flex-wrap:wrap}
 .case-foot .tiny{margin-right:auto}
+@media (max-width:640px){
+  /* A 390 de ancho la nota y dos botones no caben en una línea: la nota se
+     queda arriba, en su propio renglón, y los botones se reparten el ancho
+     sin bajar de 44 ni salirse de la columna. */
+  .case-foot .tiny{margin-right:0;flex:1 0 100%}
+  .case-foot .btn,.case-foot .sai-boton{flex:1}
+}
 
 /* ── La pantalla de cierre ────────────────────────────────────────────────
    Portada del catálogo de pantallas. Las medidas que allí iban en línea
    —`style="text-align:center;margin-bottom:30px"` y compañía— van con nombre. */
 .cierre-cabeza { text-align: center; margin-bottom: 30px; }
 .cierre-cabeza h1 { margin: 16px 0 8px; }
-.cierre-acciones { display: flex; gap: 10px; margin-top: 24px; justify-content: center; flex-wrap: wrap; }
+.cierre-acciones { display: flex; gap: var(--sai-e-3); margin-top: var(--sai-e-6); justify-content: center; flex-wrap: wrap; }
+@media (max-width: 640px) { .cierre-acciones .btn { flex: 1; } }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .kpi { padding: 20px; border: 1px solid var(--sai-filete); border-radius: var(--sai-r-lg); }
-.kpi .num { font-size: 30px; display: block; line-height: 1.1; }
-.list-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--sai-filete); }
-.list-row:last-child { border-bottom: 0; }
-.list-row .b { flex: 1; }
-.list-row .b p { font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); margin-top: 5px; line-height: 1.55; }
-.dot { width: 7px; height: 7px; border-radius: var(--sai-r-pastilla); background: var(--sai-pasto); flex: none; margin-top: 7px; }
-.dot.off { background: var(--sai-filete-fuerte); }
+/* La cifra del cierre. Iba a 30 px, un tamaño que no existe en la escala; el
+   corte de al lado es `2xl` (34), que es el mismo que usa `.sai-dato`. Se
+   lee de un vistazo al cerrar la sesión: es dato, no titular. */
+.kpi .num { font-size: var(--sai-txt-2xl); display: block; line-height: 1.1; }
+/* `.list-row` y `.dot` subieron a `componentes/comunes.css`: los montan ocho
+   pantallas, y estaban definidos dos veces con valores distintos. */
 @media (max-width: 1000px) { .grid3 { grid-template-columns: 1fr; } }
 
 /* El campo del modo «Escribir». Lleva las sugerencias colgando, así que
@@ -101,7 +129,7 @@
 
 .diag-pie {
   display: flex;
-  gap: 10px;
+  gap: var(--sai-e-3);
   align-items: center;
   flex-wrap: wrap;
   margin-top: var(--sai-e-6);
@@ -126,3 +154,151 @@
      barra sí tiene sitio y se queda. */
   .diag-en-curso .case-prog { display: none; }
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LO QUE VIVÍA EN LÍNEA · septiembre de 2026
+   ───────────────────────────────────────────────────────────────────────────
+   Repaso, Contrarreloj, Explícame e Hilos traían sus medidas como `style={{}}`
+   —90 ocurrencias en la zona—. Van aquí con el prefijo de cada pantalla. Las
+   medidas son las que tenían; lo único que cambió es que ahora salen de un
+   token y se pueden tocar desde una consulta de medio.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Comunes a la zona ─────────────────────────────────────────────────── */
+/* Los tres huesos mientras llega el banco. */
+.casos-cargando { display: grid; gap: var(--sai-e-3); }
+/* El rótulo encima del título, cuando la cabecera lo lleva. `.sai-eyebrow` no
+   trae margen —va suelto en muchos sitios—, así que el aire hasta el `h-lg`
+   lo pone esta clase y no el eyebrow. */
+.casos-rotulo { margin-bottom: var(--sai-e-2); }
+/* El avance del caso: el ancho llega como `--sai-avance`, en porcentaje. */
+.case-prog i { width: calc(var(--sai-avance, 0) * 1%); }
+
+/* ── Opción · el acuse al costado de la fila ──────────────────────────── */
+.opcion-acuse {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-e-2);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-aviso-texto);
+}
+.opcion-acuse[data-acierto="si"] { color: var(--sai-exito-texto); }
+
+/* ── Explícame ────────────────────────────────────────────────────────── */
+.explicame-puerta { margin-bottom: var(--sai-e-5); }
+.explicame-panel { padding: var(--sai-e-5); margin-bottom: var(--sai-e-5); }
+.explicame-rotulo { margin-bottom: var(--sai-e-3); }
+/* El aire entre turnos lo pone el siguiente, no el primero. */
+.explicame-turno + .explicame-turno { margin-top: var(--sai-e-5); }
+.explicame-parrafo {
+  margin: 0;
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta);
+}
+.explicame-parrafo + .explicame-parrafo { margin-top: var(--sai-e-2); }
+/* La repregunta del alumno se distingue con un filo, no con un relleno de
+   color: el color va en trazos. */
+.explicame-repregunta {
+  margin: 0;
+  padding-left: var(--sai-e-3);
+  border-left: 2px solid var(--sai-filete);
+  font-size: var(--sai-txt-md);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+.explicame-nota {
+  margin: var(--sai-e-3) 0 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+.explicame-aviso { color: var(--sai-aviso-texto); }
+/* El campo y su botón, a la misma altura: el botón es `.btn` (44) y el campo
+   del paquete mide 48, así que van alineados por abajo. */
+.explicame-repreguntar {
+  display: flex;
+  gap: var(--sai-e-2);
+  align-items: flex-end;
+  margin-top: var(--sai-e-5);
+}
+.explicame-campo { flex: 1; min-width: 0; }
+/* Apagado con color, no con opacidad: la hoja común no trae estado apagado
+   para `.btn-line`, y sin esto «Preguntar» vacío se ve igual que lleno. */
+.explicame-repreguntar .btn[disabled] {
+  background: var(--sai-marco);
+  border-color: var(--sai-filete);
+  color: var(--sai-tinta-3);
+  pointer-events: none;
+}
+
+/* ── Hilos · las conversaciones guardadas ─────────────────────────────── */
+.hilos-nota {
+  margin: 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+.hilos-aviso { margin-bottom: var(--sai-e-3); color: var(--sai-aviso-texto); }
+.hilos-hilo { padding: var(--sai-e-5); }
+.hilos-hilo + .hilos-hilo { margin-top: var(--sai-e-2); }
+/* La cabecera entera es el botón. Se ve como texto y se toca como botón: el
+   área es la tarjeta completa, muy por encima de los 44. */
+.hilos-abrir {
+  display: block;
+  width: 100%;
+  min-height: var(--sai-tactil);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sai-fuente);
+}
+.hilos-pregunta {
+  display: block;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta);
+}
+.hilos-meta {
+  display: block;
+  margin-top: var(--sai-e-1);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
+}
+.hilos-cuerpo {
+  margin-top: var(--sai-e-3);
+  padding-top: var(--sai-e-3);
+  border-top: 1px solid var(--sai-filete);
+}
+.hilos-turno {
+  margin: 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  white-space: pre-wrap;
+  color: var(--sai-tinta);
+}
+.hilos-turno + .hilos-turno { margin-top: var(--sai-e-3); }
+.hilos-turno[data-rol="alumno"] {
+  padding-left: var(--sai-e-3);
+  border-left: 2px solid var(--sai-filete);
+  color: var(--sai-tinta-2);
+}
+.hilos-pie { margin-top: var(--sai-e-3); }
+.hilos-confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sai-e-3);
+}
+.hilos-confirmar .hilos-meta { display: inline; margin: 0; color: var(--sai-tinta-2); }
+
+/* ── Repaso ───────────────────────────────────────────────────────────── */
+.repaso-panel { padding: var(--sai-e-5); }
+.repaso-rotulo { margin-bottom: var(--sai-e-3); }
+.repaso-fichas { display: flex; flex-wrap: wrap; gap: var(--sai-e-2); }
+.repaso-tabla { margin-bottom: var(--sai-e-5); }
+.repaso-opciones { margin-bottom: var(--sai-e-5); }
+.repaso-acuse { margin-bottom: var(--sai-e-5); }

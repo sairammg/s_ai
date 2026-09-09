@@ -46,6 +46,12 @@ import * as React from "react";
  *   noche  azul 8.13 · menta 8.29 · terracota 6.61
  * La letra apagada sobre papel da 6.99 de día y 6.47 de noche.
  * Ninguno baja de AA.
+ *
+ * ── LA GEOMETRÍA VIVE EN `pantallas/seleccion.css` ─────────────────────────
+ * Las medidas —alto 56, relleno 12/20, marca de 22— y los colores de señal
+ * estaban aquí como `style={{}}`; se fueron a la hoja para cumplir la regla 2
+ * del CLAUDE.md. Lo que este archivo decide es la FORMA (`data-forma`) y la
+ * SEÑAL (`data-senal`); la hoja las traduce a geometría y color.
  */
 
 /* ── Señales ─────────────────────────────────────────────────────────────── */
@@ -56,29 +62,10 @@ import * as React from "react";
  * `elegida` es azul porque en v3.6 azul es «señal». `correcta` es menta
  * —«verificado, en rango»— y `fallada` es terracota —«atención, nunca rojo»—.
  * Quien escriba una pantalla nueva pide el SIGNIFICADO y el color sale solo;
- * así nadie tiene que acordarse de qué familia tocaba.
+ * así nadie tiene que acordarse de qué familia tocaba. El color de cada señal
+ * está en la hoja, en `[data-senal="…"]`.
  */
 export type Senal = "elegida" | "correcta" | "fallada" | "ninguna";
-
-const COLOR: Record<Exclude<Senal, "ninguna">, string> = {
-  elegida: "var(--sai-cielo)",
-  correcta: "var(--sai-exito)",
-  fallada: "var(--sai-aviso)",
-};
-
-/* ── Medidas ─────────────────────────────────────────────────────────────── */
-
-/**
- * Las medidas de la fila. Todas salen de las escalas del sistema.
- *
- * El alto es 56 y no 44: 44 es el MÍNIMO táctil, no una medida de diseño, y
- * estas filas llevan dos líneas de texto la mitad de las veces. Las de
- * responder estaban en 44 y las del alta en 56 — se unifican hacia arriba,
- * porque bajar apretaría el enunciado de un reactivo.
- */
-const ALTO = 56;
-const RELLENO = "12px 20px";
-const MARCA = 22;
 
 /* ── La marca ────────────────────────────────────────────────────────────── */
 
@@ -87,42 +74,16 @@ export type FormaMarca = "una" | "varias" | "letra";
 function Marca({
   forma,
   letra,
-  senal,
 }: {
   forma: FormaMarca;
   letra?: string;
-  senal: Senal;
 }) {
-  const encendida = senal !== "ninguna";
-  const color = encendida ? COLOR[senal as Exclude<Senal, "ninguna">] : undefined;
-
   return (
-    <span
-      aria-hidden
-      className="sai-sel-marca"
-      style={{
-        flex: "0 0 auto",
-        display: "grid",
-        placeItems: "center",
-        width: MARCA,
-        height: MARCA,
-        // Redonda si es una sola; cuadrada si son varias o si lleva letra.
-        // La letra necesita el cuadro: dentro de un círculo de 22 una «B» con
-        // su acento queda apretada contra la curva.
-        borderRadius: forma === "una" ? 999 : "var(--sai-r-md)",
-        border: `1.5px solid ${encendida ? color : "var(--sai-filete-fuerte)"}`,
-        background: encendida ? color : "transparent",
-        // La pista hereda este color: llena, el dibujo va en papel; apagada, el
-        // dibujo tiene que ser visible sobre papel o no se vería nada.
-        color: encendida ? "var(--sai-lienzo)" : "var(--sai-tinta-3)",
-        fontSize: "var(--sai-txt-xs)",
-        fontWeight: "var(--sai-peso-normal)" as unknown as number,
-        lineHeight: "var(--sai-alto-dato)",
-        fontVariantNumeric: "var(--sai-cifras)",
-        transition:
-          "border-color var(--sai-rapido) var(--sai-curva), background var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva)",
-      }}
-    >
+    /* Redonda si es una sola; cuadrada si son varias o si lleva letra. La
+       letra necesita el cuadro: dentro de un círculo de 22 una «B» con su
+       acento queda apretada contra la curva. Lo decide `data-forma` en la
+       hoja. La señal la lee de la fila, que es quien lleva `data-senal`. */
+    <span aria-hidden className="sai-sel-marca" data-forma={forma}>
       {forma === "letra" ? (
         letra
       ) : forma === "varias" ? (
@@ -140,10 +101,7 @@ function Marca({
           <path d="M4 12.5l5.5 5.5L20 6" />
         </svg>
       ) : (
-        <span
-          className="sai-sel-pista"
-          style={{ width: 8, height: 8, borderRadius: "var(--sai-r-pastilla)", background: "currentColor" }}
-        />
+        <span className="sai-sel-pista sai-sel-punto" />
       )}
     </span>
   );
@@ -177,9 +135,6 @@ export function Fila({
   onClick,
   cola,
 }: FilaProps) {
-  const encendida = senal !== "ninguna";
-  const color = encendida ? COLOR[senal as Exclude<Senal, "ninguna">] : undefined;
-
   return (
     <button
       type="button"
@@ -195,53 +150,15 @@ export function Fila({
       role={forma === "varias" ? undefined : "radio"}
       aria-checked={forma === "varias" ? undefined : !!activa}
       aria-pressed={forma === "varias" ? !!activa : undefined}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        width: "100%",
-        textAlign: "left",
-        cursor: desactivada ? "default" : "pointer",
-        padding: RELLENO,
-        minHeight: ALTO,
-        borderRadius: "var(--sai-r-lg)",
-        // El fondo SIEMPRE es papel. El color vive en el filo y en la marca.
-        background: "var(--sai-lienzo)",
-        border: `1px solid ${encendida ? color : "var(--sai-filete)"}`,
-        fontFamily: "var(--sai-fuente)",
-        transition:
-          "border-color var(--sai-rapido) var(--sai-curva), transform var(--sai-rapido) var(--sai-curva)",
-      }}
     >
-      <Marca forma={forma} letra={letra} senal={senal} />
+      <Marca forma={forma} letra={letra} />
 
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span
-          style={{
-            display: "block",
-            fontSize: "var(--sai-txt-md)",
-            lineHeight: "var(--sai-alto-normal)",
-            color: "var(--sai-tinta)",
-          }}
-        >
-          {titulo}
-        </span>
-        {detalle && (
-          <span
-            style={{
-              display: "block",
-              marginTop: 4,
-              fontSize: "var(--sai-txt-sm)",
-              lineHeight: "var(--sai-alto-normal)",
-              color: "var(--sai-tinta-3)",
-            }}
-          >
-            {detalle}
-          </span>
-        )}
+      <span className="sai-sel-texto">
+        <span className="sai-sel-titulo">{titulo}</span>
+        {detalle && <span className="sai-sel-detalle">{detalle}</span>}
       </span>
 
-      {cola && <span style={{ flex: "none" }}>{cola}</span>}
+      {cola && <span className="sai-sel-cola">{cola}</span>}
     </button>
   );
 }
@@ -265,6 +182,7 @@ export function Grupo({
   etiqueta: string;
   varias?: boolean;
   children: React.ReactNode;
+  /** Solo para un valor dinámico como variable CSS; el aire lo pone la hoja. */
   style?: React.CSSProperties;
 }) {
   return (
@@ -280,7 +198,8 @@ export function Grupo({
     <div
       role={varias ? "group" : "radiogroup"}
       aria-label={etiqueta}
-      style={{ display: "grid", gap: 8, ...style }}
+      className="sai-sel-grupo"
+      style={style}
     >
       {children}
     </div>

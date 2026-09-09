@@ -89,17 +89,9 @@ export function Opciones({
             onClick={() => onElegir(k)}
             cola={
               etiquetas && (acertada || fallada) ? (
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    fontSize: "var(--sai-txt-sm)",
-                    color: acertada
-                      ? "var(--sai-exito-texto)"
-                      : "var(--sai-aviso-texto)",
-                  }}
-                >
+                /* El acuse al costado. Su color sale de `data-acierto` en
+                   `casos.css`, no de un color escrito aquí. */
+                <span className="opcion-acuse" data-acierto={acertada ? "si" : "no"}>
                   <Icon
                     name={acertada ? "correcto" : "revisar"}
                     size={16}

@@ -95,9 +95,11 @@ export function Fallado({ onRepasar }: { onRepasar: (tema?: string) => void }) {
               app sabe armar hoy. Una sesión con EXACTAMENTE estos reactivos
               necesita que `Casos` sepa filtrar por llave, que es el siguiente
               paso y no éste. */}
-          <button type="button" className="btn btn-dark boton-suelto" onClick={() => onRepasar(fallados![0].tema)}>
-            Repasar {n === 1 ? "el que falta" : `lo de ${fallados![0].tema}`}
-          </button>
+          <div className="case-foot">
+            <button type="button" className="btn btn-dark" onClick={() => onRepasar(fallados![0].tema)}>
+              Repasar {n === 1 ? "el que falta" : `lo de ${fallados![0].tema}`}
+            </button>
+          </div>
         </>
       )}
     </div>
