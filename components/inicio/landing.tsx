@@ -36,10 +36,12 @@ import { CASOS_FARMADLE_ANUNCIO, PREGUNTAS } from "@/lib/banco";
  *    es de donde salen los leads que Sairam contacta por WhatsApp. Se
  *    conserva, entre el precio y las preguntas, vestido con el mismo campo.
  *  · ENLACES. «Crear cuenta» va a `/entrar?modo=crear`, que abre la pestaña
- *    de alta; los de Instagram y correo del diseño eran `#` y no se inventan.
+ *    de alta. El Instagram es el real, @s.ai_lab; el correo del diseño era
+ *    `#` y no se inventa.
  */
 
 const ENLACES = {
+  instagram: "https://www.instagram.com/s.ai_lab/",
   entrar: "/entrar",
   crear: "/entrar?modo=crear",
   privacidad: "/privacidad",
@@ -945,6 +947,7 @@ function Final({ onEntrar }: { onEntrar: () => void }) {
         <footer>
           <Marca />
           <nav aria-label="Enlaces del pie">
+            <a href={ENLACES.instagram} target="_blank" rel="noopener">Instagram</a>
             <Link href={ENLACES.privacidad}>Aviso de privacidad</Link>
             <Link href={ENLACES.terminos}>Términos y condiciones</Link>
             <Link href={ENLACES.entrar}>Entrar</Link>
