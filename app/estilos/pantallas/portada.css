@@ -1,579 +1,332 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   LA PORTADA · sai-lp-*
+   PORTADA · `sailab.com.mx`
    ───────────────────────────────────────────────────────────────────────────
-   Esto vivía dentro de `components/inicio/landing.tsx`, en un
-   `<style dangerouslySetInnerHTML>` del CUERPO. Eran las dos últimas etiquetas
-   de estilo del repo y lo que quedaba de la deuda 3 del rediseño.
+   Migrada el 8 de septiembre de 2026 desde `sailab_landing.jsx`, el diseño
+   con movimiento que trajo Sairam. Es SU hoja, tal cual, movida de un
+   `<style>` embebido a este archivo (regla 2 del CLAUDE.md) bajo la raíz
+   `.sl`, que es donde el diseño declara sus propios valores.
 
-   Dos motivos para sacarlo, y ninguno es de orden:
-
-   · Viajaba en el bundle de JavaScript. 284 líneas de CSS que el navegador
-     no podía pedir en paralelo ni cachear aparte del componente.
-   · El ORDEN entre las dos hojas dependía de por dónde entrara el alumno. Si
-     abría la portada primero mandaba una; si entraba por los legales, la otra.
-     Dos verdades distintas para el mismo repo según la ruta.
-
-   La mudanza es literal: cero cambios de valor. Comprobado antes de moverla
-   —ningún selector de elemento, así que no hay nada que pueda chocar con el
-   resto del sistema al cambiar de sitio en la cascada, y cero `${...}`, así
-   que el literal de plantilla no estaba interpolando nada.
+   Lo único que cambió de la hoja original:
+     · `--sans` apunta a `--sai-fuente`, la misma letra que el resto del sitio.
+     · Los retrasos de animación que el JSX ponía en línea llegan como la
+       variable `--sl-retraso` (regla 1: lo dinámico viaja como variable).
+     · Fuera `-webkit-font-smoothing: antialiased`: `sistema/base.css` explica
+       por qué en macOS afina el texto en vez de suavizarlo.
+     · El precio son dos tarjetas (`.planes`) porque se venden dos planes, y
+       hay una sección de «apartar» que el diseño no traía y esta portada sí.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── La tira de oferta ──────────────────────────────────────────────────────
-   Negra a sangre, arriba del todo. Es lo único de la página que se mueve solo,
-   así que lleva las tres salvaguardas: se detiene al pasar el cursor, se apaga
-   entera con «prefers-reduced-motion», y el duplicado que cierra el bucle no
-   se lee. */
-.sai-lp-tira {
-  background: var(--sai-banda);
-  overflow: hidden;
-  /* «flex» y no «block»: la pista mide lo que miden sus dos copias juntas, y
-     con «block» el ancho se caparía al del contenedor. */
-  display: flex;
-  border-bottom: 1px solid color-mix(in srgb, var(--sai-sobre-pie) 10%, transparent);
+.sl{--lienzo:#FFFFFF;--marco:#F4F3EF;--crema:#F2F0E4;--crema-honda:#E8E9E4;--tinta:#0D0D0C;--tinta-2:#55554F;--tinta-3:#87877F;
+  --filete:rgba(13,13,12,.11);--filete-fuerte:rgba(13,13,12,.19);--sol:#EDE55E;--cielo:#5AA9E0;--pasto:#5F9E52;--rosa:#B25E5E;
+  --exito-suave:rgba(95,158,82,.16);--exito-txt:#3F6F38;--error-suave:rgba(178,94,94,.12);--grad-base:#ECF0E3;--claro:#F3F2ED;
+  --sans:var(--sai-fuente);
+  --ease:cubic-bezier(.2,.9,.25,1);--ease-out:cubic-bezier(.22,1,.36,1);
+  --grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background:var(--marco);color:var(--tinta);font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.55;overflow-x:clip}
+.sl *{box-sizing:border-box}
+.sl a{color:inherit;text-decoration:none}
+.sl button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+.sl h1,.sl h2,.sl h3,.sl p,.sl ul{margin:0} .sl ul{padding:0;list-style:none}
+.sl :focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
+.sl .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.sl section{padding:104px 0}
+.sl .chico{font-size:13px;color:var(--tinta-3);font-weight:300}
+.sl .titulo{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.032em;line-height:1.06;text-wrap:balance;max-width:640px}
+.sl .lead{font-size:17px;color:var(--tinta-2);max-width:560px;margin-top:14px}
+.sl .centro{text-align:center} .sl .centro .titulo,.sl .centro .lead{margin-left:auto;margin-right:auto}
+.sl .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 20px;border-radius:13px;font-size:15px;white-space:nowrap;
+  transition:transform .28s var(--ease),background .28s var(--ease),box-shadow .28s var(--ease),border-color .28s var(--ease)}
+.sl .btn:hover{transform:translateY(-1px)} .sl .btn:active{transform:scale(.97)}
+.sl .btn-dark{background:var(--tinta);color:var(--claro);box-shadow:0 8px 20px rgba(13,13,12,.14)} .sl .btn-dark:hover{box-shadow:0 12px 26px rgba(13,13,12,.2)}
+.sl .btn-line{border:1px solid var(--filete-fuerte);background:rgba(255,255,255,.55)} .sl .btn-line:hover{background:var(--lienzo)}
+.sl .btn-lg{height:54px;padding:0 24px;font-size:16px;border-radius:15px}
+.sl .btn-sm{height:38px;padding:0 15px;font-size:14px;border-radius:11px;box-shadow:none}
+.sl .btn .flecha{transition:transform .3s var(--ease)} .sl .btn:hover .flecha{transform:translateX(3px)}
+.sl .enlace{font-size:13.5px;color:var(--tinta-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--filete-fuerte)}
+.sl .enlace:hover{color:var(--tinta);text-decoration-color:var(--tinta)}
+
+/* ── movimiento ── */
+@keyframes slenfoca{from{opacity:0;transform:translateY(18px);filter:blur(10px)}70%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+@keyframes slsube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes slrevela{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(12px)}65%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+@keyframes slcambia{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes slbaja{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes sltiembla{0%,100%{transform:none}18%{transform:translateX(-7px)}36%{transform:translateX(7px)}54%{transform:translateX(-4px)}72%{transform:translateX(4px)}}
+@keyframes sltraza{to{stroke-dashoffset:0}}
+@keyframes slderiva1{to{transform:translate(16%,24%) scale(1.14)}}
+@keyframes slderiva2{to{transform:translate(-18%,-16%) scale(1.1)}}
+@keyframes slderiva3{to{transform:translate(28%,-30%) scale(.86)}}
+@keyframes slcorre{to{transform:translateX(-50%)}}
+@keyframes slmarca{from{border-color:var(--filete);background:var(--lienzo);color:var(--tinta)}to{border-color:var(--pasto);background:var(--exito-suave);color:var(--exito-txt)}}
+@keyframes slpunto{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+
+/* ── navegación ── */
+.sl .nav{position:sticky;top:0;z-index:20;transition:background .35s var(--ease),box-shadow .35s var(--ease)}
+.sl .nav.pegada{background:rgba(244,243,239,.8);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--filete)}
+.sl .nav .fila{display:flex;align-items:center;gap:26px;height:66px}
+.sl .marca{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.02em;font-size:17.5px}
+.sl .blob{width:26px;height:26px;border-radius:50%;flex:none;background:
+  radial-gradient(circle at 30% 32%,rgba(110,190,232,1),rgba(110,190,232,0) 60%),
+  radial-gradient(circle at 74% 70%,rgba(140,180,94,1),rgba(140,180,94,0) 62%),
+  radial-gradient(circle at 64% 22%,rgba(237,229,94,.95),rgba(237,229,94,0) 42%),var(--grad-base);
+  box-shadow:inset 0 0 0 1px rgba(13,13,12,.08)}
+.sl .blob.grande{width:72px;height:72px}
+.sl .enlaces{display:flex;gap:24px;margin-left:8px;font-size:14.5px;color:var(--tinta-2)}
+.sl .enlaces a{transition:color .2s var(--ease)} .sl .enlaces a:hover{color:var(--tinta)}
+.sl .acciones{margin-left:auto;display:flex;gap:10px;align-items:center}
+.sl .menu-btn{display:none;width:40px;height:40px;border-radius:11px;border:1px solid var(--filete-fuerte);background:var(--lienzo);align-items:center;justify-content:center}
+.sl .hoja-menu{border-top:1px solid var(--filete);background:rgba(244,243,239,.96);animation:slbaja .3s var(--ease-out)}
+.sl .hoja-menu .wrap{display:grid;gap:4px;padding-top:10px;padding-bottom:16px}
+.sl .hoja-menu a:not(.btn){padding:12px 6px;font-size:17px;border-bottom:1px solid var(--filete)}
+.sl .hoja-menu .btn{margin-top:10px;justify-self:start}
+
+/* ── apertura ── */
+.sl .hero{padding-top:10px}
+.sl .campo{position:relative;overflow:hidden;border-radius:34px;background:var(--grad-base);isolation:isolate;padding:clamp(40px,6vw,84px) clamp(24px,5vw,68px)}
+.sl .manchas{position:absolute;inset:0;z-index:0;transition:transform .8s var(--ease-out);pointer-events:none}
+.sl .mancha{position:absolute;border-radius:50%;filter:blur(56px);will-change:transform;pointer-events:none;aspect-ratio:1}
+.sl .m1{width:max(60%,520px);left:-16%;top:-46%;background:radial-gradient(closest-side,rgba(110,190,232,.95),rgba(110,190,232,0));animation:slderiva1 26s ease-in-out infinite alternate}
+.sl .m2{width:max(70%,560px);right:-24%;bottom:-74%;background:radial-gradient(closest-side,rgba(140,180,94,.9),rgba(140,180,94,0));animation:slderiva2 30s ease-in-out infinite alternate}
+.sl .m3{width:max(30%,240px);left:42%;bottom:-38%;background:radial-gradient(closest-side,rgba(237,229,94,.9),rgba(237,229,94,0));animation:slderiva3 22s ease-in-out infinite alternate}
+.sl .grano{position:absolute;inset:0;z-index:1;opacity:.11;mix-blend-mode:multiply;pointer-events:none;background:var(--grano)}
+.sl .contenido{position:relative;z-index:2}
+.sl .hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(380px,.9fr);gap:52px;align-items:center}
+.sl .hero h1{font-size:clamp(42px,5.2vw,66px);font-weight:600;letter-spacing:-.04em;line-height:.98}
+.sl .hero h1 span{display:block;animation:slenfoca .95s var(--ease-out) backwards}
+.sl .hero h1 span:nth-child(2){animation-delay:.1s} .sl .hero h1 span:nth-child(3){animation-delay:.2s}
+.sl .hero .lead{font-size:clamp(16px,1.6vw,19px);max-width:520px;margin-top:24px;animation:slenfoca .95s var(--ease-out) .34s backwards}
+.sl .hero .ctas{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;animation:slenfoca .95s var(--ease-out) .46s backwards}
+.sl .hero .nota{margin-top:18px;font-size:13.5px;color:var(--tinta-2);font-weight:300;animation:slenfoca .95s var(--ease-out) .58s backwards}
+
+/* ── el caso de hoy ── */
+.sl .caso{background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.75);border-radius:26px;padding:22px 22px 20px;
+  box-shadow:0 34px 64px -22px rgba(13,13,12,.28);animation:slsube 1s var(--ease-out) .3s backwards}
+.sl .caso .cabeza{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sl .caso .cabeza .t{font-weight:600;font-size:15.5px;display:flex;align-items:center;gap:8px;flex:none}
+/* `flex:none` en el rótulo: a 390 px la materia de la derecha lo aplastaba y «El caso de hoy» se partía en dos líneas. Que ceda la materia, que ya envuelve. */
+.sl .caso .cabeza .t i{width:8px;height:8px;border-radius:99px;background:var(--pasto);box-shadow:0 0 0 3px var(--exito-suave)}
+.sl .caso .cabeza .m{font-size:12.5px;color:var(--tinta-3);font-weight:300;text-align:right}
+.sl .pistas{display:flex;flex-direction:column;gap:8px}
+.sl .pista{display:flex;gap:12px;padding:13px 15px;border-radius:14px;background:var(--crema);font-size:14px;line-height:1.5}
+.sl .pista .num{flex:none;width:22px;height:22px;border-radius:99px;background:var(--lienzo);display:grid;place-items:center;font-size:11.5px;color:var(--tinta-3);font-weight:300;margin-top:1px}
+.sl .pista.viva{animation:slrevela .7s var(--ease-out) var(--sl-retraso,0ms) backwards}
+.sl .pista.sellada{background:transparent;border:1px dashed var(--filete-fuerte);color:var(--tinta-3);font-weight:300;font-size:13px;min-height:44px;align-items:center;padding:10px 15px;transition:border-color .3s var(--ease)}
+.sl .pista.sellada.proxima{border-color:var(--tinta-3)}
+.sl .pista.sellada .num{background:transparent;border:1px solid var(--filete);margin:0}
+.sl .pista .candado{margin-left:auto;display:flex;opacity:.7}
+.sl .pregunta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 10px;font-weight:600;font-size:15.5px}
+.sl .pregunta .intentos{font-size:12.5px;color:var(--tinta-3);font-weight:300;white-space:nowrap}
+.sl .opciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sl .opcion{padding:12px 14px;border:1px solid var(--filete);border-radius:12px;background:var(--lienzo);font-size:14.5px;display:flex;gap:10px;align-items:center;
+  transition:border-color .22s var(--ease),background .22s var(--ease),transform .22s var(--ease),color .22s var(--ease)}
+.sl .opcion:hover:not(:disabled){border-color:var(--tinta);transform:translateY(-1px)}
+.sl .opcion:disabled{cursor:default}
+.sl .opcion b{font-weight:300;color:var(--tinta-3);font-size:12px;width:14px;flex:none}
+.sl .opcion.tiembla{animation:sltiembla .5s var(--ease)}
+.sl .opcion.fallada{border-color:rgba(178,94,94,.5);background:var(--error-suave);color:var(--rosa)} .sl .opcion.fallada b{color:var(--rosa)}
+.sl .opcion.bien{border-color:var(--pasto);background:var(--exito-suave);color:var(--exito-txt)} .sl .opcion.bien b{color:var(--exito-txt)}
+.sl .opcion.apagada{opacity:.45}
+.sl .veredicto{margin-top:12px;padding:16px 18px;border-radius:16px;background:var(--crema);animation:slsube .6s var(--ease-out) .15s backwards}
+.sl .veredicto .sello{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-bottom:10px;color:#fff}
+.sl .veredicto.bien .sello{background:var(--pasto)} .sl .veredicto.mal .sello{background:var(--rosa)}
+.sl .veredicto .sello path{stroke-dasharray:30;stroke-dashoffset:30;animation:sltraza .5s var(--ease-out) .35s forwards}
+.sl .veredicto .nombre{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.sl .veredicto .sub{font-size:13px;color:var(--tinta-3);font-weight:300;margin-top:3px}
+.sl .veredicto .expl{font-size:14px;color:var(--tinta-2);margin-top:10px;line-height:1.5}
+.sl .veredicto .ctas{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap;align-items:center}
+
+/* ── banda de temas ── */
+.sl .banda{margin-top:56px;padding:20px 0;border-top:1px solid var(--filete);border-bottom:1px solid var(--filete);overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.sl .banda .tira{display:flex;width:max-content;animation:slcorre 80s linear infinite}
+.sl .banda:hover .tira{animation-play-state:paused}
+.sl .banda .grupo{display:flex;gap:44px;padding-right:44px;font-size:14px;color:var(--tinta-2);font-weight:300;white-space:nowrap}
+.sl .banda .grupo span{display:inline-flex;align-items:center;gap:11px}
+.sl .banda .grupo span::before{content:"";width:5px;height:5px;border-radius:99px;background:var(--pasto)}
+.sl .banda .grupo span:nth-child(3n+2)::before{background:var(--cielo)} .sl .banda .grupo span:nth-child(3n)::before{background:#D9CF3A}
+
+/* ── herramientas ── */
+.sl .herr{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:40px;margin-top:48px;align-items:start}
+.sl .indice{display:flex;flex-direction:column;gap:4px;position:sticky;top:86px}
+.sl .item{padding:14px 16px;border-radius:16px;display:grid;gap:4px;transition:background .25s var(--ease),box-shadow .25s var(--ease);width:100%}
+.sl .item:hover{background:var(--crema)}
+.sl .item.on{background:var(--lienzo);box-shadow:0 0 0 1px var(--filete),0 14px 34px -22px rgba(13,13,12,.3)}
+.sl .item .n{font-weight:600;font-size:16px;display:flex;align-items:center;gap:10px}
+.sl .item .n i{width:8px;height:8px;border-radius:99px;background:var(--crema-honda);flex:none;transition:background .25s var(--ease),transform .25s var(--ease)}
+.sl .item.on .n i{background:var(--pasto);transform:scale(1.3)}
+.sl .item .d{font-size:14px;color:var(--tinta-2);line-height:1.5;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .35s var(--ease)}
+.sl .item.on .d{max-height:140px;opacity:1}
+.sl .desc-movil{display:none;font-size:14.5px;color:var(--tinta-2);margin:6px 0 14px}
+.sl .escenario{background:var(--lienzo);border:1px solid var(--filete);border-radius:28px;min-height:440px;padding:28px;position:relative;overflow:hidden}
+.sl .demo{animation:slcambia .5s var(--ease-out) backwards}
+.sl .demo .rotulo{font-size:12.5px;color:var(--tinta-3);font-weight:300;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px}
+
+.sl .fichas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sl .fichita{border:1px solid var(--filete);border-radius:16px;padding:14px;min-height:118px;display:flex;flex-direction:column;gap:5px;animation:slsube .55s var(--ease-out) var(--sl-retraso,0ms) backwards;background:var(--lienzo)}
+.sl .fichita .u{font-size:12px;color:var(--tinta-3);font-weight:300}
+.sl .fichita .t{font-weight:600;font-size:14.5px;letter-spacing:-.01em}
+.sl .fichita .estado{margin-top:auto;font-size:12px;color:var(--tinta-3);font-weight:300;display:flex;align-items:center;gap:6px}
+.sl .fichita .estado i{width:6px;height:6px;border-radius:99px;background:var(--crema-honda)} .sl .fichita .estado i.ok{background:var(--pasto)}
+.sl .fichita.hoy{background:var(--tinta);color:var(--claro);border-color:transparent}
+.sl .fichita.hoy .u,.sl .fichita.hoy .estado{color:rgba(243,242,237,.65)} .sl .fichita.hoy .estado i{background:var(--sol)}
+
+.sl .reactivo .enunciado{font-size:15px;line-height:1.5;margin-bottom:14px;max-width:560px}
+.sl .reactivo .ops{display:grid;gap:8px;max-width:560px}
+.sl .reactivo .op{padding:11px 14px;border:1px solid var(--filete);border-radius:12px;font-size:14.5px;display:flex;gap:10px;align-items:center;background:var(--lienzo)}
+.sl .reactivo .op b{font-weight:300;color:var(--tinta-3);font-size:12px;width:14px}
+.sl .reactivo .op.ok{animation:slmarca .5s var(--ease) 1.1s both}
+.sl .reactivo .por{max-width:560px;margin-top:12px;font-size:13.5px;color:var(--tinta-2);padding:12px 14px;border-radius:12px;background:var(--crema);line-height:1.5;animation:slsube .5s var(--ease-out) 1.6s backwards}
+
+.sl .flash{max-width:400px;margin:0 auto}
+.sl .flash .escena{perspective:1200px}
+.sl .flash .carta{position:relative;height:214px;transform-style:preserve-3d;transition:transform .75s var(--ease);width:100%;border-radius:20px;cursor:pointer}
+.sl .flash .carta.vuelta{transform:rotateY(180deg)}
+.sl .flash .cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;border:1px solid var(--filete);background:var(--crema);padding:24px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.sl .flash .cara.dorso{transform:rotateY(180deg);background:var(--tinta);color:var(--claro);border-color:transparent}
+.sl .flash .cara .lbl{font-size:12px;font-weight:300;opacity:.7}
+.sl .flash .cara .txt{font-size:19px;font-weight:600;letter-spacing:-.012em;line-height:1.28;text-wrap:balance}
+.sl .flash .calif{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sl .flash .calif button{padding:10px 8px;border-radius:12px;border:1px solid var(--filete);font-size:13.5px;text-align:center;transition:background .2s var(--ease),border-color .2s var(--ease)}
+.sl .flash .calif button:hover{background:var(--crema);border-color:var(--filete-fuerte)}
+.sl .flash .calif small{display:block;font-size:11.5px;color:var(--tinta-3);font-weight:300;margin-top:2px}
+.sl .flash .pie{margin-top:12px;text-align:center}
+
+.sl .dosis{max-width:520px}
+.sl .dosis .prob{padding:14px 16px;border-radius:14px;background:var(--crema);font-size:14.5px;line-height:1.5}
+.sl .dosis .pasos{display:grid;gap:8px;margin-top:12px}
+.sl .dosis .paso{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--filete);border-radius:12px;font-size:14px;animation:slsube .5s var(--ease-out) var(--sl-retraso,0ms) backwards}
+.sl .dosis .paso b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl .dosis .res{margin-top:14px;display:flex;align-items:baseline;gap:10px;animation:slsube .5s var(--ease-out) 1.5s backwards}
+.sl .dosis .res .n{font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1}
+
+.sl .chat{display:grid;gap:10px;max-width:540px}
+.sl .burbuja{padding:12px 16px;border-radius:18px;font-size:14.5px;line-height:1.5;animation:slsube .5s var(--ease-out) backwards;max-width:90%}
+.sl .burbuja.yo{background:var(--tinta);color:var(--claro);justify-self:end;border-bottom-right-radius:6px}
+.sl .burbuja.lab{background:var(--crema);border-bottom-left-radius:6px}
+.sl .burbuja .fuentes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sl .fuente{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--lienzo);border:1px solid var(--filete);color:var(--tinta-2);font-weight:300}
+.sl .escribe{display:inline-flex;gap:5px;padding:14px 16px;background:var(--crema);border-radius:18px;border-bottom-left-radius:6px;justify-self:start;animation:slsube .4s var(--ease-out) backwards}
+.sl .escribe i{width:6px;height:6px;border-radius:99px;background:var(--tinta-3);animation:slpunto 1s infinite}
+.sl .escribe i:nth-child(2){animation-delay:.15s} .sl .escribe i:nth-child(3){animation-delay:.3s}
+
+.sl .temario{max-width:560px}
+.sl .temario .fila{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--filete)}
+.sl .temario .fila:last-child{border-bottom:0}
+.sl .temario .nom{font-size:14.5px;font-weight:600;letter-spacing:-.01em} .sl .temario .sub{font-size:12.5px;color:var(--tinta-3);font-weight:300}
+.sl .temario .barra{width:140px;height:6px;border-radius:99px;background:var(--crema-honda);overflow:hidden}
+.sl .temario .barra i{display:block;height:100%;border-radius:99px;background:var(--pasto);transform-origin:left;transform:scaleX(0);transition:transform 1.1s var(--ease-out)}
+.sl .temario.montado .barra i{transform:scaleX(var(--p))}
+.sl .temario .pct{font-size:12.5px;color:var(--tinta-3);font-weight:300;width:36px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ── cómo funciona ── */
+.sl .pasos3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:52px;position:relative}
+.sl .linea{position:absolute;left:18px;right:18px;top:18px;height:2px;overflow:visible}
+.sl .linea line{stroke:var(--filete-fuerte);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s var(--ease-out)}
+.sl .pasos3.visto .linea line{stroke-dashoffset:0}
+.sl .paso3 .num{width:36px;height:36px;border-radius:50%;border:1px solid var(--filete-fuerte);display:grid;place-items:center;font-size:14px;font-weight:600;background:var(--marco);position:relative;z-index:1;
+  transition:background .5s var(--ease),color .5s var(--ease),border-color .5s var(--ease),transform .5s var(--ease)}
+.sl .pasos3.visto .paso3 .num{background:var(--tinta);color:var(--claro);border-color:transparent}
+.sl .pasos3.visto .paso3:nth-child(3) .num{transition-delay:.5s} .sl .pasos3.visto .paso3:nth-child(4) .num{transition-delay:1.1s}
+.sl .paso3 h3{font-size:19px;font-weight:600;letter-spacing:-.015em;margin-top:18px}
+.sl .paso3 p{font-size:15px;color:var(--tinta-2);margin-top:8px;max-width:300px}
+
+/* ── hecho desde la facultad ── */
+.sl .adentro{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;padding:44px;border-radius:30px;background:var(--lienzo);border:1px solid var(--filete)}
+.sl .adentro .titulo{margin-top:20px}
+.sl .adentro p{font-size:16.5px;color:var(--tinta-2);line-height:1.6}
+.sl .adentro p+p{margin-top:14px}
+.sl .cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px;padding-top:26px;border-top:1px solid var(--filete)}
+.sl .cifra .n{font-size:40px;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1}
+.sl .cifra .e{font-size:13.5px;color:var(--tinta-3);font-weight:300;margin-top:6px}
+
+/* ── precio ──
+   Dos tarjetas con el dibujo de la del diseño: se venden dos planes, de un
+   solo pago. La que manda lleva la sombra y el botón en tinta. */
+.sl .planes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:900px;margin:44px auto 0;text-align:left;align-items:stretch}
+.sl .plan{display:flex;flex-direction:column;background:var(--lienzo);border:1px solid var(--filete);border-radius:30px;padding:36px}
+.sl .plan.manda{box-shadow:0 34px 64px -34px rgba(13,13,12,.22)}
+.sl .plan .nombre{font-weight:600;font-size:16px}
+.sl .plan .cuota{display:flex;align-items:baseline;gap:7px;margin-top:10px}
+.sl .plan .cuota .m{font-size:58px;font-weight:600;letter-spacing:-.045em;line-height:1}
+.sl .plan .cuota .p{font-size:15px;color:var(--tinta-3);font-weight:300}
+.sl .plan ul{display:grid;gap:10px;margin:26px 0 28px}
+.sl .plan li{display:flex;gap:10px;font-size:15px;align-items:flex-start} .sl .plan li svg{flex:none;margin-top:4px;color:var(--pasto)}
+.sl .plan .btn{width:100%;margin-top:auto}
+.sl #precio .pie{margin-top:18px;text-align:center}
+
+/* ── apartar ──
+   El formulario que el diseño no traía y esta portada sí: de aquí salen los
+   leads. Viste con el mismo campo de la apertura y el cierre. */
+.sl .apartar{padding-top:0}
+.sl .sai-lp-apartar{max-width:560px;margin:0 auto;padding:clamp(36px,5vw,56px) clamp(20px,4vw,44px);border-radius:30px;background:var(--lienzo);border:1px solid var(--filete);text-align:center}
+.sl .sai-lp-apartar .sai-lp-titulo{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.032em;line-height:1.06;text-wrap:balance}
+.sl .sai-lp-apartar-pie{margin:14px auto 0;max-width:440px;font-size:17px;color:var(--tinta-2)}
+.sl .sai-lp-forma{display:grid;gap:16px;margin-top:28px;text-align:left}
+.sl .sai-lp-campo{display:grid;gap:6px}
+.sl .sai-lp-campo label{font-size:14px;font-weight:600}
+.sl .sai-lp-campo input{width:100%;height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--filete-fuerte);background:var(--lienzo);font:inherit;font-size:16px;color:var(--tinta);transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.sl .sai-lp-campo input::placeholder{color:var(--tinta-3)}
+.sl .sai-lp-campo input:focus{outline:none;border-color:var(--tinta);box-shadow:0 0 0 4px rgba(13,13,12,.08)}
+.sl .sai-lp-pista{font-size:13px;color:var(--tinta-3);font-weight:300}
+.sl .sai-lp-boton{display:inline-flex;align-items:center;justify-content:center;height:54px;padding:0 24px;border-radius:15px;font-size:16px;background:var(--tinta);color:var(--claro);box-shadow:0 8px 20px rgba(13,13,12,.14);
+  transition:transform .28s var(--ease),box-shadow .28s var(--ease),opacity .28s var(--ease)}
+.sl .sai-lp-boton:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(13,13,12,.2)} .sl .sai-lp-boton:active{transform:scale(.97)}
+.sl .sai-lp-boton:disabled{background:var(--crema-honda);color:var(--tinta-3);box-shadow:none;transform:none;cursor:default}
+.sl .sai-lp-aviso{margin-top:10px;padding:14px 16px;border-radius:14px;font-size:14.5px;line-height:1.5}
+.sl .sai-lp-aviso-bien{background:var(--exito-suave);color:var(--exito-txt);margin-top:24px}
+.sl .sai-lp-aviso-mal{background:var(--error-suave);color:var(--rosa)}
+.sl .sai-lp-legal{font-size:13px;color:var(--tinta-3);font-weight:300;line-height:1.5}
+.sl .sai-lp-legal a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--filete-fuerte)}
+
+/* ── preguntas ── */
+.sl .faq{max-width:760px;margin:36px auto 0;border-top:1px solid var(--filete);text-align:left}
+.sl .preg{border-bottom:1px solid var(--filete)}
+.sl .preg>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:17px;font-weight:600;letter-spacing:-.012em}
+.sl .preg .chev{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--filete-fuerte);display:grid;place-items:center;transition:transform .35s var(--ease),background .35s var(--ease),color .35s var(--ease)}
+.sl .preg.abierta .chev{transform:rotate(45deg);background:var(--tinta);color:var(--claro);border-color:transparent}
+.sl .preg .resp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s var(--ease)}
+.sl .preg.abierta .resp{grid-template-rows:1fr}
+.sl .preg .resp>div{overflow:hidden}
+.sl .preg .resp p{padding:0 48px 22px 0;font-size:15.5px;color:var(--tinta-2);line-height:1.6}
+
+/* ── cierre ── */
+.sl .final{padding-top:0}
+.sl .final .campo{text-align:center;padding:clamp(56px,8vw,100px) 24px}
+.sl .final h2{font-size:clamp(34px,5vw,62px);font-weight:600;letter-spacing:-.04em;line-height:1;text-wrap:balance}
+.sl .final p{margin:16px auto 0;max-width:440px;color:var(--tinta-2);font-size:17px}
+.sl .final .ctas{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.sl footer{padding:36px 0 48px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:13.5px;color:var(--tinta-3);font-weight:300;align-items:center}
+.sl footer nav{display:flex;gap:20px;flex-wrap:wrap} .sl footer a:hover{color:var(--tinta)}
+
+/* ── responsive ── */
+@media (max-width:1040px){.sl .hero-grid{gap:36px;grid-template-columns:minmax(0,1fr) minmax(340px,.9fr)}}
+@media (max-width:900px){
+  .sl .hero-grid{grid-template-columns:1fr;gap:32px}
+  .sl .herr{grid-template-columns:1fr;gap:16px}
+  .sl .indice{position:static;flex-direction:row;overflow-x:auto;gap:8px;margin:0 -24px;padding:2px 24px 8px;scrollbar-width:none}
+  .sl .indice::-webkit-scrollbar{display:none}
+  .sl .item{width:auto;padding:10px 15px;border:1px solid var(--filete);border-radius:999px;background:var(--lienzo);white-space:nowrap;flex:none}
+  .sl .item .n{font-size:14.5px} .sl .item .d{display:none}
+  .sl .item.on{background:var(--tinta);color:var(--claro);box-shadow:none;border-color:transparent} .sl .item.on .n i{background:var(--sol)}
+  .sl .desc-movil{display:block}
+  .sl .pasos3{grid-template-columns:1fr;gap:34px} .sl .linea{display:none}
+  .sl .adentro{grid-template-columns:1fr;gap:28px;padding:30px}
+  .sl .planes{grid-template-columns:1fr;max-width:520px}
 }
-.sai-lp-tira-pista {
-  display: flex;
-  flex: none;
-  /* Dos copias, desplazamiento de exactamente −50 %: cuando la primera acaba
-     de salir, la segunda está donde arrancó la primera. El salto de vuelta al
-     origen cae en un fotograma idéntico y no se ve. */
-  animation: sai-lp-tira 42s linear infinite;
+@media (max-width:680px){
+  .sl .wrap{padding:0 16px} .sl section{padding:64px 0}
+  .sl .campo{border-radius:24px}
+  .sl .enlaces{display:none} .sl .menu-btn{display:inline-flex} .sl .acciones .btn-line{display:none}
+  .sl .indice{margin:0 -16px;padding:2px 16px 8px}
+  .sl .opciones{grid-template-columns:1fr}
+  .sl .fichas{grid-template-columns:1fr 1fr}
+  .sl .cifras{grid-template-columns:1fr;gap:18px}
+  .sl .escenario{padding:20px;min-height:0;border-radius:22px}
+  .sl .plan{padding:26px}
+  .sl .temario .barra{width:90px}
+  .sl footer{flex-direction:column;align-items:flex-start}
 }
-@keyframes sai-lp-tira {
-  from { transform: translateX(0) }
-  to   { transform: translateX(-50%) }
-}
-@media (hover: hover) and (pointer: fine) {
-  /* Un texto que se mueve no se puede leer, y este trae el precio. */
-  .sai-lp-tira:hover .sai-lp-tira-pista { animation-play-state: paused; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sai-lp-tira-pista { animation: none; }
-  /* Sin movimiento la segunda copia sobra y solo alarga la fila. */
-  .sai-lp-tira-pista > [aria-hidden] { display: none; }
-}
-.sai-lp-tira-grupo { display: flex; align-items: center; flex: none; }
-.sai-lp-tira-item {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 10px 24px;
-  white-space: nowrap;
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-sm);
-  color: color-mix(in srgb, var(--sai-sobre-pie) 62%, transparent);
-}
-.sai-lp-tira-item strong { font-weight: var(--sai-peso-normal); color: var(--sai-sobre-banda); }
-.sai-lp-tira-suave { color: color-mix(in srgb, var(--sai-sobre-pie) 62%, transparent); }
-/* El punto de la lima, que es lo único de color en la tira. */
-.sai-lp-tira-punto { width: 5px; height: 5px; border-radius: var(--sai-r-pastilla); background: var(--sai-tinta); flex: none; }
-
-/* El recorte horizontal se fue de aquí a la raíz. Estaba en `.sai-lp` y era
-   lo que impedía que el héroe cruzara la pantalla: cualquier hijo que
-   intentara salirse de los 940 quedaba cortado en el canto de la columna.
-   Puesto en `html` hace el mismo trabajo —ninguna barra horizontal por un
-   desborde tonto— sin encerrar a nadie dentro de la columna. */
-:root { overflow-x: clip; }
-.sai-lp {
-  max-width: var(--sai-ancho-contenido);
-  margin: 0 auto;
-  box-sizing: border-box;
-}
-/* La plantilla separa por AIRE y nada más: ni rieles verticales ni rayas entre
-   secciones. Los rieles venían de la OTRA referencia y aquí sobraban — con el
-   fondo en blanco, dos líneas verticales no enmarcan, solo estrechan. */
-.sai-lp-seccion { padding: 96px 32px; }
-.sai-lp-centro { text-align: center; max-width: 760px; margin-inline: auto; }
-
-/* ── La píldora flotante ────────────────────────────────────────────────── */
-.sai-lp-nav { position: sticky; top: 12px; z-index: 30; display: flex; justify-content: center; padding: 12px 20px 0; pointer-events: none; }
-.sai-lp-nav-caja {
-  pointer-events: auto;
-  display: flex; align-items: center; gap: 20px;
-  padding: 6px 6px 6px 20px;
-  border-radius: var(--sai-r-pastilla);
-  background: color-mix(in srgb, var(--sai-lienzo) 72%, transparent);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 0 0 1px var(--sai-filete), var(--sai-sombra-2);
-}
-.sai-lp-marca { display: inline-flex; align-items: center; gap: 8px; font-family: var(--sai-fuente); font-size: var(--sai-txt-md); font-weight: var(--sai-peso-normal); color: var(--sai-tinta); white-space: nowrap; }
-.sai-lp-isotipo { display: block; width: 18px; height: 18px; color: var(--sai-tinta); }
-.sai-lp-isotipo svg { width: 100%; height: 100%; display: block; }
-.sai-lp-nav-enlace { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--sai-r-pastilla); text-decoration: none; font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); transition: color var(--sai-rapido) var(--sai-curva); }
-@media (hover: hover) and (pointer: fine) { .sai-lp-nav-enlace:hover { color: var(--sai-tinta); } }
-/* 44 y no 40. La regla 5 del CLAUDE.md pide 44 px en todo lo que se toca, y
-   este es EL botón de la portada: el que lleva a la cuenta. Medido en un
-   iPhone de 390: daba 40. Cuatro píxeles que en un pulgar son la diferencia
-   entre entrar y volver a intentarlo. */
-.sai-lp-nav-cta { min-height: var(--sai-tactil); padding: 0 20px; border: 0; border-radius: var(--sai-r-pastilla); cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-sm); background: var(--sai-tinta); color: var(--sai-lienzo); }
-/* Bajo 560 la píldora se queda con la marca y el botón. «Qué hace» y «Planes»
-   se esconden porque no caben, y ahí siguen: el héroe tiene su propio botón
-   «Ver los planes», así que la sección se alcanza igual. */
-@media (max-width: 560px) { .sai-lp-nav-enlace { display: none; } }
-
-/* ── Revelaciones ───────────────────────────────────────────────────────── */
-.sai-lp-revela { opacity: 0; transform: translateY(12px); transition: opacity var(--sai-medio) var(--sai-curva), transform var(--sai-medio) var(--sai-curva); }
-.sai-lp-revela[data-visible=si] { opacity: 1; transform: none; }
-.sai-lp-palabra {
-  display: inline-block;
-  /* «pre» para que la palabra no se parta, y el espacio queda FUERA del span
-     animado: dentro arrastraría el hueco al desplazarse. */
-  white-space: pre;
-  opacity: 0;
-  transform: translateY(.36em);
-  /* El desenfoque es lo que separa esto de un fundido: la palabra llega
-     enfocándose. Corre en el compositor, igual que el desplazamiento. */
-  filter: blur(6px);
-  transition: opacity var(--sai-medio) var(--sai-curva), transform var(--sai-medio) var(--sai-curva), filter var(--sai-medio) var(--sai-curva);
-}
-.sai-lp-palabra[data-dentro=si] { opacity: 1; transform: none; filter: none; }
-
-/* ── Fichas y chips ─────────────────────────────────────────────────────── */
-.sai-lp-chip, .sai-lp-ficha {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 32px; padding: 0 12px; border-radius: var(--sai-r-pastilla);
-  background: var(--sai-crema-honda);
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-tinta-2);
-  /* Cifras de ancho fijo. Es una píldora que se ajusta a su texto, y desde que
-     la cuenta baja al minuto el número cambia solo: sin esto el 1 es más
-     angosto que el 8 y la píldora respiraría sola en mitad de la portada. */
-  font-variant-numeric: tabular-nums;
-}
-.sai-lp-punto { width: 8px; height: 8px; border-radius: var(--sai-r-pastilla); background: var(--sai-exito); flex: none; }
-@media (prefers-reduced-motion: no-preference) { .sai-lp-punto { animation: sai-lp-late 2.4s ease-in-out infinite; } }
-@keyframes sai-lp-late { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
-
-/* ── Titulares ──────────────────────────────────────────────────────────── */
-.sai-lp-titular, .sai-lp-titulo {
-  margin: 24px 0 0; display: grid;
-  font-family: var(--sai-fuente);
-  /* Peso 500 e interlínea NEGATIVA: el renglón mide menos que la letra, y eso
-     es lo que hace que las líneas se toquen y el titular se lea como bloque. */
-  font-weight: var(--sai-peso-medio); line-height: .95; letter-spacing: -.03em;
-  text-wrap: balance;
-}
-.sai-lp-titular { font-size: clamp(38px, 6.4vw, 68px); }
-.sai-lp-titulo  { font-size: clamp(30px, 4.2vw, 46px); }
-.sai-lp-tono-bajo { color: var(--sai-tinta-3); }
-.sai-lp-tono-alto { color: var(--sai-tinta); }
-
-.sai-lp-entrada { margin: 32px auto 0; max-width: 60ch; font-size: var(--sai-txt-lg); line-height: var(--sai-alto-lectura); color: var(--sai-tinta-2); text-align: center; }
-.sai-lp-entrada strong { color: var(--sai-tinta); font-weight: var(--sai-peso-normal); }
-.sai-lp-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 32px; }
-.sai-lp-pie { margin: 20px 0 0; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); text-align: center; }
-
-/* La lima es PLANA y lleva texto oscuro por obligación: contra blanco da
-   1.25:1, así que no puede ser trazo ni texto. Solo relleno. */
-.sai-lp-boton { min-height: 52px; padding: 0 32px; border: 0; border-radius: var(--sai-r-pastilla); cursor: pointer; font-family: var(--sai-fuente); font-size: var(--sai-txt-md); background: var(--sai-tinta); color: var(--sai-lienzo); transition: transform var(--sai-rapido) var(--sai-curva); }
-@media (hover: hover) and (pointer: fine) { .sai-lp-boton:hover { transform: translateY(-1px); } }
-.sai-lp-boton:active { transform: translateY(0) scale(.995); }
-.sai-lp-enlace { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: var(--sai-r-pastilla); color: var(--sai-tinta); text-decoration: none; font-size: var(--sai-txt-md); box-shadow: 0 0 0 1px var(--sai-filete-fuerte); }
-
-/* ── El hueco de la imagen ──────────────────────────────────────────────── */
-/* ── EL HÉROE ES LA FOTO ──────────────────────────────────────────────────
-   Sairam: «que abarque todo el fondo que se pueda».
-
-   La clave está en que esta foto es APAISADA —2088×1175— y la anterior era
-   vertical. Con la vertical, llenar el fondo obligaba a recortarle la mitad y
-   a taparla con un velo espeso para que el texto se leyera. Con esta se puede
-   hacer lo contrario: darle al héroe LA PROPORCIÓN DE LA FOTO.
-
-   Así no se recorta nada. La foto no llena el fondo «lo mejor que puede»
-   dentro de una caja ajena: la caja se adapta a ella y se ve entera, con el
-   teléfono completo sobre su pedestal. `object-fit: cover` se queda como red
-   de seguridad para cuando el texto obligue al héroe a crecer.
-
-   Y va a sangre de PANTALLA, no de la columna de 940. Sairam: «ponla
-   completa». Para eso el recorte horizontal tuvo que salir de `.sai-lp` —era
-   lo que cortaba a cualquier hijo en el canto de la columna— y subir a la
-   raíz, donde sigue evitando barras horizontales sin encerrar a nadie.
-
-   ── EL VELO NO ES UN DEGRADADO BONITO: ES UN MAPA ──────────────────────
-   Sus paradas dicen dónde cae el texto, no dónde queda mejor una transición.
-
-   La banda del 38 % al 72 % es donde viven el titular, el párrafo y los
-   botones, y justo ahí abajo está LA PANTALLA DEL TELÉFONO de la foto, que
-   tiene su propio texto. Dos textos superpuestos no se leen ni el uno ni el
-   otro, así que ahí el velo sube a 72-78.
-
-   Arriba y abajo baja —62 y 30— porque ahí no hay copia y sí está lo que
-   interesa enseñar: el marco del teléfono, el pedestal, el aire del estudio.
-   La foto se ve donde no estorba y se calla donde sí.
-
-   El `svh` del alto mínimo, no `vh`: en el móvil la barra del navegador
-   aparece y desaparece, y con `vh` el fondo daría un salto al desplazar. */
-.sai-lp-heroe {
-  position: relative;
-  isolation: isolate;
-  max-width: none;
-  /* A SANGRE DE PANTALLA, no de la columna.
-     `margin-inline: calc(50% - 50vw)` es el escape clásico: cada lado se corre
-     hacia fuera lo que va del centro del padre al borde de la ventana, así que
-     la sección acaba midiendo `100vw` sin declararlo. Se prefiere a
-     `width: 100vw` porque ese incluye la barra de desplazamiento y provoca el
-     desborde que uno intentaba evitar. */
-  width: auto;
-  margin-inline: calc(50% - 50vw);
-  /* Sin radio ni margen: a sangre significa tocar los cuatro cantos. */
-  border-radius: 0;
-  /* ── EL ALTO SALE DE LA FOTO, PERO SIN `aspect-ratio` ─────────────────────
-     Estaba como `aspect-ratio: 2088 / 1175` más `min-height: min(78svh,
-     620px)`, y en un teléfono eso dejaba el héroe EN BLANCO: con `width:
-     auto`, cuando el mínimo de alto manda (a 390 px la proporción daría 219 y
-     el suelo son 620), el navegador resuelve el otro eje desde la proporción
-     y la sección pasa a medir 1102 px de ancho. El texto, centrado en esos
-     1102, quedaba casi entero fuera de la pantalla; medido el 8 de septiembre
-     de 2026 con la portada a 390 px: la píldora a 438 px del borde y el
-     titular a 231.
-
-     Ahora el alto es un mínimo calculado a mano con la misma proporción, y el
-     ancho nunca depende de él: en escritorio da lo mismo que antes (810 a
-     1440 px) y en el teléfono gana el suelo, donde `cover` recorta la foto y
-     hace su trabajo. */
-  min-height: max(min(78svh, 620px), calc(100vw * 1175 / 2088));
-  padding-inline: var(--sai-e-7);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-}
-.sai-lp-heroe > *:not(.sai-lp-heroe-foto) {
-  position: relative;
-  z-index: 2;
-  max-width: 640px;
-  width: 100%;
-  margin-inline: auto;
-}
-.sai-lp-heroe-foto {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-}
-/* ── LOS TONOS DEL TEXTO SUBEN DENTRO DEL HÉROE ───────────────────────────
-   `--sai-tinta-3` y `--sai-tinta-2` se eligieron contra el crema liso de la
-   página, donde dan de sobra. Sobre una FOTO no: el fondo deja de ser un
-   valor y pasa a ser un rango, y en las zonas oscuras —el marco del teléfono,
-   su sombra— esos grises se hunden.
-
-   Medido sobre los píxeles compuestos, 40 muestras a lo ancho de cada línea:
-   el titular gris daba 2.35:1 en su peor punto, el párrafo 3.42 y la línea de
-   la facultad 3.85. AA pide 4.5 para texto normal.
-
-   La salida no es subir más el velo —eso borra la foto, que es lo que se pidió
-   enseñar— sino oscurecer el texto SOLO aquí. Fuera del héroe los tonos siguen
-   siendo los del sistema; ninguna de estas reglas sale de `.sai-lp-heroe`.
-
-   El titular gris se queda en `--sai-tinta-2` y no sube a tinta plena a
-   propósito: la primera línea en gris y la segunda en negro es el gesto
-   tipográfico de la portada, y borrarlo por contraste sería arreglar un
-   número rompiendo el diseño. Y no hace falta: mide 38 px como mínimo y 68 en
-   escritorio, así que es TEXTO GRANDE y su umbral es 3:1, no 4.5. Da 3.09.
-
-   La línea de la facultad sí es texto normal, así que va a tinta plena. */
-.sai-lp-heroe .sai-lp-tono-bajo { color: var(--sai-tinta-2); }
-.sai-lp-heroe .sai-lp-entrada { color: var(--sai-tinta); }
-.sai-lp-heroe .sai-lp-entrada strong { color: var(--sai-tinta); }
-.sai-lp-heroe .sai-lp-pie { color: var(--sai-tinta); }
-
-.sai-lp-heroe::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--sai-crema) 62%, transparent) 0%,
-    color-mix(in srgb, var(--sai-crema) 26%, transparent) 16%,
-    color-mix(in srgb, var(--sai-crema) 78%, transparent) 38%,
-    color-mix(in srgb, var(--sai-crema) 78%, transparent) 72%,
-    color-mix(in srgb, var(--sai-crema) 58%, transparent) 88%,
-    color-mix(in srgb, var(--sai-crema) 30%, transparent) 100%
-  );
-}
-
-/* ── Los bloques de característica, CON MOVIMIENTO ──────────────────────── */
-.sai-lp-bloques { display: grid; gap: 12px; margin-top: 44px; }
-.sai-lp-bloque {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 24px;
-  align-items: start; padding: 32px;
-  border-radius: var(--sai-r-lg);
-  background: var(--sai-crema);
-  /* En reposo no lleva sombra: la sombra ES el estado de cursor, y si ya
-     estuviera puesta no habría a dónde subir. */
-  box-shadow: 0 0 0 1px transparent;
-  transition:
-    transform var(--sai-rapido) var(--sai-curva),
-    box-shadow var(--sai-rapido) var(--sai-curva),
-    background var(--sai-rapido) var(--sai-curva);
-}
-/* El movimiento va detrás de la consulta de medio: sin ella, en táctil el
-   estado se queda pegado después de tocar, porque el navegador finge un hover
-   que nadie retira hasta el siguiente toque. */
-@media (hover: hover) and (pointer: fine) {
-  .sai-lp-bloque:hover {
-    transform: translateY(-3px);
-    background: var(--sai-lienzo);
-    box-shadow: 0 0 0 1px var(--sai-filete), var(--sai-sombra-2);
-  }
-  /* El número se adelanta un pelo. Es lo que hace que el bloque se lea como
-     una pieza que reacciona y no como un rectángulo que sube: dos cosas
-     moviéndose a distinta velocidad dan profundidad. */
-  .sai-lp-bloque:hover .sai-lp-bloque-icono { transform: translateX(-4px); background: var(--sai-tinta); }
-  .sai-lp-bloque:hover .sai-lp-bloque-dato { transform: translateX(4px); }
-}
-.sai-lp-bloque:active { transform: translateY(0) scale(.997); }
-
-.sai-lp-bloque-icono {
-  width: 22px; height: 22px;
-  flex: none;
-  margin-top: 2px;
-  /* El color lo pinta el fondo y la forma la recorta la máscara. Es lo que
-     permite que un SVG con el trazo fijo tome el color del sistema. */
-  background: var(--sai-tinta-3);
-  -webkit-mask: var(--icono) center / contain no-repeat;
-  mask: var(--icono) center / contain no-repeat;
-  transition: transform var(--sai-rapido) var(--sai-curva), background var(--sai-rapido) var(--sai-curva);
-}
-.sai-lp-bloque-titulo { margin: 0; font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); letter-spacing: var(--sai-track-cerrado); color: var(--sai-tinta); }
-.sai-lp-bloque-texto { margin: 12px 0 0; max-width: 62ch; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
-.sai-lp-bloque-dato {
-  align-self: center; white-space: nowrap;
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-cielo-texto); background: var(--sai-cielo-suave);
-  padding: 6px 12px; border-radius: var(--sai-r-pastilla);
-  transition: transform var(--sai-rapido) var(--sai-curva);
-}
-
-/* ── Los números ────────────────────────────────────────────────────────── */
-/* ── LAS CUATRO CIFRAS, EN UNA FILA ─────────────────────────────────────
-   Con `minmax(200px, 1fr)` la columna de 876 daba tres celdas y la cuarta
-   —«360 reactivos»— caía sola en una segunda fila, como añadida. Desde 760
-   son cuatro columnas fijas, y la cifra se mide contra SU CELDA («más de
-   500» es la larga: a 46 px no cabe en 219 y se partía en dos renglones):
-   `cqi` sobre el contenedor de la rejilla, con suelo en 30 y techo en el
-   display. En el teléfono se apilan de una en una y la cifra vuelve al
-   tamaño de display, como antes. */
-.sai-lp-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 32px; margin-top: 44px; text-align: center; container-type: inline-size; }
-.sai-lp-cifra { font-size: var(--sai-txt-display); font-weight: var(--sai-peso-fino); letter-spacing: var(--sai-track-medio); line-height: 1; font-variant-numeric: tabular-nums; color: var(--sai-tinta); white-space: nowrap; }
-@media (min-width: 760px) {
-  .sai-lp-numeros { grid-template-columns: repeat(4, 1fr); }
-  .sai-lp-cifra { font-size: clamp(30px, 4.6cqi, 46px); }
-}
-.sai-lp-cifra-pie { margin-top: 12px; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
-
-/* ── El cierre ──────────────────────────────────────────────────────────── */
-.sai-lp-cierre { text-align: center; padding: 72px 32px; border-radius: var(--sai-r-lg); background: var(--sai-crema); }
-.sai-lp-cierre-pie { margin: 20px auto 32px; max-width: 52ch; font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
-
-/* ── Apartar lugar ──────────────────────────────────────────────────────────
-   Misma caja que el cierre —fondo alto y esquina de tarjeta— porque son las
-   dos únicas piezas de la página que piden algo. Que se parezcan es la señal
-   de que las dos son el final del recorrido, no dos secciones más. */
-.sai-lp-apartar { padding: 56px 32px; border-radius: var(--sai-r-lg); background: var(--sai-crema); text-align: center; }
-.sai-lp-apartar-pie { margin: 16px auto 32px; max-width: 46ch; font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
-
-/* La columna del formulario es ESTRECHA a propósito. Un campo de texto de
-   ochocientos píxeles de ancho para escribir un teléfono de diez dígitos se
-   lee como un error de maquetación, y además obliga al ojo a saltar del
-   rótulo al cursor. */
-.sai-lp-forma { max-width: 30rem; margin: 0 auto; text-align: left; display: flex; flex-direction: column; gap: 20px; }
-.sai-lp-campo { display: flex; flex-direction: column; gap: 8px; }
-.sai-lp-campo label { font-size: var(--sai-txt-sm); color: var(--sai-tinta); }
-.sai-lp-campo input {
-  min-height: 52px; padding: 0 16px;
-  border: 1px solid var(--sai-filete-fuerte);
-  border-radius: var(--sai-r-md);
-  background: var(--sai-lienzo);
-  color: var(--sai-tinta);
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-md);
-}
-/* El foco se VE. Es un formulario de venta: quien lo recorre con teclado tiene
-   que saber en qué campo está sin adivinarlo. */
-.sai-lp-campo input:focus-visible { outline: none; border-color: var(--sai-cielo); box-shadow: var(--sai-sombra-foco); }
-.sai-lp-pista { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
-
-.sai-lp-forma .sai-lp-boton { width: 100%; }
-.sai-lp-forma .sai-lp-boton:disabled { opacity: .65; cursor: default; transform: none; }
-
-.sai-lp-aviso { margin: 0; padding: 14px 16px; border-radius: var(--sai-r-lg); font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); }
-/* El acuse va en el menta de «correcto» y el fallo en terracota, que es lo que
-   el sistema usa para «atención». No hay rojo en v3.6, y un formulario que no
-   se mandó es atención, no alarma. */
-/* Los filos van en el 600 y el texto en el 900, que es la regla de la casa:
-   un objeto gráfico necesita 3:1 y el texto 4.5:1. Escribí «terracota-300» de
-   memoria y ese corte NO EXISTE —la familia tiene 050, 100, 600 y 900—, así
-   que el filo se habría caído a «currentColor» sin que nada avisara. */
-.sai-lp-aviso-bien { max-width: 30rem; margin: 0 auto; background: var(--sai-exito-suave); color: var(--sai-exito-texto); border: 1px solid var(--sai-exito); }
-.sai-lp-aviso-mal { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); border: 1px solid var(--sai-aviso); }
-
-.sai-lp-legal { margin: 0; font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); color: var(--sai-tinta-3); }
-/* SUBRAYADO EXPLÍCITO. Algo del reajuste global pone «text-decoration: none» a
-   todos los enlaces, y aquí el color no salva la diferencia: medido, el enlace
-   quedaba en rgb(90,97,105) sobre un párrafo en rgb(98,104,102) — el mismo gris
-   a ojo. Un enlace que no se ve como enlace, en la línea donde el alumno acepta
-   el aviso de privacidad, es un consentimiento que nadie puede leer antes de
-   darlo. */
-.sai-lp-legal a { color: var(--sai-tinta-3); text-decoration: underline; text-underline-offset: 3px; }
-
-.sai-lp-banda-legal { margin: 16px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-pie) 72%, transparent); }
-/* LOS LEGALES SE TOCAN, ASÍ QUE MIDEN 44.
-   Medido en un iPhone: 17 px de alto. Son enlaces de verdad —el aviso de
-   privacidad y los términos— y en un teléfono hay que acertarles con el dedo.
-
-   El área crece con un `::after` invisible y no engordando el texto: la línea
-   tiene que seguir leyéndose como un pie discreto. Es el mismo recurso que ya
-   usan el conmutador del acceso y los destinos del riel. */
-.sai-lp-banda-legal a { position: relative; color: color-mix(in srgb, var(--sai-sobre-pie) 82%, transparent); text-decoration: none; }
-.sai-lp-banda-legal a::after {
-  content: "";
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: calc(100% + var(--sai-e-3));
-  height: var(--sai-tactil);
-  transform: translate(-50%, -50%);
-}
-.sai-lp-banda-legal a:hover { color: var(--sai-sobre-pie); text-decoration: underline; }
-
-@media (max-width: 640px) {
-  .sai-lp-apartar { padding: 40px 20px; }
-}
-
-/* ── LA BANDA DEL PIE ──────────────────────────────────────────────────────
-   Sairam: «corrige el panel de pie de página de logotipo, pon el anterior que
-   tenías, el de la plantilla de zuno».
-
-   Estaba en `--sai-cielo-texto` —azul— con el logotipo gigante en
-   `--sai-tinta`. Negro macizo sobre azul: el adorno pesaba más que el nombre
-   legible que tiene al lado, y no se parecía a nada más de la página.
-
-   Rastreado en el historial, el pie de Zuno era OSCURO: `--sai-color-banda`
-   valía #1F3634 y el commit `c4111ad` lo llevó a negro. Y la marca gigante
-   nació en `843d701` con un degradado de acento, nunca en tinta plana; lo de
-   ahora fue deriva.
-
-   Vuelve al negro puro de Zuno, `--sai-pie` / `--sai-sobre-pie`, que son los
-   valores literales que tenía `--sai-color-banda` en aquel sistema.
-
-   Primero probé con `--sai-banda`, el verde de la tira de arriba, con el
-   argumento de que así la página quedaba encuadernada con un solo oscuro.
-   Sairam: «así no se veía». Y era cierto — el verde y el negro son dos
-   oscuros distintos, y el pie que él recordaba era el negro.
-
-   La marca gigante es filigrana, blanco al 18 %. Estuvo al 9 % y no se leía;
-   en negro sobre azul, como estaba antes, competía con el nombre y ganaba. El
-   18 % es el punto donde se reconoce la palabra sin disputarle la atención a
-   lo que sí hay que leer. Lleva `aria-hidden`: es textura, no contenido. */
-.sai-lp-banda {
-  position: relative;
-  overflow: hidden;
-  background: var(--sai-pie);
-  /* El relleno lateral vive en una variable porque el logotipo lo necesita
-     para calcular su tamaño, y en el teléfono cambia. Dos sitios leyendo el
-     mismo valor en vez de dos números que hay que acordarse de mover juntos. */
-  --sai-pie-lados: 32px;
-  padding: 64px var(--sai-pie-lados) 0;
-  margin-inline: -1px;
-  /* Convierte la banda en contenedor de consulta: así el logotipo puede
-     medirse contra ELLA y no contra la ventana. Es la diferencia entre llenar
-     la banda siempre y llenarla solo al ancho en que se ajustó a ojo. */
-  container-type: inline-size;
-}
-
-/* ── EL LOGOTIPO, BLANCO Y DE CANTO A CANTO ────────────────────────────────
-   Sairam: «quiero que el logo esté blanco y abarque toda la parte
-   horizontal».
-
-   Dos cambios y uno arrastra al otro.
-
-   1 · BLANCO PLENO. Estaba al 18 % como filigrana. En blanco pleno deja de ser
-       textura y pasa a ser el elemento principal del pie — que es lo que se
-       pidió.
-
-   2 · Y POR ESO YA NO PUEDE IR DEBAJO DEL TEXTO. Estaba en `position:
-       absolute`, con el nombre, la facultad y los legales encima. Con la marca
-       en blanco al 18 % eso funcionaba; en blanco pleno serían letras blancas
-       sobre letras blancas y no se leería ninguna de las dos.
-
-       Así que deja de estar superpuesto: el texto arriba, el logotipo debajo,
-       en flujo normal. No se estorban por construcción y no hace falta ningún
-       velo intermedio.
-
-   ── CÓMO LLENA EL ANCHO ─────────────────────────────────────────────────
-   Medido en el navegador: «s.ai lab» en SF Pro Display, peso 500 y tracking
-   -.05em ocupa 2.5517 veces su tamaño de letra en ancho. Así que el tamaño que
-   llena exactamente la banda es su ancho dividido entre eso.
-
-   `100cqi` es el ancho de CONTENIDO de la banda —sin el relleno—, y el
-   logotipo tiene que llegar al canto, así que se le devuelven los dos rellenos
-   antes de dividir. Los mismos `--sai-pie-lados` que usa el `padding`, para
-   que en el teléfono no haya que recordar cambiar dos cosas.
-
-   El margen lateral negativo saca al logotipo del relleno; el de abajo recorta
-   los bastones inferiores contra el canto de la banda, que es de donde venía
-   su gracia. */
-.sai-lp-banda-marca {
-  display: block;
-  /* EL RECORTE ES LO QUE HACE QUE ESTO SEA UNA BANDA Y NO UNA PANTALLA.
-     Al llenar el ancho, el tamaño de letra sube con la ventana: en el Mac de
-     Sairam salieron 369 px de altura de caja y el pie se comió la pantalla
-     entera. Su reacción: «se ve super mal en ordenador».
-
-     Llenar el ancho y ser alto son la misma cosa si no se recorta. Pero el
-     recorte tiene un límite: probé con -.58em y solo quedaban las puntas de
-     las letras —el punto de la i y los palos de la l y la b—, formas sueltas
-     que ya no dicen «s.ai lab».
-
-     El corte va donde termina la línea base. En esta tipografía el ascendente
-     ocupa unos .78em de la caja y el resto es hueco para descendentes, y
-     «s.ai lab» no tiene ninguna. Así que -.22em quita exactamente ese hueco:
-     la palabra se lee entera y no sobra aire debajo. Es el mismo valor que
-     tenía el diseño original en su `bottom: -.28em`, solo que ahora en flujo.
-
-     El pie queda alto, y es inevitable: un logotipo que cruza toda la anchura
-     mide lo que mide su proporción. Lo que se puede elegir es que llene el
-     ancho o que sea bajo, no las dos. */
-  margin: 36px calc(var(--sai-pie-lados) * -1) -.22em;
-  font-family: var(--sai-fuente);
-  /* 2.62 y no 2.5517. Con el divisor exacto la CAJA del texto medía justo la
-     banda (942 px a 1440), pero la tinta de la «b» final sobresale de su
-     avance —el `letter-spacing` negativo se lo come— y `overflow: hidden` le
-     cortaba el lóbulo; en el teléfono pasaba lo mismo con la «s» del
-     principio. Un 5 % de aire y la palabra sale entera en los dos anchos:
-     con 2.62 la «b» aún perdía el canto en el teléfono. */
-  font-size: calc((100cqi + var(--sai-pie-lados) * 2) / 2.7);
-  font-weight: var(--sai-peso-medio);
-  letter-spacing: -.05em;
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--sai-sobre-pie);
-  pointer-events: none;
-  user-select: none;
-}
-.sai-lp-banda-caja { position: relative; z-index: 1; text-align: center; }
-.sai-lp-banda-titulo { font-family: var(--sai-fuente); font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-normal); color: var(--sai-sobre-pie); }
-.sai-lp-banda-texto { margin: 12px 0 0; font-size: var(--sai-txt-sm); color: color-mix(in srgb, var(--sai-sobre-pie) 72%, transparent); }
-
-/* Todo el movimiento se apaga junto. Una sola regla y no una por bloque: con
-   ocho reglas separadas, la novena se olvida. */
-@media (prefers-reduced-motion: reduce) {
-  .sai-lp-revela, .sai-lp-palabra { opacity: 1; transform: none; filter: none; transition: none; }
-  .sai-lp-bloque, .sai-lp-bloque-icono, .sai-lp-bloque-dato, .sai-lp-boton { transition: none; }
-  .sai-lp-bloque:hover, .sai-lp-bloque:active { transform: none; }
-}
-
-@media (max-width: 720px) {
-  .sai-lp-seccion { padding: 56px 20px; }
-  .sai-lp-bloque { grid-template-columns: auto 1fr; gap: 16px; padding: 24px; }
-  /* El dato pasa debajo del texto: en un teléfono, tres columnas dejan la del
-     medio en menos de 150 px y las palabras se parten letra a letra. */
-  .sai-lp-bloque-dato { grid-column: 2; justify-self: start; margin-top: 12px; }
-  .sai-lp-cierre { padding: 44px 20px; }
-  .sai-lp-banda { --sai-pie-lados: 20px; padding: 56px var(--sai-pie-lados) 0; }
+@media (prefers-reduced-motion:reduce){
+  .sl *,.sl *::before,.sl *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .sl .mancha{animation:none} .sl .banda .tira{animation:none;width:auto} .sl .banda .grupo{flex-wrap:wrap} .sl .banda .grupo+.grupo{display:none}
 }

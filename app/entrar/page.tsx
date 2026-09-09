@@ -80,6 +80,13 @@ const ESPERA_REENVIO = 45;
 
 export default function Entrar() {
   const [modo, setModo] = useState<"entrar" | "crear">("entrar");
+  /* «Crear cuenta» desde la portada llega como `/entrar?modo=crear` y abre la
+     pestaña de alta. Se lee en un efecto y no con `useSearchParams`: ese
+     gancho exige un `Suspense` alrededor en el build de Next 14, y para una
+     sola letra de la URL no vale la pena el andamio. */
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("modo") === "crear") setModo("crear");
+  }, []);
   const [email, setEmail] = useState("");
   const [clave, setClave] = useState("");
   const [nombre, setNombre] = useState("");

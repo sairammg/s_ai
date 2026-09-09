@@ -1,446 +1,708 @@
 "use client";
 
 import * as React from "react";
-import { restanteParaParcial, tramosDeCuenta, type Restante } from "@/lib/agenda";
 import Link from "next/link";
 import { Apartar } from "@/components/inicio/apartar";
-import { ASESINOS, CASOS_CLINICOS, FLASHCARDS, PREGUNTAS, TEMAS, masDe } from "@/lib/banco";
-import { LevelSymbol } from "@/components/sai";
-import { Planes } from "@/components/app/planes";
-import { PLANES, precioLargo } from "@/lib/planes";
+import { CASOS_FARMADLE_ANUNCIO, PREGUNTAS } from "@/lib/banco";
+import { PLANES, MONEDA, enlaceWhatsApp } from "@/lib/planes";
 
 /**
- * La portada de s.ai lab, con la maqueta de la plantilla que compró Sairam.
+ * ══════════════════════════════════════════════════════════════════════════
+ * LA PORTADA · `sailab.com.mx`
+ * ══════════════════════════════════════════════════════════════════════════
  *
- * ── El ritmo, leído de los marcos de Figma ─────────────────────────────────
+ * Migrada el 8 de septiembre de 2026 desde `sailab_landing.jsx`, el diseño
+ * que Sairam trajo con movimiento: la apertura con manchas que siguen al
+ * cursor, el caso del día jugable sin cuenta, la banda de temas, las seis
+ * herramientas con su demo, los tres pasos, «Hecho desde la facultad», el
+ * precio, las preguntas y el cierre. La estructura y las medidas son las
+ * suyas; su hoja vive en `app/estilos/pantallas/portada.css` bajo `.sl` y
+ * no en un `<style>`, que es la regla 2 del CLAUDE.md.
  *
- *   ficha → titular centrado → bloque de imagen → párrafo → bloques de
- *   característica → los números → planes → cierre → banda de color al pie
+ * ── Lo que se ajustó al portarla, y por qué ───────────────────────────────
  *
- * Lo que hace fuerte esa maqueta no es ninguna sección por separado: es que
- * TODO va centrado en una columna estrecha, que las secciones se separan por
- * aire y no por rayas, y que remata con una banda a sangre —lo único que rompe
- * el blanco en toda la página.
- *
- * ── El movimiento de las tarjetas es MÍO, y hay que decirlo ────────────────
- *
- * Fui a medirlo al sitio publicado de la plantilla, porque el Figma no trae
- * animaciones. Resultado: sus tarjetas tienen `transition-duration: 0s`, sin
- * sombra y sin transformación, y su opacidad es 1 tanto antes como después de
- * entrar en pantalla. NO SE MUEVEN. Lo que se percibe como vida ahí son los
- * desplegables del menú y el desplazamiento suave.
- *
- * Así que esto no es una réplica: es movimiento nuevo, construido con los
- * tiempos y la curva que el sistema ya define. Entrada escalonada al aparecer,
- * y al pasar el cursor una elevación corta con el número del bloque
- * adelantándose. Nada supera los 400 ms.
- *
- * ── Lo que NO se copió, y no es por pereza ─────────────────────────────────
- *
- * La plantilla lleva una franja de reseñas con nota media y testimonios
- * firmados. Aquí no existe: s.ai lab tiene diez cuentas y dos personas
- * practicando. Inventar testimonios en la página que cobra es la forma más
- * rápida de perder a alguien que después entra y ve la verdad. En su lugar van
- * los números del banco, que salen de `lib/banco.ts` y son comprobables.
+ *  · PRECIO. El diseño traía «$99 MXN al mes, cancela cuando quieras» como
+ *    marcador. Eso no es lo que se vende: son dos planes por semestre, de un
+ *    solo pago, que se piden por WhatsApp. Se dibujan los dos de `lib/planes`
+ *    con la tarjeta del diseño; publicar el marcador habría sido mentirle al
+ *    alumno en la única sección que cobra.
+ *  · CIFRAS. «200 casos clínicos» pasa a «+150», como pidió Sairam para toda
+ *    la app (`CASOS_FARMADLE_ANUNCIO`), y «553 reactivos» a `PREGUNTAS`, que
+ *    es el número real del banco.
+ *  · UANL. El diseño la nombraba en la entrada, en «Hecho desde la facultad»
+ *    y en la primera pregunta frecuente. Sairam pidió que la app no la
+ *    nombre en ningún sitio; se reescribieron esas tres frases sin ella.
+ *  · APARTAR. El diseño no traía formulario y esta portada sí lo tenía:
+ *    es de donde salen los leads que Sairam contacta por WhatsApp. Se
+ *    conserva, entre el precio y las preguntas, vestido con el mismo campo.
+ *  · ENLACES. «Crear cuenta» va a `/entrar?modo=crear`, que abre la pestaña
+ *    de alta; los de Instagram y correo del diseño eran `#` y no se inventan.
  */
 
-/** El chip de arriba: cuánto falta, en vivo. */
-function ChipParcial() {
-  // Nada de `Date` durante el render: el servidor y el navegador pintarían
-  // horas distintas y React repintaría la raíz. Mismo cuidado que `reloj.tsx`.
-  const [r, setR] = React.useState<Restante | null>(null);
-  React.useEffect(() => {
-    const leer = () => setR(restanteParaParcial(new Date()));
-    leer();
-    // Diez segundos, como las otras dos. El último día la cuenta baja a minutos y
-    // quien llega a comprar puede tener abierta también la app: dos relojes
-    // distintos para la misma cuenta se contradicen a la vista.
-    const t = setInterval(leer, 10_000);
-    return () => clearInterval(t);
-  }, []);
-  const tramos = tramosDeCuenta(r);
-  return (
-    <span className="sai-lp-chip">
-      <span className="sai-lp-punto" aria-hidden />
-      <span style={{ visibility: r ? undefined : "hidden" }}>
-        {r?.pasado
-          ? "El parcial ya pasó"
-          : `Faltan ${tramos.fuerte} · ${tramos.fino} para el parcial`}
-      </span>
-    </span>
-  );
-}
+const ENLACES = {
+  entrar: "/entrar",
+  crear: "/entrar?modo=crear",
+  privacidad: "/privacidad",
+  terminos: "/terminos",
+};
 
-/**
- * Revela a sus hijos cuando entran en pantalla.
- *
- * `IntersectionObserver` y no un escuchador de scroll: el escuchador se dispara
- * decenas de veces por segundo y obliga a medir en cada una.
- *
- * Arranca VISIBLE si el navegador no lo trae o si se pidió menos movimiento:
- * una animación rota no puede convertirse en una página en blanco.
- */
-function Revelar({ children, retraso = 0 }: { children: React.ReactNode; retraso?: number }) {
-  const ref = React.useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = React.useState(false);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") { setVisible(true); return; }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setVisible(true); return; }
-    const ob = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setVisible(true); ob.disconnect(); } },
-      { rootMargin: "0px 0px -10% 0px" }
-    );
-    ob.observe(el);
-    return () => ob.disconnect();
-  }, []);
-  return (
-    <div ref={ref} className="sai-lp-revela" data-visible={visible ? "si" : undefined}
-         style={{ transitionDelay: `${retraso}ms` }}>
-      {children}
-    </div>
-  );
-}
+type Cifra = { n: number; prefijo?: string; etiqueta: string };
+const CIFRAS: Cifra[] = [
+  { n: Number(CASOS_FARMADLE_ANUNCIO.replace(/\D/g, "")) || 150, prefijo: "+", etiqueta: "casos clínicos" },
+  { n: PREGUNTAS, etiqueta: "reactivos de práctica" },
+  { n: 4, etiqueta: "pistas por caso" },
+];
 
-/**
- * Texto que se revela PALABRA POR PALABRA.
- *
- * El truco no es el desplazamiento: es que cada palabra entra con su propio
- * retraso. Todas a la vez es un fundido; una tras otra se lee como si la frase
- * se escribiera sola. Y llega ENFOCÁNDOSE, que es lo que lo separa de una
- * simple aparición.
- *
- * El ESPACIO entre palabras va fuera del span animado: dentro, al desplazarse
- * arrastra el hueco y la frase se abre de más a media animación. Y el texto
- * sigue siendo una sola frase para un lector de pantalla.
- */
-function Palabras({
-  texto, className, retrasoBase = 0, paso = 40,
-}: { texto: string; className?: string; retrasoBase?: number; paso?: number }) {
-  const ref = React.useRef<HTMLSpanElement | null>(null);
-  const [dentro, setDentro] = React.useState(false);
-  const [quieto, setQuieto] = React.useState(false);
-  React.useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setQuieto(true); setDentro(true); return;
-    }
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") { setDentro(true); return; }
-    const ob = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setDentro(true); ob.disconnect(); } },
-      { rootMargin: "0px 0px -12% 0px" }
-    );
-    ob.observe(el);
-    return () => ob.disconnect();
-  }, []);
-  const palabras = texto.split(" ");
-  return (
-    <span ref={ref} className={className}>
-      {palabras.map((w, i) => (
-        <React.Fragment key={`${w}-${i}`}>
-          <span
-            className="sai-lp-palabra"
-            data-dentro={dentro ? "si" : undefined}
-            style={quieto ? undefined : { transitionDelay: `${retrasoBase + i * paso}ms` }}
-          >
-            {w}
-          </span>
-          {i < palabras.length - 1 ? " " : null}
-        </React.Fragment>
-      ))}
-    </span>
-  );
-}
-
-
-/**
- * La tira de oferta, arriba del todo.
- *
- * ── Cómo se hace un bucle sin costura ──────────────────────────────────────
- *
- * El grupo de mensajes se pinta DOS VECES y la pista se desplaza exactamente
- * un −50 %. Cuando la primera copia termina de salir, la segunda está justo
- * donde arrancó la primera, así que el salto de vuelta al origen cae en un
- * fotograma idéntico y no se ve. Con una sola copia habría un hueco; con un
- * porcentaje que no sea 50 hay un tirón.
- *
- * ── Lo que hay que cuidar y casi nunca se cuida ────────────────────────────
- *
- * La segunda copia es un DUPLICADO VISUAL, así que va con `aria-hidden`. Sin
- * eso, un lector de pantalla lee la oferta dos veces seguidas.
- *
- * Y se detiene al pasar el cursor: un texto que se mueve no se puede leer, y
- * si además es el que trae el precio, mover el ratón para leerlo y que siga
- * huyendo es una forma rara de vender.
- *
- * ── Los precios no se escriben aquí ────────────────────────────────────────
- *
- * Salen de `lib/planes.ts`, como en todas partes. Una tira que anuncia un
- * precio distinto del que cobra el panel es peor que no tener tira.
- */
-function Tira() {
-  const manda = PLANES.find((p) => p.manda) ?? PLANES[0];
-  const mensajes = [
-    { fuerte: "Oferta de apertura", suave: `${precioLargo(manda)} por el ${manda.nombre.toLowerCase()}` },
-    { fuerte: "Un pago", suave: "sin renovación y sin suscripción" },
-    { fuerte: "Tu parcial", suave: "es el 11 de septiembre" },
-    { fuerte: "El banco entero", suave: "los tres parciales y el ordinario" },
-  ];
-  const grupo = (
-    <span className="sai-lp-tira-grupo">
-      {mensajes.map((m, i) => (
-        <span className="sai-lp-tira-item" key={i}>
-          <span className="sai-lp-tira-punto" aria-hidden />
-          <strong>{m.fuerte}</strong>
-          <span className="sai-lp-tira-suave">{m.suave}</span>
-        </span>
-      ))}
-    </span>
-  );
-  return (
-    <div className="sai-lp-tira">
-      <div className="sai-lp-tira-pista">
-        {grupo}
-        {/* El duplicado que cierra el bucle. No se lee. */}
-        <span aria-hidden>{grupo}</span>
-      </div>
-    </div>
-  );
-}
-
-/** Los bloques de característica. Los cuatro están comprobados en el código. */
-const LOQUEHACE = [
+/* Tres casos reales del banco del Farmadle; el que se muestra cambia con el
+   día del mes. Van embebidos a propósito: es la probadita pública, la que se
+   resuelve sin cuenta, y no tiene que pasar por el muro. */
+type CasoDemo = { id: string; materia: string; unidad: string; respuesta: string; opciones: string[]; pistas: string[]; cierre: string };
+const CASOS_DEMO: CasoDemo[] = [
   {
-    icono: "ic-01",
-    titulo: "Te dice qué traes débil",
-    cuerpo:
-      "El dominio se calcula con lo que resuelves, tema por tema. Los que más pesan en el parcial cuentan ×1.6, así que fallar ahí baja más — igual que en el examen.",
-    dato: `${TEMAS} temas medidos`,
+    id: "T01-01", materia: "Farmacología", unidad: "Principios generales", respuesta: "Digoxina",
+    opciones: ["Amiodarona", "Digoxina", "Verapamilo", "Litio"],
+    pistas: [
+      "Mujer de 78 años con fibrilación auricular y enfermedad renal crónica acude por náusea, vómito y \"ver todo amarillento\". Hace dos semanas le duplicaron un fármaco \"por el pulso rápido\"; FC 42 lpm, bloqueo AV de segundo grado y potasio 5.6. Sospechas que su diagnóstico es intoxicación por el fármaco que controla su frecuencia; nivel sérico 3.4 ng/mL (rango 0.8–2).",
+      "Es un glucósido cardiaco con índice terapéutico cercano a 3; por eso requiere niveles séricos.",
+      "Inhibe la ATPasa Na+/K+ y se elimina sin cambios por el riñón.",
+      "Su antídoto son fragmentos Fab.",
+    ],
+    cierre: "Xantopsia, bradiarritmia con bloqueo AV e hiperkalemia tras subir la dosis en una paciente con enfermedad renal definen la intoxicación digitálica. El índice terapéutico cercano a 3 es la razón de medir niveles séricos.",
   },
   {
-    icono: "ic-02",
-    titulo: "Casos clínicos, no definiciones",
-    cuerpo:
-      "Una viñeta con el paciente delante y tú decides el fármaco. Es la forma en que lo van a preguntar, y la única que entrena lo que de verdad se evalúa.",
-    dato: `${masDe(CASOS_CLINICOS)} casos`,
+    id: "T07-01", materia: "Farmacología", unidad: "Sistema nervioso autónomo", respuesta: "Adrenalina",
+    opciones: ["Salbutamol", "Hidrocortisona", "Adrenalina", "Difenhidramina"],
+    pistas: [
+      "Mujer de 30 años con prurito generalizado y \"garganta cerrada\" diez minutos después de comer mariscos. Habones, edema labial, sibilancias, PA 78/40 mmHg y FC 130 lpm. Sospechas que su diagnóstico es anafilaxia y aplicas una inyección intramuscular en el muslo.",
+      "Es una catecolamina que activa a la vez receptores α1, β1 y β2.",
+      "Se prefiere IM a la dilución 1:1000 (máximo 0.5 mg); antihistamínicos y esteroides son coadyuvantes.",
+      "Es la catecolamina de la médula suprarrenal; existe en autoinyector.",
+    ],
+    cierre: "En la anafilaxia la adrenalina IM es la primera línea porque corrige a la vez la vasodilatación, el edema y el broncoespasmo. Antihistamínicos y esteroides solo acompañan.",
   },
   {
-    icono: "ic-03",
-    titulo: "Un tutor que no inventa",
-    cuerpo:
-      "Cuando fallas, la IA recibe la viñeta, lo que elegiste y la explicación del banco. Reformula lo que se le da: no recuerda farmacología de memoria.",
-    dato: "sin alucinar",
-  },
-  {
-    icono: "ic-04",
-    titulo: "Las trampas de redacción",
-    cuerpo:
-      "Varias flashcards traen marcado dónde el propio banco de la facultad se contradice. Eso no lo tiene ningún resumen ni ningún compañero.",
-    dato: `${FLASHCARDS} flashcards`,
+    id: "T23-01", materia: "Farmacología", unidad: "Renal y presión arterial", respuesta: "Enalapril",
+    opciones: ["Amlodipino", "Hidroclorotiazida", "Metoprolol", "Enalapril"],
+    pistas: [
+      "Hombre de 52 años con diabetes tipo 2, PA de 150/92 mmHg y albuminuria de 120 mg/g, sin tos ni angioedema previos. Sospechas que su diagnóstico es hipertensión con nefropatía diabética incipiente e inicias el antihipertensivo de primera elección con efecto nefroprotector.",
+      "Profármaco (éster) que las esterasas hepáticas convierten en el dicarboxilato inhibidor de la ECA: menos angiotensina II y aldosterona, más bradicinina.",
+      "Vida media efectiva de 11 h; tos seca (10–20 %), hiperkalemia, elevación inicial de creatinina y angioedema raro.",
+      "Contraindicado en embarazo y en estenosis bilateral de arteria renal; su forma IV es el único IECA parenteral.",
+    ],
+    cierre: "Los IECA son la primera elección en el hipertenso diabético con albuminuria: dilatan la arteriola eferente, bajan la presión intraglomerular y retrasan la nefropatía.",
   },
 ];
 
-export function Landing({ onEntrar }: { onEntrar?: () => void }) {
+const TEMAS = [
+  "Absorción", "Distribución", "Metabolismo y eliminación", "Farmacodinamia", "Vías y presentaciones", "Interacciones y RAM",
+  "Catecolaminas", "Otros simpaticomiméticos", "Simpaticolíticos", "Parasimpaticomiméticos", "Parasimpaticolíticos",
+  "Anticonvulsivantes", "Anestésicos", "Antidepresivos", "Ansiolíticos e hipnóticos", "AINE y gota", "Opioides", "Antihistamínicos",
+  "Diuréticos", "Antihipertensivos",
+];
+
+type HerramientaId = "casos" | "reactivos" | "flashcards" | "dosis" | "explica" | "temario";
+const HERRAMIENTAS: { id: HerramientaId; nombre: string; texto: string }[] = [
+  { id: "casos", nombre: "Casos clínicos", texto: "Un caso abierto cada día para todos y el archivo completo, por unidad y tema, para quien está adentro." },
+  { id: "reactivos", nombre: "Reactivos de práctica", texto: "Incisos donde no basta reconocer la respuesta, con la explicación de por qué las otras opciones no." },
+  { id: "flashcards", nombre: "Flashcards", texto: "Repetición espaciada: lo que fallas vuelve pronto; lo que ya dominas, casi nunca." },
+  { id: "dosis", nombre: "Cálculo de dosis", texto: "Ejercicios de laboratorio resueltos paso a paso, con las unidades como se piden en el examen." },
+  { id: "explica", nombre: "Explicaciones con fuente", texto: "Pregunta lo que no quedó claro y recibe la respuesta con su referencia." },
+  { id: "temario", nombre: "Temario por parcial", texto: "El programa completo ordenado por parcial y unidad, con tu avance en cada tema." },
+];
+
+const PASOS = [
+  { t: "Elige materia y parcial", d: "Farmacología hoy. Cada parcial trae sus unidades y temas, en el orden en que los ves en clase." },
+  { t: "Practica todos los días", d: "El caso del día, reactivos y cálculos. Cada error queda registrado, no perdido." },
+  { t: "Repasa lo que fallaste", d: "Las flashcards regresan justo lo que se te escapó, cuando está por olvidarse." },
+];
+
+const PREGUNTAS_FRECUENTES = [
+  { p: "¿Solo sirve para mi facultad?", r: "El temario sigue el programa de farmacología de sexto semestre, pero los casos y reactivos parten de guías de práctica clínica y libros de texto, así que sirven en cualquier facultad de medicina en México." },
+  { p: "¿Qué materias hay?", r: "Hoy, farmacología. Semiología y patología clínica están en preparación y se van sumando con las mismas herramientas." },
+  { p: "¿Funciona en el celular?", r: "Sí. Es una web app: entras desde el navegador del teléfono o la computadora, sin instalar nada." },
+  { p: "¿Quién escribe el contenido?", r: "Cada caso y cada reactivo se redacta a partir de fuentes clínicas, cita su referencia y pasa por revisión antes de publicarse." },
+];
+
+const UNIDADES = [
+  { n: "Principios generales", t: "6 temas", p: 1 },
+  { n: "Sistema nervioso autónomo", t: "5 temas", p: 0.84 },
+  { n: "Sistema nervioso central", t: "5 temas", p: 0.46 },
+  { n: "Inflamación, dolor y alergia", t: "4 temas", p: 0.12 },
+  { n: "Renal y presión arterial", t: "3 temas", p: 0 },
+];
+
+/* ── utilidades ─────────────────────────────────────────────────────────── */
+const reducido = () =>
+  typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function useVisto<T extends HTMLElement>(umbral = 0.25): [React.RefObject<T>, boolean] {
+  const ref = React.useRef<T>(null);
+  const [visto, setVisto] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setVisto(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisto(true); io.disconnect(); } }, { threshold: umbral });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [umbral]);
+  return [ref, visto];
+}
+
+function Contador({ n, visto }: { n: number; visto: boolean }) {
+  const [v, setV] = React.useState(0);
+  React.useEffect(() => {
+    if (!visto) return;
+    if (reducido()) { setV(n); return; }
+    let raf = 0;
+    const t0 = performance.now(), dur = 1400;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      setV(Math.round(n * e));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [visto, n]);
+  return <span>{v}</span>;
+}
+
+const Flecha = () => (
+  <svg className="flecha" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const Candado = () => (
+  <svg className="candado" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="4" y="10.5" width="16" height="11" rx="3" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+const Palomita = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const Cruz = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+  </svg>
+);
+
+function Marca() {
   return (
-    <>
-      {/* A sangre y FUERA de «.sai-lp»: ese contenedor tiene ancho máximo y
-          rieles, así que la tira metida dentro quedaría recortada a la columna
-          en vez de cruzar la pantalla. */}
-      <Tira />
-      <div className="sai-lp">
-
-      {/* La píldora flotante, centrada como en la plantilla. `sticky` y no
-          `fixed`: `fixed` la saca del flujo y se le monta al titular al
-          hacer zoom. */}
-      <nav className="sai-lp-nav" aria-label="Portada">
-        <div className="sai-lp-nav-caja">
-          <span className="sai-lp-marca">
-            <span className="sai-lp-isotipo" aria-hidden><LevelSymbol level={65} size={18} /></span>
-            s.ai lab
-          </span>
-          <a className="sai-lp-nav-enlace sai-tocable" href="#que-hace">Qué hace</a>
-          <a className="sai-lp-nav-enlace sai-tocable" href="#planes">Planes</a>
-          <button type="button" className="sai-lp-nav-cta sai-tocable" onClick={onEntrar}>
-            Entrar
-          </button>
-        </div>
-      </nav>
-
-      {/* ── Héroe ───────────────────────────────────────────────────────── */}
-      <section className="sai-lp-seccion sai-lp-centro sai-lp-heroe">
-        {/* LA FOTO, DE FONDO Y LLENANDO EL HÉROE ENTERO.
-            Sairam: «que abarque todo el fondo que se pueda».
-
-            Va FUERA de `Revelar` a propósito: ese componente anima con
-            retraso, y un fondo que aparece tarde deja el titular un instante
-            sobre nada. El fondo llega con la página; lo que se revela encima
-            es el texto. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="sai-lp-heroe-foto"
-          src="/assets/portada.jpg"
-          width={2088}
-          height={1175}
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          alt="s.ai lab abierto en el diagnóstico, en un teléfono"
-        />
-        <Revelar>
-          <ChipParcial />
-          <h1 className="sai-lp-titular">
-            <Palabras className="sai-lp-tono-bajo" texto="Deja de estudiar" />
-            <Palabras className="sai-lp-tono-alto" texto="lo que ya te sabes." retrasoBase={120} />
-          </h1>
-        </Revelar>
-
-        <Revelar retraso={120}>
-          <p className="sai-lp-entrada">
-            <strong>s.ai lab diagnostica tu farmacología y te dice por dónde
-            empezar.</strong> Casos clínicos con viñeta, preguntas de examen y un
-            tutor que te explica el reactivo que fallaste.
-          </p>
-          <div className="sai-lp-acciones">
-            <button type="button" className="sai-lp-boton sai-tocable" onClick={onEntrar}>
-              Entrar o crear cuenta
-            </button>
-            <a className="sai-lp-enlace sai-tocable" href="#planes">Ver los planes</a>
-          </div>
-          <p className="sai-lp-pie">Farmacología · sexto semestre de Medicina</p>
-        </Revelar>
-      </section>
-
-      {/* ── Qué hace ────────────────────────────────────────────────────── */}
-      <section className="sai-lp-seccion" id="que-hace">
-        <Revelar>
-          <div className="sai-lp-centro">
-            <span className="sai-lp-ficha">Qué hace</span>
-            <h2 className="sai-lp-titulo">
-              <Palabras className="sai-lp-tono-bajo" texto="No es un resumen." />
-              <Palabras className="sai-lp-tono-alto" texto="Es un diagnóstico." retrasoBase={120} />
-            </h2>
-          </div>
-        </Revelar>
-
-        <div className="sai-lp-bloques">
-          {LOQUEHACE.map((f, i) => (
-            <Revelar key={f.titulo} retraso={i * 60}>
-              <article className="sai-lp-bloque">
-                {/* MÁSCARA y no <img>: una imagen no hereda el color, y estos
-                    iconos vienen del exportador de Figma con el trazo fijo.
-                    Enmascarando, el color lo pone `background` y sale de la
-                    tinta del sistema — así funcionan igual de día y de noche.
-                    El SVG ya se normalizó a `currentColor` y sin
-                    `preserveAspectRatio="none"`, que lo deformaba. */}
-                <span
-                  className="sai-lp-bloque-icono"
-                  aria-hidden
-                  style={{ ["--icono" as string]: `url(/assets/iconos/${f.icono}.svg)` }}
-                />
-                <div className="sai-lp-bloque-cuerpo">
-                  <h3 className="sai-lp-bloque-titulo">{f.titulo}</h3>
-                  <p className="sai-lp-bloque-texto">{f.cuerpo}</p>
-                </div>
-                <span className="sai-lp-bloque-dato">{f.dato}</span>
-              </article>
-            </Revelar>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Lo que hay dentro ───────────────────────────────────────────── */}
-      <section className="sai-lp-seccion">
-        <Revelar>
-          <div className="sai-lp-centro">
-            <span className="sai-lp-ficha">Lo que hay dentro</span>
-            <h2 className="sai-lp-titulo">
-              <Palabras className="sai-lp-tono-alto" texto="El banco completo." />
-            </h2>
-          </div>
-          <div className="sai-lp-numeros">
-            {[
-              { n: String(PREGUNTAS), q: "preguntas de examen" },
-              { n: masDe(CASOS_CLINICOS), q: "casos clínicos con viñeta" },
-              { n: String(FLASHCARDS), q: "flashcards, varias con su trampa" },
-              { n: String(ASESINOS), q: "reactivos de temas preguntables" },
-            ].map((x) => (
-              <div key={x.q} className="sai-lp-numero">
-                <div className="sai-lp-cifra">{x.n}</div>
-                <div className="sai-lp-cifra-pie">{x.q}</div>
-              </div>
-            ))}
-          </div>
-        </Revelar>
-      </section>
-
-      {/* ── Planes ──────────────────────────────────────────────────────── */}
-      <section className="sai-lp-seccion" id="planes">
-        <Revelar>
-          <Planes
-            titulo="Elige hasta dónde quieres llegar"
-            entrada="Un pago, sin renovación. El acceso entra por código y no vence antes del parcial."
-          />
-        </Revelar>
-      </section>
-
-      {/* ── Apartar lugar ───────────────────────────────────────────────
-          Va PEGADO a los planes y no al final. Quien acaba de leer el precio
-          está en el único momento en que la pregunta «¿lo quiero?» ya tiene
-          respuesta; mandarlo a bajar dos secciones más para poder decir que sí
-          es perder a quien ya había decidido. */}
-      <section className="sai-lp-seccion" id="apartar">
-        <Revelar>
-          <Apartar />
-        </Revelar>
-      </section>
-
-      {/* ── Cierre ──────────────────────────────────────────────────────── */}
-      <section className="sai-lp-seccion">
-        <Revelar>
-          <div className="sai-lp-cierre">
-            <span className="sai-lp-ficha">¿Empezamos?</span>
-            <h2 className="sai-lp-titulo">
-              <Palabras className="sai-lp-tono-alto" texto="Abre tu primer tema hoy." />
-            </h2>
-            <p className="sai-lp-cierre-pie">
-              El plan gratis no pide tarjeta. Unos reactivos por tema, para que
-              veas cómo se siente antes de decidir.
-            </p>
-            <button type="button" className="sai-lp-boton sai-tocable" onClick={onEntrar}>
-              Entrar o crear cuenta
-            </button>
-          </div>
-        </Revelar>
-      </section>
-
-      {/* ── La banda de color ───────────────────────────────────────────── */}
-      {/* El remate de la plantilla, y el único momento en que el color ocupa la
-          pantalla entera. La marca gigante se recorta por abajo a propósito:
-          media letra fuera del marco es lo que la hace leer como borde del
-          sitio y no como otra sección más. */}
-      <footer className="sai-lp-banda">
-        {/* El texto va PRIMERO y el logotipo después, al contrario que antes.
-            Cuando la marca era una filigrana al 18 % iba en `absolute` y el
-            texto encima; en blanco pleno eso serían letras blancas sobre
-            letras blancas. Ahora se suceden en flujo y no pueden pisarse. */}
-        <div className="sai-lp-banda-caja">
-          <span className="sai-lp-banda-titulo">s.ai lab</span>
-          <p className="sai-lp-banda-texto">
-            Farmacología para sexto semestre de Medicina
-          </p>
-          {/* Los legales, a la vista. No es adorno de pie de página: el
-              formulario de arriba enlaza al aviso de privacidad, y hasta hoy
-              esa ruta respondía 404 en esta aplicación. */}
-          <p className="sai-lp-banda-legal">
-            <Link href="/privacidad">Aviso de privacidad</Link>
-            <span aria-hidden> · </span>
-            <Link href="/terminos">Términos y condiciones</Link>
-          </p>
-        </div>
-        <span className="sai-lp-banda-marca" aria-hidden>s.ai lab</span>
-      </footer>
-      </div>
-    </>
+    <a className="marca" href="#inicio" aria-label="s.ai lab, inicio">
+      <span className="blob" aria-hidden="true" />
+      <span>s.ai lab</span>
+    </a>
   );
 }
 
+/* ── navegación ─────────────────────────────────────────────────────────── */
+function Nav({ onEntrar }: { onEntrar: () => void }) {
+  const [pegada, setPegada] = React.useState(false);
+  const [menu, setMenu] = React.useState(false);
+  React.useEffect(() => {
+    const f = () => setPegada(window.scrollY > 6);
+    f();
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
+  const enlaces: [string, string][] = [["#herramientas", "Herramientas"], ["#como-funciona", "Cómo funciona"], ["#precio", "Precio"]];
+  return (
+    <div className={"nav" + (pegada || menu ? " pegada" : "")}>
+      <div className="wrap fila">
+        <Marca />
+        <nav className="enlaces" aria-label="Secciones">
+          {enlaces.map(([h, t]) => <a key={h} href={h}>{t}</a>)}
+        </nav>
+        <div className="acciones">
+          <button type="button" className="btn btn-line btn-sm" onClick={onEntrar}>Entrar</button>
+          <Link className="btn btn-dark btn-sm" href={ENLACES.crear}>Crear cuenta</Link>
+          <button type="button" className="menu-btn" aria-expanded={menu} aria-label={menu ? "Cerrar menú" : "Abrir menú"} onClick={() => setMenu((m) => !m)}>
+            {menu ? <Cruz /> : (
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            )}
+          </button>
+        </div>
+      </div>
+      {menu && (
+        <div className="hoja-menu">
+          <div className="wrap">
+            {enlaces.map(([h, t]) => <a key={h} href={h} onClick={() => setMenu(false)}>{t}</a>)}
+            <Link href={ENLACES.entrar} onClick={() => setMenu(false)}>Entrar</Link>
+            <Link className="btn btn-dark" href={ENLACES.crear}>Crear cuenta gratis</Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── el caso de hoy (demo jugable) ──────────────────────────────────────── */
+const MAX_INTENTOS = 2;
+
+function CasoDemo() {
+  const [i, setI] = React.useState(0);
+  const [fallos, setFallos] = React.useState(0);
+  const [elegidas, setElegidas] = React.useState<string[]>([]);
+  const [estado, setEstado] = React.useState<"jugando" | "bien" | "mal">("jugando");
+  const [tiembla, setTiembla] = React.useState<string | null>(null);
+  /* > 0 cuando el alumno pidió otro caso: la primera pista también se destapa */
+  const [vez, setVez] = React.useState(0);
+  /* El índice se decide en un efecto y no al inicializar: depende de la fecha
+     del navegador, que el servidor no comparte, y en el render de servidor
+     rompería la hidratación. */
+  React.useEffect(() => { setI(new Date().getDate() % CASOS_DEMO.length); }, []);
+
+  const caso = CASOS_DEMO[i];
+  const terminado = estado !== "jugando";
+  const reveladas = terminado ? caso.pistas.length : 1 + fallos;
+  const antes = 1 + fallos; // pistas ya visibles al terminar; las que faltan caen en cascada
+
+  const reiniciar = (j = i) => { setI(j); setFallos(0); setElegidas([]); setEstado("jugando"); setTiembla(null); setVez((v) => v + 1); };
+  const responder = (op: string) => {
+    if (terminado || elegidas.includes(op)) return;
+    setElegidas((e) => [...e, op]);
+    if (op === caso.respuesta) { setEstado("bien"); return; }
+    const f = fallos + 1;
+    setFallos(f);
+    setTiembla(op);
+    if (f >= MAX_INTENTOS) setEstado("mal");
+  };
+
+  return (
+    <div className="caso" aria-live="polite">
+      <div className="cabeza">
+        <div className="t"><i aria-hidden="true" />El caso de hoy</div>
+        <div className="m">{caso.materia}, {caso.unidad.toLowerCase()}</div>
+      </div>
+      <div className="pistas" key={caso.id + "-" + vez}>
+        {caso.pistas.map((p, k) => {
+          if (k < reveladas) {
+            const retraso = terminado && k >= antes ? (k - antes) * 170 + 140 : 0;
+            return (
+              <div key={caso.id + k} className={"pista" + (k > 0 || vez > 0 ? " viva" : "")}
+                   style={retraso ? ({ "--sl-retraso": `${retraso}ms` } as React.CSSProperties) : undefined}>
+                <span className="num">{k + 1}</span>
+                <span>{p}</span>
+              </div>
+            );
+          }
+          return (
+            <div key={caso.id + k} className={"pista sellada" + (k === reveladas ? " proxima" : "")}>
+              <span className="num">{k + 1}</span>
+              <span>{k === reveladas ? "Se revela con el siguiente fallo" : "Sellada"}</span>
+              <Candado />
+            </div>
+          );
+        })}
+      </div>
+      <div className="pregunta">
+        <span>¿De qué fármaco se trata?</span>
+        <span className="intentos">{terminado ? `${elegidas.length} de ${MAX_INTENTOS} intentos` : `Intento ${fallos + 1} de ${MAX_INTENTOS}`}</span>
+      </div>
+      <div className="opciones" role="group" aria-label="Opciones">
+        {caso.opciones.map((op, k) => {
+          const fallada = elegidas.includes(op) && op !== caso.respuesta;
+          const bien = terminado && op === caso.respuesta;
+          const apagada = terminado && !bien && !fallada;
+          return (
+            <button
+              type="button"
+              key={op}
+              className={"opcion" + (fallada ? " fallada" : "") + (bien ? " bien" : "") + (apagada ? " apagada" : "") + (tiembla === op ? " tiembla" : "")}
+              onClick={() => responder(op)}
+              onAnimationEnd={() => { if (tiembla === op) setTiembla(null); }}
+              disabled={terminado || fallada}
+              aria-pressed={elegidas.includes(op)}
+            >
+              <b>{"ABCD"[k]}</b>{op}
+            </button>
+          );
+        })}
+      </div>
+      {terminado && (
+        <div className={"veredicto " + estado}>
+          <div className="sello" aria-hidden="true">{estado === "bien" ? <Palomita /> : <Cruz />}</div>
+          <div className="nombre">{caso.respuesta}</div>
+          <div className="sub">{estado === "bien" ? `Lo resolviste con ${antes} ${antes === 1 ? "pista" : "pistas"}.` : "Era esta. Las pistas que faltaban ya están arriba."}</div>
+          <p className="expl">{caso.cierre}</p>
+          <div className="ctas">
+            <Link className="btn btn-dark btn-sm" href={ENLACES.crear}>Entrar al laboratorio<Flecha /></Link>
+            <span className="chico">Hay más de {CIFRAS[0].n} casos adentro.</span>
+            <button type="button" className="enlace" onClick={() => reiniciar((i + 1) % CASOS_DEMO.length)}>Otro caso</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── apertura ───────────────────────────────────────────────────────────── */
+function Hero() {
+  const campo = React.useRef<HTMLDivElement>(null), manchas = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = campo.current, capa = manchas.current;
+    if (!el || !capa || reducido() || !window.matchMedia("(pointer: fine)").matches) return;
+    let raf = 0, x = 0, y = 0;
+    const mover = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      x = ((e.clientX - r.left) / r.width - 0.5) * 28;
+      y = ((e.clientY - r.top) / r.height - 0.5) * 28;
+      if (!raf) raf = requestAnimationFrame(() => { capa.style.transform = `translate(${x}px,${y}px)`; raf = 0; });
+    };
+    const salir = () => { capa.style.transform = ""; };
+    el.addEventListener("pointermove", mover);
+    el.addEventListener("pointerleave", salir);
+    return () => { el.removeEventListener("pointermove", mover); el.removeEventListener("pointerleave", salir); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <header className="hero" id="inicio">
+      <div className="wrap">
+        <div className="campo" ref={campo}>
+          <div className="manchas" ref={manchas} aria-hidden="true">
+            <div className="mancha m1" /><div className="mancha m2" /><div className="mancha m3" />
+          </div>
+          <div className="grano" aria-hidden="true" />
+          <div className="contenido hero-grid">
+            <div>
+              <h1><span>Cada materia.</span><span>Un solo</span><span>laboratorio.</span></h1>
+              <p className="lead">Casos clínicos, reactivos difíciles, cálculo de dosis y repaso espaciado para estudiantes de medicina en México. Empieza con farmacología, hecha por quien da el laboratorio.</p>
+              <div className="ctas">
+                <Link className="btn btn-dark btn-lg" href={ENLACES.crear}>Crear cuenta gratis<Flecha /></Link>
+                <a className="btn btn-line btn-lg" href="#herramientas">Ver qué hay adentro</a>
+              </div>
+              <p className="nota">Empieza por el caso de hoy: se resuelve sin cuenta.</p>
+            </div>
+            <CasoDemo />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Banda() {
+  const grupo = (k: number) => (
+    <div className="grupo" key={k} aria-hidden={k === 1 ? "true" : undefined}>
+      {TEMAS.map((t) => <span key={t}>{t}</span>)}
+    </div>
+  );
+  return (
+    <div className="banda" aria-label="Temas de farmacología cubiertos">
+      <div className="tira">{grupo(0)}{grupo(1)}</div>
+    </div>
+  );
+}
+
+/* ── herramientas: mini demos ───────────────────────────────────────────── */
+function DemoCasos() {
+  const fichas = [
+    { u: "Principios generales", t: "Intoxicación digitálica", hoy: true },
+    { u: "Sistema nervioso autónomo", t: "Anafilaxia", ok: true },
+    { u: "Sistema nervioso central", t: "Estado epiléptico", ok: true },
+    { u: "Inflamación, dolor y alergia", t: "Crisis de gota" },
+    { u: "Renal y presión arterial", t: "Nefropatía diabética" },
+    { u: "Sistema nervioso autónomo", t: "Crisis colinérgica" },
+  ];
+  return (
+    <div className="demo">
+      <div className="rotulo"><span>Archivo de casos, farmacología</span><span>{CASOS_FARMADLE_ANUNCIO} casos en 5 unidades</span></div>
+      <div className="fichas">
+        {fichas.map((f, k) => (
+          <div key={f.t} className={"fichita" + (f.hoy ? " hoy" : "")} style={{ "--sl-retraso": `${k * 60}ms` } as React.CSSProperties}>
+            <span className="u">{f.u}</span>
+            <span className="t">{f.t}</span>
+            <span className="estado"><i className={f.ok ? "ok" : ""} />{f.hoy ? "El caso de hoy" : f.ok ? "Resuelto" : "Pendiente"}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DemoReactivos() {
+  const ops = ["Hipokalemia", "Hiperkalemia", "Hipernatremia", "Hipocalcemia"];
+  return (
+    <div className="demo reactivo">
+      <div className="rotulo"><span>Reactivo 14 de 20, principios generales</span><span>Por qué las otras no</span></div>
+      <p className="enunciado">Paciente con fibrilación auricular y enfermedad renal desarrolla xantopsia y bloqueo AV tras duplicar su dosis de digoxina. ¿Qué alteración electrolítica esperas en la intoxicación aguda?</p>
+      <div className="ops">
+        {ops.map((o, k) => <div key={o} className={"op" + (k === 1 ? " ok" : "")}><b>{"ABCD"[k]}</b>{o}</div>)}
+      </div>
+      <p className="por">Con la ATPasa Na⁺/K⁺ inhibida, el potasio se queda fuera de la célula: la intoxicación aguda cursa con hiperkalemia. La hipokalemia es un precipitante de la toxicidad, no una consecuencia.</p>
+    </div>
+  );
+}
+
+function DemoFlashcards() {
+  const [vuelta, setVuelta] = React.useState(false);
+  React.useEffect(() => { const t = setTimeout(() => setVuelta(true), 1200); return () => clearTimeout(t); }, []);
+  return (
+    <div className="demo flash">
+      <div className="rotulo"><span>Repaso de hoy, 12 tarjetas</span><span>Tarjeta 3</span></div>
+      <div className="escena">
+        <div className={"carta" + (vuelta ? " vuelta" : "")} role="button" tabIndex={0} aria-label={vuelta ? "Ver pregunta" : "Ver respuesta"}
+          onClick={() => setVuelta((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setVuelta((v) => !v); } }}>
+          <div className="cara">
+            <span className="lbl">Pregunta</span>
+            <span className="txt">¿Cuál es el antídoto específico de la intoxicación digitálica?</span>
+          </div>
+          <div className="cara dorso">
+            <span className="lbl">Respuesta</span>
+            <span className="txt">Fragmentos Fab antidigoxina. Corrigen también la hiperkalemia al reactivar la ATPasa.</span>
+          </div>
+        </div>
+      </div>
+      <div className="calif" aria-label="Califica la tarjeta">
+        <button type="button">Otra vez<small>en 1 minuto</small></button>
+        <button type="button">Bien<small>en 3 días</small></button>
+        <button type="button">Fácil<small>en 2 semanas</small></button>
+      </div>
+      <p className="chico pie">Toca la tarjeta para voltearla.</p>
+    </div>
+  );
+}
+
+function DemoDosis() {
+  const pasos: [string, string][] = [
+    ["Dosis total", "5 mg/kg × 70 kg = 350 mg"],
+    ["Concentración de la ampolleta", "500 mg ÷ 10 mL = 50 mg/mL"],
+    ["Volumen a administrar", "350 mg ÷ 50 mg/mL = 7 mL"],
+  ];
+  return (
+    <div className="demo dosis">
+      <div className="rotulo"><span>Ejercicio 4, cálculo de dosis</span><span>Paso a paso</span></div>
+      <p className="prob">Paciente de 70 kg. Indicación: 5 mg/kg por vía IV. Presentación: ampolleta de 500 mg en 10 mL. ¿Cuántos mililitros administras?</p>
+      <div className="pasos">
+        {pasos.map(([t, r], k) => (
+          <div key={t} className="paso" style={{ "--sl-retraso": `${300 + k * 400}ms` } as React.CSSProperties}><span>{t}</span><b>{r}</b></div>
+        ))}
+      </div>
+      <div className="res"><span className="n">7 mL</span><span className="chico">de la ampolleta, en una jeringa de 10 mL</span></div>
+    </div>
+  );
+}
+
+function DemoExplica() {
+  const [fase, setFase] = React.useState(0);
+  React.useEffect(() => {
+    const a = setTimeout(() => setFase(1), 500), b = setTimeout(() => setFase(2), 1900);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
+  return (
+    <div className="demo">
+      <div className="rotulo"><span>Explicar</span><span>Siempre con la fuente</span></div>
+      <div className="chat">
+        <div className="burbuja yo">¿Por qué la intoxicación por digoxina causa hiperkalemia si la hipokalemia la empeora?</div>
+        {fase === 1 && <div className="escribe" aria-label="Escribiendo"><i /><i /><i /></div>}
+        {fase === 2 && (
+          <div className="burbuja lab">
+            Son dos momentos distintos. La digoxina inhibe la ATPasa Na⁺/K⁺; en sobredosis aguda, el potasio deja de entrar a las células y se acumula en plasma. La hipokalemia crónica, en cambio, deja libres más sitios de la bomba para que la digoxina se una, y por eso potencia su efecto tóxico.
+            <div className="fuentes"><span className="fuente">Goodman &amp; Gilman, 14.ª ed.</span><span className="fuente">Harrison, 21.ª ed.</span></div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DemoTemario() {
+  const [montado, setMontado] = React.useState(false);
+  React.useEffect(() => { const r = requestAnimationFrame(() => setMontado(true)); return () => cancelAnimationFrame(r); }, []);
+  return (
+    <div className={"demo temario" + (montado ? " montado" : "")}>
+      <div className="rotulo"><span>Farmacología, parcial 1</span><span>Tu avance</span></div>
+      {UNIDADES.map((u) => (
+        <div key={u.n} className="fila">
+          <div><div className="nom">{u.n}</div><div className="sub">{u.t}</div></div>
+          <div className="barra"><i style={{ "--p": u.p } as React.CSSProperties} /></div>
+          <div className="pct">{Math.round(u.p * 100)}%</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const DEMOS: Record<HerramientaId, () => JSX.Element> = { casos: DemoCasos, reactivos: DemoReactivos, flashcards: DemoFlashcards, dosis: DemoDosis, explica: DemoExplica, temario: DemoTemario };
+
+function Herramientas() {
+  const [on, setOn] = React.useState<HerramientaId>(HERRAMIENTAS[0].id);
+  const Demo = DEMOS[on];
+  const activa = HERRAMIENTAS.find((h) => h.id === on) ?? HERRAMIENTAS[0];
+  return (
+    <section id="herramientas">
+      <div className="wrap">
+        <h2 className="titulo">Lo que hay adentro</h2>
+        <p className="lead">Seis formas de trabajar la misma materia con el mismo temario del parcial. Elige una para verla.</p>
+        <div className="herr">
+          <div className="indice" role="tablist" aria-label="Herramientas">
+            {HERRAMIENTAS.map((h) => (
+              <button type="button" key={h.id} role="tab" aria-selected={on === h.id} className={"item" + (on === h.id ? " on" : "")} onClick={() => setOn(h.id)}>
+                <span className="n"><i aria-hidden="true" />{h.nombre}</span>
+                <span className="d">{h.texto}</span>
+              </button>
+            ))}
+          </div>
+          <div>
+            <p className="desc-movil">{activa.texto}</p>
+            <div className="escenario" role="tabpanel">
+              <Demo key={on} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ComoFunciona() {
+  const [ref, visto] = useVisto<HTMLDivElement>(0.3);
+  return (
+    <section id="como-funciona">
+      <div className="wrap">
+        <h2 className="titulo">Cómo funciona</h2>
+        <p className="lead">Tres pasos que se repiten cada semana del semestre.</p>
+        <div className={"pasos3" + (visto ? " visto" : "")} ref={ref}>
+          <svg className="linea" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="1" x2="100" y2="1" pathLength="1" />
+          </svg>
+          {PASOS.map((p, k) => (
+            <div className="paso3" key={p.t}>
+              <div className="num">{k + 1}</div>
+              <h3>{p.t}</h3>
+              <p>{p.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Adentro() {
+  const [ref, visto] = useVisto<HTMLDivElement>(0.3);
+  return (
+    <section>
+      <div className="wrap">
+        <div className="adentro" ref={ref}>
+          <div>
+            <span className="blob grande" aria-hidden="true" />
+            <h2 className="titulo">Hecho desde la facultad.</h2>
+          </div>
+          <div>
+            <p>s.ai lab lo programa Sairam, que da el laboratorio de farmacología en una facultad de medicina de Monterrey. Cada caso y cada reactivo parte de guías de práctica clínica y libros de texto, cita su fuente y pasa por revisión antes de publicarse.</p>
+            <p>Empezó como una calculadora de dosis para el laboratorio. Hoy es un laboratorio completo de farmacología; semiología y patología clínica vienen después.</p>
+            <div className="cifras">
+              {CIFRAS.map((c) => (
+                <div className="cifra" key={c.etiqueta}>
+                  <div className="n">{c.prefijo}<Contador n={c.n} visto={visto} /></div>
+                  <div className="e">{c.etiqueta}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Precio() {
+  return (
+    <section id="precio" className="centro">
+      <div className="wrap">
+        <h2 className="titulo">Un precio de estudiante.</h2>
+        <p className="lead">Un pago por semestre, sin renovación ni suscripción. El acceso entra por código y no vence antes del parcial.</p>
+        <div className="planes">
+          {PLANES.map((plan) => (
+            <div className={"plan" + (plan.manda ? " manda" : "")} key={plan.id}>
+              <div className="nombre">{plan.nombre}{plan.distintivo && <span className="chico"> · {plan.distintivo}</span>}</div>
+              <div className="cuota"><span className="m">${plan.precio}</span><span className="p">{MONEDA} · un solo pago</span></div>
+              <ul>
+                {plan.incluye.map((t) => <li key={t}><Palomita />{t}</li>)}
+              </ul>
+              <a className={"btn btn-lg " + (plan.manda ? "btn-dark" : "btn-line")} href={enlaceWhatsApp(plan)} target="_blank" rel="noopener">Pedirlo por WhatsApp{plan.manda && <Flecha />}</a>
+            </div>
+          ))}
+        </div>
+        <p className="chico pie">Se paga una vez por WhatsApp y el código llega el mismo día. ¿Ya tienes uno? Canjéalo en Cuenta.</p>
+      </div>
+    </section>
+  );
+}
+
+function Preguntas() {
+  const [abierta, setAbierta] = React.useState(0);
+  return (
+    <section className="centro">
+      <div className="wrap">
+        <h2 className="titulo">Preguntas frecuentes</h2>
+        <div className="faq">
+          {PREGUNTAS_FRECUENTES.map((q, k) => (
+            <div key={q.p} className={"preg" + (abierta === k ? " abierta" : "")}>
+              <button type="button" aria-expanded={abierta === k} aria-controls={`resp-${k}`} onClick={() => setAbierta(abierta === k ? -1 : k)}>
+                <span>{q.p}</span>
+                <span className="chev" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                </span>
+              </button>
+              <div className="resp" id={`resp-${k}`}><div><p>{q.r}</p></div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Final({ onEntrar }: { onEntrar: () => void }) {
+  return (
+    <section className="final">
+      <div className="wrap">
+        <div className="campo">
+          <div className="manchas" aria-hidden="true"><div className="mancha m1" /><div className="mancha m2" /><div className="mancha m3" /></div>
+          <div className="grano" aria-hidden="true" />
+          <div className="contenido">
+            <h2>El caso de hoy ya está listo.</h2>
+            <p>Resuélvelo arriba y, si te quedaste con ganas de más, adentro hay cientos.</p>
+            <div className="ctas">
+              <Link className="btn btn-dark btn-lg" href={ENLACES.crear}>Crear cuenta gratis<Flecha /></Link>
+              <button type="button" className="btn btn-line btn-lg" onClick={onEntrar}>Ya tengo cuenta</button>
+            </div>
+          </div>
+        </div>
+        <footer>
+          <Marca />
+          <nav aria-label="Enlaces del pie">
+            <Link href={ENLACES.privacidad}>Aviso de privacidad</Link>
+            <Link href={ENLACES.terminos}>Términos y condiciones</Link>
+            <Link href={ENLACES.entrar}>Entrar</Link>
+          </nav>
+          <span>Hecho en Monterrey, México</span>
+        </footer>
+      </div>
+    </section>
+  );
+}
+
+export function Landing({ onEntrar }: { onEntrar?: () => void }) {
+  const entrar = onEntrar ?? (() => { window.location.href = ENLACES.entrar; });
+  return (
+    <div className="sl">
+      <Nav onEntrar={entrar} />
+      <Hero />
+      <div className="wrap"><Banda /></div>
+      <Herramientas />
+      <ComoFunciona />
+      <Adentro />
+      <Precio />
+      <section id="apartar" className="apartar">
+        <div className="wrap"><Apartar /></div>
+      </section>
+      <Preguntas />
+      <Final onEntrar={entrar} />
+    </div>
+  );
+}
