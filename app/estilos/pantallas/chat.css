@@ -51,6 +51,23 @@
         }
         .sai-hilo-respuesta p + p { margin-top: 12px }
 
+        /* ── Cada palabra entra ──────────────────────────────────────────
+           Iba en el atributo `style` de cada `<span>`: la animación, el
+           color de la estela y un `fontWeight: 500`. Ahora son tres clases
+           que `chat.tsx` combina, y el estado —«esta palabra todavía es
+           estela»— lo dice el marcado, no un objeto de estilo por palabra. */
+        .sai-chat-palabra {
+          animation: sai-palabra var(--sai-medio) var(--sai-curva) both;
+          color: var(--sai-tinta);
+          transition: color var(--sai-rapido) var(--sai-curva);
+        }
+        .sai-chat-estela { color: var(--sai-tinta-3); }
+        /* La negrita del tutor va en 400 y no en 500: el sistema no tiene 500
+           por debajo de 26 px (`sistema/texto.css`, «El énfasis va en el
+           400»). Sobre una página de 300 y 400, un 500 se lee como otra
+           tipografía. */
+        .sai-chat-fuerte { font-weight: var(--sai-peso-normal); }
+
         /* Una respuesta de doscientas palabras son doscientas animaciones de
            entrada, más tres puntos latiendo sin parar. Para alguien con
            trastorno vestibular o migraña con aura esta era la peor pantalla de
@@ -59,7 +76,9 @@
            El latido no se apaga del todo: se convierte en opacidad fija, para
            que siga leyéndose «está pensando» y no parezca que se congeló. */
         @media (prefers-reduced-motion: reduce) {
+          /* Sin `!important`: la animación ya no va en línea, así que una
+             regla de la misma especificidad, más abajo, basta para apagarla. */
           .sai-chat-palabra,
-          .sai-hilo-pregunta { animation: none !important; transition: none !important }
+          .sai-hilo-pregunta { animation: none; transition: none }
           /* Los tres puntos se fueron; lo suyo lo apaga ahora «pensando.tsx». */
         }

@@ -112,7 +112,7 @@ export function Diagnostico({
 
   if (!listo) {
     return (
-      <div className="wide" style={{ display: "grid", gap: 12 }}>
+      <div className="wide diag-carga">
         <Skeleton /><Skeleton /><Skeleton />
       </div>
     );
@@ -186,7 +186,8 @@ export function Diagnostico({
                 {debil.intentos === 1 ? "intento" : "intentos"}
                 {debil.asesino ? ", y pesa ×1.6 en el parcial" : ""}.
               </p>
-              <button className="btn btn-dark" onClick={() => onPracticar(debil.tema)}>
+              {/* La acción primaria de la pantalla, y la única. */}
+              <button type="button" className="btn btn-dark" onClick={() => onPracticar(debil.tema)}>
                 Practicar este tema
               </button>
             </div>
@@ -214,7 +215,10 @@ export function Diagnostico({
               {Math.round((PREGUNTAS * SEGUNDOS_POR_PREGUNTA) / 60)} minutos. Conviene
               rehacerlo cada dos semanas o al cerrar un bloque. Reordena tu plan completo.
             </p>
-            <button className="btn btn-dark btn-bloque" onClick={() => setCorriendo(true)}>
+            {/* Secundario a propósito: la primaria de esta pantalla ya es
+                «Practicar este tema», en el hero. Dos rellenos de acción a la
+                vista es no tener ninguno (regla 9). */}
+            <button type="button" className="btn btn-line btn-bloque" onClick={() => setCorriendo(true)}>
               Empezar
             </button>
           </div>
@@ -241,7 +245,7 @@ function FilaTema({
       <div className="bar">
         <i style={{ width: suelta ? `${fila.pct}%` : 0 }} />
       </div>
-      <button className="btn btn-line btn-sm go" onClick={() => onPracticar(fila.tema)}>
+      <button type="button" className="btn btn-line btn-sm go" onClick={() => onPracticar(fila.tema)}>
         Practicar
       </button>
     </div>

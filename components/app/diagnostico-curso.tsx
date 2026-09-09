@@ -165,7 +165,7 @@ export function DiagnosticoEnCurso({
 
   if (fase === "cargando") {
     return (
-      <div className="narrow" style={{ display: "grid", gap: 12 }}>
+      <div className="narrow diag-carga">
         <Skeleton /><Skeleton /><Skeleton />
       </div>
     );
@@ -221,7 +221,7 @@ export function DiagnosticoEnCurso({
             pantalla prometió mientras se contestaba. */}
         {fallos.length > 0 && (
           <div className="card card-p22 card-sep">
-            <span className="h-sm">Lo que se fue a tu plan</span>
+            <h3 className="h-sm titulo-tarjeta">Lo que se fue a tu plan</h3>
             {fallos.map((f, i) => (
               <div className="list-row" key={i}>
                 <span className="pill bad">falló</span>
@@ -252,9 +252,12 @@ export function DiagnosticoEnCurso({
         <span className="tiny diag-reloj">
           {restante != null ? `${reloj(restante)} restantes` : ""}
         </span>
+        {/* `btn-line btn-sm`, el chico de la familia. Llevaba `btn-ghost`, que
+            es una clase de la pantalla de ACCESO (`pantallas/acceso.css`) y
+            aquí solo alcanzaba por casualidad del orden de importación. */}
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className="btn btn-line btn-sm"
           onClick={() => setFase(fase === "pausa" ? "corriendo" : "pausa")}
         >
           {fase === "pausa" ? "Seguir" : "Pausar"}
@@ -265,7 +268,7 @@ export function DiagnosticoEnCurso({
         /* En pausa se tapa el reactivo. Un cronómetro parado con la pregunta a
            la vista no es una pausa: es tiempo extra. */
         <div className="card card-p22 diag-pausa">
-          <span className="h-sm">Diagnóstico en pausa</span>
+          <h3 className="h-sm">Diagnóstico en pausa</h3>
           <p className="parrafo-tarjeta parrafo-final">
             El reloj está detenido. La pregunta vuelve cuando sigas.
           </p>

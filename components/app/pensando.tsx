@@ -34,6 +34,10 @@ import * as React from "react";
  *    un aro girando sin parar más ocho letras latiendo: exactamente lo que esa
  *    preferencia existe para evitar. Sin movimiento queda el orbe quieto con
  *    su luz y la palabra en tinta — sigue diciendo «está pensando».
+ *
+ * Los dos valores que llegan por prop —el lado y el retraso de cada letra—
+ * entran como variables CSS, no como propiedades en línea: la hoja decide
+ * qué hacer con ellos (regla 1 del `CLAUDE.md`).
  */
 export function Pensando({
   tamano = 132,
@@ -44,7 +48,10 @@ export function Pensando({
   texto?: string;
 }) {
   return (
-    <div className="sai-pensando" style={{ width: tamano, height: tamano }}>
+    <div
+      className="sai-pensando"
+      style={{ "--sai-pensando-lado": `${tamano}px` } as React.CSSProperties}
+    >
 
       {/* El aro es el que gira; las letras se quedan quietas en el centro. */}
       <span className="sai-pensando-aro" aria-hidden />
@@ -54,7 +61,7 @@ export function Pensando({
           <span
             key={i}
             className="sai-pensando-letra"
-            style={{ animationDelay: `${i * 0.1}s` }}
+            style={{ "--sai-pensando-retraso": `${i * 0.1}s` } as React.CSSProperties}
           >
             {letra}
           </span>

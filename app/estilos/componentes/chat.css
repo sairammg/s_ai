@@ -56,3 +56,48 @@
    sigue calculando el propio componente conforme se escribe (crece hasta seis
    renglones); lo que se fija aquí es el suelo. */
 
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   EL DESPLEGABLE DE FÁRMACOS · `components/app/sugerencias.tsx`
+   ──────────────────────────────────────────────────────────────────────────
+   Lo montan cuatro pantallas —Práctica, Farmadle, Juego de pistas y Repaso—,
+   así que sus reglas son de COMPONENTE y no de una hoja de pantalla. Viven
+   aquí, en `componentes/chat.css`, y no en un `componentes/sugerencias.css`
+   propio, porque crear esa hoja obliga a tocar `global.css` para importarla
+   y ese archivo quedó fuera de esta pasada. Cuando exista, este bloque se
+   muda entero: el prefijo `.sai-sugerencias-` es para que el corte sea limpio.
+
+   Los valores salían del atributo `style` del componente:
+   · `top: 56` era el campo (44, `--sai-tactil`) más su aire (12, `--sai-e-3`).
+   · `max-height: 264` son seis opciones de 44: a la séptima aparece el
+     desplazamiento, que es lo que había.
+   · `z-index: 10` se conserva tal cual: el sistema no tiene escala de capas.
+   El hover y el foco de cada opción siguen en `.sai-sugerencia`
+   (`global.css`); aquí va solo la forma.
+   ══════════════════════════════════════════════════════════════════════════ */
+.sai-sugerencias-lista {
+  position: absolute;
+  top: calc(var(--sai-tactil) + var(--sai-e-3));
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: grid;
+  gap: var(--sai-e-1);
+  max-height: calc(6 * var(--sai-tactil));
+  overflow-y: auto;
+  padding: var(--sai-e-2);
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-md);
+  box-shadow: var(--sai-sombra-3);
+}
+.sai-sugerencias-opcion {
+  min-height: var(--sai-tactil);
+  padding: var(--sai-e-3);
+  border-radius: var(--sai-r-md);
+  text-align: left;
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-md);
+  color: var(--sai-tinta);
+}

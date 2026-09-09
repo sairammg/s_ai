@@ -3,7 +3,6 @@
 import * as React from "react";
 import { Franja } from "@/components/app/franja";
 import type { Zona } from "@/lib/zonas";
-import { Button } from "@/components/sai";
 
 /**
  * El tutor: conversación libre con la IA.
@@ -62,13 +61,16 @@ function TextoVivo({ texto, vivo }: { texto: string; vivo: boolean }) {
         if (/^\s+$/.test(p)) return p;
         // La estela solo mientras escribe: al terminar, todo es tinta plena.
         const desde = vivo ? Math.max(0, ultima - ESTELA * 2) : Infinity;
-        const estilo: React.CSSProperties = {
-          animation: "sai-palabra var(--sai-medio) var(--sai-curva) both",
-          color: i >= desde ? "var(--sai-tinta-3)" : "var(--sai-tinta)",
-          transition: "color var(--sai-rapido) var(--sai-curva)",
-          fontWeight: fuerte ? 500 : undefined,
-        };
-        return <span key={i} className="sai-chat-palabra" style={estilo}>{p}</span>;
+        // Tres clases y nada en línea: la entrada y el color van en
+        // `pantallas/chat.css`. La negrita del tutor es `sai-chat-fuerte`, en
+        // 400 y no en el 500 que iba aquí escrito — el sistema no tiene 500
+        // por debajo de 26 px.
+        const clases = [
+          "sai-chat-palabra",
+          i >= desde && "sai-chat-estela",
+          fuerte && "sai-chat-fuerte",
+        ].filter(Boolean).join(" ");
+        return <span key={i} className={clases}>{p}</span>;
       })}
     </>
   );

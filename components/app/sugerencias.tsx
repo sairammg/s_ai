@@ -14,6 +14,11 @@ import * as React from "react";
  * campo cierra la lista antes de que el clic llegue, y la sugerencia no se
  * puede tocar nunca. Es un fallo que solo aparece con ratón y que quien lo
  * arregla en una copia olvida en las otras dos.
+ *
+ * El estilo ya no va en línea: vive en `app/estilos/componentes/chat.css`
+ * con prefijo `.sai-sugerencias-`, porque lo montan cuatro pantallas y una
+ * hoja de pantalla no es su sitio. Ahí se explica por qué no tiene hoja
+ * propia todavía.
  */
 export function Sugerencias({
   opciones,
@@ -29,43 +34,18 @@ export function Sugerencias({
       // `listbox` sin `combobox` en el campo sería una promesa a medias, así
       // que se queda como lista simple y navegable con el dedo y el ratón.
       role="list"
-      style={{
-        position: "absolute",
-        top: 56,
-        left: 0,
-        right: 0,
-        zIndex: 10,
-        background: "var(--sai-lienzo)",
-        border: "1px solid var(--sai-filete)",
-        borderRadius: "var(--sai-r-md)",
-        boxShadow: "var(--sai-sombra-3)",
-        padding: 8,
-        display: "grid",
-        gap: 4,
-        maxHeight: 264,
-        overflowY: "auto",
-      }}
+      className="sai-sugerencias-lista"
     >
       {opciones.map((nombre) => (
         <button
           key={nombre}
           type="button"
           role="listitem"
-          className="sai-sugerencia"
+          // `sai-sugerencia` trae el hover y el foco desde `global.css`;
+          // `sai-sugerencias-opcion` trae la forma.
+          className="sai-sugerencia sai-sugerencias-opcion"
           // mousedown y no click: el blur del campo cerraría la lista antes.
           onMouseDown={(e) => { e.preventDefault(); onElegir(nombre); }}
-          style={{
-            border: 0,
-            background: "transparent",
-            textAlign: "left",
-            minHeight: 44,
-            padding: 12,
-            borderRadius: "var(--sai-r-md)",
-            fontFamily: "var(--sai-fuente)",
-            fontSize: "var(--sai-txt-md)",
-            color: "var(--sai-tinta)",
-            cursor: "pointer",
-          }}
         >
           {nombre}
         </button>

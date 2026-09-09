@@ -53,7 +53,11 @@
   .grid2 { grid-template-columns: 1fr; }
 }
 .stat{padding:18px;border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg)}
-.stat .num{font-size:28px;display:block;line-height:1.1}
+/* 26 y no los 28 del prototipo: es el token de al lado, a dos píxeles, y el
+   mismo corte que `.plan-dato .num` en la pantalla vecina. Estas cuatro
+   cifras se leen desde la silla, no de lejos, así que no entran en la
+   excepción del reloj de `franja.css`. */
+.stat .num{font-size: var(--sai-txt-xl);display:block;line-height:1.1}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .day{text-align:center;padding:14px 0;border-radius:var(--sai-r-md);background:var(--sai-marco);font-size: var(--sai-txt-xs);color:var(--sai-tinta-3)}
 .day.on{background:var(--sai-exito-suave);color:var(--sai-exito-texto)}
@@ -63,3 +67,7 @@
 /* El pie de la tarjeta de la semana. El prototipo lo escribía en línea
    (`style="margin-top:14px"`); aquí va con nombre, como el resto. */
 .semana-pie { margin-top: 14px; }
+
+/* Los esqueletos de carga de Diagnóstico y del diagnóstico en curso. Iba como
+   `style={{ display: "grid", gap: 12 }}` en los dos componentes. */
+.diag-carga { display: grid; gap: var(--sai-e-3); }

@@ -18,6 +18,11 @@ import * as React from "react";
  * - **El color va en el trazo, nunca en el relleno del arco.** El fuego sobre
  *   papel da 2.4:1: si el arco se rellenara y la cifra fuera encima, la cifra
  *   sería ilegible. La cifra va en tinta sobre el fondo de la tarjeta.
+ *
+ * El estilo vive en `pantallas/progreso.css` (`.sai-arco-*`). Lo único que
+ * sigue en el marcado son los dos valores que de verdad cambian —el lado, que
+ * llega por prop, y el giro de la punta, que sigue al dato— y van como
+ * variables CSS, no como propiedades (regla 1 del `CLAUDE.md`).
  */
 
 /** 240° de recorrido, abierto abajo: un círculo cerrado no tiene principio. */
@@ -82,12 +87,15 @@ export function Arco({
   const largoTotal = (2 * Math.PI * r * BARRIDO) / 360;
 
   return (
-    <div style={{ position: "relative", width: tamano, height: tamano * 0.78 }}>
+    <div
+      className="sai-arco"
+      style={{ "--sai-arco-lado": `${tamano}px` } as React.CSSProperties}
+    >
       <svg
+        className="sai-arco-lienzo"
         width={tamano}
         height={tamano}
         viewBox={`0 0 ${tamano} ${tamano}`}
-        style={{ display: "block", overflow: "visible" }}
         role="img"
         aria-label={`${pct} de 100${etiqueta ? ` · ${etiqueta}` : ""}`}
       >
@@ -121,6 +129,7 @@ export function Arco({
             recorrido se puede animar con una transición y no con un bucle de
             fotogramas. */}
         <path
+          className="sai-arco-trazo"
           d={arco(c, c, r, INICIO, INICIO + BARRIDO)}
           fill="none"
           stroke="var(--sai-tinta-2)"
@@ -128,7 +137,6 @@ export function Arco({
           strokeLinecap="round"
           strokeDasharray={largoTotal}
           strokeDashoffset={largoTotal * (1 - dibujado / 100)}
-          style={{ transition: "stroke-dashoffset var(--sai-lento) var(--sai-curva)" }}
         />
 
         {/*
@@ -146,8 +154,13 @@ export function Arco({
           y no `cx`/`cy`: interpolar dos puntos de una circunferencia recorre
           la CUERDA, así que el punto cortaría por dentro en vez de seguir el
           arco. Girando, va pegado al trazo por construcción.
+
+          El centro del giro lo pone la hoja con `transform-origin: 50% 50%`:
+          para un hijo de SVG el porcentaje se mide sobre el `viewBox`, o sea
+          que es exactamente (c, c) sin tener que escribirlo aquí.
         */}
         <circle
+          className="sai-arco-punta"
           cx={polar(c, c, r, INICIO).x}
           cy={polar(c, c, r, INICIO).y}
           r={7}
@@ -155,53 +168,17 @@ export function Arco({
           stroke="var(--sai-tinta-2)"
           strokeWidth={3}
           opacity={dibujado > 1 ? 1 : 0}
-          style={{
-            transformOrigin: `${c}px ${c}px`,
-            transform: `rotate(${(BARRIDO * dibujado) / 100}deg)`,
-            transition:
-              "transform var(--sai-lento) var(--sai-curva), opacity var(--sai-rapido) var(--sai-curva)",
-          }}
+          style={{ "--sai-arco-giro": `${(BARRIDO * dibujado) / 100}deg` } as React.CSSProperties}
         />
       </svg>
 
       {/* La cifra, centrada sobre el arco y en tinta: el fuego no lleva texto. */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          top: "6%",
-          display: "grid",
-          placeContent: "center",
-          textAlign: "center",
-          pointerEvents: "none",
-        }}
-      >
-        <div
-          style={{
-            fontSize: "var(--sai-txt-display)",
-            fontWeight: "var(--sai-peso-fino)" as unknown as number,
-            letterSpacing: "var(--sai-track-medio)",
-            lineHeight: "var(--sai-alto-dato)",
-            fontVariantNumeric: "tabular-nums",
-            color: "var(--sai-tinta)",
-          }}
-        >
+      <div className="sai-arco-centro">
+        <div className="sai-arco-cifra">
           {pct}
-          <span style={{ fontSize: "var(--sai-txt-xl)", color: "var(--sai-tinta-3)" }}> %</span>
+          <span className="sai-arco-pct"> %</span>
         </div>
-        {etiqueta && (
-          <div
-            style={{
-              marginTop: 8,
-              maxWidth: tamano - 60,
-              fontSize: "var(--sai-txt-sm)",
-              lineHeight: "var(--sai-alto-normal)",
-              color: "var(--sai-tinta-3)",
-            }}
-          >
-            {etiqueta}
-          </div>
-        )}
+        {etiqueta && <div className="sai-arco-etiqueta">{etiqueta}</div>}
       </div>
     </div>
   );

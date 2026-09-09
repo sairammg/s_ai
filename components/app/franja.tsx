@@ -118,11 +118,11 @@ export function Franja() {
         <div className="cal-head">
           <span className="m">{MESES[mes.m]} {mes.y}</span>
           <span className="nav-b">
-            <button aria-label="Mes anterior"
+            <button type="button" aria-label="Mes anterior"
               onClick={() => setMes((v) => v && (v.m === 0 ? { y: v.y - 1, m: 11 } : { ...v, m: v.m - 1 }))}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 6-6 6 6 6" /></svg>
             </button>
-            <button aria-label="Mes siguiente"
+            <button type="button" aria-label="Mes siguiente"
               onClick={() => setMes((v) => v && (v.m === 11 ? { y: v.y + 1, m: 0 } : { ...v, m: v.m + 1 }))}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 6 6 6-6 6" /></svg>
             </button>

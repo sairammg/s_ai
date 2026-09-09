@@ -15,6 +15,10 @@ import { claveDia, type Actividad } from "@/lib/agenda";
  *
  * Siete días caben a 34 px cada uno, que es tocable, y la semana entera se lee
  * de un vistazo sin contar renglones.
+ *
+ * El estilo vive en `pantallas/progreso.css` (`.sai-tira-*`). Los tres
+ * estados de una celda —hecho, hoy, futuro— son clases y no colores en
+ * línea, y el futuro se apaga con color y no con opacidad (regla 8).
  */
 
 const DIAS = ["D", "L", "M", "M", "J", "V", "S"];
@@ -44,7 +48,7 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
 
   return (
     <div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+      <div className="sai-tira">
         {semana.map((f, i) => {
           const c = claveDia(f);
           const d = actividad[c];
@@ -53,42 +57,24 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
           const hubo = !!d?.intentos;
 
           return (
-            <div key={c} style={{ textAlign: "center", minWidth: 0 }}>
-              <div
-                style={{
-                  fontSize: "var(--sai-txt-xs)",
-                  color: "var(--sai-tinta-3)",
-                  marginBottom: 4,
-                }}
-              >
-                {DIAS[i]}
-              </div>
+            <div key={c} className="sai-tira-dia">
+              <div className="sai-tira-letra">{DIAS[i]}</div>
 
+              {/* El día con práctica se rellena; el de hoy se marca con un
+                  filo. Así «hoy» y «practicado» son señales distintas y un
+                  día puede ser las dos cosas sin que una tape a la otra. */}
               <div
                 title={
                   futuro ? "todavía no" :
                   hubo ? `${d!.intentos} ${d!.intentos === 1 ? "reactivo" : "reactivos"}, ${d!.aciertos} bien`
                        : "sin practicar"
                 }
-                style={{
-                  display: "grid",
-                  placeItems: "center",
-                  height: 34,
-                  borderRadius: "var(--sai-r-md)",
-                  // El día con práctica se rellena; el de hoy se marca con un
-                  // filo. Así «hoy» y «practicado» son señales distintas y un
-                  // día puede ser las dos cosas sin que una tape a la otra.
-                  background: hubo ? "var(--sai-crema)" : "transparent",
-                  boxShadow: esHoy ? "inset 0 0 0 1.5px var(--sai-tinta)" : "none",
-                  fontSize: "var(--sai-txt-sm)",
-                  fontVariantNumeric: "tabular-nums",
-                  color: futuro
-                    ? "var(--sai-tinta-3)"
-                    : hubo
-                      ? "var(--sai-tinta)"
-                      : "var(--sai-tinta-3)",
-                  opacity: futuro ? 0.5 : 1,
-                }}
+                className={[
+                  "sai-tira-celda",
+                  hubo && "sai-tira-celda-hecho",
+                  esHoy && "sai-tira-celda-hoy",
+                  futuro && "sai-tira-celda-futuro",
+                ].filter(Boolean).join(" ")}
               >
                 {f.getDate()}
               </div>
@@ -99,43 +85,25 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
 
       {/* La píldora de la referencia: dice dónde estás y mueve la semana. Solo
           hacia atrás — no hay nada que ver en el futuro. */}
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 12 }}>
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-            padding: 4,
-            borderRadius: "var(--sai-r-pastilla)",
-            border: "1px solid var(--sai-filete)",
-          }}
-        >
+      <div className="sai-tira-pie">
+        <div className="sai-tira-pildora">
           <button
             type="button"
-            className="sai-tocable"
+            className="sai-tocable sai-tira-flecha"
             aria-label="Semana anterior"
             onClick={() => setAtras((n) => n + 1)}
-            style={flecha}
           >
             ‹
           </button>
-          <span
-            style={{
-              padding: "0 12px",
-              fontSize: "var(--sai-txt-sm)",
-              color: "var(--sai-tinta-2)",
-              whiteSpace: "nowrap",
-            }}
-          >
+          <span className="sai-tira-semana">
             {atras === 0 ? "Esta semana" : atras === 1 ? "Semana pasada" : `Hace ${atras} semanas`}
           </span>
           <button
             type="button"
-            className="sai-tocable"
+            className="sai-tocable sai-tira-flecha"
             aria-label="Semana siguiente"
             disabled={atras === 0}
             onClick={() => setAtras((n) => Math.max(0, n - 1))}
-            style={{ ...flecha, opacity: atras === 0 ? 0.3 : 1 }}
           >
             ›
           </button>
@@ -144,16 +112,3 @@ export function TiraDias({ actividad }: { actividad: Actividad }) {
     </div>
   );
 }
-
-const flecha: React.CSSProperties = {
-  width: 30,
-  height: 30,
-  border: 0,
-  borderRadius: 999,
-  background: "transparent",
-  cursor: "pointer",
-  fontFamily: "var(--sai-fuente)",
-  fontSize: "var(--sai-txt-md)",
-  lineHeight: 1,
-  color: "var(--sai-tinta-2)",
-};

@@ -35,6 +35,10 @@ import { FECHA_PARCIAL, HORA_PARCIAL, restanteParaParcial, type Restante } from 
  * al montar no hay ni un píxel de salto. Es determinista —no depende de
  * `Date`—, así que servidor y navegador pintan lo mismo y la hidratación no
  * se queja.
+ *
+ * **El estilo salió del marcado.** Llevaba siete bloques `style={{}}` con
+ * tamaños, pesos y colores; ahora son clases `.sai-reloj-*` en
+ * `pantallas/progreso.css`, que es donde el resto de la app puede verlas.
  */
 
 const MESES = ["enero","febrero","marzo","abril","mayo","junio",
@@ -48,17 +52,8 @@ function fechaLarga(iso: string): string {
 /** Un tramo de la cuenta: la cifra manda, la unidad acompaña. */
 function Tramo({ valor, unidad, grande }: { valor: number; unidad: string; grande?: boolean }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "baseline", gap: 4 }}>
-      <span
-        style={{
-          fontSize: grande ? "var(--sai-txt-2xl)" : "var(--sai-txt-xl)",
-          fontWeight: "var(--sai-peso-fino)" as unknown as number,
-          letterSpacing: "var(--sai-track-medio)",
-          lineHeight: "var(--sai-alto-dato)",
-          fontVariantNumeric: "tabular-nums",
-          color: "var(--sai-tinta)",
-        }}
-      >
+    <span className="sai-reloj-tramo">
+      <span className={`sai-reloj-cifra${grande ? " sai-reloj-cifra-grande" : ""}`}>
         {/*
           SOLO EL DÍGITO QUE CAMBIA SE ANIMA.
 
@@ -69,22 +64,15 @@ function Tramo({ valor, unidad, grande }: { valor: number; unidad: string; grand
           columna y animaría la que no toca.
         */}
         {String(valor).split("").map((d, i) => (
-          <span key={`${i}-${d}`} className="sai-digito" style={{ display: "inline-block" }}>
+          <span key={`${i}-${d}`} className="sai-digito">
             {d}
           </span>
         ))}
       </span>
-      <span
-        style={{
-          fontSize: "var(--sai-txt-sm)",
-          // 6.44:1 sobre el fuego 050 (#FDF0E2) del tramo que manda. Calculado,
-          // no heredado: ese fondo no está en la lista de superficies del
-          // sistema y nadie más lo había medido.
-          color: "var(--sai-tinta-3)",
-        }}
-      >
-        {unidad}
-      </span>
+      {/* 6.44:1 sobre el fuego 050 (#FDF0E2) del tramo que manda. Calculado,
+          no heredado: ese fondo no está en la lista de superficies del
+          sistema y nadie más lo había medido. */}
+      <span className="sai-reloj-unidad">{unidad}</span>
     </span>
   );
 }
@@ -109,43 +97,18 @@ function Cuenta({
 
   return (
     <div
-      style={{ visibility: oculta ? "hidden" : undefined }}
+      className={oculta ? "sai-reloj-hueco" : undefined}
       aria-hidden={oculta || undefined}
     >
-      <p
-        style={{
-          margin: 0,
-          fontSize: "var(--sai-txt-sm)",
-          lineHeight: "var(--sai-alto-normal)" as unknown as number,
-          color: "var(--sai-tinta-3)",
-        }}
-      >
-        faltan
-      </p>
+      <p className="sai-reloj-rotulo">faltan</p>
 
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          flexWrap: "wrap",
-          gap: 12,
-          marginTop: 4,
-        }}
-      >
+      <div className="sai-reloj-fila">
         {!apremia && <Tramo valor={dias} unidad={dias === 1 ? "día" : "días"} grande />}
         <Tramo valor={horas} unidad="h" grande={apremia} />
         <Tramo valor={minutos} unidad="min" />
       </div>
 
-      <p
-        style={{
-          margin: "12px 0 0",
-          fontSize: "var(--sai-txt-sm)",
-          lineHeight: "var(--sai-alto-normal)" as unknown as number,
-          color: "var(--sai-tinta-3)",
-          fontVariantNumeric: "tabular-nums",
-        }}
-      >
+      <p className="sai-reloj-fecha">
         {fechaLarga(FECHA_PARCIAL)} · {String(HORA_PARCIAL).padStart(2, "0")}:00
       </p>
     </div>
@@ -169,18 +132,10 @@ export function Reloj() {
   if (r.pasado) {
     return (
       <>
-        <p style={{ margin: 0, fontSize: "var(--sai-txt-xl)", color: "var(--sai-tinta)" }}>
-          El parcial ya pasó
-        </p>
-        <p
-          style={{
-            margin: "8px 0 0",
-            fontSize: "var(--sai-txt-sm)",
-            color: "var(--sai-tinta-3)",
-          }}
-        >
-          Lo que sigue se prepara igual. Suerte.
-        </p>
+        {/* Es una frase de estado, no un título de pantalla: `h-md`, el
+            corte de tarjeta grande, y no el `xl` que llevaba en línea. */}
+        <p className="h-md">El parcial ya pasó</p>
+        <p className="sai-reloj-nota">Lo que sigue se prepara igual. Suerte.</p>
       </>
     );
   }

@@ -35,7 +35,7 @@
    `--sai-txt-display`, que ya existe y hoy solo usa la portada.
    ───────────────────────────────────────────────────────────────────────── */
 .clock{display:flex;flex-direction:column;justify-content:center}
-.clock .t{font-size:46px;font-weight: var(--sai-peso-fino);letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.clock .t{font-size:46px;font-weight: var(--sai-peso-fino);letter-spacing:var(--sai-track-display);line-height:1;font-variant-numeric:tabular-nums}
 .clock .t small{font-size: var(--sai-txt-lg);font-weight:var(--sai-peso-normal);color:var(--sai-tinta-3);margin-left:4px;letter-spacing:-.02em}
 .clock .d{margin-top:10px;font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);font-weight:var(--sai-peso-normal)}
 
@@ -46,12 +46,18 @@
 .phrase .k{font-size: var(--sai-txt-xs);color:var(--sai-tinta-3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .phrase .k i{width:5px;height:5px;border-radius:var(--sai-r-pastilla);background:var(--sai-pasto);display:block}
 
-.cal{padding:16px 20px!important}
+/* Sin `!important`: `.strip > div` (0,1,1) le ganaba a `.cal` (0,1,0) y el
+   prototipo lo resolvía a la fuerza. Nombrar al padre en el selector lo
+   resuelve por especificidad, que es la capa correcta (regla 3). */
+.strip > .cal{padding:16px 20px}
 .cal-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .cal-head .m{font-size: var(--sai-txt-xs);font-weight:var(--sai-peso-normal);text-transform:capitalize}
 .cal-head .nav-b{margin-left:auto;display:flex;gap:2px}
-.cal-head button{width:24px;height:24px;display:grid;place-items:center;border-radius:var(--sai-r-sm);color:var(--sai-tinta-3);transition:.2s var(--sai-curva)}
-.cal-head button:hover{background:var(--sai-marco);color:var(--sai-tinta)}
+/* Las flechas de mes se ven de 24 y se tocan a 44, con el pseudo-elemento
+   de `.btn-sm`: en una cabecera de calendario no hay sitio para crecerlas. */
+.cal-head button{position:relative;width:24px;height:24px;display:grid;place-items:center;border-radius:var(--sai-r-sm);color:var(--sai-tinta-3);transition:.2s var(--sai-curva)}
+.cal-head button::after{content:"";position:absolute;top:50%;left:50%;width:var(--sai-tactil);height:var(--sai-tactil);transform:translate(-50%,-50%)}
+@media (hover: hover){.cal-head button:hover{background:var(--sai-marco);color:var(--sai-tinta)}}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .cal-grid span{aspect-ratio:1;display:grid;place-items:center;font-size: var(--sai-txt-xs);font-weight:var(--sai-peso-normal);border-radius:var(--sai-r-sm);
   position:relative;font-variant-numeric:tabular-nums}
@@ -67,7 +73,7 @@
 .stage .strip .clock .t{font-size:40px}
 .stage .strip .phrase .q{font-size: var(--sai-txt-md);max-width:30ch}
 .stage .strip > div{padding:18px 20px}
-.stage .strip .cal{padding:14px 16px!important}
+.stage .strip > .cal{padding:14px 16px}
 .stage.chatting .strip{display:none}
 .stage .cards{margin-top:16px}
 

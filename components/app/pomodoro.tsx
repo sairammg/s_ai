@@ -26,6 +26,9 @@ import * as React from "react";
  * navegador pinten cosas distintas y React reemplace el árbol. Es el mismo
  * cuidado que ya tenía `reloj.tsx`: se monta en reposo y se corrige en el
  * efecto.
+ *
+ * El estilo vive en `pantallas/progreso.css` (`.sai-pomodoro-*`): el estado
+ * «corriendo» se dice con `data-corriendo` y la hoja pinta cada uno.
  */
 
 const FOCO_MIN = 25;
@@ -122,10 +125,10 @@ export function Pomodoro() {
     // Misma estructura que los otros tramos de la barra —rótulo arriba, fila
     // de valor abajo— para que los cuatro rótulos compartan renglón.
     <>
-      <div className="sai-eyebrow" style={{ textAlign: "right" }}>
+      <div className="sai-eyebrow sai-pomodoro-rotulo">
         pomodoro · {fase}
       </div>
-      <div className="sai-barra-valor" style={{ justifyContent: "flex-end" }}>
+      <div className="sai-barra-valor sai-pomodoro-fila">
         {/* UN SOLO CONTROL, y no un marcador más un botón.
             Empezó siendo dos cosas —«25:00» al lado de «Iniciar»— y en un
             teléfono de 360 px la barra entera no cabía por catorce píxeles. La
@@ -136,38 +139,21 @@ export function Pomodoro() {
             cursor. Lo fui a leer porque el linter me lo marcó.
             El botón que arranca el cronómetro ES el cronómetro: se toca para
             empezar, se toca para detener, y mientras corre muestra lo que
-            queda. Una cosa en vez de dos: 44 px de alto y sobra ancho. */}
+            queda. Una cosa en vez de dos: 44 px de alto y sobra ancho.
+
+            Ya no lleva `sai-tocable`: su hover genérico (crema sobre tinta)
+            pisaba el relleno del botón en cuanto el estilo dejó de ir en
+            línea. El hover propio está en la hoja, bajo `hover: hover`. */}
         <button
           type="button"
-          className="sai-tocable"
+          className="sai-pomodoro-boton"
+          data-corriendo={corriendo ? "si" : undefined}
           onClick={corriendo ? detener : arrancar}
           aria-label={
             corriendo
               ? `Detener el pomodoro. Quedan ${mmss(restante)}`
               : `Iniciar ${fase} de ${minutos} minutos`
           }
-          style={{
-            minHeight: 44,
-            // El ancho fijo evita que la barra dé un tirón al pasar de
-            // «Iniciar» a «24:59»: las dos etiquetas caben en 96.
-            minWidth: 96,
-            padding: "0 20px",
-            border: 0,
-            borderRadius: "var(--sai-r-pastilla)",
-            cursor: "pointer",
-            fontFamily: "var(--sai-fuente)",
-            fontSize: "var(--sai-txt-sm)",
-            fontVariantNumeric: "tabular-nums",
-            // Detener no es la acción que avanza, así que sale de la tinta
-            // plena y se calla — la misma regla que el resto de la app.
-            // En reposo lleva el degradado del acento, igual que el resto de
-            // acciones que avanzan. Corriendo se apaga a relleno: detener no
-            // es la acción que avanza, y un botón que grita mientras el
-            // cronómetro corre compite con lo que el alumno está estudiando.
-            background: corriendo ? "var(--sai-crema-honda)" : "var(--sai-tinta)",
-            color: corriendo ? "var(--sai-tinta-2)" : "var(--sai-lienzo)",
-            transition: "background var(--sai-rapido) var(--sai-curva)",
-          }}
         >
           {montado && corriendo ? mmss(restante) : "Iniciar"}
         </button>

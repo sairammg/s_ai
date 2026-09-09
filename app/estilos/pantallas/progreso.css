@@ -54,21 +54,21 @@
 }
 
 /* ── El camino de hoy ───────────────────────────────────────────────────── */
-.sai-camino { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+.sai-camino { list-style: none; margin: var(--sai-e-3) 0; padding: 0; display: grid; gap: var(--sai-e-3); }
 .sai-camino-paso {
   display: grid;
   /* Tres columnas: el reloj, la barra y el cuerpo. El reloj lleva ancho fijo
      para que todos los tiempos queden en la misma vertical — con ancho
      automático, «empieza» y «+120 min» desalinean la columna entera. */
   grid-template-columns: 72px 4px 1fr;
-  gap: 12px;
+  gap: var(--sai-e-3);
   align-items: stretch;
 }
 .sai-camino-reloj {
   font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
   color: var(--sai-tinta-3);
-  padding-top: 12px;
+  padding-top: var(--sai-e-3);
   text-align: right;
 }
 /* La barra de color de la referencia. Aquí el color SIGNIFICA: terracota es
@@ -82,12 +82,12 @@
 .sai-camino-paso[data-prioridad=alta] .sai-camino-barra { background: var(--sai-aviso); }
 
 .sai-camino-cuerpo {
-  padding: 12px 20px;
+  padding: var(--sai-e-3) var(--sai-e-5);
   border-radius: var(--sai-r-lg);
   background: var(--sai-crema-honda);
   min-width: 0;
 }
-.sai-camino-cabeza { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.sai-camino-cabeza { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sai-e-2); margin-bottom: var(--sai-e-2); }
 .sai-camino-nombre {
   font-size: var(--sai-txt-md);
   font-weight: var(--sai-peso-normal);
@@ -100,14 +100,14 @@
   color: var(--sai-tinta-3);
 }
 .sai-camino-porque {
-  margin: 0 0 8px;
+  margin: 0 0 var(--sai-e-2);
   font-size: var(--sai-txt-sm);
   line-height: var(--sai-alto-normal);
   color: var(--sai-tinta-3);
 }
 .sai-camino-lista {
   margin: 0;
-  padding-left: 20px;
+  padding-left: var(--sai-e-5);
   font-size: var(--sai-txt-sm);
   line-height: var(--sai-alto-normal);
   color: var(--sai-tinta-2);
@@ -125,3 +125,214 @@
   }
 }
 
+
+/* ── La tarjeta del mapa de estudio ────────────────────────────────────────
+   Lo que `progreso.tsx` escribía en línea alrededor del mapa: la entradilla,
+   el aire del aviso, el titular del plan, la nota del respaldo y el cierre.
+   Los cortes son los del canon: secundario en sm sobre tinta-2, metadato en
+   `.tiny`. */
+.sai-progreso-mapa-entrada {
+  margin: var(--sai-e-2) 0 var(--sai-e-5);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+}
+.sai-progreso-mapa-aviso   { margin-top: var(--sai-e-3); }
+.sai-progreso-mapa-titular { margin-bottom: var(--sai-e-1); }
+.sai-progreso-mapa-nota    { margin-bottom: var(--sai-e-3); }
+.sai-progreso-mapa-cierre {
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LAS PIEZAS DE AGENDA Y DOMINIO · reloj, tira de días, pomodoro y arco
+   ──────────────────────────────────────────────────────────────────────────
+   Cuatro componentes de `components/app/` que llevaban TODO su estilo en el
+   atributo `style` —siete bloques el reloj, cuatro la tira, uno el pomodoro y
+   cuatro el arco—. Van aquí, en la hoja de Progreso, porque son piezas de
+   progreso y de agenda y ninguna tiene hoja propia; hoy ninguna de las
+   cuatro la monta una pantalla (comprobado a grep), así que este bloque no
+   cambia nada a la vista hasta que alguna vuelva. Cuando vuelvan, si se
+   reparten entre pantallas, lo suyo es una `componentes/agenda.css`.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── El reloj de la cuenta regresiva ─────────────────────────────────────── */
+.sai-reloj-hueco { visibility: hidden; }
+.sai-reloj-rotulo {
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+.sai-reloj-fila {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sai-e-3);
+  margin-top: var(--sai-e-1);
+}
+.sai-reloj-tramo { display: inline-flex; align-items: baseline; gap: var(--sai-e-1); }
+/* La cifra: 26 de serie y 34 en el tramo que manda. Es un dato, así que va
+   en peso fino con cifras tabulares, como `.sai-dato`. */
+.sai-reloj-cifra {
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
+  line-height: var(--sai-alto-dato);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
+}
+.sai-reloj-cifra-grande { font-size: var(--sai-txt-2xl); }
+.sai-reloj-unidad { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-reloj-fecha {
+  margin-top: var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta-3);
+}
+.sai-reloj-nota { margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+
+/* El dígito que cambia entra con un fundido corto. La clase ya estaba en
+   `reloj.tsx` —con la `key` que remonta solo el dígito que cambió— pero NO
+   tenía regla en ninguna hoja: React remontaba el nodo y no pasaba nada. */
+@keyframes sai-digito-entra { from { opacity: 0; transform: translateY(2px) } to { opacity: 1; transform: none } }
+.sai-digito { display: inline-block; animation: sai-digito-entra var(--sai-medio) var(--sai-curva) both; }
+
+/* ── La tira de días ─────────────────────────────────────────────────────── */
+.sai-tira { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sai-e-1); }
+.sai-tira-dia { text-align: center; min-width: 0; }
+.sai-tira-letra { margin-bottom: var(--sai-e-1); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+/* La celda no es un control: no se pulsa, solo enseña el día. Por eso mide
+   34 (el paso `e-7`) y no 44. Un día pasado sin práctica va en tinta-2 y uno
+   futuro en tinta-3: el futuro se apaga con COLOR, no con la `opacity: .5`
+   que llevaba en línea (regla 8), y así los dos siguen distinguiéndose. */
+.sai-tira-celda {
+  display: grid;
+  place-items: center;
+  height: var(--sai-e-7);
+  border-radius: var(--sai-r-md);
+  font-size: var(--sai-txt-sm);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta-2);
+}
+.sai-tira-celda-hecho  { background: var(--sai-crema); color: var(--sai-tinta); }
+.sai-tira-celda-hoy    { box-shadow: inset 0 0 0 1.5px var(--sai-tinta); }
+.sai-tira-celda-futuro { color: var(--sai-tinta-3); }
+.sai-tira-pie { display: flex; justify-content: center; margin-top: var(--sai-e-3); }
+.sai-tira-pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-e-1);
+  padding: var(--sai-e-1);
+  border-radius: var(--sai-r-pastilla);
+  border: 1px solid var(--sai-filete);
+}
+.sai-tira-semana {
+  padding: 0 var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+  white-space: nowrap;
+}
+/* Las flechas se ven de 34 —el alto de `.btn-sm`, el control chico de la
+   app— y se tocan a 44 con el mismo pseudo-elemento. La que no tiene a dónde
+   ir se apaga a tinta-3, no a `opacity: .3`. */
+.sai-tira-flecha {
+  position: relative;
+  width: var(--sai-e-7);
+  height: var(--sai-e-7);
+  border-radius: var(--sai-r-pastilla);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-md);
+  line-height: 1;
+  color: var(--sai-tinta-2);
+}
+.sai-tira-flecha::after {
+  content: "";
+  position: absolute;
+  top: 50%; left: 50%;
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  transform: translate(-50%, -50%);
+}
+.sai-tira-flecha:disabled { color: var(--sai-tinta-3); cursor: default; }
+
+/* ── El pomodoro ─────────────────────────────────────────────────────────── */
+.sai-pomodoro-rotulo { text-align: right; }
+.sai-pomodoro-fila { justify-content: flex-end; }
+/* En reposo lleva la tinta, como las acciones que avanzan. Corriendo se apaga
+   a relleno: detener no es la acción que avanza, y un botón que grita
+   mientras el cronómetro corre compite con lo que el alumno está estudiando.
+   Los 96 de ancho mínimo son medidos: «Iniciar» y «24:59» caben los dos, y
+   así la barra no da un tirón al cambiar de etiqueta. */
+.sai-pomodoro-boton {
+  min-height: var(--sai-tactil);
+  min-width: 96px;
+  padding: 0 var(--sai-e-5);
+  border-radius: var(--sai-r-pastilla);
+  font-family: var(--sai-fuente);
+  font-size: var(--sai-txt-sm);
+  font-variant-numeric: var(--sai-cifras);
+  background: var(--sai-tinta);
+  color: var(--sai-lienzo);
+  transition:
+    background var(--sai-rapido) var(--sai-curva),
+    color var(--sai-rapido) var(--sai-curva),
+    transform var(--sai-rapido) var(--sai-curva);
+}
+.sai-pomodoro-boton[data-corriendo] { background: var(--sai-crema-honda); color: var(--sai-tinta-2); }
+.sai-pomodoro-boton:active { transform: scale(.98); }
+@media (hover: hover) {
+  .sai-pomodoro-boton:not([data-corriendo]):hover { background: var(--sai-tinta-2); }
+  .sai-pomodoro-boton[data-corriendo]:hover { color: var(--sai-tinta); }
+}
+
+/* ── El arco de dominio ──────────────────────────────────────────────────── */
+/* El lado llega por prop como `--sai-arco-lado`; el alto es el 78 % porque el
+   arco va abierto abajo y esa franja sobraba. */
+.sai-arco { position: relative; width: var(--sai-arco-lado); height: calc(var(--sai-arco-lado) * .78); }
+.sai-arco-lienzo { display: block; overflow: visible; }
+.sai-arco-trazo { transition: stroke-dashoffset var(--sai-lento) var(--sai-curva); }
+/* `50% 50%` sobre un hijo de SVG se mide contra el `viewBox`: es el centro
+   del arco sin escribir la coordenada. El giro llega como variable. */
+.sai-arco-punta {
+  transform-origin: 50% 50%;
+  transform: rotate(var(--sai-arco-giro, 0deg));
+  transition:
+    transform var(--sai-lento) var(--sai-curva),
+    opacity var(--sai-rapido) var(--sai-curva);
+}
+.sai-arco-centro {
+  position: absolute;
+  inset: 0;
+  top: 6%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+/* CIFRA FUERA DE LA ESCALA DE TEXTO, A PROPÓSITO: es el dato que define la
+   tarjeta y se lee de lejos, como el reloj de `franja.css`. Va en
+   `--sai-txt-display`, que es el token que existe para eso. */
+.sai-arco-cifra {
+  font-size: var(--sai-txt-display);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
+  line-height: var(--sai-alto-dato);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
+}
+.sai-arco-pct { font-size: var(--sai-txt-xl); color: var(--sai-tinta-3); }
+.sai-arco-etiqueta {
+  margin-top: var(--sai-e-2);
+  max-width: calc(var(--sai-arco-lado) - var(--sai-e-9));
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-digito { animation: none; }
+  .sai-pomodoro-boton, .sai-arco-trazo, .sai-arco-punta { transition: none; }
+  .sai-pomodoro-boton:active { transform: none; }
+}

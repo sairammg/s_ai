@@ -17,7 +17,6 @@ import { AVISO_PROGRESO, leerDias, leerProgreso, type Progreso as Registro } fro
 import { Arco } from "@/components/app/arco";
 import { TituloSeccion } from "@/components/app/titular";
 import { TEMARIO } from "@/lib/temario";
-import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * Una cifra con su rótulo, como las tarjetas de dos en dos de la referencia.
@@ -294,33 +293,43 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
         <div>
           {/* Mapa de estudio con IA: el plan de ataque sobre el dominio real. */}
           <div className="card card-p22">
-        {/* El titular sube al peso de título. En 400 competía con el cuerpo y
-            la tarjeta no tenía cabeza. */}
-        <h2 style={{ margin: 0, fontSize: "var(--sai-txt-xl)", fontWeight: "var(--sai-peso-normal)" as unknown as number, letterSpacing: "var(--sai-track-cerrado)", color: "var(--sai-tinta)" }}>
-          Mapa de estudio
-        </h2>
-        <p style={{ margin: "8px 0 20px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+        {/* La cabeza de la tarjeta grande: `h-md`, que es el corte de tarjeta
+            grande del canon (regla 11). Iba en un h2 de 26 px con el tamaño y
+            el peso escritos en línea —«en 400 competía con el cuerpo»—; el 19
+            de `h-md` le da cabeza sin salirse del vocabulario, y es h3 como
+            las demás tarjetas de esta pantalla: el h2 es «Progreso». La
+            entradilla va en secundario: sm sobre tinta-2. */}
+        <h3 className="h-md">Mapa de estudio</h3>
+        <p className="sai-progreso-mapa-entrada">
           Qué atacar primero, con tu dominio de ahora.
         </p>
 
+        {/* La acción primaria de Progreso, y la única: `.btn.btn-dark`, no
+            `BotonVivo` —ese se queda para el muro, la bienvenida y el
+            arranque—. Mientras arma, el botón se apaga y lo dice con la
+            etiqueta, que es lo que un lector de pantalla puede leer. */}
         {!mapa && (
-          <BotonVivo
-            tamano="medio"
-            tono="tinta"
+          <button
+            type="button"
+            className="btn btn-dark"
             onClick={armarMapa}
-            cargando={armando}
-            texto="Armar mi mapa"
-          />
+            disabled={armando}
+            aria-busy={armando || undefined}
+          >
+            {armando ? "Armando tu mapa…" : "Armar mi mapa"}
+          </button>
         )}
-        {avisoMapa && <Banner tone="aviso" style={{ marginTop: 12 }}>{avisoMapa}</Banner>}
+        {avisoMapa && (
+          <div className="sai-progreso-mapa-aviso">
+            <Banner tone="aviso">{avisoMapa}</Banner>
+          </div>
+        )}
 
         {mapa && (
           <>
-            <p style={{ margin: "0 0 4px", fontSize: "var(--sai-txt-lg)", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>
-              {mapa.titular}
-            </p>
+            <h4 className="h-sm sai-progreso-mapa-titular">{mapa.titular}</h4>
             {fuente === "fallback" && (
-              <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+              <p className="tiny sai-progreso-mapa-nota">
                 Plan determinista: la IA no respondió y este se arma con tus números.
               </p>
             )}
@@ -362,7 +371,7 @@ export function Progreso({ onPracticar }: { onPracticar: () => void }) {
                 );
               })}
             </ol>
-            <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>{mapa.cierre}</p>
+            <p className="sai-progreso-mapa-cierre">{mapa.cierre}</p>
           </>
         )}
       </div>

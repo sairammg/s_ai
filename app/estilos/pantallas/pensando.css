@@ -14,6 +14,9 @@
 
 /* ── HOJA ──────────────────────────────────────────────── */
 .sai-pensando {
+  /* El lado llega por prop como variable; la hoja es la que lo aplica. */
+  width: var(--sai-pensando-lado);
+  height: var(--sai-pensando-lado);
   position: relative;
   display: grid;
   place-items: center;
@@ -87,6 +90,8 @@
   display: inline-block;
   color: var(--sai-tinta-3);
   animation: sai-pensando-letra 3s infinite;
+  /* El escalón entre letras lo pone el componente, como variable. */
+  animation-delay: var(--sai-pensando-retraso, 0s);
 }
 
 @keyframes sai-pensando-letra {

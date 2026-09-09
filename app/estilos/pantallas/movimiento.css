@@ -32,7 +32,7 @@
 }
 
 .sai-mov {
-  --mov-dist: 12px;
+  --mov-dist: var(--sai-e-3);
   --mov-x: 0;
   --mov-y: 1;
   animation: sai-aparece var(--sai-medio) var(--sai-curva) both;
@@ -88,7 +88,7 @@
 .sai-mov-acomoda {
   overflow: hidden;
   overflow: clip;
-  overflow-clip-margin: 8px;
+  overflow-clip-margin: var(--sai-e-2);
   transition: height var(--sai-lento) var(--sai-curva);
 }
 
