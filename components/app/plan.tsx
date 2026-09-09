@@ -226,7 +226,8 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
   return (
     <div className="wide plan-panel">
       <header className="plan-cab">
-        <div>
+        {/* Título de bloque y entradilla con el vocabulario del catálogo. */}
+        <div className="view-head">
           <h2 className="h-lg">Plan de la semana</h2>
           <p>
             Lo arma tu diagnóstico y se reordena cuando fallas algo. Puedes mover
@@ -319,7 +320,8 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
                       <div className="plan-mini" role="progressbar" aria-valuenow={hechas}
                         aria-valuemin={0} aria-valuemax={delDia.length}
                         aria-label={`Tareas hechas el ${DIAS[i]}`}>
-                        <i style={{ width: `${Math.round((hechas / delDia.length) * 100)}%` }} />
+                        {/* El avance llega como variable; la hoja lo vuelve ancho (regla 1). */}
+                        <i style={{ "--sai-avance": Math.round((hechas / delDia.length) * 100) } as React.CSSProperties} />
                       </div>
                       <div className="tiny">{hechas}/{delDia.length}</div>
                     </>
@@ -456,7 +458,7 @@ function Tarjeta({ tarea, editable, onPalomear, onMover, onAbrir }: {
       <button type="button" className="plan-cuerpo" onClick={onAbrir}>
         <span className="t">{tarea.titulo}</span>
         <span className="plan-meta">
-          <span className="plan-pt" style={{ background: tonoDe(tarea.tema) }} aria-hidden />
+          <span className="plan-pt" style={{ "--sai-tono": tonoDe(tarea.tema) } as React.CSSProperties} aria-hidden />
           <span className="min">{tarea.minutos} min</span>
           <span className={`plan-origen${tarea.auto ? " auto" : ""}`}>
             {tarea.auto ? "del sistema" : "tuya"}
@@ -568,7 +570,7 @@ function Bloque({ filas, offset, onIr }: {
           {f.dias.map((d) => (
             <span className={`plan-celda${d.temas.length ? "" : " libre"}`} key={d.clave}>
               {d.temas.slice(0, 3).map((t) => (
-                <i key={t} style={{ background: tonoDe(t) }} />
+                <i key={t} style={{ "--sai-tono": tonoDe(t) } as React.CSSProperties} />
               ))}
             </span>
           ))}
@@ -585,7 +587,7 @@ function Bloque({ filas, offset, onIr }: {
 function FilaFallo({ entrada }: { entrada: EntradaPorFallo }) {
   return (
     <div className="plan-fallo">
-      <span className="plan-pt" style={{ background: tonoDe(entrada.tema) }} aria-hidden />
+      <span className="plan-pt" style={{ "--sai-tono": tonoDe(entrada.tema) } as React.CSSProperties} aria-hidden />
       <span className="t">{entrada.texto}</span>
       <span className="tiny">repaso {entrada.cuando}</span>
     </div>

@@ -118,18 +118,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
   }, []);
 
   return (
-    <main
-      className="sai-armazon sai-bienvenida"
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "32px 20px 44px",
-        textAlign: "center",
-      }}
-    >
+    <main className="sai-armazon sai-bienvenida">
       {/* Lo que lee un lector de pantalla: una vez, completo y sin bucle. */}
       <h1 className="sai-solo-lector">
         Bienvenido a s.ai lab. Aquí aprenderás de una manera diferente.
@@ -145,10 +134,7 @@ export function Bienvenida({ onSeguir }: { onSeguir: () => void }) {
         <span className="sai-saludo-cursor" />
       </p>
 
-      <div
-        className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"}
-        style={{ marginTop: 32 }}
-      >
+      <div className={listo ? "sai-bienvenida-entra visible" : "sai-bienvenida-entra"}>
         {/* El botón de reaparición, no el del sistema: la etiqueta se desliza
             y vuelve con flecha mientras el punto de fuego crece hasta llenarlo.
             Ese relleno es el único momento cromático pleno que permite la regla

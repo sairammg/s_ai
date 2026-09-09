@@ -19,8 +19,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 44px;
-  padding: 44px 20px;
+  gap: var(--sai-e-8);
+  padding: var(--sai-e-8) var(--sai-e-5);
   box-sizing: border-box;
   background: var(--sai-marco);
 }
@@ -44,15 +44,24 @@
   to   { opacity: 1; transform: none }
 }
 
+/* ── LA PREGUNTA ES UN `.h-xl` CON PESO MEDIO, Y ESTO ES LO QUE LO PERMITE ─
+   El tamaño ya no es propio: es el del título de pantalla del sistema,
+   `clamp(26px, 3vw, 36px)`. Tenía `clamp(30px, 5vw, 44px)`, que era el
+   único título de la app fuera del vocabulario (regla 11).
+
+   El peso 500 se queda porque esto es un momento display —una sola frase,
+   sola en la pantalla, y nada que leer debajo— y `--sai-peso-medio` existe
+   exactamente para eso, con una condición: SOLO de 26 px para arriba. El
+   `.h-xl` nunca baja de 26 en ningún ancho —es el mínimo de su `clamp`—, así
+   que la condición se cumple en todo el rango. Si algún día `.h-xl` bajara
+   de 26, este peso tendría que volver a `normal`.
+
+   Interlínea NEGATIVA, como el resto de titulares display: el renglón mide
+   menos que la letra y la frase se lee como un bloque. */
 .sai-arranque-pregunta {
-  margin: 0 0 44px;
-  font-family: var(--sai-fuente);
-  font-size: clamp(30px, 5vw, 44px);
-  /* Peso 500 e interlínea NEGATIVA, como el resto de titulares: el renglón
-     mide menos que la letra y la frase se lee como un bloque. */
+  margin: 0 0 var(--sai-e-8);
   font-weight: var(--sai-peso-medio);
   line-height: .95;
-  letter-spacing: -.03em;
   color: var(--sai-tinta);
   text-wrap: balance;
 }
@@ -92,33 +101,17 @@
 }
 .sai-arranque-opcion:active { transform: translateY(0) scale(.995); }
 
-.sai-arranque-titulo {
-  font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
-  letter-spacing: var(--sai-track-cerrado);
-  color: var(--sai-tinta);
-}
+/* El título de la opción es `.h-md` (tarjeta grande); aquí solo la tinta.
+   Tenía 26/400, que es un peso que la escala no da a ese tamaño. */
+.sai-arranque-titulo { color: var(--sai-tinta); }
 .sai-arranque-pie {
   font-size: var(--sai-txt-sm);
   line-height: var(--sai-alto-normal);
   color: var(--sai-tinta-3);
 }
 
-.sai-arranque-atras {
-  margin-top: 32px;
-  min-height: 44px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--sai-r-pastilla);
-  background: transparent;
-  cursor: pointer;
-  font-family: var(--sai-fuente);
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-tinta-3);
-}
-@media (hover: hover) and (pointer: fine) {
-  .sai-arranque-atras:hover { color: var(--sai-tinta); }
-}
+/* «Atrás» es el botón de texto del sistema; aquí solo el aire de arriba. */
+.sai-arranque-atras { margin-top: var(--sai-e-7); }
 
 @media (prefers-reduced-motion: reduce) {
   .sai-arranque-caja, .sai-arranque-opcion, .sai-arranque-puntos span { animation: none; transition: none; }

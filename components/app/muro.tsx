@@ -123,23 +123,10 @@ export function Muro({
        muro más alto que la ventana quedaba recortado arriba y abajo, sin forma
        de desplazarlo. En un teléfono de menos de 700 px eso se come el botón
        de «Pídelo por WhatsApp» — la pantalla que cobra, cortada justo donde
-       cobra. */
-    <div
-      ref={caja}
-      className="sai-velo"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 60,
-        overflowY: "auto",
-        background: "var(--sai-velo)",
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "center",
-        padding: "clamp(20px, 6vh, 56px) 20px",
-        boxSizing: "border-box",
-      }}
-    >
+       cobra. El estilo del envoltorio —fijo, por encima de todo, con
+       desplazamiento propio— vive en `.sai-muro-velo` (`pantallas/cuenta.css`)
+       y hace exactamente eso. */
+    <div ref={caja} className="sai-velo sai-muro-velo">
       <Modal
         backdrop={false}
         title="Tu plan completo, sin adivinar"
@@ -154,82 +141,45 @@ export function Muro({
         {/* Los tres números, escaneables. Como párrafo corrido había que
             leerlos para saber qué se compra; en columnas se ven de un vistazo,
             que es todo el tiempo que alguien le da a un muro de pago. */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(96px, 1fr))",
-            gap: 12,
-            margin: "0 0 20px",
-          }}
-        >
+        <div className="sai-muro-cifras">
           {[
             { n: masDe(CASOS_CLINICOS), q: "casos clínicos con viñeta" },
             { n: String(PREGUNTAS), q: "preguntas de examen" },
             { n: String(FLASHCARDS), q: "flashcards con su trampa" },
           ].map((x) => (
             <div key={x.q}>
-              <div
-                style={{
-                  fontSize: "var(--sai-txt-xl)",
-                  fontWeight: "var(--sai-peso-fino)" as unknown as number,
-                  letterSpacing: "var(--sai-track-cerrado)",
-                  fontVariantNumeric: "tabular-nums",
-                  color: "var(--sai-tinta)",
-                }}
-              >
-                {x.n}
-              </div>
-              <div
-                style={{
-                  marginTop: 4,
-                  fontSize: "var(--sai-txt-sm)",
-                  lineHeight: "var(--sai-alto-normal)",
-                  color: "var(--sai-tinta-3)",
-                }}
-              >
-                {x.q}
-              </div>
+              <div className="sai-muro-cifra">{x.n}</div>
+              <div className="sai-muro-cifra-pie">{x.q}</div>
             </div>
           ))}
         </div>
 
-        <p style={{ margin: "0 0 20px", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
+        <p className="sai-muro-nota sai-muro-nota-cifras">
           Con desglose por concepto y un plan ordenado por lo que más pesa en el
           parcial, no por el orden del temario.
         </p>
 
-        <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 12, margin: "20px 0" }}>
+        <div className="sai-muro-oferta">
           {/* El precio manda. A 30 px competía con el párrafo de arriba y el
               modal se leía como un formulario; a display-l se lee como una
-              oferta, que es lo que es. */}
-          <span
-            style={{
-              fontSize: "var(--sai-txt-display)",
-              fontWeight: "var(--sai-peso-fino)" as unknown as number,
-              letterSpacing: "var(--sai-track-medio)",
-              lineHeight: "var(--sai-alto-apretado)",
-              color: "var(--sai-tinta)",
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            {precioLargo(PLAN)}
-          </span>
+              oferta, que es lo que es. La medida vive en `.sai-muro-precio`. */}
+          <span className="sai-muro-precio">{precioLargo(PLAN)}</span>
           {/* `verificado` es menta, y menta significa «respuesta correcta». Gastarla
               en una etiqueta de precio le quita significado justo donde sí lo
               tiene. El acento marca lo notable, y aquí lo notable es la oferta. */}
           <Badge tone="activo" dot>oferta de apertura</Badge>
-          <span style={{ width: "100%", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+          <span className="sai-muro-oferta-que">
             {PLAN.que} Un pago, sin
             suscripción.
           </span>
         </div>
 
-        <div style={{ borderTop: "1px solid var(--sai-filete)", paddingTop: 20 }}>
-          <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-2)" }}>
+        <div className="sai-muro-canje">
+          <p className="sai-muro-canje-pregunta">
             ¿Ya tienes código? Canjéalo aquí.
           </p>
-          <div style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>
-            <div style={{ flex: 1 }}>
+          <div className="sai-muro-canje-fila">
+            <div className="sai-muro-canje-campo">
               {/* Se bloquea mientras va en vuelo. Antes solo cambiaba el texto
                   del botón a «…» y el campo seguía editable: se podía escribir
                   otro código mientras el anterior se canjeaba, y el resultado
@@ -243,21 +193,25 @@ export function Muro({
                 autoComplete="off"
               />
             </div>
-            <Button variant="secundaria" size="medio" onClick={canjear} disabled={enviando || !codigo.trim()}>
+            {/* La secundaria de la hoja: el primario es «Pídelo por WhatsApp»,
+                que es el que cobra. Una acción con relleno por pantalla. */}
+            <button type="button" className="btn btn-line" onClick={canjear} disabled={enviando || !codigo.trim()}>
               {enviando ? "Canjeando…" : "Canjear"}
-            </Button>
+            </button>
           </div>
           {/* La región existe siempre, aunque esté vacía: un `aria-live` que se
               monta junto con su contenido no anuncia nada, y este es el momento
               que cobra. */}
-          <div aria-live="polite" style={{ minHeight: resultado ? undefined : 0 }}>
+          <div aria-live="polite">
             {resultado && (
-              <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 12 }}>
-                {resultado.mensaje}
-              </FeedbackState>
+              <div className="sai-muro-resultado">
+                <FeedbackState tone={resultado.ok ? "correcto" : "revisar"}>
+                  {resultado.mensaje}
+                </FeedbackState>
+              </div>
             )}
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+          <p className="sai-muro-nota sai-muro-nota-pie">
             Pago manual por transferencia. El código llega por WhatsApp.
           </p>
         </div>

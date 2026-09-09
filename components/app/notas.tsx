@@ -161,7 +161,11 @@ export function Notas({ temas }: { temas: string[] }) {
           <h2 className="h-lg">Notas</h2>
           <p>Escritas para consultarse en dos minutos, no para imprimirse.</p>
         </div>
-        <button type="button" className="btn btn-dark" onClick={nueva}>Nota nueva</button>
+        {/* Con el cuaderno vacío, la acción con relleno es la del estado vacío
+            («Escribir la primera»); este pasa a línea para no duplicarla. */}
+        <button type="button" className={`btn ${notas && notas.length === 0 ? "btn-line" : "btn-dark"}`} onClick={nueva}>
+          Nota nueva
+        </button>
       </div>
 
       {notas && notas.length === 0 ? (

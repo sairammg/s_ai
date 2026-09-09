@@ -3,11 +3,46 @@
    ───────────────────────────────────────────────────────────────────────────
    Migrado en la Fase 3 desde una etiqueta <style> dentro de `apariencia.tsx`.
    El contenido no se tocó: es el mismo CSS, movido a una hoja de verdad.
+
+   Auditoría del 8 de septiembre de 2026: la muestra entera —medidas, filo,
+   punto— estaba en `style={{}}` dentro de `MuestraAcento`, con el filo
+   calculado en JavaScript según `activo`. Ahora lo dice el atributo ARIA que
+   el botón ya lleva, y el color del punto llega en `--sai-muestra`.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* 44 es la medida táctil del sistema. El filo es lo que identifica al
+   control: seleccionado pasa a tinta, que da 17.8:1 contra el papel. */
+.sai-muestra-acento {
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete);
+  cursor: pointer;
+  transition: border-color var(--sai-rapido) var(--sai-curva);
+}
+.sai-muestra-acento[aria-checked="true"],
+.sai-muestra-acento[aria-pressed="true"] { border-color: var(--sai-tinta); }
+
+/* El punto lleva su propio anillo de tinta al 14 %: sin él, un durazno claro
+   sobre papel casi blanco se queda sin orilla y parece un hueco. */
+.sai-muestra-acento-punto {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-muestra);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sai-tinta) 14%, transparent);
+}
 
 @media (hover: hover) and (pointer: fine) {
         .sai-muestra-acento:hover { border-color: var(--sai-filete-fuerte) }
+        /* La elegida no se atenúa al pasar el cursor: ya está encendida. */
+        .sai-muestra-acento[aria-checked="true"]:hover,
+        .sai-muestra-acento[aria-pressed="true"]:hover { border-color: var(--sai-tinta) }
       }
       /* En el teléfono no hay cursor: el toque es la única señal que queda. */
       .sai-muestra-acento:active { transform: scale(.96) }

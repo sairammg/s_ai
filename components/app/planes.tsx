@@ -77,10 +77,14 @@ function Tarjeta({
       </ul>
 
       {/* El botón se empuja al fondo para que los tres queden alineados aunque
-          una tarjeta tenga una viñeta más larga. */}
+          una tarjeta tenga una viñeta más larga.
+
+          Solo el plan que manda lleva el relleno: dos botones en tinta lado a
+          lado se anulan (regla 9) y la tarjeta elevada ya está contestando
+          «esta». El otro va en línea, a la misma altura y con el mismo radio. */}
       <button
         type="button"
-        className="btn btn-dark btn-bloque plan-cta"
+        className={`btn ${plan.manda ? "btn-dark" : "btn-line"} btn-bloque plan-cta`}
         onClick={() => window.open(enlaceWhatsApp(plan, ctx), "_blank", "noopener")}
       >
         Pedirlo por WhatsApp

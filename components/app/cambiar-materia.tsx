@@ -95,7 +95,8 @@ export function CambiarMateria({
         <div className="sai-cambio-tapa" onClick={onCancelar} />
 
         <div className="sai-cambio-caja">
-          <h2 className="sai-cambio-titulo" id="cambio-titulo">
+          {/* Título de bloque del sistema: `.h-lg` (regla 11). */}
+          <h2 className="h-lg sai-cambio-titulo" id="cambio-titulo">
             ¿Seguro que quieres salirte de {nombreDesde}?
           </h2>
           <p className="sai-cambio-texto">
@@ -114,10 +115,12 @@ export function CambiarMateria({
             </p>
           )}
 
+          {/* La familia `.btn`: «No» en línea, «Sí» en tinta. Los dos a lo
+              ancho, misma altura, mismo radio. */}
           <div className="sai-cambio-botones">
             <button
               type="button"
-              className="sai-cambio-no"
+              className="btn btn-line"
               onClick={onCancelar}
               disabled={guardando}
             >
@@ -126,7 +129,7 @@ export function CambiarMateria({
             <button
               ref={si}
               type="button"
-              className="sai-cambio-si"
+              className="btn btn-dark"
               onClick={sinSubir ? onConfirmar : confirmar}
               disabled={guardando}
             >

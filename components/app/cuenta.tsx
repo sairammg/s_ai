@@ -32,7 +32,6 @@ import { resumen, logros, mapa, type Casilla } from "@/lib/logros";
 import { Avisos } from "@/components/app/avisos";
 import { limpiarCache } from "@/components/app/conexion";
 import type { Zona } from "@/lib/zonas";
-import { BotonVivo } from "@/components/app/boton-vivo";
 import { Planes } from "@/components/app/planes";
 
 /**
@@ -258,7 +257,7 @@ export function Cuenta({
     }
   }
 
-  if (!yo) return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /></div>;
+  if (!yo) return <div className="cuenta-cargando"><Skeleton /><Skeleton /></div>;
 
   return (
     <div className="wide">
@@ -410,11 +409,11 @@ export function Cuenta({
             : "No hay sesión abierta en este dispositivo."
         }
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+        <div className="ajuste-acciones">
           {yo.auth ? (
-            <Button
-              variant="secundaria"
-              size="medio"
+            <button
+              type="button"
+              className="btn btn-line"
               onClick={() => {
                 /* El banco que el service worker guardó para poder estudiar sin
                    señal es contenido de PAGO, y no puede quedarse en el disco
@@ -425,10 +424,11 @@ export function Cuenta({
             >
               <GlifoSalir size={18} />
               Cerrar sesión
-            </Button>
+            </button>
           ) : (
-            <BotonVivo tamano="medio" tono="tinta" texto="Iniciar sesión"
-                       onClick={() => { window.location.href = "/"; }} />
+            <button type="button" className="btn btn-dark" onClick={() => { window.location.href = "/"; }}>
+              Iniciar sesión
+            </button>
           )}
         </div>
       </Seccion>
@@ -437,7 +437,7 @@ export function Cuenta({
           titulo="Contraseña"
           descripcion="Entrar con código siempre funciona. La contraseña es un atajo: te ahorra esperar el correo cada vez."
         >
-          <form onSubmit={guardarClave} style={{ display: "grid", gap: 12, maxWidth: 360 }}>
+          <form onSubmit={guardarClave} className="ajuste-form">
             <TextField
               label="Nueva contraseña"
               type="password"
@@ -447,24 +447,22 @@ export function Cuenta({
               help={`Mínimo ${MINIMO_CLAVE} caracteres.`}
               autoComplete="new-password"
             />
-            <div>
-              <BotonVivo
+            <div className="ajuste-acciones">
+              <button
                 type="submit"
-                tamano="medio"
-                tono="tinta"
-                cargando={guardandoClave}
-                disabled={clave.length < MINIMO_CLAVE}
-                texto="Guardar contraseña"
-              />
+                className="btn btn-dark"
+                disabled={guardandoClave || clave.length < MINIMO_CLAVE}
+              >
+                {guardandoClave ? "Guardando…" : "Guardar contraseña"}
+              </button>
             </div>
           </form>
           {claveLista && (
-            <FeedbackState
-              tone={claveLista.startsWith("Listo") ? "correcto" : "revisar"}
-              style={{ marginTop: 20 }}
-            >
-              {claveLista}
-            </FeedbackState>
+            <div className="ajuste-resultado">
+              <FeedbackState tone={claveLista.startsWith("Listo") ? "correcto" : "revisar"}>
+                {claveLista}
+              </FeedbackState>
+            </div>
           )}
         </Seccion>
       )}
@@ -493,10 +491,10 @@ export function Cuenta({
               {practicados === 1 ? "tema practicado" : "temas practicados"}, tu
               racha y tu calendario. No se puede deshacer.
             </Banner>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12 }}>
-              <Button
-                variant="secundaria"
-                size="medio"
+            <div className="ajuste-acciones">
+              <button
+                type="button"
+                className="btn btn-line"
                 onClick={() => {
                   void borrarProgreso();
                   setPracticados(0);
@@ -506,7 +504,7 @@ export function Cuenta({
                 }}
               >
                 Sí, borrar todo
-              </Button>
+              </button>
               <Button variant="texto" className="sai-boton-quieto" size="medio" onClick={() => setConfirmando(false)}>
                 Cancelar
               </Button>
@@ -514,9 +512,11 @@ export function Cuenta({
           </div>
         )}
         {borrado && (
-          <FeedbackState tone="correcto" style={{ marginTop: 12 }}>
-            Listo, tu avance quedó en blanco.
-          </FeedbackState>
+          <div className="ajuste-resultado">
+            <FeedbackState tone="correcto">
+              Listo, tu avance quedó en blanco.
+            </FeedbackState>
+          </div>
         )}
       </Seccion>
         </>
@@ -530,9 +530,9 @@ export function Cuenta({
           titulo="Tu asistente"
           descripcion="Cómo quieres que te expliquen cuando falles un reactivo: qué se te dificulta, si prefieres una analogía o el paso a paso, y qué tan extensa la quieres."
         >
-          <Button variant="secundaria" size="chico" onClick={onAsistente}>
+          <button type="button" className="btn btn-line" onClick={onAsistente}>
             Configurar mi asistente
-          </Button>
+          </button>
         </Seccion>
       )}
       <Seccion
@@ -543,11 +543,11 @@ export function Cuenta({
             : "Todavía no arrancas tu racha."
         }`}
       >
-        <div style={{ display: "grid", gap: 20, maxWidth: 420 }}>
+        <div className="ajuste-rutina">
           {/* Stepper y no Slider: el Slider del sistema es para rangos cortos
               (su default es 1 a 4) y con 5–50 dibuja 46 números apretados. */}
           <div>
-            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>Meta diaria</div>
+            <div className="sai-eyebrow ajuste-rotulo">Meta diaria</div>
             <Stepper
               value={meta}
               unit="reactivos"
@@ -557,7 +557,7 @@ export function Cuenta({
             />
           </div>
           <div>
-            <div className="sai-eyebrow" style={{ marginBottom: 12 }}>Hora del recordatorio</div>
+            <div className="sai-eyebrow ajuste-rotulo">Hora del recordatorio</div>
             <Stepper
               value={hora}
               unit={`:00 h`}
@@ -565,12 +565,12 @@ export function Cuenta({
               max={23}
               onChange={(v: number) => { setHora(v); guardarHora(v); }}
             />
-            <div style={{ marginTop: 12 }}>
-              <Button variant="secundaria" size="medio" onClick={descargarRecordatorio}>
+            <div className="ajuste-acciones">
+              <button type="button" className="btn btn-line" onClick={descargarRecordatorio}>
                 Agregar recordatorio a mi calendario
-              </Button>
+              </button>
             </div>
-            <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+            <p className="ajuste-nota">
               Se descarga un evento diario hasta el 11 de septiembre. Ábrelo y tu
               calendario lo agenda: suena aunque no tengas la app abierta.
             </p>
@@ -596,7 +596,7 @@ export function Cuenta({
                 : "Se te acabaron. Pide más por WhatsApp y te mandamos un código."
           }
         >
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+          <div className="ajuste-acciones">
             {/* Estaba al revés en los dos extremos. Quedarse sin saldo iba en
                 acento —el color de «mira esto», usado para el estado que
                 bloquea— y tener saldo iba en `verificado`, que es menta, o sea
@@ -609,9 +609,9 @@ export function Cuenta({
                 : `${yo.explicaciones} ${yo.explicaciones === 1 ? "explicación" : "explicaciones"}`}
             </Badge>
             {yo.explicaciones === 0 && onMuro && (
-              <Button variant="secundaria" size="chico" onClick={onMuro}>
+              <button type="button" className="btn btn-line btn-sm" onClick={onMuro}>
                 Pedir más
-              </Button>
+              </button>
             )}
           </div>
         </Seccion>
@@ -630,7 +630,10 @@ export function Cuenta({
             : "Probadita: unos reactivos por tema y cinco por ronda."
         }
       >
-        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: yo.deep ? 0 : 20 }}>
+        {/* El aire hacia lo de abajo lo ponen los vecinos —el panel de planes
+            trae su margen y el aviso el suyo—, así que la fila no necesita uno
+            que dependa del plan. */}
+        <div className="ajuste-acciones">
           {/* El plan gratis se llevaba el acento y el de pago iba en menta.
               Dos problemas: menta significa «correcta» y no «pagaste», y el
               acento estaba puesto en el estado que tiene casi todo el mundo.
@@ -646,7 +649,7 @@ export function Cuenta({
             cuesta había que pedir que te lo dijeran. Un precio escondido tras
             un clic se lee como un precio del que uno se avergüenza. */}
         {!yo.deep && (
-          <div style={{ marginTop: 20, marginBottom: 20 }}>
+          <div className="ajuste-planes">
             <Planes
               titulo="Elige hasta dónde quieres llegar"
               entrada="Un pago, sin renovación. El acceso entra por código y no vence antes del parcial."
@@ -656,7 +659,7 @@ export function Cuenta({
 
         {!yo.deep && (
           <>
-            <form onSubmit={canjear} style={{ display: "grid", gap: 12, maxWidth: 360 }}>
+            <form onSubmit={canjear} className="ajuste-form">
               <TextField
                 label="Código"
                 value={codigo}
@@ -665,29 +668,32 @@ export function Cuenta({
                 help="Un código, un uso."
                 autoComplete="off"
               />
-              <div>
-                <BotonVivo
-                  type="submit"
-                  tamano="medio"
-                  tono="tinta"
-                  cargando={enviando}
-                  disabled={!codigo.trim()}
-                  texto="Canjear código"
-                />
+              {/* En línea y no en tinta: la acción con relleno de esta pestaña
+                  es «Pedirlo por WhatsApp» en el plan que manda, arriba. Es el
+                  mismo reparto que en el muro —comprar es lo primario, canjear
+                  lo secundario— y la regla 9: una por pantalla. */}
+              <div className="ajuste-acciones">
+                <button type="submit" className="btn btn-line" disabled={enviando || !codigo.trim()}>
+                  {enviando ? "Canjeando…" : "Canjear código"}
+                </button>
               </div>
             </form>
             {resultado && (
-              <FeedbackState tone={resultado.ok ? "correcto" : "revisar"} style={{ marginTop: 20 }}>
-                {resultado.mensaje}
-              </FeedbackState>
+              <div className="ajuste-resultado">
+                <FeedbackState tone={resultado.ok ? "correcto" : "revisar"}>
+                  {resultado.mensaje}
+                </FeedbackState>
+              </div>
             )}
           </>
         )}
 
         {yo.deep && (
-          <Banner tone="info" style={{ marginTop: 12 }}>
-            Tienes el banco completo. El código ya se canjeó y no se puede volver a usar.
-          </Banner>
+          <div className="ajuste-resultado">
+            <Banner tone="info">
+              Tienes el banco completo. El código ya se canjeó y no se puede volver a usar.
+            </Banner>
+          </div>
         )}
       </Seccion>
       {onGuia && (
@@ -695,9 +701,9 @@ export function Cuenta({
           titulo="Cómo se usa"
           descripcion="Qué hace cada zona, cómo se lee tu nivel y qué entrega cada plan."
         >
-          <Button variant="secundaria" size="medio" onClick={onGuia}>
+          <button type="button" className="btn btn-line" onClick={onGuia}>
             Ver la guía
-          </Button>
+          </button>
         </Seccion>
       )}
         </>
@@ -725,13 +731,9 @@ export function Cuenta({
             Vive en el navegador, junto a `sai-modo`, y no en la cuenta:
             `profiles.accent` está marcada como muerta y no se resucita para
             algo que es preferencia del aparato. */}
-        <div className="sai-sangria-seccion" style={{ marginTop: 20 }}>
-          <div className="sai-eyebrow" style={{ marginBottom: 8 }}>De qué color es la luz</div>
-          <div
-            role="radiogroup"
-            aria-label="Color de la luz"
-            style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
-          >
+        <div className="sai-sangria-seccion ajuste-luz">
+          <div className="sai-eyebrow ajuste-rotulo">De qué color es la luz</div>
+          <div role="radiogroup" aria-label="Color de la luz" className="ajuste-muestras">
             {ACENTOS.map((a) => (
               <MuestraAcento
                 key={a.v}
@@ -742,7 +744,7 @@ export function Cuenta({
               />
             ))}
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
+          <p className="ajuste-nota">
             Pinta el resplandor del fondo. Los colores que significan algo
             —correcto, atención, lo que infirió la IA— no se mueven.
           </p>

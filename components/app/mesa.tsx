@@ -102,7 +102,7 @@ export function Mesa() {
     return <div className="narrow"><EstadoFallo motivo={fallo} que="tu mesa de estudio" onReintentar={cargar} /></div>;
   }
   if (!estado) {
-    return <div className="narrow" style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
+    return <div className="narrow mesa-cargando"><Skeleton /><Skeleton /><Skeleton /></div>;
   }
 
   /* Invitaciones esperando: van ARRIBA de todo, incluso antes que la mesa
@@ -129,7 +129,10 @@ export function Mesa() {
           </div>
         ))}
 
-        <button type="button" className="btn btn-dark boton-suelto" disabled={ocupado}
+        {/* Con una invitación esperando, lo primario es «Entrar»; crear otra
+            mesa pasa a línea. Sin invitación, crear es lo único y lleva el
+            relleno. Una acción con relleno por pantalla (regla 9). */}
+        <button type="button" className={`btn ${pendientes.length ? "btn-line" : "btn-dark"} boton-suelto`} disabled={ocupado}
           onClick={() => accion({ accion: "crear" }, "Mesa creada")}>
           Crear mi mesa
         </button>
@@ -195,12 +198,16 @@ export function Mesa() {
             <span className={`pill${m.estado === "activo" ? "" : " warn"}`}>
               {m.estado === "activo" ? "activo" : "pendiente"}
             </span>
-            {estado.soyCreador && m.estado === "pendiente" && <Avisar email={m.email} />}
+            {/* Los botones de la fila van juntos, en su grupo: así se alinean
+                entre sí y con los de las otras filas. */}
             {estado.soyCreador && (
-              <button type="button" className="btn btn-line btn-sm" disabled={ocupado}
-                onClick={() => borrar(`/api/mesa?mesa=${estado.mesa!.id}&email=${encodeURIComponent(m.email)}`, "Fuera de la mesa")}>
-                Sacar
-              </button>
+              <span className="mesa-acciones">
+                {m.estado === "pendiente" && <Avisar email={m.email} />}
+                <button type="button" className="btn btn-line btn-sm" disabled={ocupado}
+                  onClick={() => borrar(`/api/mesa?mesa=${estado.mesa!.id}&email=${encodeURIComponent(m.email)}`, "Fuera de la mesa")}>
+                  Sacar
+                </button>
+              </span>
             )}
           </div>
         ))}
@@ -295,9 +302,11 @@ function Avisar({ email }: { email: string }) {
       >
         WhatsApp
       </a>
+      {/* En línea, como su vecino de WhatsApp: dos botones de la misma fila con
+          dos formas distintas se leen como dos jerarquías, y son la misma. */}
       <button
         type="button"
-        className="btn btn-ghost btn-sm"
+        className="btn btn-line btn-sm"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(texto);

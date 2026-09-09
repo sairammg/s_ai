@@ -30,3 +30,166 @@
 .ajuste + .ajuste { margin-top: 18px; }
 .ajuste-desc { margin-top: 6px; max-width: 62ch; line-height: 1.6; }
 .ajuste-cuerpo { margin-top: 16px; }
+
+/* ── LO QUE `cuenta.tsx` ESCRIBÍA EN LÍNEA ────────────────────────────────
+   Auditoría del 8 de septiembre de 2026: la pantalla llevaba filas de
+   botones, formularios y notas con `display`, `gap`, `margin` y `fontSize`
+   en `style={{}}`, cada una con un valor distinto —12 aquí, 20 allá—. Es la
+   regla 11 del `CLAUDE.md`: mismos valores, con nombre, UNA vez. */
+
+/* La fila de acciones. Misma altura, mismo aire, y se parte en el teléfono
+   en vez de salirse de la tarjeta. */
+.ajuste-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sai-e-3);
+}
+/* Si hay algo encima —un campo, un aviso, un rótulo— la fila se separa de
+   ello un paso. Dentro de un formulario en rejilla el hueco ya lo pone la
+   rejilla, así que ahí no se suma. */
+* + .ajuste-acciones { margin-top: var(--sai-e-3); }
+.ajuste-form .ajuste-acciones { margin-top: 0; }
+
+/* Corrección óptica: un botón de texto del paquete que abre una fila o un
+   cuerpo lleva relleno lateral (`--sai-e-4` el chico, `--sai-e-5` el medio,
+   en `componentes/boton.css`) y la palabra queda metida respecto al título y
+   la descripción de arriba. Se cancela con el mismo token en negativo, solo
+   cuando va primero: después de otro botón ese relleno es aire y hace falta.
+   Es la misma regla que `.sai-perfil-acciones` en `perfil-ia.css`. */
+.ajuste-cuerpo > .sai-boton[data-variante="texto"][data-tamano="chico"]:first-child,
+.ajuste-acciones > .sai-boton[data-variante="texto"][data-tamano="chico"]:first-child { margin-left: calc(var(--sai-e-4) * -1); }
+.ajuste-cuerpo > .sai-boton[data-variante="texto"][data-tamano="medio"]:first-child,
+.ajuste-acciones > .sai-boton[data-variante="texto"][data-tamano="medio"]:first-child { margin-left: calc(var(--sai-e-5) * -1); }
+
+/* Un formulario corto: un campo y su botón, a la medida de `.perfil-campo`. */
+.ajuste-form { display: grid; gap: var(--sai-e-3); max-width: 360px; }
+
+/* La respuesta a una acción, debajo de la fila que la disparó. */
+.ajuste-resultado { margin-top: var(--sai-e-4); }
+
+/* La nota secundaria bajo un control: `txt-sm` en tinta-3, que es el metadato
+   del sistema. */
+.ajuste-nota {
+  margin: var(--sai-e-3) 0 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+
+/* El rótulo encima de un control. */
+.ajuste-rotulo { margin-bottom: var(--sai-e-2); }
+
+/* La rutina: dos escalones y el botón del calendario, en columna. */
+.ajuste-rutina { display: grid; gap: var(--sai-e-5); max-width: 420px; }
+
+/* El panel de planes, dentro de la pestaña Plan. */
+.ajuste-planes { margin: var(--sai-e-5) 0; }
+
+/* El selector de luz, bajo el interruptor de modo. */
+.ajuste-luz { margin-top: var(--sai-e-5); }
+.ajuste-muestras { display: flex; flex-wrap: wrap; gap: var(--sai-e-2); }
+
+/* Los esqueletos mientras llega `/api/me`. */
+.cuenta-cargando { display: grid; gap: var(--sai-e-3); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL MURO DE PAGO (`muro.tsx`)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── EL ENVOLTORIO FIJO ──────────────────────────────────────────────────
+   `backdrop={false}` y el desplazamiento aquí, como en la guía: el Modal del
+   sistema centra su caja con `inset: 0` y sin `overflow`, así que un muro más
+   alto que la ventana quedaba recortado arriba y abajo, sin forma de
+   desplazarlo. En un teléfono de menos de 700 px eso se come el botón de
+   «Pídelo por WhatsApp» — la pantalla que cobra, cortada justo donde cobra.
+
+   Por eso este envoltorio es fijo, va por encima de todo (60, como la guía),
+   se desplaza por dentro y pega la caja ARRIBA en vez de centrarla. Estaba en
+   `style={{}}` dentro de `muro.tsx`; es el mismo comportamiento, con nombre. */
+.sai-muro-velo,
+.sai-guia-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: var(--sai-velo);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(20px, 6vh, 56px) var(--sai-e-5);
+  box-sizing: border-box;
+}
+
+/* Los tres números, escaneables. Como párrafo corrido había que leerlos para
+   saber qué se compra; en columnas se ven de un vistazo, que es todo el
+   tiempo que alguien le da a un muro de pago. */
+.sai-muro-cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--sai-e-3);
+  margin: 0 0 var(--sai-e-5);
+}
+.sai-muro-cifra {
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-cerrado);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
+}
+.sai-muro-cifra-pie {
+  margin-top: var(--sai-e-1);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+
+/* La nota secundaria del muro: metadato, tinta-3. */
+.sai-muro-nota {
+  margin: 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+.sai-muro-nota-cifras { margin-bottom: var(--sai-e-5); }
+.sai-muro-nota-pie { margin-top: var(--sai-e-3); }
+
+/* La oferta: precio, distintivo y qué incluye, en línea base. */
+.sai-muro-oferta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sai-e-3);
+  margin: var(--sai-e-5) 0;
+}
+/* CIFRA FUERA DE LA ESCALA DE TÍTULOS, A PROPÓSITO. Es el precio y se lee de
+   lejos: a 30 px competía con el párrafo de arriba y el modal se leía como un
+   formulario; en el corte display se lee como una oferta, que es lo que es.
+   Es la excepción que admite la regla 11 del `CLAUDE.md`, y este comentario
+   es el que la pide. */
+.sai-muro-precio {
+  font-size: var(--sai-txt-display);
+  font-weight: var(--sai-peso-fino);
+  letter-spacing: var(--sai-track-medio);
+  line-height: var(--sai-alto-apretado);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
+}
+.sai-muro-oferta-que {
+  width: 100%;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-3);
+}
+
+/* El canje, separado por un filete. */
+.sai-muro-canje { border-top: 1px solid var(--sai-filete); padding-top: var(--sai-e-5); }
+.sai-muro-canje-pregunta {
+  margin: 0 0 var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+}
+/* Campo y botón alineados por abajo: el campo lleva etiqueta encima y el
+   botón no, así que alinearlos por arriba los dejaba a distinta altura. */
+.sai-muro-canje-fila { display: flex; gap: var(--sai-e-3); align-items: flex-end; }
+.sai-muro-canje-campo { flex: 1; min-width: 0; }
+.sai-muro-resultado { margin-top: var(--sai-e-3); }

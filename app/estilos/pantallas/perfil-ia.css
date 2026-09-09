@@ -3,8 +3,122 @@
    ───────────────────────────────────────────────────────────────────────────
    Migrado en la Fase 3 desde una etiqueta <style> dentro de `perfil-ia.tsx`.
    El contenido no se tocó: es el mismo CSS, movido a una hoja de verdad.
+
+   Auditoría del 8 de septiembre de 2026 (regla 11 del `CLAUDE.md`): lo que
+   el componente escribía en `style={{}}` —la columna, la barra de avance, las
+   cabeceras, la fila de acciones, la cita de ejemplo y las notas— vive aquí.
+   Mismos valores, con nombre, y los tamaños salen de la escala.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* La pantalla ocupa el alto entero: es la primera que ve un alumno nuevo y
+   detrás no hay nada más. */
+.sai-perfil { min-height: 100vh; }
+
+/* Una sola columna de lectura, centrada. */
+.sai-perfil-columna {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--sai-e-8) var(--sai-e-5) 72px;
+}
+
+/* ── El avance: seis tramos IGUALES, y lo único que cambia es el tono ──────
+   El pendiente va en alfa y no en un token de gris porque encima corre el
+   resplandor: un color opaco elegido contra el fondo plano se despinta en la
+   parte caliente. Con alfa la relación se mantiene (2.03 plano / 1.98
+   caliente). El porqué entero está sobre el marcado, en `perfil-ia.tsx`. */
+.sai-perfil-avance {
+  display: flex;
+  justify-content: center;
+  gap: var(--sai-e-2);
+  margin-bottom: var(--sai-e-7);
+}
+.sai-perfil-tramo {
+  width: var(--sai-e-5);
+  height: var(--sai-e-1);
+  border-radius: var(--sai-r-pastilla);
+  background: color-mix(in srgb, var(--sai-tinta) 32%, transparent);
+  /* La curva y la duración del sistema, no «.28s ease». */
+  transition: background var(--sai-lento) var(--sai-curva);
+}
+.sai-perfil-tramo[data-hecho="si"] { background: var(--sai-tinta); }
+
+/* ── La cabecera de cada paso ─────────────────────────────────────────────
+   Rótulo (`.sai-eyebrow`), título (`.h-lg`) y entradilla. El título pega al
+   detalle cuando lo hay: son una sola pieza. */
+.sai-perfil-rotulo { margin-bottom: var(--sai-e-2); }
+.sai-perfil-rotulo-luz { margin-top: var(--sai-e-5); }
+.sai-perfil-titulo { margin: 0 0 var(--sai-e-3); color: var(--sai-tinta); }
+.sai-perfil-titulo-pegado { margin-bottom: var(--sai-e-1); }
+.sai-perfil-detalle {
+  margin: 0 0 var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+
+/* El segundo campo de un paso, bajo el primero. */
+.sai-perfil-campo { margin-top: var(--sai-e-5); }
+
+/* Las muestras de color, en fila. */
+.sai-perfil-muestras { display: flex; flex-wrap: wrap; gap: var(--sai-e-2); }
+
+/* La nota secundaria: metadato en tinta-3. El aviso de error toma el color
+   de atención —nunca rojo, es la regla 2b— y el pie va centrado. */
+.sai-perfil-nota {
+  margin: var(--sai-e-3) 0 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-3);
+}
+.sai-perfil-aviso { color: var(--sai-aviso-texto); }
+.sai-perfil-pie { margin-top: var(--sai-e-5); text-align: center; }
+
+/* ── La fila de acciones, definida UNA vez ────────────────────────────────
+   Estaba escrita a mano en los seis pasos y ya se había despegado: el paso 3
+   abría con 12 y los otros cinco con 20, un escalón entero de la escala de
+   diferencia entre dos pantallas que el alumno ve seguidas. Eso es lo que se
+   siente como «dispareja» sin que se pueda señalar qué. */
+.sai-perfil-acciones {
+  margin-top: var(--sai-e-5);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sai-e-3);
+}
+/* Corrección óptica, no espacio.
+
+   `Button variant="texto"` del paquete lleva relleno lateral —`--sai-e-4`
+   en el tamaño chico, según `componentes/boton.css`—. Cuando el botón de
+   texto es el PRIMERO de la fila —los pasos donde escoger ya avanza y solo
+   queda «Atrás»— ese relleno mete la palabra hacia adentro y queda
+   desalineada del título, del detalle y del filo izquierdo de las opciones,
+   que arrancan todos en la misma vertical. Bastan esos píxeles para que la
+   columna se vea chueca sin que se sepa por qué.
+
+   Se cancela con el mismo valor en negativo, y solo en ese caso: cuando va
+   después del principal, ese relleno es aire entre dos botones y ahí sí hace
+   falta. Antes esto era un «-6» en línea que citaba el relleno de la versión
+   anterior del paquete; ahora cita el token, así que si el botón cambia,
+   cambia esto con él. */
+.sai-perfil-acciones > .sai-boton[data-variante="texto"]:first-child {
+  margin-left: calc(var(--sai-e-4) * -1);
+}
+
+/* ── La muestra de respuesta: una CITA, no una caja ───────────────────────
+   Un trazo a la izquierda en lavanda, que en v3.6 es «inferido por el
+   modelo» — que es exactamente lo que es esta muestra. El porqué de que no
+   sea un recuadro está sobre el marcado, en `perfil-ia.tsx`. */
+.sai-perfil-previa {
+  margin-top: var(--sai-e-5);
+  padding-left: var(--sai-e-5);
+  border-left: 2px solid var(--sai-pizarra);
+}
+.sai-perfil-previa-texto {
+  margin: 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
 
 /* La pista apagada: existe siempre, se enciende al seleccionar. */
 
@@ -36,4 +150,5 @@
            contrario en su primer minuto con la app. */
         @media (prefers-reduced-motion: reduce) {
           .sai-perfil-paso { animation: none !important }
+          .sai-perfil-tramo { transition: none }
         }

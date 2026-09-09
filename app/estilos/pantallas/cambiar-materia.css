@@ -36,10 +36,10 @@
   padding: var(--sai-e-7);
   box-sizing: border-box;
 }
+/* El título es `.h-lg` del sistema (regla 11); aquí solo el aire y el corte
+   de línea. Tenía su propio 26/400: el 400 a 26 no es de la escala. */
 .sai-cambio-titulo {
   margin: 0;
-  font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
   color: var(--sai-tinta);
   text-wrap: balance;
 }
@@ -55,7 +55,7 @@
    avance no se ha perdido, solo no ha subido todavía. */
 .sai-cambio-aviso {
   margin: var(--sai-e-3) 0 0;
-  padding: 12px 14px;
+  padding: var(--sai-e-3) var(--sai-e-4);
   border-radius: var(--sai-r-lg);
   background: var(--sai-aviso-suave);
   border: 1px solid var(--sai-aviso);
@@ -64,35 +64,24 @@
   line-height: var(--sai-alto-normal);
 }
 
+/* Los dos botones son de la familia `.btn` (`componentes/comunes.css`):
+   «No» en línea, «Sí» en tinta. Aquí solo se reparten el ancho.
+
+   «No» primero y sobrio; «Sí» a la derecha. El orden importa: la salida
+   cómoda queda donde cae el pulgar que dudó.
+
+   El «No» apagado se apaga con color y no con opacidad (regla 8). El «Sí»
+   apagado lo pinta `.btn-dark[disabled]` de `comunes.css`, que hoy sí baja
+   la opacidad: es de la hoja compartida y se propone ahí, no aquí.
+
+   El foco lo pinta la regla global de `:focus-visible`, en `outline`
+   (regla 6); había una sombra propia y se fue. */
 .sai-cambio-botones {
   margin-top: var(--sai-e-7);
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sai-e-3);
 }
-.sai-cambio-no,
-.sai-cambio-si {
-  flex: 1;
-  min-height: var(--sai-tactil);
-  border-radius: var(--sai-r-pastilla);
-  font-family: inherit;
-  font-size: var(--sai-txt-md);
-  cursor: pointer;
-}
-/* «No» primero y sobrio; «Sí» a la derecha y en lima. El orden importa: la
-   salida cómoda queda donde cae el pulgar que dudó. */
-.sai-cambio-no {
-  border: 1px solid var(--sai-filete-fuerte);
-  background: var(--sai-lienzo);
-  color: var(--sai-tinta);
-}
-/* La lima solo rellena —da 1.25:1 contra blanco— con la tinta oscura encima,
-   medida a 10.96:1. */
-.sai-cambio-si {
-  border: 0;
-  background: var(--sai-tinta);
-  color: var(--sai-lienzo);
-}
-.sai-cambio-no:disabled, .sai-cambio-si:disabled { opacity: .6; cursor: default; }
-.sai-cambio-no:focus-visible,
-.sai-cambio-si:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
+.sai-cambio-botones .btn { flex: 1; }
+.sai-cambio-botones .btn-line:disabled { color: var(--sai-tinta-3); cursor: default; }
 

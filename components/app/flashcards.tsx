@@ -12,7 +12,6 @@ import { AVISO_PROGRESO, dominio, leerProgreso, registrarRepaso, type Progreso }
 import { TEMARIO, PARCIALES, type Materia, type Topico } from "@/lib/temario";
 import { Ruleta } from "@/components/app/ruleta";
 import { TituloSeccion } from "@/components/app/titular";
-import { BotonVivo } from "@/components/app/boton-vivo";
 
 /**
  * s-cards / s-deck: índice de mazos por tema y repaso de tarjetas.
@@ -165,7 +164,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
   if (estado === "fallo") return <EstadoFallo motivo={motivo} que="tu mazo" />;
 
   if (estado === "cargando") {
-    return <div style={{ display: "grid", gap: 12 }}><Skeleton /><Skeleton /><Skeleton /></div>;
+    return <div className="sai-fc-cargando"><Skeleton /><Skeleton /><Skeleton /></div>;
   }
 
   if (estado === "vacio") {
@@ -280,7 +279,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
             ? "El plan gratis entrega cinco tarjetas por mazo. El resto está en el plan semestral."
             : `Repasaste ${mazo.length} ${mazo.length === 1 ? "tarjeta" : "tarjetas"} de ${tema.titulo}.`
         }
-        action={<Button variant="secundaria" size="medio" onClick={() => setTema(null)}>Ver los mazos</Button>}
+        action={<button type="button" className="btn btn-line" onClick={() => setTema(null)}>Ver los mazos</button>}
       />
     );
   }
@@ -305,7 +304,8 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
         aria-valuemax={mazo.length}
         aria-label={`Carta ${i + 1} de ${mazo.length}`}
       >
-        <span style={{ width: `${((i + (revelada ? 1 : 0)) / mazo.length) * 100}%` }} />
+        {/* El avance llega como variable; la hoja lo vuelve ancho (regla 1). */}
+        <span style={{ "--sai-avance": ((i + (revelada ? 1 : 0)) / mazo.length) * 100 } as React.CSSProperties} />
       </div>
 
       <div className="sai-carta-cuerpo">
@@ -355,18 +355,18 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
                el dominio. Es autoevaluación, y un dominio alimentado por «yo creo
                que sí me la sabía» contradice el pie de la propia app. */
             <>
-              <Button onClick={() => responder(true)}>Me la sabía</Button>
-              <Button variant="secundaria" onClick={() => responder(false)}>
+              <button type="button" className="btn btn-dark" onClick={() => responder(true)}>Me la sabía</button>
+              <button type="button" className="btn btn-line" onClick={() => responder(false)}>
                 No me la sabía
-              </Button>
+              </button>
             </>
           ) : (
-            <BotonVivo tono="tinta" onClick={() => setVolteada(true)} texto="Voltear" />
+            <button type="button" className="btn btn-dark" onClick={() => setVolteada(true)}>Voltear</button>
           )}
           {i > 0 && !revelada && (
-            <Button variant="secundaria" onClick={retroceder}>
+            <button type="button" className="btn btn-line" onClick={retroceder}>
               Anterior
-            </Button>
+            </button>
           )}
           <Button variant="texto" className="sai-boton-quieto" onClick={() => setTema(null)}>Salir del mazo</Button>
         </div>

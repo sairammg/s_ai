@@ -120,22 +120,13 @@ export function MuestraAcento({
       title={acento.t}
       onClick={onClick}
       className="sai-muestra-acento"
-      style={{
-        // 44 es la medida táctil del sistema (`--sai-espacio-tactil`).
-        width: 44, height: 44, borderRadius: "var(--sai-r-pastilla)", padding: 0, cursor: "pointer",
-        display: "grid", placeItems: "center",
-        background: "var(--sai-lienzo)",
-        border: `1px solid ${activo ? "var(--sai-tinta)" : "var(--sai-filete)"}`,
-        transition: "border-color var(--sai-rapido) var(--sai-curva)",
-      }}
+      /* El color de la muestra es el único dato que cambia por botón: viaja
+         como variable CSS y la hoja lo pinta. Lo demás —el 44 táctil, el filo
+         que se enciende con `aria-checked`/`aria-pressed`, el anillo— vive en
+         `pantallas/apariencia.css`. */
+      style={{ "--sai-muestra": acento.muestra } as React.CSSProperties}
     >
-      <span
-        style={{
-          display: "block", width: 22, height: 22, borderRadius: "var(--sai-r-pastilla)",
-          background: acento.muestra,
-          boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--sai-tinta) 14%, transparent)",
-        }}
-      />
+      <span className="sai-muestra-acento-punto" />
     </button>
   );
 }

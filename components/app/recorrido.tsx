@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@/components/sai";
 
 /**
  * EL RECORRIDO GUIADO.
@@ -321,17 +322,22 @@ export function Recorrido({
           tabIndex={-1}
           aria-live="polite"
         >
-          <div className="sai-tour-cuenta">
+          {/* El contador es el rótulo de la tarjeta y el título es `.h-lg`:
+              el mismo vocabulario que el resto de la app (regla 11). */}
+          <div className="sai-eyebrow sai-tour-cuenta">
             Paso {i + 1} de {paradas.length}
           </div>
-          <h2 className="sai-tour-titulo">{parada.titulo}</h2>
+          <h2 className="h-lg sai-tour-titulo">{parada.titulo}</h2>
           <p className="sai-tour-texto">{parada.texto}</p>
 
+          {/* La salida es el botón de texto del sistema; la que avanza, la
+              primaria de la familia `.btn`. Eran tres botones a medida con
+              su propio alto (40) y su propio foco en sombra. */}
           <div className="sai-tour-botones">
-            <button type="button" className="sai-tour-saltar" onClick={terminar}>
+            <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={terminar}>
               {ultimo ? "Cerrar" : "Saltar"}
-            </button>
-            <button type="button" className="sai-tour-seguir" onClick={avanzar}>
+            </Button>
+            <button type="button" className="btn btn-dark sai-tour-seguir" onClick={avanzar}>
               {ultimo ? "Listo" : "Siguiente"}
             </button>
           </div>
@@ -339,7 +345,7 @@ export function Recorrido({
           {ultimo && onVerDetalle && (
             <button
               type="button"
-              className="sai-tour-detalle"
+              className="btn btn-line btn-bloque sai-tour-detalle"
               onClick={() => {
                 marcarRecorridoVisto();
                 onCerrar();

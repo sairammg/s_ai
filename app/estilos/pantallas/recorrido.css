@@ -10,6 +10,11 @@
    entrado el alumno primero.
 
    El contenido no se tocó: es el mismo CSS, movido.
+
+   Auditoría del 8 de septiembre de 2026 (regla 11 del `CLAUDE.md`): el
+   título de la tarjeta pasa a `.h-lg`, el contador a `.sai-eyebrow` y los
+   tres botones a la familia `.btn` / `Button texto`. Esta hoja ya no define
+   ni un tamaño ni un peso propios: solo coloca.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── HOJA ──────────────────────────────────────────────── */
@@ -59,72 +64,69 @@
   outline: none;
 }
 
-.sai-tour-cuenta {
-  font-size: var(--sai-txt-xs);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--sai-tinta-3);
-  font-variant-numeric: tabular-nums;
-}
-.sai-tour-titulo {
-  margin: 6px 0 0;
-  font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
-  color: var(--sai-tinta);
-}
+/* El contador es un `.sai-eyebrow` del sistema —caja baja, tinta-3—; aquí
+   solo se le ponen las cifras tabulares para que «Paso 1 de 8» no baile al
+   pasar al 10. Era versalita con interletra abierta: el sistema nuevo no
+   tiene versalitas en ninguna parte. */
+.sai-tour-cuenta { font-variant-numeric: var(--sai-cifras); }
+/* El título es `.h-lg`; aquí solo el aire y el color. */
+.sai-tour-titulo { margin: var(--sai-e-2) 0 0; color: var(--sai-tinta); }
 .sai-tour-texto {
-  margin: 8px 0 0;
+  margin: var(--sai-e-2) 0 0;
   font-size: var(--sai-txt-sm);
   line-height: var(--sai-alto-normal);
   color: var(--sai-tinta-2);
 }
 
+/* La fila de acciones: la salida a la izquierda, «Siguiente» a la derecha. */
 .sai-tour-botones {
   margin-top: var(--sai-e-6);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--sai-e-3);
 }
-.sai-tour-saltar {
-  border: 0;
-  background: none;
-  padding: 0;
-  font-family: inherit;
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-tinta-3);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-/* La lima solo rellena —contra blanco da 1.25:1— y encima va la tinta oscura
-   del sistema, medida a 10.96:1. */
-.sai-tour-seguir {
-  margin-left: auto;
-  min-height: 40px;
-  padding: 0 var(--sai-e-6);
-  border: 0;
-  border-radius: var(--sai-r-pastilla);
-  background: var(--sai-tinta);
-  color: var(--sai-lienzo);
-  font-family: inherit;
-  font-size: var(--sai-txt-md);
-  cursor: pointer;
-}
-.sai-tour-detalle {
-  margin-top: var(--sai-e-3);
-  width: 100%;
-  min-height: 40px;
-  border: 1px solid var(--sai-filete-fuerte);
-  border-radius: var(--sai-r-pastilla);
-  background: transparent;
-  color: var(--sai-tinta);
-  font-family: inherit;
-  font-size: var(--sai-txt-sm);
-  cursor: pointer;
-}
+.sai-tour-seguir { margin-left: auto; }
+/* «Saltar» es el botón de texto del paquete y abre la fila: su relleno
+   lateral (`--sai-e-4` en el chico) lo metía respecto al título. Se cancela
+   con el mismo token, como en `perfil-ia.css`. */
+.sai-tour-botones > .sai-boton[data-variante="texto"]:first-child { margin-left: calc(var(--sai-e-4) * -1); }
+/* La tercera acción, solo en la última parada: a lo ancho, debajo. */
+.sai-tour-detalle { margin-top: var(--sai-e-3); }
 
-/* El foco de teclado se ve, que aquí se navega con Enter y las flechas. */
-.sai-tour-seguir:focus-visible,
-.sai-tour-saltar:focus-visible,
-.sai-tour-detalle:focus-visible { outline: none; box-shadow: var(--sai-sombra-foco); }
+/* El foco de teclado —aquí se navega con Enter y las flechas— lo pinta la
+   regla global de `:focus-visible` en `outline`, que es donde va (regla 6).
+   Había una sombra propia aquí y se fue con los botones a medida. */
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   LA GUÍA (`guia.tsx`) — el modal que explica lo que el recorrido señala.
+   El envoltorio fijo es `.sai-guia-velo`, en `pantallas/cuenta.css`, junto
+   al del muro: son la misma regla.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Mide lo que la hoja (`width={520}`), para que el clic fuera de la caja
+   llegue al velo y cierre. */
+.sai-guia-caja { width: 100%; max-width: 520px; }
+
+.sai-guia-intro { margin: 0 0 var(--sai-e-5); }
+
+/* Las cuatro zonas: icono a la izquierda, nombre y frase a la derecha. */
+.sai-guia-pasos { display: grid; gap: var(--sai-e-3); margin-bottom: var(--sai-e-5); }
+.sai-guia-paso { display: flex; gap: var(--sai-e-3); }
+.sai-guia-paso-icono { color: var(--sai-tinta-3); margin-top: var(--sai-e-1); flex: none; }
+/* El nombre es `.h-sm` (título de fila); aquí solo el bloque y la tinta,
+   porque el cuerpo de la hoja va en tinta-2. */
+.sai-guia-paso-nombre { display: block; color: var(--sai-tinta); }
+/* La frase secundaria: `txt-sm`, en la tinta-2 que ya pone la hoja. */
+.sai-guia-texto { font-size: var(--sai-txt-sm); }
+
+/* Los seis niveles, en su caja de crema honda. */
+.sai-guia-niveles {
+  padding: var(--sai-e-3) var(--sai-e-5);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-crema-honda);
+}
+.sai-guia-niveles .sai-guia-paso-nombre { margin-bottom: var(--sai-e-2); }
+.sai-guia-niveles-fila { display: flex; align-items: center; gap: var(--sai-e-3); margin-bottom: var(--sai-e-2); }
+
+.sai-guia-pie { margin: var(--sai-e-5) 0 0; }

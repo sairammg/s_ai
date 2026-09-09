@@ -43,6 +43,7 @@
 
 /* ── HOJA_CARTA ──────────────────────────────────────────────── */
 .sai-carta { position: relative; }
+.sai-fc-cargando { display: grid; gap: var(--sai-e-3); }
 
 /* La línea de avance: 2 px, sin números. */
 .sai-carta-avance {
@@ -55,6 +56,8 @@
 .sai-carta-avance > span {
   display: block;
   height: 100%;
+  /* `--sai-avance` (0–100) es lo único que el marcado escribe en línea. */
+  width: calc(var(--sai-avance, 0) * 1%);
   background: var(--sai-tinta);
   transition: width var(--sai-lento) var(--sai-curva);
 }
@@ -90,7 +93,9 @@
 .sai-carta-pregunta {
   margin: 0;
   font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
+  /* A 26 el peso es el ligero, como `.h-lg`: el 400 a ese tamaño no está en
+     la escala (regla 11). */
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-cerrado);
   line-height: var(--sai-alto-apretado);
   color: var(--sai-tinta);
@@ -98,7 +103,7 @@
 
 /* La revelación. La pregunta se queda arriba a la vista: lo que enseña una
    flashcard es el contraste entre lo que creías y lo que era. */
-.sai-carta-revela { margin-top: 32px; }
+.sai-carta-revela { margin-top: var(--sai-e-7); }
 .sai-carta-respuesta {
   margin: 0;
   font-size: var(--sai-txt-lg);
@@ -126,15 +131,18 @@
 }
 .sai-carta-trampa b { font-weight: var(--sai-peso-normal); }
 
+/* La fila de acciones del sistema: misma altura, un paso de aire, y se
+   parte en el teléfono sin salirse de la columna. */
 .sai-carta-acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
+  align-items: center;
+  gap: var(--sai-e-3);
+  margin-top: var(--sai-e-7);
 }
 
 .sai-carta-conteo {
-  margin: 32px 0 0;
+  margin: var(--sai-e-7) 0 0;
   font-size: var(--sai-txt-sm);
   font-variant-numeric: tabular-nums;
   color: var(--sai-tinta-3);

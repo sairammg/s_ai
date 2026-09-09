@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@/components/sai";
 import { guardarMeta } from "@/lib/agenda";
 import { marcarGuiaVista } from "@/components/app/guia";
 import type { Materia } from "@/lib/temario";
@@ -215,7 +216,9 @@ export function Arranque({
           entrada vuelve a correr. Sin él, React reutiliza los nodos y el texto
           cambia de golpe, sin transición. */}
       <div className="sai-arranque-caja" key={p.clave}>
-        <h1 className="sai-arranque-pregunta">{p.pregunta}</h1>
+        {/* El título de la pantalla es `.h-xl`; el peso medio y la interlínea
+            del momento display van en `.sai-arranque-pregunta`, con su porqué. */}
+        <h1 className="h-xl sai-arranque-pregunta">{p.pregunta}</h1>
 
         <div className="sai-arranque-opciones" data-corta={p.opciones.every((o) => !o.pie) ? "si" : undefined}>
           {p.opciones.map((o) => (
@@ -225,7 +228,8 @@ export function Arranque({
               className="sai-arranque-opcion sai-tocable"
               onClick={() => elegir(o.valor)}
             >
-              <span className="sai-arranque-titulo">{o.titulo}</span>
+              {/* Título de tarjeta: `.h-md` (regla 11). */}
+              <span className="h-md sai-arranque-titulo">{o.titulo}</span>
               {/* Sin pie no se pinta la línea: un hueco vacío bajo el título
                   deja las tarjetas del año más altas de lo que necesitan. */}
               {o.pie && <span className="sai-arranque-pie">{o.pie}</span>}
@@ -233,14 +237,16 @@ export function Arranque({
           ))}
         </div>
 
+        {/* La salida es el botón de texto del sistema, no uno a medida. */}
         {paso > 0 && (
-          <button
-            type="button"
-            className="sai-arranque-atras sai-tocable"
+          <Button
+            variant="texto"
+            size="medio"
+            className="sai-boton-quieto sai-arranque-atras"
             onClick={() => setPaso(paso - 1)}
           >
             Atrás
-          </button>
+          </Button>
         )}
       </div>
     </div>

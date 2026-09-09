@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Button, Card, TextField, Textarea } from "@/components/sai";
-import { BotonVivo } from "@/components/app/boton-vivo";
 import { Acomoda, Aparece, ProveedorMovimiento } from "@/components/app/movimiento";
 import { Fila, Grupo } from "@/components/app/seleccion";
 import { useModo } from "@/components/app/shell";
@@ -193,21 +192,16 @@ export function ConfigurarAsistente({
     setTimeout(() => setPaso((p) => Math.min(p + 1, TOTAL)), 140);
   }
 
+  /* Rótulo, título de bloque y entradilla: `.sai-eyebrow`, `.h-lg` y la
+     nota en `txt-sm`, como en el resto de la app (regla 11). El título pega
+     más al detalle cuando lo hay: son una sola pieza. */
   const cabecera = (n: number, titulo: string, detalle?: string) => (
     <>
-      <div className="sai-eyebrow" style={{ marginBottom: 8 }}>{n} de {TOTAL}</div>
-      <h2 style={{
-        margin: detalle ? "0 0 4px" : "0 0 12px",
-        fontSize: "var(--sai-txt-xl)", fontWeight: "var(--sai-peso-ligero)" as unknown as number,
-        letterSpacing: "var(--sai-track-cerrado)", color: "var(--sai-tinta)",
-      }}>
+      <div className="sai-eyebrow sai-perfil-rotulo">{n} de {TOTAL}</div>
+      <h2 className={detalle ? "h-lg sai-perfil-titulo sai-perfil-titulo-pegado" : "h-lg sai-perfil-titulo"}>
         {titulo}
       </h2>
-      {detalle && (
-        <p style={{ margin: "0 0 12px", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
-          {detalle}
-        </p>
-      )}
+      {detalle && <p className="sai-perfil-detalle">{detalle}</p>}
     </>
   );
 
@@ -239,47 +233,26 @@ export function ConfigurarAsistente({
    * Eso es literalmente lo que se siente como «dispareja» sin que se pueda
    * señalar qué.
    *
-   * `flexWrap` porque a 390px «Guardar cambios» y «Atrás» caben por doce
+   * `flex-wrap` porque a 390px «Guardar cambios» y «Atrás» caben por doce
    * píxeles, y basta que alguien tenga el cuerpo de letra del sistema en
    * grande para que no.
+   *
+   * La fila y su corrección óptica —cuando «Atrás» va solo, se le cancela el
+   * relleno lateral del botón de texto para que alinee con el título— viven
+   * en `.sai-perfil-acciones`, en `pantallas/perfil-ia.css`. El porqué está
+   * ahí, junto al número.
    */
   const acciones = (principal: React.ReactNode, atras: React.ReactNode) => (
-    <div style={{
-      marginTop: 20,
-      display: "flex",
-      alignItems: "center",
-      flexWrap: "wrap",
-      gap: 12,
-      /*
-       * Corrección óptica, no espacio.
-       *
-       * `Button variant="texto"` del paquete lleva `padding: 0 6px`. Cuando el
-       * botón de texto es el PRIMERO de la fila —los pasos donde escoger ya
-       * avanza y solo queda «Atrás»— esos 6px meten la palabra hacia adentro y
-       * queda desalineada del título, del detalle y del filo izquierdo de las
-       * opciones, que arrancan todos en la misma vertical. Seis píxeles bastan
-       * para que la columna se vea chueca sin que se sepa por qué.
-       *
-       * Se cancelan con el mismo valor en negativo, y solo en ese caso: cuando
-       * va después del principal, esos 6px son aire entre dos botones y ahí sí
-       * hacen falta. Por eso el número no sale de la escala de espacios: no es
-       * una separación, es la resta exacta de un relleno ajeno.
-       */
-      marginLeft: principal ? 0 : -6,
-    }}>
+    <div className="sai-perfil-acciones">
       {principal}
       {atras}
     </div>
   );
 
   const previa = (
-    <div style={{
-      marginTop: 20,
-      paddingLeft: 20,
-      borderLeft: "2px solid var(--sai-pizarra)",
-    }}>
-      <div className="sai-eyebrow" style={{ marginBottom: 8 }}>así te va a contestar</div>
-      <p style={{ margin: 0, fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-2)" }}>
+    <div className="sai-perfil-previa">
+      <div className="sai-eyebrow sai-perfil-rotulo">así te va a contestar</div>
+      <p className="sai-perfil-previa-texto">
         {ejemplo(estilo, largo, nombre, tutor)}
       </p>
     </div>
@@ -287,8 +260,8 @@ export function ConfigurarAsistente({
 
   return (
     <ProveedorMovimiento>
-    <main className="sai-armazon" style={{ minHeight: "100vh" }}>
-      <div style={{ maxWidth: 520, margin: "0 auto", padding: "44px 20px 72px" }}>
+    <main className="sai-armazon sai-perfil">
+      <div className="sai-perfil-columna">
         {/*
           El avance: seis tramos IGUALES, y lo único que cambia es el tono.
 
@@ -311,21 +284,13 @@ export function ConfigurarAsistente({
 
           Y no es la única señal de dónde va: la cabecera de cada paso dice
           «N DE 6» con letras. Los tramos acompañan, no informan solos.
+
+          Las medidas y los dos tonos están en `.sai-perfil-tramo`; aquí solo
+          se dice cuáles van hechos.
         */}
-        <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32 }}>
+        <div className="sai-perfil-avance">
           {Array.from({ length: TOTAL }).map((_, i) => (
-            <span
-              key={i}
-              className="sai-perfil-tramo"
-              style={{
-                width: 20, height: 4, borderRadius: "var(--sai-r-pastilla)",
-                background: i < paso
-                  ? "var(--sai-tinta)"
-                  : "color-mix(in srgb, var(--sai-tinta) 32%, transparent)",
-                // La curva y la duración del sistema, no «.28s ease».
-                transition: "background var(--sai-lento) var(--sai-curva)",
-              }}
-            />
+            <span key={i} className="sai-perfil-tramo" data-hecho={i < paso ? "si" : undefined} />
           ))}
         </div>
 
@@ -366,8 +331,8 @@ export function ConfigurarAsistente({
                   ))}
                 </Grupo>
 
-                <div className="sai-eyebrow" style={{ margin: "20px 0 8px" }}>de qué color es la luz</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <div className="sai-eyebrow sai-perfil-rotulo sai-perfil-rotulo-luz">de qué color es la luz</div>
+                <div className="sai-perfil-muestras">
                   {ACENTOS.map((a) => (
                     <MuestraAcento
                       key={a.v}
@@ -377,13 +342,13 @@ export function ConfigurarAsistente({
                     />
                   ))}
                 </div>
-                <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", lineHeight: "var(--sai-alto-normal)", color: "var(--sai-tinta-3)" }}>
+                <p className="sai-perfil-nota">
                   Pinta el resplandor del fondo y nada más. Los colores que significan
                   algo —correcto, atención, lo que infirió la IA— no se mueven.
                 </p>
 
                 {acciones(
-                  <BotonVivo tamano="medio" tono="tinta" texto="Seguir" onClick={() => setPaso(2)} />,
+                  <button type="button" className="btn btn-dark" onClick={() => setPaso(2)}>Seguir</button>,
                   onSaltar ? <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={onSaltar}>Ahorita no</Button> : null
                 )}
               </>
@@ -401,7 +366,7 @@ export function ConfigurarAsistente({
                   help="Para que el tutor te hable a ti y no a «el alumno»."
                   onChange={(e) => setNombre(e.currentTarget.value)}
                 />
-                <div style={{ marginTop: 20 }}>
+                <div className="sai-perfil-campo">
                   <TextField
                     value={tutor}
                     optional
@@ -413,7 +378,7 @@ export function ConfigurarAsistente({
                   />
                 </div>
                 {acciones(
-                  <BotonVivo tamano="medio" tono="tinta" texto="Seguir" onClick={() => setPaso(3)} />,
+                  <button type="button" className="btn btn-dark" onClick={() => setPaso(3)}>Seguir</button>,
                   <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(1)}>Atrás</Button>
                 )}
               </>
@@ -430,7 +395,7 @@ export function ConfigurarAsistente({
                 ))}
                 </Grupo>
                 {acciones(
-                  <BotonVivo tamano="medio" tono="tinta" texto="Seguir" onClick={() => setPaso(4)} />,
+                  <button type="button" className="btn btn-dark" onClick={() => setPaso(4)}>Seguir</button>,
                   <Button variant="texto" size="chico" className="sai-boton-quieto" onClick={() => setPaso(2)}>Atrás</Button>
                 )}
               </>
@@ -482,35 +447,36 @@ export function ConfigurarAsistente({
                   onChange={(e) => setNotas(e.currentTarget.value)}
                 />
                 {aviso && (
-                  <p style={{ margin: "12px 0 0", fontSize: "var(--sai-txt-sm)", color: "var(--sai-aviso-texto)" }}>
+                  <p className="sai-perfil-nota sai-perfil-aviso" role="alert">
                     {aviso}
                   </p>
                 )}
 
                 {/*
-                  Guardando, el botón NO se va: se queda encendido con un aro
-                  girando donde iba la flecha. Antes se cambiaba por un anillo
-                  y un texto sueltos, así que la fila cambiaba de alto, lo de
-                  abajo brincaba y el dedo se quedaba apuntando a donde ya no
-                  había botón. Lo que cambia es el estado de la acción, no su
+                  Guardando, el botón NO se va: se queda en su sitio, apagado
+                  y con `aria-busy`. Antes se cambiaba por un anillo y un
+                  texto sueltos, así que la fila cambiaba de alto, lo de abajo
+                  brincaba y el dedo se quedaba apuntando a donde ya no había
+                  botón. Lo que cambia es el estado de la acción, no su
                   existencia — y el «Atrás» se apaga con ella, porque volver a
                   media escritura dejaría el perfil sin terminar.
+
+                  La etiqueta tampoco cambia: el botón mide lo que mide su
+                  texto, y pasarlo a «Guardando…» le quitaba cuarenta píxeles
+                  de ancho justo en el momento del clic. Quien pulsa ya sabe
+                  qué pidió; lo que falta decirle es que está pasando, y eso
+                  lo dice el apagado (y `aria-busy` al lector de pantalla).
                 */}
                 {acciones(
-                  <BotonVivo
-                    tamano="medio"
-                    tono="tinta"
-                    cargando={guardando}
-                    /* La etiqueta NO cambia al guardar. Las dos capas
-                       comparten celda de rejilla, así que el botón mide lo
-                       que mide su texto: cambiarlo a «Guardando…» le quitaba
-                       cuarenta píxeles de ancho justo en el momento del
-                       clic. Quien pulsa ya sabe qué pidió; lo que falta
-                       decirle es que está pasando, y eso lo dice el aro.
-                       Para el lector de pantalla lo dice `aria-busy`. */
-                    texto={editando ? "Guardar cambios" : "Listo"}
+                  <button
+                    type="button"
+                    className="btn btn-dark"
+                    disabled={guardando}
+                    aria-busy={guardando || undefined}
                     onClick={() => void guardar()}
-                  />,
+                  >
+                    {editando ? "Guardar cambios" : "Listo"}
+                  </button>,
                   <Button
                     variant="texto"
                     size="chico"
@@ -528,7 +494,7 @@ export function ConfigurarAsistente({
         </Card>
 
         {paso < 6 && (
-          <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: "var(--sai-txt-sm)", color: "var(--sai-tinta-3)" }}>
+          <p className="sai-perfil-nota sai-perfil-pie">
             Puedes cambiar todo esto después, en Cuenta.
           </p>
         )}

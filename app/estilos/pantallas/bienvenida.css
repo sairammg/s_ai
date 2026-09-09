@@ -6,9 +6,24 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 
+/* La pantalla entera, centrada. Estaba en `style={{}}` en `bienvenida.tsx`. */
+.sai-bienvenida {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sai-e-7) var(--sai-e-5) var(--sai-e-8);
+  text-align: center;
+}
+
+/* El titular va en el corte display del sistema —`clamp(26px, 3vw, 46px)`—
+   y no en un clamp propio que llegaba a 62 (regla 11: ninguna pantalla
+   define su propio título). Es el único display de verdad de la app y usa
+   el token que existe para eso. */
 .sai-saludo-titular {
           margin: 0;
-          font-size: clamp(30px, 6.4vw, 62px);
+          font-size: var(--sai-txt-display);
           line-height: 1.08;
           letter-spacing: -.03em;
           font-weight: var(--sai-peso-ligero);
@@ -21,9 +36,11 @@
            tiempo y en pantallas angostas pasa de una línea a dos. Sin la caja
            reservada, el botón de abajo brincaría en cada letra. */
         .sai-saludo-promesa {
-          margin: 20px 0 0;
+          margin: var(--sai-e-5) 0 0;
           min-height: 3.2em;
-          font-size: clamp(16px, 2.6vw, 21px);
+          /* La entradilla grande del sistema, `lg`, en vez de un clamp propio
+             de 16 a 21. */
+          font-size: var(--sai-txt-lg);
           line-height: 1.55;
           letter-spacing: -.01em;
           color: var(--sai-tinta-2);
@@ -77,7 +94,7 @@
            220 de «entrada», y aquí basta — el botón lleva esperando desde que
            terminó de teclearse la primera palabra, no hace falta que además se
            tome medio segundo en aparecer. */
-        .sai-bienvenida-entra { opacity: 0; transition: opacity var(--sai-medio) var(--sai-curva); }
+        .sai-bienvenida-entra { margin-top: var(--sai-e-7); opacity: 0; transition: opacity var(--sai-medio) var(--sai-curva); }
         .sai-bienvenida-entra.visible { opacity: 1; }
 
         /* «.sai-solo-lector» ya NO se declara aquí: es una utilidad global y

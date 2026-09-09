@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useModalAccesible } from "@/components/app/modal-accesible";
-import { Button, Icon, LevelSymbol, Modal } from "@/components/sai";
+import { LevelSymbol, Modal } from "@/components/sai";
 import { ICONOS } from "@/components/app/marco";
 import type { Zona } from "@/lib/zonas";
 import { CASOS_CLINICOS, PREGUNTAS, masDe } from "@/lib/banco";
@@ -106,77 +106,58 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
   return (
     /* `backdrop={false}`: el Modal del sistema centra su caja con inset 0, y una
        guía más alta que la ventana quedaba recortada arriba y abajo. Aquí el
-       fondo y el desplazamiento los pone esta capa; la caja no se toca. */
-    <div
-      ref={caja}
-      className="sai-velo"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 60,
-        overflowY: "auto",
-        background: "var(--sai-velo)",
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "center",
-        padding: "clamp(20px, 6vh, 56px) 20px",
-        boxSizing: "border-box",
-      }}
-      onClick={cerrar}
-    >
+       fondo y el desplazamiento los pone esta capa; la caja no se toca. El
+       estilo del envoltorio —fijo, por encima de todo, con desplazamiento
+       propio— es `.sai-guia-velo`, la misma regla que el muro, en
+       `pantallas/cuenta.css`. */
+    <div ref={caja} className="sai-velo sai-guia-velo" onClick={cerrar}>
       {/* El contrato de Modal tampoco declara onClick: el clic se detiene en la
-          envoltura para que el fondo cierre y la caja no. */}
-      <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 520 }}>
+          envoltura para que el fondo cierre y la caja no. Mide lo mismo que la
+          hoja (`width={520}`) para que el clic fuera de la caja cierre. */}
+      <div onClick={(e) => e.stopPropagation()} className="sai-guia-caja">
       <Modal
         backdrop={false}
         title="Cómo funciona s.ai"
         width={520}
         footer={<BotonVivo tamano="medio" tono="tinta" onClick={cerrar} texto="Entendido" />}
       >
-        <p style={{ margin: "0 0 20px" }}>
+        <p className="sai-guia-intro">
           Practicas, y tu nivel se mueve solo. No hay porcentajes de adorno: si
           un tema dice «sin practicar», es porque no lo has tocado.
         </p>
 
-        <div style={{ display: "grid", gap: 12, marginBottom: 20 }}>
+        <div className="sai-guia-pasos">
           {PASOS.map((p) => (
-            <div key={p.zona} style={{ display: "flex", gap: 12 }}>
-              <span style={{ color: "var(--sai-tinta-3)", marginTop: 4 }}>{ICONOS[p.zona]({ size: 20 })}</span>
+            <div key={p.zona} className="sai-guia-paso">
+              <span className="sai-guia-paso-icono">{ICONOS[p.zona]({ size: 20 })}</span>
               <span>
-                <b style={{ display: "block", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)" }}>
-                  {p.zona}
-                </b>
-                <span style={{ fontSize: "var(--sai-txt-sm)" }}>{p.texto}</span>
+                {/* El nombre de la zona es el título de la fila: `h-sm`. */}
+                <b className="h-sm sai-guia-paso-nombre">{p.zona}</b>
+                <span className="sai-guia-texto">{p.texto}</span>
               </span>
             </div>
           ))}
         </div>
 
-        <div
-          style={{
-            padding: "12px 20px",
-            borderRadius: "var(--sai-r-lg)",
-            background: "var(--sai-crema-honda)",
-          }}
-        >
-          <b style={{ display: "block", fontWeight: "var(--sai-peso-normal)", color: "var(--sai-tinta)", marginBottom: 8 }}>
-            Los seis niveles
-          </b>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+        <div className="sai-guia-niveles">
+          <b className="h-sm sai-guia-paso-nombre">Los seis niveles</b>
+          <div className="sai-guia-niveles-fila">
             {[0, 25, 50, 65, 75, 100].map((n) => (
               <LevelSymbol key={n} level={n as 0} size={22} />
             ))}
           </div>
-          <span style={{ fontSize: "var(--sai-txt-sm)" }}>
+          <span className="sai-guia-texto">
             El disco se llena conforme dominas el tema. Vacío es sin practicar;
             lleno es que lo resuelves bien y seguido.
           </span>
         </div>
 
-        <p style={{ margin: "20px 0 0", fontSize: "var(--sai-txt-sm)" }}>
+        {/* El `<b>` va sin peso propio: `sistema/texto.css` ya pone el énfasis
+            en 400, que es el único que tiene el sistema. */}
+        <p className="sai-guia-texto sai-guia-pie">
           Con el plan gratis recibes unos reactivos por tema y cinco por ronda.
           El banco completo son {PREGUNTAS} preguntas y {masDe(CASOS_CLINICOS)} casos
-          clínicos, y se desbloquea con un código desde <b style={{ fontWeight: "var(--sai-peso-normal)" }}>Cuenta</b>.
+          clínicos, y se desbloquea con un código desde <b>Cuenta</b>.
         </p>
       </Modal>
       </div>
