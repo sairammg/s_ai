@@ -111,3 +111,12 @@
 /* El texto de una carta no se puede seleccionar: destaparlo arrastrando el
    ratón resolvería la partida sin jugarla. */
 .mem .f { user-select: none; -webkit-user-select: none; }
+
+/* La tarjeta de «próximamente» (Simulacros): se lee, no se toca. Apagada con
+   color y sin el gesto de elevarse, que es lo que promete que hay algo
+   detrás. Vive al final del índice de Casos. */
+.game-card-proximo { cursor: default; color: var(--sai-tinta-2); background: var(--sai-marco); }
+.game-card-proximo .h-sm { color: var(--sai-tinta-2); }
+@media (hover: hover) {
+  .game-card-proximo:hover { transform: none; box-shadow: none; border-color: var(--sai-filete); }
+}
