@@ -604,5 +604,8 @@ def tablas_json():
     out = {}
     for fam, (texto, fuentes) in TABLAS.items():
         filas = [[c.strip() for c in l.split("|")] for l in texto.strip().splitlines() if l.strip()]
-        out[fam] = {"columnas": COLUMNAS, "filas": filas, "fuentes": fuentes}
+        # Las notas de clase se quedan como origen en este archivo, pero NO se
+        # publican: Sairam pidió que la app no mencione la UANL ni a quien
+        # tomó las notas. Al alumno le llegan solo las fuentes citables.
+        out[fam] = {"columnas": COLUMNAS, "filas": filas, "fuentes": [f for f in fuentes if not f.startswith(NOTAS)]}
     return out

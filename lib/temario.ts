@@ -63,7 +63,7 @@ export const TEMARIO: Record<Materia, Seccion> = {
   },
   lab: {
     nombre: "Lab · Farmacología",
-    sub: "materia · cálculos uanl",
+    sub: "materia · cálculos",
     desc: "Toca un tema para resolver casos clínicos de cálculo.",
     banco: "CASOS",
     topicos: [

@@ -306,7 +306,7 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
             </button>
             <a className="sai-lp-enlace sai-tocable" href="#planes">Ver los planes</a>
           </div>
-          <p className="sai-lp-pie">Farmacología · sexto semestre · Facultad de Medicina, UANL</p>
+          <p className="sai-lp-pie">Farmacología · sexto semestre de Medicina</p>
         </Revelar>
       </section>
 
@@ -426,7 +426,7 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
         <div className="sai-lp-banda-caja">
           <span className="sai-lp-banda-titulo">s.ai lab</span>
           <p className="sai-lp-banda-texto">
-            Farmacología para sexto semestre · Facultad de Medicina, UANL
+            Farmacología para sexto semestre de Medicina
           </p>
           {/* Los legales, a la vista. No es adorno de pie de página: el
               formulario de arriba enlaza al aviso de privacidad, y hasta hoy

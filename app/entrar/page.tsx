@@ -543,7 +543,7 @@ export default function Entrar() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="tu.correo@uanl.edu.mx"
+                    placeholder="tu@correo.com"
                     autoComplete="email"
                   />
                 </div>
@@ -596,7 +596,7 @@ export default function Entrar() {
           )}
         </div>
 
-        <p className="auth-foot">farmacología · uanl</p>
+        <p className="auth-foot">farmacología</p>
       </div>
 
       <div className="auth-art soft-grad">

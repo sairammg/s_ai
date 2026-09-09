@@ -111,7 +111,7 @@ export default function Recuperar() {
           )}
         </div>
 
-        <p className="auth-foot">farmacología · uanl</p>
+        <p className="auth-foot">farmacología</p>
       </div>
 
       <div className="auth-art soft-grad">

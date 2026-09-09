@@ -160,7 +160,7 @@ export function Mesa() {
             className="field"
             type="email"
             value={correo}
-            placeholder="correo@uanl.edu.mx"
+            placeholder="correo@ejemplo.com"
             aria-label="Correo de quien quieres invitar"
             onChange={(e) => setCorreo(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && correo.trim()) invitar(); }}
