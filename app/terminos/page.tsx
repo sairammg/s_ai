@@ -103,7 +103,7 @@ export default function Terminos() {
             masivas, exportaciones, PDFs para el grupo. El contenido es mío y
             está protegido por derechos de autor.
           </li>
-          <li>Hacerlo pasar por material oficial de la facultad.</li>
+          <li>Hacerlo pasar por material oficial de una escuela o universidad.</li>
         </ul>
       </Apartado>
 
@@ -115,8 +115,8 @@ export default function Terminos() {
         </p>
         <p>
           Tampoco te prometo que los reactivos sean idénticos a los de tu
-          parcial. Están hechos con el formato y la exigencia del
-          departamental, y de temas del programa, pero no son el examen.
+          parcial. Están hechos con el formato y la exigencia de un
+          examen departamental, y de temas del programa, pero no son el examen.
         </p>
       </Apartado>
 

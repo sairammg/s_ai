@@ -29,9 +29,10 @@ import { PLANES, MONEDA, enlaceWhatsApp } from "@/lib/planes";
  *  · CIFRAS. «200 casos clínicos» pasa a «+150», como pidió Sairam para toda
  *    la app (`CASOS_FARMADLE_ANUNCIO`), y «553 reactivos» a `PREGUNTAS`, que
  *    es el número real del banco.
- *  · UANL. El diseño la nombraba en la entrada, en «Hecho desde la facultad»
- *    y en la primera pregunta frecuente. Sairam pidió que la app no la
- *    nombre en ningún sitio; se reescribieron esas tres frases sin ella.
+ *  · SIN FACULTAD NI SEMESTRE. El diseño nombraba a la UANL, «la facultad»
+ *    y «sexto semestre». Sairam pidió quitar todo eso y presentarla como
+ *    herramienta de repaso, no como material de una escuela: «Hecho para
+ *    repasar», y sirve para el parcial o para el ENARM.
  *  · APARTAR. El diseño no traía formulario y esta portada sí lo tenía:
  *    es de donde salen los leads que Sairam contacta por WhatsApp. Se
  *    conserva, entre el precio y las preguntas, vestido con el mismo campo.
@@ -105,19 +106,19 @@ const HERRAMIENTAS: { id: HerramientaId; nombre: string; texto: string }[] = [
   { id: "casos", nombre: "Casos clínicos", texto: "Un caso abierto cada día para todos y el archivo completo, por unidad y tema, para quien está adentro." },
   { id: "reactivos", nombre: "Reactivos de práctica", texto: "Incisos donde no basta reconocer la respuesta, con la explicación de por qué las otras opciones no." },
   { id: "flashcards", nombre: "Flashcards", texto: "Repetición espaciada: lo que fallas vuelve pronto; lo que ya dominas, casi nunca." },
-  { id: "dosis", nombre: "Cálculo de dosis", texto: "Ejercicios de laboratorio resueltos paso a paso, con las unidades como se piden en el examen." },
+  { id: "dosis", nombre: "Cálculo de dosis", texto: "Ejercicios resueltos paso a paso, con las unidades como se piden en el examen." },
   { id: "explica", nombre: "Explicaciones con fuente", texto: "Pregunta lo que no quedó claro y recibe la respuesta con su referencia." },
   { id: "temario", nombre: "Temario por parcial", texto: "El programa completo ordenado por parcial y unidad, con tu avance en cada tema." },
 ];
 
 const PASOS = [
-  { t: "Elige materia y parcial", d: "Farmacología hoy. Cada parcial trae sus unidades y temas, en el orden en que los ves en clase." },
+  { t: "Elige materia y bloque", d: "Farmacología hoy. Cada bloque trae sus unidades y temas, en el orden del programa." },
   { t: "Practica todos los días", d: "El caso del día, reactivos y cálculos. Cada error queda registrado, no perdido." },
   { t: "Repasa lo que fallaste", d: "Las flashcards regresan justo lo que se te escapó, cuando está por olvidarse." },
 ];
 
 const PREGUNTAS_FRECUENTES = [
-  { p: "¿Solo sirve para mi facultad?", r: "El temario sigue el programa de farmacología de sexto semestre, pero los casos y reactivos parten de guías de práctica clínica y libros de texto, así que sirven en cualquier facultad de medicina en México." },
+  { p: "¿Solo sirve para una escuela?", r: "No. Es una herramienta de repaso: los casos y reactivos parten de guías de práctica clínica y libros de texto, así que sirven para repasar farmacología en cualquier escuela de medicina de México, para el parcial o para el ENARM." },
   { p: "¿Qué materias hay?", r: "Hoy, farmacología. Semiología y patología clínica están en preparación y se van sumando con las mismas herramientas." },
   { p: "¿Funciona en el celular?", r: "Sí. Es una web app: entras desde el navegador del teléfono o la computadora, sin instalar nada." },
   { p: "¿Quién escribe el contenido?", r: "Cada caso y cada reactivo se redacta a partir de fuentes clínicas, cita su referencia y pasa por revisión antes de publicarse." },
@@ -370,7 +371,7 @@ function Hero() {
           <div className="contenido hero-grid">
             <div>
               <h1><span>Cada materia.</span><span>Un solo</span><span>laboratorio.</span></h1>
-              <p className="lead">Casos clínicos, reactivos difíciles, cálculo de dosis y repaso espaciado para estudiantes de medicina en México. Empieza con farmacología, hecha por quien da el laboratorio.</p>
+              <p className="lead">Casos clínicos, reactivos difíciles, cálculo de dosis y repaso espaciado para estudiantes de medicina en México. Empieza con farmacología, hecha por quien la enseña.</p>
               <div className="ctas">
                 <Link className="btn btn-dark btn-lg" href={ENLACES.crear}>Crear cuenta gratis<Flecha /></Link>
                 <a className="btn btn-line btn-lg" href="#herramientas">Ver qué hay adentro</a>
@@ -591,11 +592,11 @@ function Adentro() {
         <div className="adentro" ref={ref}>
           <div>
             <span className="blob grande" aria-hidden="true" />
-            <h2 className="titulo">Hecho desde la facultad.</h2>
+            <h2 className="titulo">Hecho para repasar.</h2>
           </div>
           <div>
-            <p>s.ai lab lo programa Sairam, que da el laboratorio de farmacología en una facultad de medicina de Monterrey. Cada caso y cada reactivo parte de guías de práctica clínica y libros de texto, cita su fuente y pasa por revisión antes de publicarse.</p>
-            <p>Empezó como una calculadora de dosis para el laboratorio. Hoy es un laboratorio completo de farmacología; semiología y patología clínica vienen después.</p>
+            <p>s.ai lab lo programa Sairam, médico y profesor de farmacología. Cada caso y cada reactivo parte de guías de práctica clínica y libros de texto, cita su fuente y pasa por revisión antes de publicarse.</p>
+            <p>Empezó como una calculadora de dosis. Hoy es una herramienta de repaso completa de farmacología, para el parcial o para el ENARM; semiología y patología clínica vienen después.</p>
             <div className="cifras">
               {CIFRAS.map((c) => (
                 <div className="cifra" key={c.etiqueta}>

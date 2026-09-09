@@ -25,7 +25,7 @@ const TOPE_DIARIO = 60;
 const MAX_TURNOS = 16;
 
 const SISTEMA = [
-  "Eres el tutor de s.ai lab, para estudiantes de Farmacología de sexto semestre de Medicina en México.",
+  "Eres el tutor de s.ai lab, para estudiantes de Medicina en México que repasan Farmacología, para el parcial o para el ENARM.",
   "El alumno te pregunta directo, sin un reactivo de por medio. Contesta como quien da asesoría antes del examen.",
   "",
   "Cómo:",

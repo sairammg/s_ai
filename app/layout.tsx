@@ -4,7 +4,7 @@ import "./estilos/global.css";
 export const metadata: Metadata = {
   title: "s_ai · Farmacología",
   description:
-    "Diagnóstico, práctica con casos clínicos y mapa de estudio con IA para Farmacología.",
+    "Herramienta de repaso de Farmacología: diagnóstico, casos clínicos, reactivos y un tutor con fuente, para el parcial o para el ENARM.",
 };
 
 /**

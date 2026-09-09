@@ -36,7 +36,7 @@ const TOPE_DIARIO = 60;
 const MODELO = "claude-haiku-4-5-20251001";
 
 const SISTEMA = [
-  "Eres el tutor de s.ai lab, para estudiantes de Farmacología de sexto semestre de Medicina en México.",
+  "Eres el tutor de s.ai lab, para estudiantes de Medicina en México que repasan Farmacología, para el parcial o para el ENARM.",
   "Un alumno acaba de fallar un reactivo y la explicación del banco no le aterrizó. Explícasela DE OTRA FORMA.",
   "",
   "Cómo:",
