@@ -136,18 +136,38 @@ const UNIDADES = [
 const reducido = () =>
   typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function useVisto<T extends HTMLElement>(umbral = 0.25): [React.RefObject<T>, boolean] {
+function useVisto<T extends HTMLElement>(umbral = 0.25, margen = "0px"): [React.RefObject<T>, boolean] {
   const ref = React.useRef<T>(null);
   const [visto, setVisto] = React.useState(false);
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (typeof IntersectionObserver === "undefined") { setVisto(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisto(true); io.disconnect(); } }, { threshold: umbral });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisto(true); io.disconnect(); } }, { threshold: umbral, rootMargin: margen });
     io.observe(el);
     return () => io.disconnect();
-  }, [umbral]);
+  }, [umbral, margen]);
   return [ref, visto];
+}
+
+/**
+ * APARECE AL HACER SCROLL. Sairam: «poner efectos que conforme el usuario
+ * haga scrolling se vayan apareciendo estas tarjetas».
+ *
+ * Cada pieza observa su propia entrada en pantalla —no la sección entera,
+ * que en «Lo que hay adentro» mide una pantalla y media y haría entrar de
+ * golpe lo que aún no se ve— y sube con un fundido corto. `i` escalona a las
+ * hermanas de un mismo grupo (90 ms entre una y otra, en la hoja). El héroe
+ * no lo usa: ya tiene su propia entrada al cargar. Con «menos movimiento»
+ * la hoja lo apaga y todo está visible desde el principio.
+ */
+function Aparece({ i = 0, className = "", children }: { i?: number; className?: string; children: React.ReactNode }) {
+  const [ref, visto] = useVisto<HTMLDivElement>(0.15, "0px 0px -8% 0px");
+  return (
+    <div ref={ref} className={("aparece " + className).trim()} data-visto={visto ? "si" : undefined} style={{ "--sl-i": i } as React.CSSProperties}>
+      {children}
+    </div>
+  );
 }
 
 function Contador({ n, visto }: { n: number; visto: boolean }) {
@@ -537,23 +557,27 @@ function Herramientas() {
   return (
     <section id="herramientas">
       <div className="wrap">
-        <h2 className="titulo">Lo que hay adentro</h2>
-        <p className="lead">Seis formas de trabajar la misma materia con el mismo temario del parcial. Elige una para verla.</p>
+        <Aparece>
+          <h2 className="titulo">Lo que hay adentro</h2>
+          <p className="lead">Seis formas de trabajar la misma materia con el mismo temario del parcial. Elige una para verla.</p>
+        </Aparece>
         <div className="herr">
           <div className="indice" role="tablist" aria-label="Herramientas">
-            {HERRAMIENTAS.map((h) => (
-              <button type="button" key={h.id} role="tab" aria-selected={on === h.id} className={"item" + (on === h.id ? " on" : "")} onClick={() => setOn(h.id)}>
-                <span className="n"><i aria-hidden="true" />{h.nombre}</span>
-                <span className="d">{h.texto}</span>
-              </button>
+            {HERRAMIENTAS.map((h, k) => (
+              <Aparece key={h.id} i={k}>
+                <button type="button" role="tab" aria-selected={on === h.id} className={"item" + (on === h.id ? " on" : "")} onClick={() => setOn(h.id)}>
+                  <span className="n"><i aria-hidden="true" />{h.nombre}</span>
+                  <span className="d">{h.texto}</span>
+                </button>
+              </Aparece>
             ))}
           </div>
-          <div>
+          <Aparece i={2}>
             <p className="desc-movil">{activa.texto}</p>
             <div className="escenario" role="tabpanel">
               <Demo key={on} />
             </div>
-          </div>
+          </Aparece>
         </div>
       </div>
     </section>
@@ -565,18 +589,20 @@ function ComoFunciona() {
   return (
     <section id="como-funciona">
       <div className="wrap">
-        <h2 className="titulo">Cómo funciona</h2>
-        <p className="lead">Tres pasos que se repiten cada semana del semestre.</p>
+        <Aparece>
+          <h2 className="titulo">Cómo funciona</h2>
+          <p className="lead">Tres pasos que se repiten cada semana del semestre.</p>
+        </Aparece>
         <div className={"pasos3" + (visto ? " visto" : "")} ref={ref}>
           <svg className="linea" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true">
             <line x1="0" y1="1" x2="100" y2="1" pathLength="1" />
           </svg>
           {PASOS.map((p, k) => (
-            <div className="paso3" key={p.t}>
+            <Aparece className="paso3" key={p.t} i={k}>
               <div className="num">{k + 1}</div>
               <h3>{p.t}</h3>
               <p>{p.d}</p>
-            </div>
+            </Aparece>
           ))}
         </div>
       </div>
@@ -589,7 +615,7 @@ function Adentro() {
   return (
     <section>
       <div className="wrap">
-        <div className="adentro" ref={ref}>
+        <div className="adentro aparece" ref={ref} data-visto={visto ? "si" : undefined}>
           <div>
             <span className="blob grande" aria-hidden="true" />
             <h2 className="titulo">Hecho para repasar.</h2>
@@ -616,18 +642,20 @@ function Precio() {
   return (
     <section id="precio" className="centro">
       <div className="wrap">
-        <h2 className="titulo">Un precio de estudiante.</h2>
-        <p className="lead">Un pago por semestre, sin renovación ni suscripción. El acceso entra por código y no vence antes del parcial.</p>
+        <Aparece>
+          <h2 className="titulo">Un precio de estudiante.</h2>
+          <p className="lead">Un pago por semestre, sin renovación ni suscripción. El acceso entra por código y no vence antes del parcial.</p>
+        </Aparece>
         <div className="planes">
-          {PLANES.map((plan) => (
-            <div className={"plan" + (plan.manda ? " manda" : "")} key={plan.id}>
+          {PLANES.map((plan, k) => (
+            <Aparece className={"plan" + (plan.manda ? " manda" : "")} key={plan.id} i={k}>
               <div className="nombre">{plan.nombre}{plan.distintivo && <span className="chico"> · {plan.distintivo}</span>}</div>
               <div className="cuota"><span className="m">${plan.precio}</span><span className="p">{MONEDA} · un solo pago</span></div>
               <ul>
                 {plan.incluye.map((t) => <li key={t}><Palomita />{t}</li>)}
               </ul>
               <a className={"btn btn-lg " + (plan.manda ? "btn-dark" : "btn-line")} href={enlaceWhatsApp(plan)} target="_blank" rel="noopener">Pedirlo por WhatsApp{plan.manda && <Flecha />}</a>
-            </div>
+            </Aparece>
           ))}
         </div>
         <p className="chico pie">Se paga una vez por WhatsApp y el código llega el mismo día. ¿Ya tienes uno? Canjéalo en Cuenta.</p>
@@ -641,10 +669,10 @@ function Preguntas() {
   return (
     <section className="centro">
       <div className="wrap">
-        <h2 className="titulo">Preguntas frecuentes</h2>
+        <Aparece><h2 className="titulo">Preguntas frecuentes</h2></Aparece>
         <div className="faq">
           {PREGUNTAS_FRECUENTES.map((q, k) => (
-            <div key={q.p} className={"preg" + (abierta === k ? " abierta" : "")}>
+            <Aparece key={q.p} className={"preg" + (abierta === k ? " abierta" : "")} i={k}>
               <button type="button" aria-expanded={abierta === k} aria-controls={`resp-${k}`} onClick={() => setAbierta(abierta === k ? -1 : k)}>
                 <span>{q.p}</span>
                 <span className="chev" aria-hidden="true">
@@ -652,7 +680,7 @@ function Preguntas() {
                 </span>
               </button>
               <div className="resp" id={`resp-${k}`}><div><p>{q.r}</p></div></div>
-            </div>
+            </Aparece>
           ))}
         </div>
       </div>
@@ -664,7 +692,7 @@ function Final({ onEntrar }: { onEntrar: () => void }) {
   return (
     <section className="final">
       <div className="wrap">
-        <div className="campo">
+        <Aparece className="campo">
           <div className="manchas" aria-hidden="true"><div className="mancha m1" /><div className="mancha m2" /><div className="mancha m3" /></div>
           <div className="grano" aria-hidden="true" />
           <div className="contenido">
@@ -675,7 +703,7 @@ function Final({ onEntrar }: { onEntrar: () => void }) {
               <button type="button" className="btn btn-line btn-lg" onClick={onEntrar}>Ya tengo cuenta</button>
             </div>
           </div>
-        </div>
+        </Aparece>
         <footer>
           <Marca />
           <nav aria-label="Enlaces del pie">
@@ -702,7 +730,7 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
       <Adentro />
       <Precio />
       <section id="apartar" className="apartar">
-        <div className="wrap"><Apartar /></div>
+        <div className="wrap"><Aparece><Apartar /></Aparece></div>
       </section>
       <Preguntas />
       <Final onEntrar={entrar} />

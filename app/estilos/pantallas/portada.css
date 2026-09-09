@@ -60,6 +60,16 @@
 @keyframes slmarca{from{border-color:var(--filete);background:var(--lienzo);color:var(--tinta)}to{border-color:var(--pasto);background:var(--exito-suave);color:var(--exito-txt)}}
 @keyframes slpunto{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
 
+/* ── aparece al hacer scroll ──
+   Cada tarjeta observa su entrada en pantalla y sube con un fundido corto;
+   `--sl-i` escalona a las hermanas de un grupo. Se apaga con menos movimiento. */
+.sl .aparece{opacity:0;transform:translateY(22px);transition:opacity .75s var(--ease-out),transform .75s var(--ease-out);transition-delay:calc(var(--sl-i,0)*90ms)}
+.sl .aparece[data-visto="si"]{opacity:1;transform:none}
+/* El envoltorio del índice es un bloque normal —NO `display:contents`: un
+   elemento sin caja no intersecta nunca y el observador no dispararía—. En la
+   columna ocupa el ancho; en la fila del teléfono no se encoge. */
+.sl .indice>.aparece{width:100%}
+
 /* ── navegación ── */
 .sl .nav{position:sticky;top:0;z-index:20;transition:background .35s var(--ease),box-shadow .35s var(--ease)}
 .sl .nav.pegada{background:rgba(244,243,239,.8);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--filete)}
@@ -310,6 +320,7 @@
   .sl .indice::-webkit-scrollbar{display:none}
   .sl .item{width:auto;padding:10px 15px;border:1px solid var(--filete);border-radius:999px;background:var(--lienzo);white-space:nowrap;flex:none}
   .sl .item .n{font-size:14.5px} .sl .item .d{display:none}
+  .sl .indice>.aparece{width:auto;flex:none}
   .sl .item.on{background:var(--tinta);color:var(--claro);box-shadow:none;border-color:transparent} .sl .item.on .n i{background:var(--sol)}
   .sl .desc-movil{display:block}
   .sl .pasos3{grid-template-columns:1fr;gap:34px} .sl .linea{display:none}
@@ -332,4 +343,5 @@
 @media (prefers-reduced-motion:reduce){
   .sl *,.sl *::before,.sl *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .sl .mancha{animation:none} .sl .banda .tira{animation:none;width:auto} .sl .banda .grupo{flex-wrap:wrap} .sl .banda .grupo+.grupo{display:none}
+  .sl .aparece{opacity:1;transform:none;transition:none}
 }
