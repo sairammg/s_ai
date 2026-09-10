@@ -42,12 +42,14 @@ const ENLACE = "https://app.sailab.com.mx/app/simulacros";
 
 const TEXTO = `Hola:
 
-Ya está en www.sailab.com.mx el apartado de Exámenes Simulacros: 20 exámenes completos del primer parcial, con el formato real.
+Ya está en www.sailab.com.mx el apartado de Exámenes Simulacros: 20 exámenes completos del primer parcial, con el formato real, que se corrigen al contestar y abren la ficha de cada fármaco.
 
 · 150 preguntas de opción múltiple y 5 problemas de laboratorio de 3 incisos.
 · Con reloj: 150 minutos, y se entrega solo al agotarse, como en el aula.
-· Sin corregir hasta que entregas. Al final ves tu calificación, el desglose por tema y cada pregunta fallada con su explicación.
-· Lo que falles se va a «Lo fallado» y suma a tu dominio, como cualquier sesión.
+· Se corrige al contestar: en cuanto compruebas ves la correcta y el porqué.
+· La ventana del fármaco, como en Farmadle: su ficha, la tabla comparativa de su familia y las fuentes.
+· Exporta a Anki: cada ventana, o el examen completo, en un archivo que Anki importa directo.
+· Al entregar, tu calificación, el desglose por tema y lo fallado, que suma a tu dominio.
 · Puedes cerrar y retomar donde ibas.
 
 Entra aquí: ${ENLACE}
@@ -121,14 +123,16 @@ const HTML = `<!doctype html>
 
     <!-- El cuerpo, tarjeta blanca -->
     <tr><td style="background:#FFFFFF;padding:32px 36px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0D0D0C">
-      <p style="margin:0 0 20px;font-size:16px;line-height:1.6">Ya está en <a href="https://www.sailab.com.mx" style="color:#0D0D0C;text-decoration:underline">www.sailab.com.mx</a> el apartado de <strong style="font-weight:500">Exámenes Simulacros</strong>: veinte exámenes completos del primer parcial, con el formato real y sin corregir hasta que entregas, como en el aula.</p>
+      <p style="margin:0 0 20px;font-size:16px;line-height:1.6">Ya está en <a href="https://www.sailab.com.mx" style="color:#0D0D0C;text-decoration:underline">www.sailab.com.mx</a> el apartado de <strong style="font-weight:500">Exámenes Simulacros</strong>: veinte exámenes completos del primer parcial, con el formato real. Se corrigen al contestar, abren la ficha de cada fármaco y se exportan a Anki.</p>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         ${[
           ["150 preguntas y 5 problemas", "Opción múltiple y problemas de laboratorio de tres incisos, con el peso de cada unidad."],
           ["Con reloj", "150 minutos. Al agotarse se entrega solo, como en el examen de verdad."],
-          ["Se corrige al entregar", "Tu calificación, el desglose por tema y cada pregunta fallada con su explicación."],
-          ["Suma a tu dominio", "Lo que falles se va a «Lo fallado» y cuenta igual que cualquier sesión."],
+          ["Se corrige al contestar", "En cuanto compruebas ves la correcta, la tuya y el porqué. Nada de esperar al final."],
+          ["La ventana del fármaco", "Como en Farmadle: su ficha, la tabla comparativa de su familia con el fármaco resaltado y las fuentes."],
+          ["Exporta a Anki", "Cada ventana, o el examen completo, en un archivo que Anki importa directo: pregunta al frente, respuesta y ficha al reverso."],
+          ["Suma a tu dominio", "Al entregar ves tu calificación y el desglose por tema; lo fallado se va a «Lo fallado»."],
           ["Cierra y retoma", "Si sales a media prueba, vuelves justo donde ibas."],
         ].map(([t, d]) => `
         <tr>
