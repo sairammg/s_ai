@@ -35,14 +35,14 @@ if (!soloHtml && !prueba && !lista) { console.error("Uso: --prueba correo | --li
 
 const REMITENTE = "s.ai lab <hola@sailab.com.mx>";
 const RESPONDER_A = "hola@sailab.com.mx";
-const ASUNTO = "Nuevo en s.ai lab: 20 exámenes simulacro para el parcial del jueves";
+const ASUNTO = "Nuevo en www.sailab.com.mx: 20 exámenes simulacro para el parcial del jueves";
 const ENLACE = "https://app.sailab.com.mx/app/simulacros";
 
 /* ── El correo ──────────────────────────────────────────────────────────── */
 
 const TEXTO = `Hola:
 
-Ya está en s.ai lab el apartado de Exámenes Simulacros: 20 exámenes completos del primer parcial, con el formato real.
+Ya está en www.sailab.com.mx el apartado de Exámenes Simulacros: 20 exámenes completos del primer parcial, con el formato real.
 
 · 150 preguntas de opción múltiple y 5 problemas de laboratorio de 3 incisos.
 · Con reloj: 150 minutos, y se entrega solo al agotarse, como en el aula.
@@ -57,7 +57,7 @@ Los simulacros son parte de los planes de pago. Si todavía no tienes plan, en l
 El parcial es el jueves 11. Un simulacro al día de aquí al jueves es la mejor forma de llegar sabiendo exactamente qué te falta.
 
 Suerte,
-s.ai lab
+www.sailab.com.mx
 
 Si no quieres recibir avisos como este, responde a este correo y te quito de la lista.`;
 
@@ -121,7 +121,7 @@ const HTML = `<!doctype html>
 
     <!-- El cuerpo, tarjeta blanca -->
     <tr><td style="background:#FFFFFF;padding:32px 36px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0D0D0C">
-      <p style="margin:0 0 20px;font-size:16px;line-height:1.6">Ya está en s.ai lab el apartado de <strong style="font-weight:500">Exámenes Simulacros</strong>: veinte exámenes completos del primer parcial, con el formato real y sin corregir hasta que entregas, como en el aula.</p>
+      <p style="margin:0 0 20px;font-size:16px;line-height:1.6">Ya está en <a href="https://www.sailab.com.mx" style="color:#0D0D0C;text-decoration:underline">www.sailab.com.mx</a> el apartado de <strong style="font-weight:500">Exámenes Simulacros</strong>: veinte exámenes completos del primer parcial, con el formato real y sin corregir hasta que entregas, como en el aula.</p>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         ${[
@@ -162,10 +162,10 @@ const HTML = `<!doctype html>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td valign="middle" width="40"><img src="${ISOTIPO}" width="32" height="32" alt="" style="display:block;width:32px;height:32px;border-radius:16px;border:0"></td>
-          <td valign="middle" style="padding-left:12px;font-size:14px;line-height:1.5;color:#FFFFFF">Suerte en el parcial.<br><span style="color:rgba(255,255,255,.7)">s.ai lab · Farmacología, UANL</span></td>
+          <td valign="middle" style="padding-left:12px;font-size:14px;line-height:1.5;color:#FFFFFF">Suerte en el parcial.<br><a href="https://www.sailab.com.mx" style="color:rgba(255,255,255,.7);text-decoration:none">www.sailab.com.mx</a></td>
         </tr>
       </table>
-      <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:rgba(255,255,255,.6)">Recibes este correo porque tienes cuenta en s.ai lab. Si no quieres avisos como este, responde a este correo y te quito de la lista.</p>
+      <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:rgba(255,255,255,.6)">Recibes este correo porque tienes cuenta en www.sailab.com.mx. Si no quieres avisos como este, responde a este correo y te quito de la lista.</p>
     </td></tr>
 
   </table>

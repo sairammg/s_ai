@@ -52,6 +52,13 @@ export type ReactivoSimulacro = {
   vineta: string;
   q: string;
   opts: OpcionSimulacro[];
+  /** El fármaco del reactivo. Con él se abre la ventana emergente. */
+  farmaco?: string;
+  /** Su familia: la clave de `familias` en el examen, la tabla del Farmadle. */
+  familia?: string;
+  /** El párrafo del fármaco, partido en tres: lo que lo distingue, para qué
+   *  se usa y con qué hay que tener cuidado. */
+  ficha?: { rasgo: string; uso: string; ojo: string };
   /** Solo en los incisos de problema: cuál es, en qué inciso va y de cuántos. */
   problema?: { n: number; inciso: number; total: number; de: number };
 };
@@ -68,9 +75,14 @@ export type SimulacroResumen = {
 
 /** El examen entero: el resumen, la semilla con la que se barajan las
  *  opciones, y los reactivos en vez de su cuenta. */
+export type TablaFamilia = { columnas: string[]; filas: string[][]; fuentes: string[] };
+
 export type SimulacroCompleto = Omit<SimulacroResumen, "reactivos"> & {
   semilla: number;
   reactivos: ReactivoSimulacro[];
+  /** Las tablas comparativas de las familias que aparecen en este examen,
+   *  sacadas del catálogo del Farmadle. */
+  familias: Record<string, TablaFamilia>;
 };
 
 // ── Barajar con semilla ───────────────────────────────────────────────────

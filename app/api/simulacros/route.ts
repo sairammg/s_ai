@@ -54,7 +54,11 @@ type Opcion = OpcionSimulacro;
 type Inciso = { q: string; opts: Opcion[] };
 type Ref = { i: number; h: string };
 type RefProblema = Ref & { incisos?: number[] };
-type PreguntaMano = { tema: string; subtema?: string; parcial?: string; vineta?: string; q: string; opts: Opcion[] };
+type Ficha = { rasgo: string; uso: string; ojo: string };
+type PreguntaMano = {
+  tema: string; subtema?: string; parcial?: string; vineta?: string; q: string; opts: Opcion[];
+  farmaco?: string; familia?: string; ficha?: Ficha;
+};
 type ProblemaMano = { tema: string; subtema?: string; parcial?: string; vineta?: string; incisos: Inciso[] };
 type Examen = {
   n: number;
@@ -67,18 +71,28 @@ type Examen = {
 type Archivo = { examenes: Examen[] };
 
 type CasoBanco = { tema: string; parcial?: string; vineta: string; incisos: Inciso[] };
+type TablaFamilia = SimulacroCompleto["familias"][string];
 
-let CACHE: { archivo: Archivo; teoria: CasoBanco[]; lab: CasoBanco[] } | null = null;
+let CACHE: { archivo: Archivo; teoria: CasoBanco[]; lab: CasoBanco[]; familias: Record<string, TablaFamilia> } | null = null;
 
 function cargar() {
   if (!CACHE) {
     const raiz = process.cwd();
     const archivo = JSON.parse(readFileSync(join(raiz, "data", "simulacros.json"), "utf8")) as Archivo;
     const banco = JSON.parse(readFileSync(join(raiz, "data", "contenido.json"), "utf8"));
+    /* Las tablas por familia del Farmadle: la ventana emergente del fármaco
+       es la misma que la del juego. Sin el catálogo, el examen sale igual y
+       la ventana solo enseña la ficha. */
+    let familias: Record<string, TablaFamilia> = {};
+    try {
+      const cat = JSON.parse(readFileSync(join(raiz, "data", "farmadle-catalogo.json"), "utf8"));
+      if (cat?.familias_tabla && typeof cat.familias_tabla === "object") familias = cat.familias_tabla;
+    } catch {}
     CACHE = {
       archivo: { examenes: Array.isArray(archivo?.examenes) ? archivo.examenes : [] },
       teoria: Array.isArray(banco.CASOS_TEORIA) ? banco.CASOS_TEORIA : [],
       lab: Array.isArray(banco.CASOS) ? banco.CASOS : [],
+      familias,
     };
   }
   return CACHE;
@@ -126,7 +140,12 @@ function preguntasDe(e: Examen, teoria: CasoBanco[]): ReactivoSimulacro[] {
       console.warn(`[simulacros] examen ${e.n}: una pregunta escrita a mano no tiene texto o correcta; se descarta`);
       continue;
     }
-    salida.push({ tema: m.tema || "Sin tema", subtema: m.subtema, parcial: m.parcial ?? "", vineta: m.vineta ?? "", q: m.q, opts });
+    salida.push({
+      tema: m.tema || "Sin tema", subtema: m.subtema, parcial: m.parcial ?? "", vineta: m.vineta ?? "", q: m.q, opts,
+      ...(m.farmaco ? { farmaco: m.farmaco } : {}),
+      ...(m.familia ? { familia: m.familia } : {}),
+      ...(m.ficha && m.ficha.rasgo ? { ficha: { rasgo: m.ficha.rasgo, uso: m.ficha.uso ?? "", ojo: m.ficha.ojo ?? "" } } : {}),
+    });
   }
   return salida;
 }
@@ -178,11 +197,16 @@ function problemasDe(e: Examen, lab: CasoBanco[]): ReactivoSimulacro[] {
 }
 
 function resolver(e: Examen): SimulacroCompleto {
-  const { teoria, lab } = cargar();
+  const { teoria, lab, familias: todas } = cargar();
   const preguntas = preguntasDe(e, teoria);
   const problemas = problemasDe(e, lab);
   const reactivos = [...preguntas, ...problemas];
+  /* Solo las familias que este examen usa: el catálogo entero son 89 tablas
+     y el examen suele tocar la mitad. */
+  const familias: Record<string, TablaFamilia> = {};
+  for (const r of reactivos) if (r.familia && todas[r.familia] && !familias[r.familia]) familias[r.familia] = todas[r.familia];
   return {
+    familias,
     n: e.n,
     nombre: e.nombre ?? `Simulacro ${e.n}`,
     preguntas: preguntas.length,

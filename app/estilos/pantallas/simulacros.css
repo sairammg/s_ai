@@ -117,3 +117,23 @@
 .kpi .num .sim-de { font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 .sim-temas { margin-top: var(--sai-e-2); }
 .sim-nota { margin: var(--sai-e-2) 0 var(--sai-e-3); font-size: var(--sai-txt-sm); line-height: var(--sai-alto-normal); }
+
+/* ── La ventana del fármaco ─────────────────────────────────────────────────
+   Viste con las clases del Farmadle (`.sai-fd-velo`, `.sai-fd-ventana`,
+   `.sai-fd-tabla`…), que son globales y llevan los colores por `data-tipo`.
+   Lo único propio es la fila del veredicto en la cabecera y el pie con dos
+   acciones. */
+.sim-ventana-veredicto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-e-2);
+  margin-top: var(--sai-e-3);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+}
+.sim-ventana-veredicto .pill { font-size: var(--sai-txt-xs); }
+.sim-ventana-pie { justify-content: space-between; flex-wrap: wrap; }
+.sim-ventana-pie > div { display: flex; gap: var(--sai-e-2); flex-wrap: wrap; }
+
+/* «Ver fármaco» y «Exportar a Anki» junto a la explicación, en pequeño. */
+.sim-explain-acciones { display: flex; gap: var(--sai-e-2); flex-wrap: wrap; margin-top: var(--sai-e-4); }

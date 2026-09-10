@@ -67,6 +67,21 @@ function sinRespuestaRepetida(why, correcta) {
   return limpio;
 }
 
+/**
+ * La explicación del examen trae, tras la nota específica, el párrafo del
+ * fármaco: «X pertenece a la familia Y. Rasgo distintivo: … Uso clave: …
+ * Ojo con: …». Se parte: la nota se queda como `why` y el párrafo se vuelve
+ * la FICHA que abre la ventana emergente —con la tabla de su familia, la
+ * misma del Farmadle—. Sin ese párrafo, la explicación va entera en `why`.
+ */
+function partirFicha(why) {
+  if (!why) return { why, ficha: null };
+  const m = why.match(/^(.*?)\s*([^.\s][^.]*?) pertenece a la familia (.+?)\. Rasgo distintivo: (.+?)\. Uso clave: (.+?)\. Ojo con: (.+?)\.?$/s);
+  if (!m) return { why, ficha: null };
+  const [, nota, farmaco, familia, rasgo, uso, ojo] = m;
+  return { why: nota.trim() || why, ficha: { farmaco, familia, rasgo, uso, ojo } };
+}
+
 /** `{A, B, C, D}` + letra correcta → opciones del formato de la app. */
 function opciones(op, correcta, why) {
   const letras = Object.keys(op).sort();
@@ -85,14 +100,21 @@ for (let n = 1; n <= 20; n++) {
   if (!existsSync(ruta)) { console.warn(`falta ${ruta}; el hueco ${n} queda vacío`); examenes.push({ n, nombre: `Simulacro ${n}`, semilla: 20260911 + n, minutos: 150, preguntas: [], problemas: [] }); continue; }
   const e = JSON.parse(readFileSync(ruta, "utf8"));
 
-  const preguntas = (e.teoria ?? []).map((t) => ({
-    tema: temaDe(t.tema, t.unidad),
-    subtema: t.tema_titulo,
-    parcial: "1P",
-    vineta: "",
-    q: t.pregunta,
-    opts: opciones(t.opciones, t.correcta, t.explicacion),
-  }));
+  const preguntas = (e.teoria ?? []).map((t) => {
+    const { why, ficha } = partirFicha(t.explicacion);
+    return {
+      tema: temaDe(t.tema, t.unidad),
+      subtema: t.tema_titulo,
+      parcial: "1P",
+      vineta: "",
+      q: t.pregunta,
+      opts: opciones(t.opciones, t.correcta, why),
+      /* El fármaco del reactivo: el del examen, o el de la ficha si el
+         examen lo dejó vacío. Sin fármaco no hay ventana emergente. */
+      ...((t.farmaco || ficha?.farmaco) ? { farmaco: t.farmaco || ficha.farmaco } : {}),
+      ...(ficha ? { familia: ficha.familia, ficha: { rasgo: ficha.rasgo, uso: ficha.uso, ojo: ficha.ojo } } : {}),
+    };
+  });
 
   const problemas = (e.laboratorio ?? []).map((l) => ({
     tema: temaDe(l.tema, l.unidad),
@@ -127,4 +149,6 @@ writeFileSync(
   }),
 );
 
-console.log(`${examenes.length} exámenes · ${totalPreguntas} preguntas + ${totalIncisos} incisos de problemas`);
+const conFicha = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.ficha).length, 0);
+const conFarmaco = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.farmaco).length, 0);
+console.log(`${examenes.length} exámenes · ${totalPreguntas} preguntas + ${totalIncisos} incisos de problemas · ${conFarmaco} con fármaco · ${conFicha} con ficha de familia`);

@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
+import { useModalAccesible } from "@/components/app/modal-accesible";
+import { descargarAnki, tarjetaDe } from "@/lib/anki";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { EmptyState, Skeleton } from "@/components/sai";
 import { estadoDesde } from "@/lib/dominio";
@@ -17,7 +20,9 @@ import {
   leerAvances,
   type AvanceSimulacro,
   type OpcionSimulacro,
+  type ReactivoSimulacro,
   type ResultadoSimulacro,
+  type TablaFamilia,
   type SimulacroCompleto,
   type SimulacroResumen,
 } from "@/lib/simulacros";
@@ -26,10 +31,11 @@ import {
  * EXÁMENES SIMULACROS: el examen completo con tiempo.
  *
  * Tres pantallas en un componente, como Juegos: el ÍNDICE de los veinte, el
- * EXAMEN en curso, y el RESULTADO. Lo que lo distingue de Casos es que aquí
- * NO se corrige al contestar: el alumno responde todo, puede volver atrás y
- * cambiar, y solo al entregar ve qué falló. Es la única pantalla de la app
- * que se comporta como el aula, y esa es su razón de existir.
+ * EXAMEN en curso, y el RESULTADO. Desde el 9 de septiembre de 2026 el
+ * examen se corrige AL CONTESTAR —ver `Examen`—: tras comprobar se pinta la
+ * correcta, se abre la explicación y la ventana del fármaco, y cada ventana
+ * se puede exportar a Anki (`lib/anki.ts`). Lo que lo distingue de Casos es
+ * el reloj, el mapa de 165 y la calificación sobre 100 al entregar.
  *
  * El contenido lo pone Sairam en `data/simulacros.json` (formato en
  * `docs/simulacros-formato.md`). Un examen sin reactivos se lista pero no se
@@ -199,6 +205,16 @@ function Estado({ avance, contestadas, total }: { avance?: AvanceSimulacro; cont
 
 type FaseExamen = "cargando" | "fallo" | "cerrado" | "vacio" | "contestando" | "resultado";
 
+/**
+ * SE CORRIGE AL CONTESTAR. Sairam, el 9 de septiembre de 2026: «al momento
+ * de responder, salga la respuesta correcta y la ventana emergente del
+ * fármaco». El examen dejó de guardarse las respuestas hasta entregar: se
+ * elige, se comprueba —dos pasos, como en Casos, para que un roce no gaste
+ * el intento— y en ese momento se pinta la correcta, se abre la explicación
+ * y, si el reactivo tiene fármaco, la ventana del Farmadle con su ficha y la
+ * tabla de su familia. Lo comprobado queda cerrado; se puede releer, no
+ * cambiar. El reloj y la entrega siguen igual.
+ */
 function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVolver: () => void }) {
   const [fase, setFase] = React.useState<FaseExamen>("cargando");
   const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
@@ -206,7 +222,11 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
   /* Las opciones ya barajadas, una vez por reactivo y con la semilla del
      examen: ver `barajarConSemilla`. */
   const [orden, setOrden] = React.useState<OpcionSimulacro[][]>([]);
+  /** Lo ya comprobado: índice → texto de la opción. Cerrado. */
   const [respuestas, setRespuestas] = React.useState<Record<number, string>>({});
+  /** Lo elegido y todavía sin comprobar, del reactivo en pantalla. */
+  const [elegida, setElegida] = React.useState<string | null>(null);
+  const [ventana, setVentana] = React.useState(false);
   const [inicio, setInicio] = React.useState<number>(0);
   const [resultado, setResultado] = React.useState<ResultadoSimulacro | null>(null);
   const [i, setI] = React.useState(0);
@@ -227,7 +247,7 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
       .then((d: SimulacroCompleto) => {
         if (!vivo) return;
         if (!Array.isArray(d?.reactivos)) throw new Error("red");
-        setExamen(d);
+        setExamen({ ...d, familias: d.familias ?? {} });
         /* Sin reactivos no hay examen que dar: se avisa y se vuelve. */
         if (!d.reactivos.length) { setFase("vacio"); return; }
         setOrden(d.reactivos.map((r, k) => barajarConSemilla(r.opts, d.semilla * 1000 + k)));
@@ -257,10 +277,12 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
     return () => { vivo = false; };
   }, [n]);
 
-  /* Cada reactivo arranca desde arriba: en un teléfono, la opción D de la
-     anterior queda a media pantalla y la viñeta nueva empieza fuera de vista. */
+  /* Cada reactivo arranca desde arriba y sin elección pendiente: en un
+     teléfono, la opción D de la anterior queda a media pantalla y la viñeta
+     nueva empieza fuera de vista. */
   React.useEffect(() => {
     if (fase === "contestando") window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    setElegida(null);
   }, [i, fase]);
 
   const limite = inicio + (examen?.minutos ?? 0) * 60000;
@@ -276,20 +298,21 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
     registrarLote(examen.reactivos.map((r, k) => {
       const eligio = respuestas[k];
       const buena = r.opts.find((o) => o.ok);
-      const elegida = eligio != null ? r.opts.find((o) => o.t === eligio) : undefined;
+      const elegidaOpc = eligio != null ? r.opts.find((o) => o.t === eligio) : undefined;
       return {
         tema: r.tema,
-        acierto: !!elegida?.ok,
+        acierto: !!elegidaOpc?.ok,
         detalle: {
           pregunta: r.q,
           eligio: eligio ?? "",
           correcta: buena?.t ?? "",
-          porque: eligio == null ? "La dejaste sin contestar en el examen." : elegida?.why,
+          porque: eligio == null ? "La dejaste sin contestar en el examen." : elegidaOpc?.why ?? buena?.why,
         },
       };
     }));
     setResultado(res);
     setConfirmando(false);
+    setVentana(false);
     setFase("resultado");
   }, [examen, respuestas, inicio, n]);
 
@@ -304,10 +327,13 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
     if (fase === "contestando" && restante <= 0) entregar();
   }, [fase, restante, entregar]);
 
-  function elegir(texto: string) {
-    const nuevas = { ...respuestas, [i]: texto };
+  /** Comprobar: se guarda, se pinta la correcta y, con fármaco, se abre la ventana. */
+  function comprobar() {
+    if (elegida == null || !examen || respuestas[i] != null) return;
+    const nuevas = { ...respuestas, [i]: elegida };
     setRespuestas(nuevas);
     guardarAvance(n, { estado: "en-curso", inicio, respuestas: nuevas });
+    if (examen.reactivos[i].farmaco) setVentana(true);
   }
 
   function repetir() {
@@ -316,6 +342,8 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
     guardarAvance(n, avance);
     entregando.current = false;
     setRespuestas({});
+    setElegida(null);
+    setVentana(false);
     setInicio(avance.inicio);
     setResultado(null);
     setI(0);
@@ -369,6 +397,14 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
      paciente. La clave cambia solo al cambiar de problema o de pregunta. */
   const claveVineta = r.problema ? `p${r.problema.n}` : `q${i}`;
 
+  const comprobada = respuestas[i] != null;
+  const correcta = opts.findIndex((o) => o.ok);
+  const marcada = comprobada ? respuestas[i] : elegida;
+  const acerto = comprobada && !!opts.find((o) => o.t === respuestas[i])?.ok;
+  const tabla = r.familia ? examen.familias[r.familia] : undefined;
+
+  const siguiente = () => { setVentana(false); if (!ultima) setI(i + 1); };
+
   return (
     <div className="narrow sim-examen">
       <div className="view-head">
@@ -405,21 +441,60 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
 
       <div className="opts" key={`o${i}`} role="radiogroup" aria-label="Opciones">
         {opts.map((o, k) => {
-          const sel = respuestas[i] === o.t;
+          const estado = !comprobada
+            ? (marcada === o.t ? "sel" : "")
+            : o.ok ? "right" : marcada === o.t ? "wrong" : "";
           return (
             <button
               type="button"
               key={o.t}
-              className={`opt${sel ? " sel" : ""}`}
-              onClick={() => elegir(o.t)}
+              className={`opt${estado ? " " + estado : ""}`}
+              onClick={() => { if (!comprobada) setElegida(o.t); }}
+              disabled={comprobada}
               role="radio"
-              aria-checked={sel}
+              aria-checked={marcada === o.t}
             >
               <span className="k" aria-hidden>{String.fromCharCode(65 + k)}</span>
               <span>{o.t}</span>
+              {estado === "right" && <span className="verdict">correcta</span>}
+              {estado === "wrong" && <span className="verdict">esa no</span>}
             </button>
           );
         })}
+      </div>
+
+      {/* La explicación crece con `grid-template-rows`, como en Casos. */}
+      <div className={`explain${comprobada ? " open" : ""}`}>
+        <div>
+          <div className="explain-in">
+            <h3 className="h-sm">{acerto ? "Por qué" : "Por qué no"}</h3>
+            {!acerto && correcta >= 0 && (
+              <div className="why">
+                <div>
+                  <b>{String.fromCharCode(65 + correcta)}</b>
+                  <span>{opts[correcta].t}.</span>
+                </div>
+              </div>
+            )}
+            {correcta >= 0 && opts[correcta].why && <p>{opts[correcta].why}</p>}
+            {comprobada && (
+              <div className="sim-explain-acciones">
+                {r.farmaco && (
+                  <button type="button" className="btn btn-line btn-sm" onClick={() => setVentana(true)}>
+                    Ver fármaco · {r.farmaco}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-line btn-sm"
+                  onClick={() => descargarAnki(`${examen.nombre} · ${i + 1}`, [tarjetaDe(r, opts, tabla, examen.nombre)])}
+                >
+                  Exportar a Anki
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {confirmando ? (
@@ -438,15 +513,28 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
       ) : (
         <div className="case-foot">
           <span className="tiny">
-            {respuestas[i] == null ? "Puedes dejarla y volver después." : "Puedes cambiarla hasta entregar."}
+            {comprobada
+              ? acerto ? "Correcto." : "Esa no."
+              : elegida == null
+                ? "Elige una opción para comprobar, o sigue y vuelves después."
+                : "Puedes cambiar de opción hasta comprobar."}
           </span>
           <button type="button" className="btn btn-line" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>
             Anterior
           </button>
-          {ultima ? (
-            <button type="button" className="btn btn-dark" onClick={() => setConfirmando(true)}>Entregar</button>
-          ) : (
-            <button type="button" className="btn btn-dark" onClick={() => setI(i + 1)}>Siguiente</button>
+          {!comprobada && (
+            <button type="button" className="btn btn-dark" onClick={comprobar} disabled={elegida == null}>
+              Comprobar
+            </button>
+          )}
+          {!comprobada && !ultima && (
+            <button type="button" className="btn btn-line" onClick={() => setI(i + 1)}>Saltar</button>
+          )}
+          {comprobada && (ultima
+            ? <button type="button" className="btn btn-dark" onClick={() => setConfirmando(true)}>Entregar</button>
+            : <button type="button" className="btn btn-dark" onClick={siguiente}>Siguiente</button>)}
+          {!comprobada && ultima && (
+            <button type="button" className="btn btn-line" onClick={() => setConfirmando(true)}>Entregar</button>
           )}
         </div>
       )}
@@ -483,7 +571,139 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
         )}
         <button type="button" className="btn btn-line btn-sm" onClick={onVolver}>Guardar y salir</button>
       </div>
+
+      {ventana && comprobada && r.farmaco && (
+        <VentanaFarmaco
+          reactivo={r}
+          orden={opts}
+          tabla={tabla}
+          acerto={acerto}
+          nombreExamen={examen.nombre}
+          onCerrar={() => setVentana(false)}
+          onSiguiente={ultima ? undefined : siguiente}
+        />
+      )}
     </div>
+  );
+}
+
+// ── La ventana del fármaco ────────────────────────────────────────────────
+
+/**
+ * La ventana emergente del Farmadle, para el reactivo que se acaba de
+ * comprobar. Misma maqueta y mismas clases —velo, cabecera con la malla
+ * clara, ficha en filas, tabla de la familia con el fármaco resaltado,
+ * fuentes—, montada en un portal sobre `body` por lo mismo que allá: el
+ * panel de contenido entra con un `transform`, y un `position: fixed`
+ * dentro de él queda fijo respecto al panel, no a la ventana.
+ */
+function VentanaFarmaco({
+  reactivo: r, orden, tabla, acerto, nombreExamen, onCerrar, onSiguiente,
+}: {
+  reactivo: ReactivoSimulacro;
+  orden: OpcionSimulacro[];
+  tabla?: TablaFamilia;
+  acerto: boolean;
+  nombreExamen: string;
+  onCerrar: () => void;
+  /** Sin él, es el último reactivo y la ventana solo se cierra. */
+  onSiguiente?: () => void;
+}) {
+  const caja = React.useRef<HTMLDivElement>(null);
+  useModalAccesible(caja, onCerrar, true);
+
+  const k = orden.findIndex((o) => o.ok);
+  const buena = orden[k];
+  /* La fila del fármaco, resaltada. Por la primera palabra, porque la tabla
+     puede escribir «Levotiroxina (T4)». */
+  const primera = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[\s(]/)[0];
+  const esEste = (nombre: string) => !!r.farmaco && primera(nombre) === primera(r.farmaco);
+  const fila = tabla?.filas.find((f) => esEste(f[0]));
+  const ficha = r.ficha ?? (fila ? { rasgo: fila[1] ?? "", uso: fila[2] ?? "", ojo: fila[3] ?? "" } : undefined);
+
+  return createPortal(
+    <div
+      ref={caja}
+      className="sai-fd-velo"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }}
+    >
+      <div className="sai-fd-ventana" role="dialog" aria-modal="true" aria-label={`Fármaco: ${r.farmaco}`}>
+        <div className="sai-fd-ventana-cabeza" data-tipo="fx">
+          <div className="sai-fd-tag">
+            <span className="sai-fd-ico" aria-hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M8.5 15.5l7-7" />
+              </svg>
+            </span>
+            Fármaco
+          </div>
+          <h2 className="h-lg sai-fd-ventana-titulo">{r.farmaco}</h2>
+          <div className="sai-fd-ventana-meta">
+            {[r.subtema ?? r.tema, r.familia].filter(Boolean).join(" · ")}
+          </div>
+          <div className="sim-ventana-veredicto">
+            <span className={`pill ${acerto ? "ok" : "bad"}`}>{acerto ? "correcta" : "esa no"}</span>
+            <span>Respuesta: {k >= 0 ? `${String.fromCharCode(65 + k)}. ` : ""}{buena?.t}</span>
+          </div>
+          <button type="button" className="sai-fd-cerrar" onClick={onCerrar} aria-label="Cerrar">✕</button>
+        </div>
+        <div className="sai-fd-ventana-cuerpo">
+          {buena?.why && (
+            <div className="sai-fd-bloque"><div className="sai-fd-lbl">Por qué</div><p>{buena.why}</p></div>
+          )}
+          {ficha && (
+            <div className="sai-fd-bloque">
+              <div className="sai-fd-lbl">Desglose</div>
+              <dl className="sai-fd-puntos">
+                {([["Rasgo distintivo", ficha.rasgo], ["Uso clave", ficha.uso], ["Ojo con", ficha.ojo]] as const).map(([t, v]) => (
+                  <div key={t} className="sai-fd-punto-fila"><dt>{t}</dt><dd>{v}</dd></div>
+                ))}
+              </dl>
+            </div>
+          )}
+          {tabla && (
+            <div className="sai-fd-bloque">
+              <div className="sai-fd-lbl">Familia · {r.familia}</div>
+              <div className="sai-fd-tabla-marco">
+                <table className="sai-fd-tabla">
+                  <thead><tr>{tabla.columnas.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+                  <tbody>
+                    {tabla.filas.map((f, idx) => (
+                      <tr key={idx} data-este={esEste(f[0]) ? "si" : undefined}>
+                        {f.map((c, j) => <td key={j}>{c}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {!tabla && !ficha && <p className="sai-fd-chico">Este fármaco todavía no tiene ficha ni tabla comparativa.</p>}
+          {tabla?.fuentes?.length ? (
+            <div className="sai-fd-bloque">
+              <div className="sai-fd-lbl">Fuentes</div>
+              <ol className="sai-fd-fuentes">{tabla.fuentes.map((f, idx) => <li key={idx}>{f}</li>)}</ol>
+            </div>
+          ) : null}
+        </div>
+        <div className="sai-fd-ventana-pie sim-ventana-pie">
+          <div>
+            <button
+              type="button"
+              className="btn btn-line btn-sm"
+              onClick={() => descargarAnki(`${nombreExamen} · ${r.farmaco}`, [tarjetaDe(r, orden, tabla, nombreExamen)])}
+            >
+              Exportar a Anki
+            </button>
+          </div>
+          <div>
+            <button type="button" className="btn btn-line btn-sm" onClick={onCerrar}>Cerrar</button>
+            {onSiguiente && <button type="button" className="btn btn-dark btn-sm" onClick={onSiguiente}>Siguiente</button>}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -585,6 +805,17 @@ function Resultado({
       )}
 
       <div className="cierre-acciones">
+        {/* Las 165 ventanas del examen, en un archivo para Anki. */}
+        <button
+          type="button"
+          className="btn btn-line"
+          onClick={() => descargarAnki(
+            `${examen.nombre} · Anki`,
+            examen.reactivos.map((r, k) => tarjetaDe(r, orden[k] ?? r.opts, r.familia ? examen.familias?.[r.familia] : undefined, examen.nombre)),
+          )}
+        >
+          Exportar a Anki
+        </button>
         <button type="button" className="btn btn-line" onClick={onVolver}>Volver a los exámenes</button>
         <button type="button" className="btn btn-dark" onClick={onRepetir}>Repetir este examen</button>
       </div>
