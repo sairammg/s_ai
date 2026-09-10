@@ -754,7 +754,7 @@ function Adentro() {
             <h2 className="titulo">Hecho por un estudiante, para estudiantes.</h2>
           </div>
           <div>
-            <p>s.ai lab lo hace Sairam, estudiante de medicina. Lo empezó porque le hubiera gustado que le enseñaran la farmacología completa, con todo conectado, y no por fracciones sueltas que después hay que unir uno solo.</p>
+            <p>s.ai lab lo hace Sairam, estudiante de medicina. Lo empezó porque le hubiera gustado tener más tiempo para comprender la farmacología: no memorizarlo todo, sino conectar la información.</p>
             <p>Cada caso y cada reactivo parte de guías de práctica clínica y libros de texto, cita su fuente y pasa por revisión antes de publicarse. Empezó como una calculadora de dosis; hoy es una herramienta de repaso completa de farmacología, para el parcial o para el ENARM, y semiología y patología clínica vienen después.</p>
             <div className="cifras">
               {CIFRAS.map((c) => (
