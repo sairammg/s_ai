@@ -29,13 +29,20 @@ const confirmado = args.includes("--si");
 
 /** `--html` escupe el correo a stdout para verlo en el navegador, sin llave. */
 const soloHtml = args.includes("--html");
+/**
+ * `--correccion`: el correo corto que se mandó después del primero. El aviso
+ * decía «jueves 11» y el parcial es el VIERNES 11 (el 9 de septiembre de
+ * 2026 fue miércoles). Salió a 23 alumnos antes de notarlo; esto es la fe
+ * de erratas, y por eso es corto y va al grano.
+ */
+const correccion = args.includes("--correccion");
 const LLAVE = process.env.RESEND_API_KEY;
 if (!soloHtml && !LLAVE) { console.error("Falta RESEND_API_KEY en el entorno."); process.exit(1); }
 if (!soloHtml && !prueba && !lista) { console.error("Uso: --prueba correo | --lista archivo [--si] | --html"); process.exit(1); }
 
 const REMITENTE = "s.ai lab <hola@sailab.com.mx>";
 const RESPONDER_A = "hola@sailab.com.mx";
-const ASUNTO = "Nuevo en www.sailab.com.mx: 20 exámenes simulacro para el parcial del jueves";
+const ASUNTO = "Nuevo en www.sailab.com.mx: 20 exámenes simulacro para el parcial del viernes";
 const ENLACE = "https://app.sailab.com.mx/app/simulacros";
 
 /* ── El correo ──────────────────────────────────────────────────────────── */
@@ -56,7 +63,7 @@ Entra aquí: ${ENLACE}
 
 Los simulacros son parte de los planes de pago. Si todavía no tienes plan, en la app tocas «Ver planes» y lo activas por WhatsApp en dos minutos.
 
-El parcial es el jueves 11. Un simulacro al día de aquí al jueves es la mejor forma de llegar sabiendo exactamente qué te falta.
+El parcial es el viernes 11. Un simulacro al día de aquí al viernes es la mejor forma de llegar sabiendo exactamente qué te falta.
 
 Suerte,
 www.sailab.com.mx
@@ -98,7 +105,7 @@ const HTML = `<!doctype html>
     <tr><td style="border-radius:22px 22px 0 0;background:#276B57;background-image:linear-gradient(124deg,#2A6E96 0%,#2E7A5C 48%,#1F5A3C 100%);padding:36px 36px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
       <img src="${LOGO}" width="134" height="30" alt="s.ai lab" style="display:block;width:134px;height:30px;border:0">
       <p style="margin:34px 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#D2F0A3">Nuevo en la app</p>
-      <h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:300;color:#FFFFFF;letter-spacing:-.01em">Exámenes Simulacros: veinte exámenes completos para el parcial del jueves</h1>
+      <h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:300;color:#FFFFFF;letter-spacing:-.01em">Exámenes Simulacros: veinte exámenes completos para el parcial del viernes</h1>
     </td></tr>
 
     <!-- Las tres cifras, sobre crema -->
@@ -158,7 +165,7 @@ const HTML = `<!doctype html>
     <!-- Plan y parcial -->
     <tr><td style="background:#FFFFFF;border-top:1px solid rgba(13,13,12,.11);padding:24px 36px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0D0D0C">
       <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#5C5C55">Los simulacros son parte de los planes de pago. Si todavía no tienes plan, en la app tocas <strong style="font-weight:500;color:#0D0D0C">Ver planes</strong> y lo activas por WhatsApp en dos minutos.</p>
-      <p style="margin:0;font-size:15px;line-height:1.6;color:#5C5C55">El parcial es el <strong style="font-weight:500;color:#0D0D0C">jueves 11</strong>. Un simulacro al día de aquí al jueves es la mejor forma de llegar sabiendo exactamente qué te falta.</p>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:#5C5C55">El parcial es el <strong style="font-weight:500;color:#0D0D0C">viernes 11</strong>. Un simulacro al día de aquí al viernes es la mejor forma de llegar sabiendo exactamente qué te falta.</p>
     </td></tr>
 
     <!-- El pie: el verde del pie de la portada -->
@@ -179,7 +186,40 @@ const HTML = `<!doctype html>
 </body>
 </html>`;
 
-if (soloHtml) { process.stdout.write(HTML); process.exit(0); }
+const ASUNTO_CORRECCION = "Corrección: el parcial es el viernes 11, no el jueves";
+const TEXTO_CORRECCION = `Hola:
+
+Una corrección al correo de hace un rato: el parcial es el VIERNES 11, no el jueves. El resto sigue igual: los 20 exámenes simulacro ya están en www.sailab.com.mx.
+
+Perdón por la confusión, y suerte el viernes.
+www.sailab.com.mx`;
+const HTML_CORRECCION = `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${ASUNTO_CORRECCION}</title></head>
+<body style="margin:0;padding:0;background:#F4F3EF">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F3EF"><tr><td align="center" style="padding:28px 16px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
+  <tr><td style="border-radius:22px 22px 0 0;background:#276B57;background-image:linear-gradient(124deg,#2A6E96 0%,#2E7A5C 48%,#1F5A3C 100%);padding:30px 36px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+    <img src="${LOGO}" width="134" height="30" alt="" style="display:block;width:134px;height:30px;border:0">
+    <p style="margin:26px 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#D2F0A3">Corrección</p>
+    <h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:300;color:#FFFFFF">El parcial es el viernes 11, no el jueves</h1>
+  </td></tr>
+  <tr><td style="background:#FFFFFF;padding:28px 36px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0D0D0C">
+    <p style="margin:0 0 16px;font-size:16px;line-height:1.6">Una corrección al correo de hace un rato: el parcial es el <strong style="font-weight:500">viernes 11</strong>, no el jueves. El resto sigue igual: los 20 exámenes simulacro ya están en la app.</p>
+    <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#5C5C55">Perdón por la confusión, y suerte el viernes.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="border-radius:12px;background:#D2F0A3">
+      <a href="${ENLACE}" style="display:inline-block;padding:14px 26px;font-size:16px;font-weight:500;color:#14201E;text-decoration:none">Abrir los simulacros</a>
+    </td></tr></table>
+  </td></tr>
+  <tr><td style="border-radius:0 0 22px 22px;background:#1F3634;padding:20px 36px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:rgba(255,255,255,.7)">
+    <a href="https://www.sailab.com.mx" style="color:#FFFFFF;text-decoration:none">www.sailab.com.mx</a>
+  </td></tr>
+</table></td></tr></table></body></html>`;
+
+const asunto = correccion ? ASUNTO_CORRECCION : ASUNTO;
+const texto = correccion ? TEXTO_CORRECCION : TEXTO;
+const html = correccion ? HTML_CORRECCION : HTML;
+
+if (soloHtml) { process.stdout.write(html); process.exit(0); }
 
 /* ── Los destinatarios ──────────────────────────────────────────────────── */
 
@@ -208,9 +248,9 @@ async function mandarLote(correos) {
     from: REMITENTE,
     to: [to],
     reply_to: RESPONDER_A,
-    subject: ASUNTO,
-    text: TEXTO,
-    html: HTML,
+    subject: asunto,
+    text: texto,
+    html: html,
   }));
   const r = await fetch("https://api.resend.com/emails/batch", {
     method: "POST",

@@ -91,6 +91,54 @@ function opciones(op, correcta, why) {
   );
 }
 
+/* ── El catálogo del Farmadle, para enlazar fármaco → familia ──────────────
+   Los exámenes traen `farmaco` en poco más de la mitad de los reactivos y el
+   párrafo de familia en menos. El resto se recupera desde las tablas: si la
+   respuesta correcta es un fármaco del catálogo, ese es el fármaco; si no,
+   el primero que aparezca en la pregunta o en la explicación. Y con el
+   fármaco, su familia y su ficha salen de la fila de la tabla. Sin esto,
+   1 259 reactivos se quedaban sin ventana de «Repasar sobre este fármaco». */
+const catalogo = JSON.parse(readFileSync(new URL("data/farmadle-catalogo.json", raiz), "utf8"));
+const normaliza = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/** Los nombres que caben en la primera celda: «Rivastigmina / galantamina»,
+ *  «Levotiroxina (T4)», «Escopolamina (hioscina)». Cada uno por su primera
+ *  palabra. */
+function nombresDeCelda(celda) {
+  return normaliza(celda)
+    .replace(/\((comparaci[oó]n|antídoto|antidoto)\)/g, "")
+    .split(/\s*(?:\/|\(|\)|,)\s*/)
+    .map((x) => x.trim().split(/\s+/)[0])
+    .filter((x) => x.length > 3);
+}
+const porNombre = new Map(); // primera palabra → { familia, fila }
+for (const [familia, t] of Object.entries(catalogo.familias_tabla ?? {})) {
+  for (const fila of t.filas) for (const nombre of nombresDeCelda(fila[0])) if (!porNombre.has(nombre)) porNombre.set(nombre, { familia, fila });
+}
+const nombresCatalogo = new Set((catalogo.farmaco ?? []).map((x) => normaliza(x).split(/\s+/)[0]));
+const clave = (farmaco) => normaliza(farmaco).replace(/^(el|la|los|las)\s+/, "").split(/[\s(\/,]/)[0];
+
+/** El fármaco de un reactivo que no lo trae: la respuesta correcta si es un
+ *  fármaco; si no, el primer fármaco con tabla que aparezca en el texto. */
+function inferirFarmaco(t) {
+  const ok = t.opciones[t.correcta] ?? "";
+  const k = clave(ok);
+  if (porNombre.has(k) || nombresCatalogo.has(k)) return ok.replace(/\s*\(.*$/, "").trim();
+  const texto = normaliza(`${t.pregunta} ${t.explicacion ?? ""}`);
+  const palabras = texto.split(/[^a-z0-9]+/);
+  for (const w of palabras) if (w.length > 4 && porNombre.has(w)) {
+    const { fila } = porNombre.get(w);
+    return fila[0].replace(/\s*\(.*$/, "").split("/")[0].trim();
+  }
+  return "";
+}
+
+/** La ficha desde la fila de la tabla, cuando el examen no la trae. */
+function fichaDesdeTabla(farmaco) {
+  const hit = porNombre.get(clave(farmaco));
+  if (!hit) return null;
+  return { familia: hit.familia, ficha: { rasgo: hit.fila[1] ?? "", uso: hit.fila[2] ?? "", ojo: hit.fila[3] ?? "" } };
+}
+
 const examenes = [];
 let totalPreguntas = 0;
 let totalIncisos = 0;
@@ -102,6 +150,13 @@ for (let n = 1; n <= 20; n++) {
 
   const preguntas = (e.teoria ?? []).map((t) => {
     const { why, ficha } = partirFicha(t.explicacion);
+    /* El fármaco: el del examen, el de la ficha, o el que se infiere del
+       reactivo. Y la familia con su ficha: la del examen si la trae, o la
+       fila de la tabla del catálogo. Sin fármaco no hay ventana. */
+    const farmaco = t.farmaco || ficha?.farmaco || inferirFarmaco(t);
+    const desdeTabla = farmaco && !ficha ? fichaDesdeTabla(farmaco) : null;
+    const familia = ficha?.familia ?? desdeTabla?.familia;
+    const fichaFinal = ficha ? { rasgo: ficha.rasgo, uso: ficha.uso, ojo: ficha.ojo } : desdeTabla?.ficha;
     return {
       tema: temaDe(t.tema, t.unidad),
       subtema: t.tema_titulo,
@@ -109,10 +164,9 @@ for (let n = 1; n <= 20; n++) {
       vineta: "",
       q: t.pregunta,
       opts: opciones(t.opciones, t.correcta, why),
-      /* El fármaco del reactivo: el del examen, o el de la ficha si el
-         examen lo dejó vacío. Sin fármaco no hay ventana emergente. */
-      ...((t.farmaco || ficha?.farmaco) ? { farmaco: t.farmaco || ficha.farmaco } : {}),
-      ...(ficha ? { familia: ficha.familia, ficha: { rasgo: ficha.rasgo, uso: ficha.uso, ojo: ficha.ojo } } : {}),
+      ...(farmaco ? { farmaco } : {}),
+      ...(familia ? { familia } : {}),
+      ...(fichaFinal ? { ficha: fichaFinal } : {}),
     };
   });
 
@@ -150,5 +204,7 @@ writeFileSync(
 );
 
 const conFicha = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.ficha).length, 0);
+const conTabla = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.familia && catalogo.familias_tabla[p.familia]).length, 0);
+console.log(`con tabla comparativa: ${conTabla}`);
 const conFarmaco = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.farmaco).length, 0);
 console.log(`${examenes.length} exámenes · ${totalPreguntas} preguntas + ${totalIncisos} incisos de problemas · ${conFarmaco} con fármaco · ${conFicha} con ficha de familia`);

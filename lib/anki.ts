@@ -17,7 +17,7 @@
  * campo rompería la fila, y una pregunta con `<` se leería como etiqueta.
  */
 
-import type { OpcionSimulacro, ReactivoSimulacro, TablaFamilia } from "@/lib/simulacros";
+import { celdaEs, type OpcionSimulacro, type ReactivoSimulacro, type TablaFamilia } from "@/lib/simulacros";
 
 export type TarjetaAnki = { frente: string; reverso: string; etiquetas: string[] };
 
@@ -50,7 +50,7 @@ export function tarjetaDe(
     `<ol type="A">${orden.map((o) => `<li>${escapar(o.t)}</li>`).join("")}</ol>`,
   ].join("");
 
-  const fila = tabla?.filas.find((f) => r.farmaco && primeraPalabra(f[0]) === primeraPalabra(r.farmaco));
+  const fila = tabla?.filas.find((f) => celdaEs(f[0], r.farmaco));
   const ficha = r.ficha ?? (fila ? { rasgo: fila[1] ?? "", uso: fila[2] ?? "", ojo: fila[3] ?? "" } : undefined);
 
   const reverso = [
@@ -70,10 +70,6 @@ export function tarjetaDe(
 
   const etiquetas = ["sailab", etiqueta(r.tema), r.subtema ? etiqueta(r.subtema) : "", nombreExamen ? etiqueta(nombreExamen) : ""].filter(Boolean);
   return { frente: campo(frente), reverso: campo(reverso), etiquetas };
-}
-
-function primeraPalabra(s: string) {
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[\s(]/)[0];
 }
 
 /** El archivo entero, listo para Archivo → Importar en Anki. */

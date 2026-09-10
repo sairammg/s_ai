@@ -1777,7 +1777,7 @@
      "Bradicardia, síncope, náusea, pesadillas"
     ],
     [
-     "Rivastigmina / galantamina",
+     "Rivastigmina",
      "Rivastigmina también inhibe butirilcolinesterasa (parche); galantamina modula nicotínicos",
      "Alzheimer, demencia de Parkinson",
      "GI (parche lo reduce)"
@@ -4222,6 +4222,1394 @@
    "fuentes": [
     "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Tratamiento de la hipertensión; Agonistas y antagonistas adrenérgicos)",
     "Katzung, Farmacología básica y clínica, 16.ª ed. (Antihipertensivos)"
+   ]
+  },
+  "Bloqueadores neuromusculares": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Succinilcolina",
+     "Despolarizante (agonista nicotínico que no se hidroliza en la placa); bloqueo de fase I con fasciculaciones; la degrada la pseudocolinesterasa plasmática; inicio 1 min, dura 5–10 min",
+     "Intubación de secuencia rápida",
+     "Hiperkalemia (quemados, denervación, aplastamiento), hipertermia maligna, bradicardia, dolor muscular, apnea prolongada con colinesterasa atípica; NO se revierte con neostigmina"
+    ],
+    [
+     "Rocuronio",
+     "No despolarizante aminoesteroide; inicio 1–2 min (el más rápido de los no despolarizantes); eliminación hepática",
+     "Secuencia rápida cuando la succinilcolina está contraindicada; mantenimiento",
+     "Reversión con sugammadex; anafilaxia (la más frecuente entre los bloqueadores)"
+    ],
+    [
+     "Vecuronio",
+     "Aminoesteroide de duración intermedia; sin liberación de histamina ni efecto vagal",
+     "Cirugía general; paciente cardiópata",
+     "Acumulación en insuficiencia hepática y renal; miopatía en UCI"
+    ],
+    [
+     "Pancuronio",
+     "Aminoesteroide de acción larga; bloqueo vagal → taquicardia; eliminación renal",
+     "Cirugía prolongada (histórico)",
+     "Taquicardia e hipertensión; acumulación en ERC"
+    ],
+    [
+     "Atracurio",
+     "Bencilisoquinolina; eliminación de Hofmann (independiente de hígado y riñón) y esterasas; libera histamina",
+     "Insuficiencia hepática o renal",
+     "Hipotensión y broncoespasmo por histamina; laudanosina (convulsiones en infusiones largas)"
+    ],
+    [
+     "Cisatracurio",
+     "Isómero del atracurio; eliminación de Hofmann; casi no libera histamina",
+     "UCI y falla orgánica",
+     "Laudanosina en infusión prolongada"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Agentes bloqueadores neuromusculares)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Relajantes del músculo esquelético)"
+   ]
+  },
+  "Reversores del bloqueo neuromuscular": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Sugammadex",
+     "γ-ciclodextrina que encapsula rocuronio y vecuronio en plasma; reversión completa en 2–3 min desde bloqueo profundo",
+     "Revertir aminoesteroides (rocuronio, vecuronio)",
+     "No sirve para succinilcolina ni bencilisoquinolinas; bradicardia, anafilaxia; inactiva anticonceptivos hormonales 7 días"
+    ],
+    [
+     "Neostigmina (+ glicopirrolato)",
+     "Inhibe la colinesterasa: más ACh compite con el bloqueador; solo desde bloqueo superficial (TOF ≥ 2); se da con antimuscarínico",
+     "Revertir cualquier no despolarizante",
+     "Bradicardia, broncoespasmo, náusea; si se da con el bloqueo profundo no revierte; prolonga el bloqueo de succinilcolina"
+    ],
+    [
+     "Edrofonio",
+     "Anticolinesterásico de acción corta",
+     "Prueba diagnóstica de miastenia (histórico)",
+     "Efectos muscarínicos"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Agentes bloqueadores neuromusculares)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Relajantes del músculo esquelético)"
+   ]
+  },
+  "Relajantes musculares de acción directa y espasmolíticos": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Dantroleno",
+     "Bloquea el receptor de rianodina (RyR1) del retículo sarcoplásmico: menos liberación de calcio en el músculo esquelético",
+     "Hipertermia maligna (elección, IV), síndrome neuroléptico maligno, espasticidad",
+     "Hepatotoxicidad con uso crónico, debilidad generalizada, no con verapamilo IV (hiperkalemia)"
+    ],
+    [
+     "Baclofeno",
+     "Agonista GABA-B en la médula espinal: reduce reflejos mono y polisinápticos",
+     "Espasticidad de esclerosis múltiple y lesión medular (oral o intratecal)",
+     "Sedación; la suspensión brusca da abstinencia con convulsiones e hipertermia (sobre todo intratecal)"
+    ],
+    [
+     "Tizanidina",
+     "Agonista α2 central: reduce la liberación de aminoácidos excitadores en la médula",
+     "Espasticidad",
+     "Hipotensión, sedación, hepatotoxicidad; interacciona con ciprofloxacino y fluvoxamina (CYP1A2)"
+    ],
+    [
+     "Ciclobenzaprina",
+     "Estructura tricíclica; acción central en el tallo cerebral",
+     "Espasmo muscular agudo (no espasticidad)",
+     "Efectos anticolinérgicos, sedación; no con IMAO"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Agentes bloqueadores neuromusculares; espasmolíticos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Relajantes del músculo esquelético)"
+   ]
+  },
+  "Heparinas y anticoagulantes parenterales": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Heparina no fraccionada (HNF)",
+     "Potencia a la antitrombina III: inhibe trombina (IIa) y Xa por igual; no cruza placenta; vida media 1–2 h; IV o SC",
+     "Anticoagulación aguda (TEP, SCA), embarazo, ERC, cuando puede hacer falta revertir rápido",
+     "Se vigila con TTPa; sangrado; trombocitopenia inducida por heparina (HIT) a los 5–10 días; osteoporosis; antídoto: protamina"
+    ],
+    [
+     "Enoxaparina (HBPM)",
+     "Fragmento más corto: inhibe más Xa que IIa; biodisponibilidad SC ~90 %, vida media más larga; eliminación renal",
+     "Profilaxis y tratamiento de TEV, SCA, embarazo",
+     "No requiere TTPa (anti-Xa solo en ERC, obesidad, embarazo); ajustar con depuración < 30; menos HIT; la protamina la revierte solo en parte"
+    ],
+    [
+     "Fondaparinux",
+     "Pentasacárido sintético: inhibe solo Xa vía antitrombina; una dosis SC al día",
+     "Profilaxis de TEV; alternativa en HIT",
+     "Eliminación renal (no con depuración < 30); sin antídoto; no se revierte con protamina"
+    ],
+    [
+     "Protamina (antídoto)",
+     "Proteína básica que se une a la heparina y la neutraliza (1 mg por cada 100 U de HNF)",
+     "Revertir HNF (y parcialmente HBPM)",
+     "Hipotensión, bradicardia, anafilaxia (alérgicos al pescado, vasectomía, insulina NPH); en exceso es anticoagulante"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Coagulación sanguínea y anticoagulantes)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos usados en trastornos de la coagulación)"
+   ]
+  },
+  "Simpaticomiméticos de acción indirecta y mixta": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Efedrina",
+     "Acción mixta: libera noradrenalina y estimula directamente α y β; oral y parenteral; cruza al SNC; taquifilaxia",
+     "Hipotensión por anestesia raquídea; descongestionante (histórico)",
+     "Hipertensión, taquicardia, insomnio; taquifilaxia con dosis repetidas; no con IMAO"
+    ],
+    [
+     "Pseudoefedrina",
+     "Isómero de la efedrina con menos efecto central y presor",
+     "Descongestionante nasal oral",
+     "Hipertensión, insomnio, retención urinaria; precursor de metanfetamina (venta regulada)"
+    ],
+    [
+     "Fenilpropanolamina",
+     "Acción mixta, sobre todo α",
+     "Retirada como descongestionante y anorexígeno",
+     "Hemorragia cerebral en mujeres jóvenes (motivo del retiro)"
+    ],
+    [
+     "Tiramina",
+     "Amina de alimentos fermentados (quesos añejos, vino, embutidos); libera noradrenalina; la MAO intestinal y hepática la degrada",
+     "No es fármaco: es la interacción clásica",
+     "Con IMAO no se degrada → crisis hipertensiva («reacción del queso»)"
+    ],
+    [
+     "Fentermina",
+     "Anfetamínico liberador de noradrenalina; anorexígeno",
+     "Obesidad a corto plazo (con topiramato)",
+     "Hipertensión, taquicardia, insomnio, dependencia; no con IMAO ni en cardiopatía"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Agonistas y antagonistas adrenérgicos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Agonistas de receptores adrenérgicos y simpaticomiméticos)"
+   ]
+  },
+  "Antituberculosos de primera línea": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Isoniazida",
+     "Profármaco activado por la catalasa KatG; inhibe la síntesis de ácido micólico; bactericida en bacilos activos; acetilación hepática (acetiladores lentos y rápidos)",
+     "Pilar del esquema; profilaxis de tuberculosis latente",
+     "Hepatitis (edad, alcohol), neuropatía periférica por déficit de piridoxina (prevenir con B6), lupus inducido; inhibe CYP (fenitoína)"
+    ],
+    [
+     "Rifampicina",
+     "Inhibe la ARN polimerasa dependiente de ADN bacteriana; bactericida; el inductor más potente del CYP3A4",
+     "Tuberculosis, lepra, profilaxis de meningococo, portadores de H. influenzae",
+     "Tiñe de naranja orina, lágrimas y lentes de contacto; hepatitis; reduce niveles de anticonceptivos, warfarina, antirretrovirales; síndrome gripal con dosis intermitentes"
+    ],
+    [
+     "Pirazinamida",
+     "Profármaco → ácido pirazinoico; actúa en medio ácido (macrófagos, caseum); esteriliza",
+     "Fase intensiva (primeros 2 meses)",
+     "Hepatotoxicidad (la más frecuente del esquema), hiperuricemia y artralgias"
+    ],
+    [
+     "Etambutol",
+     "Inhibe la arabinosil transferasa (arabinogalactano de la pared); bacteriostático",
+     "Fase intensiva; evita resistencia",
+     "Neuritis óptica retrobulbar: pérdida de visión rojo-verde y agudeza; revisar visión; ajustar en ERC"
+    ],
+    [
+     "Estreptomicina",
+     "Aminoglucósido; inhibe 30S; IM",
+     "Tuberculosis resistente o meningitis tuberculosa (segunda elección hoy)",
+     "Ototoxicidad (vestibular), nefrotoxicidad; teratógeno"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Quimioterapia de la tuberculosis y la lepra)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos antimicobacterianos)"
+   ]
+  },
+  "Antiarrítmicos clase III (bloqueadores de canales de potasio)": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Amiodarona",
+     "Bloquea K+ (clase III) pero también Na+, Ca2+ y receptores β: «las cuatro clases»; vida media 25–110 días, muy lipofílica; inhibe CYP y glucoproteína P",
+     "FA y flúter, taquicardia ventricular, paro con FV/TV refractaria; segura en disfunción ventricular",
+     "Fibrosis pulmonar, hipo o hipertiroidismo (40 % yodo), hepatitis, microdepósitos corneales, fotosensibilidad y piel azul-gris, bradicardia; QT largo con poca torsade; sube digoxina y warfarina"
+    ],
+    [
+     "Dronedarona",
+     "Amiodarona sin yodo y con vida media corta (24 h); menos potente",
+     "FA paroxística o persistente en corazón sano",
+     "Contraindicada en IC descompensada y FA permanente (más mortalidad); hepatotoxicidad"
+    ],
+    [
+     "Sotalol",
+     "Betabloqueador no selectivo + bloqueo de K+ (prolonga el potencial de acción)",
+     "FA, arritmias ventriculares",
+     "Torsade de pointes dependiente de dosis (iniciar en hospital con QT), bradicardia, broncoespasmo; eliminación renal"
+    ],
+    [
+     "Dofetilida / ibutilida",
+     "Bloqueo puro de IKr; ibutilida IV para cardioversión farmacológica",
+     "Cardioversión y mantenimiento del ritmo en FA",
+     "Torsade de pointes (ibutilida ~4–8 %): monitoreo, corregir K+ y Mg2+"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Antiarrítmicos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos usados en arritmias cardiacas)"
+   ]
+  },
+  "Agonistas nicotínicos y bloqueadores ganglionares": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Nicotina",
+     "Agonista de receptores nicotínicos (NN ganglionares y del SNC, NM en dosis altas); estimula y después bloquea por despolarización; efecto bifásico",
+     "Terapia de reemplazo (parche, goma, spray) para dejar de fumar",
+     "En sobredosis: náusea, sialorrea, taquicardia y luego bradicardia, hipotensión, convulsiones y parálisis respiratoria (líquidos de vapeo en niños)"
+    ],
+    [
+     "Vareniclina",
+     "Agonista parcial de α4β2: quita la abstinencia y bloquea la recompensa del cigarro",
+     "Dejar de fumar (la más eficaz en monoterapia)",
+     "Náusea, sueños vívidos; vigilar cambios de ánimo; ajustar en ERC"
+    ],
+    [
+     "Acetilcolina",
+     "Éster de colina: agonista de todos los receptores colinérgicos (M y N); la degrada la colinesterasa en segundos",
+     "Miosis intraocular en cirugía; herramienta experimental",
+     "Sin uso sistémico por hidrólisis y efectos muscarínicos generalizados"
+    ],
+    [
+     "Hexametonio",
+     "Bloqueador ganglionar competitivo de NN: quita el tono autonómico dominante (simpático en vasos → hipotensión; parasimpático en corazón → taquicardia, e intestino y vejiga → íleo y retención)",
+     "Prototipo experimental; histórico en HTA",
+     "Hipotensión ortostática, íleo, retención urinaria, visión borrosa, boca seca"
+    ],
+    [
+     "Trimetafán",
+     "Bloqueador ganglionar de acción muy corta, IV",
+     "Hipotensión controlada y disección aórtica (histórico)",
+     "Liberación de histamina, hipotensión profunda"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Agonistas y antagonistas de receptores nicotínicos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos activadores de receptores colinérgicos; bloqueadores ganglionares)"
+   ]
+  },
+  "Inmunosupresores e inmunomoduladores": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Talidomida",
+     "Inmunomodulador: inhibe TNF-α y la angiogénesis; efecto sedante",
+     "Eritema nudoso leproso, mieloma múltiple (con lenalidomida como sucesora)",
+     "Teratógeno clásico (focomelia): categoría X, anticoncepción obligatoria y programa de control; neuropatía periférica, trombosis, sedación"
+    ],
+    [
+     "Azatioprina",
+     "Profármaco de 6-mercaptopurina: antimetabolito de purinas que frena linfocitos; la inactiva la TPMT y la xantina oxidasa",
+     "Trasplante, artritis reumatoide, enfermedad inflamatoria intestinal, lupus",
+     "Mielosupresión (medir TPMT); con alopurinol o febuxostat la toxicidad se dispara (bajar dosis a 25–33 %); hepatotoxicidad, linfoma"
+    ],
+    [
+     "Metotrexato",
+     "Inhibe la dihidrofolato reductasa; a dosis baja es antiinflamatorio (adenosina); eliminación renal",
+     "Artritis reumatoide (fármaco ancla), psoriasis, leucemias y otros tumores, embarazo ectópico",
+     "Mielosupresión, mucositis, hepatotoxicidad, neumonitis; rescate con ácido folínico (leucovorina); teratógeno; AINE y TMP-SMX suben su toxicidad"
+    ],
+    [
+     "Micofenolato",
+     "Inhibe la inosina monofosfato deshidrogenasa: bloquea la síntesis de guanina en linfocitos",
+     "Trasplante, nefritis lúpica",
+     "Diarrea, leucopenia, teratógeno; los antiácidos bajan su absorción"
+    ],
+    [
+     "Ciclosporina / tacrolimus",
+     "Inhibidores de la calcineurina: menos IL-2 y activación de linfocitos T",
+     "Trasplante, psoriasis, uveítis",
+     "Nefrotoxicidad, hipertensión, hiperkalemia; ciclosporina: hirsutismo e hiperplasia gingival; tacrolimus: diabetes y neurotoxicidad; sustratos de CYP3A4"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Inmunosupresores e inmunoestimulantes)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Inmunofarmacología)"
+   ]
+  },
+  "Insulinas y glucagón": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Insulina regular (rápida)",
+     "Insulina humana sin modificar; SC inicia en 30 min, pico 2–3 h, dura 6–8 h; la única que va IV",
+     "Cetoacidosis diabética (IV), hiperkalemia, control prandial (30 min antes de comer)",
+     "Hipoglucemia, hipokalemia (mete K+ a la célula), aumento de peso, lipodistrofia si no se rota el sitio"
+    ],
+    [
+     "Lispro / aspart / glulisina (ultrarrápidas)",
+     "Análogos que no forman hexámeros: inicio 5–15 min, pico 1 h, duración 3–5 h",
+     "Bolo prandial justo antes de comer; bombas de infusión",
+     "Hipoglucemia si se adelanta a la comida"
+    ],
+    [
+     "NPH (intermedia)",
+     "Insulina + protamina: suspensión turbia; inicio 1–2 h, pico 4–10 h, dura 12–18 h",
+     "Basal en 1–2 dosis; se puede mezclar con regular",
+     "Hipoglucemia nocturna por el pico; hay que resuspenderla; alergia a protamina"
+    ],
+    [
+     "Glargina / detemir (basales largas)",
+     "Glargina precipita a pH fisiológico y se libera lento; detemir se une a albúmina: perfil sin pico, ~24 h",
+     "Basal una vez al día",
+     "No se mezclan en la misma jeringa; menos hipoglucemia nocturna que NPH"
+    ],
+    [
+     "Degludec (ultralarga)",
+     "Forma multihexámeros en el tejido: > 42 h, perfil plano",
+     "Basal con horario flexible",
+     "Igual: hipoglucemia, peso; tarda 3 días en alcanzar el estado estable"
+    ],
+    [
+     "Glucagón",
+     "Hormona de células α: activa Gs → AMPc → glucogenólisis y gluconeogénesis; inotrópico independiente de β",
+     "Hipoglucemia grave sin acceso IV (IM, SC o nasal); sobredosis de betabloqueadores; relajar el tubo digestivo en radiología",
+     "No sirve sin glucógeno hepático (ayuno, alcohol); náusea y vómito"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Páncreas endocrino y farmacoterapia de la diabetes mellitus)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Hormonas pancreáticas y fármacos antidiabéticos)"
+   ]
+  },
+  "Tetraciclinas": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Tetraciclina",
+     "Inhibe la subunidad 30S (bloquea la unión del aminoacil-ARNt); bacteriostática; absorción irregular que bajan calcio, hierro, antiácidos y lácteos (quelación)",
+     "Acné, H. pylori (cuádruple), rickettsias, clamidia",
+     "Tinción dental y depósito óseo (no en < 8 años ni embarazo), fotosensibilidad, esofagitis, pseudotumor cerebral; se degrada al caducar (Fanconi)"
+    ],
+    [
+     "Doxiciclina",
+     "Lipofílica; absorción casi completa y menos afectada por alimentos; eliminación biliar y fecal (sirve en ERC); una o dos tomas al día",
+     "Rickettsias (elección), Lyme, clamidia, cólera, acné, profilaxis de malaria, leptospirosis, brucelosis",
+     "Fotosensibilidad, esofagitis (tomar con agua y erguido); misma restricción en niños y embarazo"
+    ],
+    [
+     "Minociclina",
+     "La más lipofílica: penetra SNC y sebo; eliminación hepática",
+     "Acné, portadores de meningococo",
+     "Vértigo y ataxia vestibular, pigmentación azul-gris de piel y dientes, lupus inducido, hepatitis autoinmune"
+    ],
+    [
+     "Tigeciclina",
+     "Glicilciclina IV que evade los mecanismos de resistencia a tetraciclinas (eflujo y protección ribosomal); espectro amplio incluido MRSA y Acinetobacter",
+     "Infecciones complicadas de piel e intraabdominales, multirresistentes",
+     "Náusea y vómito intensos; mayor mortalidad en estudios (uso reservado); no en bacteriemia ni Pseudomonas"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Tetraciclinas, macrólidos, clindamicina, cloranfenicol)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Tetraciclinas, macrólidos, clindamicina, cloranfenicol, estreptograminas y oxazolidinonas)"
+   ]
+  },
+  "Anestésicos inhalados": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Óxido nitroso",
+     "Gas; CAM > 100 % (no anestesia solo); coeficiente sangre/gas 0.47: inducción y recuperación rapidísimas; analgésico; no relaja músculo",
+     "Coadyuvante que baja la CAM de los halogenados («segundo gas»); analgesia en parto y odontología",
+     "Se difunde a cavidades cerradas (neumotórax, oído medio, embolia, íleo); hipoxia por difusión al retirarlo (dar O2); inactiva la B12 (anemia megaloblástica, neuropatía) en exposición repetida"
+    ],
+    [
+     "Halotano",
+     "Halogenado potente (CAM 0.75); sensibiliza el miocardio a catecolaminas; broncodilatador; olor agradable",
+     "Inducción inhalatoria en niños (histórico); países con pocos recursos",
+     "Hepatitis por halotano (metabolito trifluoroacetilado, exposiciones repetidas), arritmias con adrenalina, hipertermia maligna, depresión miocárdica"
+    ],
+    [
+     "Isoflurano",
+     "Halogenado de referencia; CAM 1.2; el que menos deprime el gasto cardiaco; vasodilatador coronario; olor irritante (no para inducción)",
+     "Mantenimiento; neurocirugía (a < 1 CAM baja el consumo cerebral de O2)",
+     "Hipotensión por vasodilatación, taquicardia refleja, «robo coronario» (teórico), hipertermia maligna"
+    ],
+    [
+     "Sevoflurano",
+     "CAM 2; coeficiente sangre/gas 0.65: inducción y despertar rápidos; no irrita la vía aérea; broncodilatador",
+     "Inducción inhalatoria en niños y adultos; ambulatorio",
+     "Compuesto A con cal sodada seca y flujos bajos (nefrotoxicidad en ratas); agitación al despertar en niños; hipertermia maligna"
+    ],
+    [
+     "Desflurano",
+     "CAM 6; coeficiente sangre/gas 0.42: el despertar más rápido; muy volátil (vaporizador calentado)",
+     "Cirugía ambulatoria, obesos, procedimientos largos",
+     "Irrita la vía aérea (tos, laringoespasmo: no para inducción), taquicardia e hipertensión al subir rápido la concentración; gas de efecto invernadero"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Anestésicos generales y gases terapéuticos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Anestésicos generales)"
+   ]
+  },
+  "Antiparkinsonianos dopaminérgicos": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Levodopa / carbidopa",
+     "Levodopa es el precursor que sí cruza la BHE; carbidopa inhibe la descarboxilasa periférica (más levodopa al cerebro, menos náusea); el más eficaz",
+     "Enfermedad de Parkinson (elección cuando la función lo exige)",
+     "Náusea, hipotensión ortostática, discinesias y fluctuaciones («on-off», fin de dosis) tras 5–10 años, alucinaciones; la piridoxina sin carbidopa la inactiva; proteínas compiten en la absorción; no con IMAO no selectivos"
+    ],
+    [
+     "Pramipexol / ropinirol",
+     "Agonistas dopaminérgicos D2/D3 no ergóticos; menos discinesias que levodopa",
+     "Parkinson temprano en jóvenes; síndrome de piernas inquietas",
+     "Somnolencia súbita, trastornos del control de impulsos (juego, compras, hipersexualidad), alucinaciones, edema, náusea"
+    ],
+    [
+     "Selegilina / rasagilina",
+     "Inhibidores selectivos de la MAO-B: prolongan la dopamina en el estriado",
+     "Monoterapia inicial leve; coadyuvante para el fin de dosis",
+     "Selegilina se metaboliza a anfetamina (insomnio); con ISRS o meperidina, síndrome serotoninérgico; a dosis altas pierde selectividad (reacción del queso)"
+    ],
+    [
+     "Entacapona",
+     "Inhibe la COMT periférica: prolonga la vida media de la levodopa",
+     "Fin de dosis con levodopa (nunca sola)",
+     "Orina naranja, diarrea, aumento de discinesias (bajar levodopa); tolcapona (hepatotóxica) casi no se usa"
+    ],
+    [
+     "Amantadina",
+     "Libera dopamina y antagoniza NMDA; también antiviral (influenza A, obsoleto)",
+     "Discinesias inducidas por levodopa; síntomas leves",
+     "Livedo reticularis, edema de tobillos, confusión y alucinaciones en ancianos; ajustar en ERC"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Tratamiento de los trastornos degenerativos del sistema nervioso central)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Tratamiento farmacológico del parkinsonismo y otros trastornos del movimiento)"
+   ]
+  },
+  "Antimuscarínicos de acción central (antiparkinsonianos)": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Trihexifenidilo",
+     "Antimuscarínico que cruza la BHE: reequilibra el exceso relativo de acetilcolina en el estriado",
+     "Temblor y rigidez en Parkinson joven; parkinsonismo por antipsicóticos",
+     "Boca seca, retención urinaria, estreñimiento, visión borrosa, glaucoma de ángulo cerrado; confusión y memoria en ancianos (evitar); no mejora la bradicinesia"
+    ],
+    [
+     "Benzotropina",
+     "Antimuscarínico central con algo de bloqueo de recaptura de dopamina; IM o IV para urgencias",
+     "Distonía aguda por antipsicóticos o metoclopramida (IM), parkinsonismo farmacológico",
+     "Mismos efectos anticolinérgicos; delirio y golpe de calor en ancianos"
+    ],
+    [
+     "Biperideno",
+     "Antimuscarínico central; IM/IV disponible en México",
+     "Distonía aguda y parkinsonismo por neurolépticos",
+     "Igual perfil anticolinérgico; abuso ocasional por euforia"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Tratamiento de los trastornos degenerativos del sistema nervioso central)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Tratamiento farmacológico del parkinsonismo)"
+   ]
+  },
+  "Aminoglucósidos": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Gentamicina",
+     "Inhibe la subunidad 30S y causa lectura errónea del ARNm; bactericida dependiente de concentración con efecto posantibiótico; entra a la bacteria por transporte dependiente de O2 (inútil en anaerobios y en pus ácido); no se absorbe oral",
+     "Gramnegativos aerobios graves (sepsis, pielonefritis), sinergia con betalactámicos en enterococo y endocarditis",
+     "Nefrotoxicidad (túbulo proximal, reversible) y ototoxicidad (coclear y vestibular, irreversible), ambas por acumulación: dosis única diaria y niveles valle; bloqueo neuromuscular (miastenia, con bloqueadores); teratógeno (sordera fetal)"
+    ],
+    [
+     "Amikacina",
+     "Resistente a la mayoría de las enzimas inactivadoras de aminoglucósidos",
+     "Gramnegativos resistentes a gentamicina, micobacterias atípicas y tuberculosis resistente",
+     "Igual: nefro y ototoxicidad; ajustar por función renal"
+    ],
+    [
+     "Tobramicina",
+     "Similar a gentamicina; más activa contra Pseudomonas; inhalada",
+     "Pseudomonas en fibrosis quística (inhalada) y en infecciones graves",
+     "Igual toxicidad; broncoespasmo con la inhalada"
+    ],
+    [
+     "Estreptomicina",
+     "El primer aminoglucósido; IM",
+     "Tuberculosis (segunda línea), peste, tularemia, brucelosis (con doxiciclina)",
+     "Predomina la toxicidad vestibular; resistencia rápida en monoterapia"
+    ],
+    [
+     "Neomicina",
+     "Demasiado tóxica para uso sistémico; no se absorbe",
+     "Descontaminación intestinal (encefalopatía hepática, preparación de colon), tópica",
+     "Ototoxicidad si se absorbe (mucosa dañada), dermatitis de contacto"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Aminoglucósidos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Aminoglucósidos y espectinomicina)"
+   ]
+  },
+  "Organofosforados y su antídoto": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Malatión",
+     "Organofosforado que fosforila la acetilcolinesterasa (inhibición irreversible tras el «envejecimiento»); los mamíferos lo hidrolizan rápido por carboxilesterasas: el menos tóxico",
+     "Pediculosis (loción tópica); insecticida agrícola",
+     "Intoxicación en ingestas grandes: síndrome colinérgico (SLUDGE + fasciculaciones + miosis + bradicardia + broncorrea)"
+    ],
+    [
+     "Paratión",
+     "Profármaco que el CYP convierte en paraoxón (activo); muy liposoluble: se absorbe por piel, pulmón y tubo digestivo",
+     "Insecticida agrícola (prohibido en muchos países)",
+     "La causa clásica de intoxicación laboral; crisis colinérgica grave, síndrome intermedio (parálisis proximal a los 1–4 días), neuropatía retardada"
+    ],
+    [
+     "Sarín",
+     "Agente nervioso de guerra: gas volátil, inhibición ultrarrápida y envejecimiento en minutos",
+     "Sin uso médico",
+     "Muerte por parálisis respiratoria y broncorrea; la pralidoxima solo sirve si se da antes de que envejezca"
+    ],
+    [
+     "Ecotiofato",
+     "Organofosforado de acción larga con amonio cuaternario: casi no cruza la BHE; tópico ocular",
+     "Glaucoma de ángulo abierto refractario (histórico), esotropía acomodativa",
+     "Cataratas con uso prolongado; miosis intensa; espasmo ciliar; absorción sistémica con efectos colinérgicos"
+    ],
+    [
+     "Pralidoxima (antídoto)",
+     "Oxima que reactiva la colinesterasa fosforilada rompiendo el enlace P–enzima; actúa en la placa neuromuscular (nicotínico); no cruza bien la BHE",
+     "Intoxicación por organofosforados, junto con atropina (que cubre lo muscarínico)",
+     "Inútil después del envejecimiento (dar temprano) y no sirve en carbamatos; debilidad transitoria, hipertensión, laringoespasmo si se inyecta rápido"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Anticolinesterásicos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos activadores de receptores colinérgicos e inhibidores de la colinesterasa; Toxicología)"
+   ]
+  },
+  "Glucocorticoides sistémicos": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Hidrocortisona (cortisol)",
+     "Actividad glucocorticoide 1 y mineralocorticoide 1; acción corta (8–12 h); IV disponible",
+     "Insuficiencia suprarrenal (sustitución y crisis), choque séptico refractario",
+     "Retención de sodio y edema; hiperglucemia; supresión del eje con uso prolongado"
+    ],
+    [
+     "Prednisona / prednisolona",
+     "Prednisona es profármaco que el hígado activa a prednisolona; potencia 4; acción intermedia (12–36 h); algo de efecto mineralocorticoide",
+     "Asma y EPOC agudizados, artritis, lupus, nefrosis, trasplante; el oral de uso más común",
+     "Hiperglucemia, osteoporosis, cara de luna, miopatía, cataratas, infecciones, úlcera con AINE, psicosis; nunca suspender de golpe tras > 2–3 semanas (insuficiencia suprarrenal); en hepatopatía preferir prednisolona"
+    ],
+    [
+     "Metilprednisolona",
+     "Potencia 5; casi sin efecto mineralocorticoide; IV en pulsos",
+     "Pulsos en lupus, esclerosis múltiple, rechazo agudo; asma grave",
+     "Igual perfil; con pulsos, arritmias e hiperglucemia aguda"
+    ],
+    [
+     "Dexametasona",
+     "Potencia 25–30; acción larga (36–72 h); sin efecto mineralocorticoide; cruza la placenta sin inactivarse",
+     "Edema cerebral, maduración pulmonar fetal, COVID grave, náusea por quimioterapia, prueba de supresión, meningitis bacteriana",
+     "Supresión del eje más intensa y prolongada; hiperglucemia; insomnio; miopatía"
+    ],
+    [
+     "Fludrocortisona",
+     "Mineralocorticoide casi puro (potencia mineralocorticoide 125)",
+     "Sustitución en Addison e hiperplasia suprarrenal perdedora de sal; hipotensión ortostática",
+     "Hipertensión, hipokalemia, edema"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (ACTH, esteroides suprarrenales y farmacología de la corteza suprarrenal)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Corticosteroides suprarrenales y sus antagonistas)"
+   ]
+  },
+  "Bloqueadores presinápticos de la transmisión colinérgica": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Toxina botulínica",
+     "Proteasa que corta proteínas SNARE (SNAP-25, sinaptobrevina): impide la exocitosis de acetilcolina; el efecto dura 3–4 meses hasta que brotan terminales nuevas",
+     "Distonía cervical, blefaroespasmo, espasticidad, hiperhidrosis, migraña crónica, vejiga hiperactiva, arrugas",
+     "Debilidad del músculo vecino (ptosis, disfagia), diseminación a distancia, anticuerpos con dosis repetidas; el botulismo es la misma toxina en dosis letal (parálisis flácida descendente)"
+    ],
+    [
+     "Hemicolinio-3",
+     "Bloquea el transportador de colina de alta afinidad: la neurona no puede resintetizar acetilcolina",
+     "Herramienta experimental",
+     "Agota la ACh con la actividad"
+    ],
+    [
+     "Vesamicol",
+     "Bloquea el transportador vesicular de acetilcolina (VAChT): no se empaqueta en vesículas",
+     "Herramienta experimental",
+     "Parálisis por vaciamiento vesicular"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Neurotransmisión: sistemas nerviosos autónomo y motor somático)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Introducción a la farmacología autonómica)"
+   ]
+  },
+  "Antieméticos y procinéticos": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Metoclopramida",
+     "Antagonista D2 en la zona gatillo y en el tubo digestivo; a dosis altas también 5-HT3; agonista 5-HT4 (procinético); cruza la BHE",
+     "Náusea y vómito (quimio, posoperatorio, migraña), gastroparesia diabética, reflujo",
+     "Distonía aguda y acatisia (jóvenes), parkinsonismo y discinesia tardía con uso > 12 semanas, hiperprolactinemia (galactorrea), síndrome neuroléptico maligno; no en obstrucción intestinal ni feocromocitoma"
+    ],
+    [
+     "Domperidona",
+     "Antagonista D2 que casi no cruza la BHE",
+     "Náusea, gastroparesia, con levodopa",
+     "Prolonga el QT (muerte súbita a dosis altas o con inhibidores de CYP3A4); hiperprolactinemia; no aprobada en EE. UU."
+    ],
+    [
+     "Ondansetrón",
+     "Antagonista 5-HT3 central (área postrema) y periférico (aferentes vagales); sin efecto sobre dopamina",
+     "Vómito por quimioterapia y radioterapia, posoperatorio, gastroenteritis",
+     "Cefalea, estreñimiento, prolongación del QT; síndrome serotoninérgico con ISRS"
+    ],
+    [
+     "Dimenhidrinato / meclizina",
+     "Antihistamínicos H1 de primera generación con efecto antimuscarínico sobre el vestíbulo",
+     "Cinetosis, vértigo",
+     "Sedación, boca seca, retención urinaria"
+    ],
+    [
+     "Aprepitant",
+     "Antagonista del receptor NK1 de sustancia P",
+     "Vómito tardío por cisplatino (con ondansetrón y dexametasona)",
+     "Fatiga, hipo; inhibe CYP3A4 (sube dexametasona, warfarina)"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Tratamiento de los trastornos de la motilidad intestinal y del flujo de agua; antieméticos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos usados en enfermedades gastrointestinales)"
+   ]
+  },
+  "Antagonistas de orexina": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Suvorexant",
+     "Antagonista dual de los receptores de orexina (OX1R y OX2R): apaga la señal de vigilia en vez de sedar; vida media 12 h",
+     "Insomnio de conciliación y mantenimiento",
+     "Somnolencia residual matutina, parálisis del sueño y alucinaciones hipnagógicas; contraindicado en narcolepsia; sustrato de CYP3A4; sustancia controlada"
+    ],
+    [
+     "Lemborexant",
+     "Antagonista dual con vida media 17–19 h; menos efecto residual a dosis bajas",
+     "Insomnio",
+     "Somnolencia al día siguiente; no con inhibidores fuertes de CYP3A4"
+    ],
+    [
+     "Daridorexant",
+     "Antagonista dual con vida media de 8 h (la más corta)",
+     "Insomnio",
+     "Cefalea, somnolencia; misma advertencia en narcolepsia"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Hipnóticos y sedantes)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Sedantes-hipnóticos)"
+   ]
+  },
+  "Agonistas α2 oftálmicos": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Brimonidina",
+     "Agonista α2 selectivo tópico: baja la producción de humor acuoso y aumenta el drenaje uveoescleral; posible neuroprotección",
+     "Glaucoma de ángulo abierto e hipertensión ocular (segunda línea); rosácea (gel)",
+     "Hiperemia y alergia conjuntival, boca seca, fatiga; en lactantes atraviesa la BHE: apnea, bradicardia, hipotermia (contraindicada < 2 años); no con IMAO"
+    ],
+    [
+     "Apraclonidina",
+     "Agonista α2 (con algo de α1) derivado de la clonidina; poco cruce de la BHE; taquifilaxia en semanas",
+     "Prevenir el pico de presión tras láser ocular; a corto plazo en glaucoma; prueba diagnóstica del síndrome de Horner",
+     "Alergia ocular frecuente con uso crónico, midriasis, retracción palpebral, boca seca"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Farmacología ocular)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Agonistas de receptores adrenérgicos)"
+   ]
+  },
+  "Antimuscarínicos para vejiga hiperactiva": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Oxibutinina",
+     "Antimuscarínico no selectivo (M3 > M1) con efecto relajante directo; oral, parche y gel; metabolito activo N-desetil con más efecto anticolinérgico",
+     "Vejiga hiperactiva, enuresis, vejiga neurógena",
+     "Boca seca (la que más), estreñimiento, visión borrosa, confusión en ancianos (carga anticolinérgica, demencia); no en glaucoma de ángulo cerrado ni retención"
+    ],
+    [
+     "Tolterodina",
+     "Selectividad funcional por la vejiga sobre la glándula salival; CYP2D6 y 3A4",
+     "Vejiga hiperactiva",
+     "Boca seca menor que oxibutinina; QT a dosis altas; ajustar con inhibidores de CYP3A4"
+    ],
+    [
+     "Solifenacina",
+     "Selectiva M3; vida media larga (45–68 h), una toma al día",
+     "Vejiga hiperactiva",
+     "Estreñimiento, boca seca, prolongación del QT; ajustar en ERC y hepatopatía"
+    ],
+    [
+     "Trospio",
+     "Amonio cuaternario: no cruza la BHE ni se metaboliza por CYP; eliminación renal",
+     "Vejiga hiperactiva en ancianos y polimedicados",
+     "Boca seca, estreñimiento; tomar en ayuno; ajustar en ERC"
+    ],
+    [
+     "Mirabegrón (comparación)",
+     "Agonista β3 que relaja el detrusor: sin efectos anticolinérgicos",
+     "Vejiga hiperactiva cuando no se toleran los antimuscarínicos",
+     "Hipertensión, inhibe CYP2D6 (sube metoprolol, desipramina)"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Agonistas y antagonistas de receptores muscarínicos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos bloqueadores de receptores colinérgicos)"
+   ]
+  },
+  "Antimuscarínicos oftálmicos y gastrointestinales": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Tropicamida",
+     "Antimuscarínico tópico de acción corta (4–6 h): midriasis y cicloplejía",
+     "Fondo de ojo, refracción",
+     "Fotofobia, visión borrosa; puede precipitar glaucoma de ángulo cerrado"
+    ],
+    [
+     "Ciclopentolato",
+     "Cicloplejía más completa que tropicamida; dura 24 h",
+     "Refracción en niños, uveítis (evita sinequias)",
+     "Toxicidad central en niños (ataxia, alucinaciones, convulsiones), fiebre; ocluir el conducto lagrimal"
+    ],
+    [
+     "Homatropina",
+     "Acción intermedia (1–3 días)",
+     "Uveítis (reposo ciliar y evitar sinequias)",
+     "Visión borrosa prolongada; glaucoma agudo"
+    ],
+    [
+     "Atropina tópica (comparación)",
+     "Midriasis y cicloplejía de 7–14 días; la más potente",
+     "Uveítis grave, ambliopía (penalización), miopía infantil a dosis bajas",
+     "Absorción sistémica en niños (taquicardia, fiebre, delirio); ocluir el conducto lagrimal"
+    ],
+    [
+     "Diciclomina",
+     "Antimuscarínico con efecto relajante directo sobre el músculo liso intestinal",
+     "Síndrome de intestino irritable, cólico",
+     "Boca seca, mareo, visión borrosa; no en < 6 meses ni durante la lactancia"
+    ],
+    [
+     "Pirenzepina",
+     "Antagonista selectivo M1 de las células enterocromafines y ganglios gástricos: baja la secreción ácida con pocos efectos en corazón y ojo",
+     "Úlcera péptica (histórico, sustituida por antagonistas H2 e IBP)",
+     "Boca seca, visión borrosa leves"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Agonistas y antagonistas de receptores muscarínicos)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos bloqueadores de receptores colinérgicos)"
+   ]
+  },
+  "Antibióticos para vías urinarias": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Nitrofurantoína",
+     "Nitrorreductasas bacterianas la activan a intermediarios que dañan ribosomas y ADN; se concentra en orina y casi nada en tejidos y sangre",
+     "Cistitis no complicada y profilaxis de infección urinaria recurrente (elección en embarazo salvo a término)",
+     "No sirve en pielonefritis ni bacteriemia (niveles tisulares bajos); inútil con depuración < 30–45; neumonitis aguda y fibrosis pulmonar crónica, neuropatía periférica, hepatitis; hemólisis en déficit de G6PD; evitar al término del embarazo (hemólisis neonatal)"
+    ],
+    [
+     "Fosfomicina",
+     "Inhibe la MurA (primer paso del peptidoglucano); dosis única oral de 3 g que se concentra en orina",
+     "Cistitis no complicada (incluso por BLEE)",
+     "Diarrea; no en pielonefritis"
+    ],
+    [
+     "Trimetoprim-sulfametoxazol",
+     "Bloqueo secuencial de la síntesis de folato bacteriano (dihidropteroato sintasa + dihidrofolato reductasa); bactericida en conjunto",
+     "Cistitis (si resistencia local < 20 %), Pneumocystis, prostatitis, Stenotrophomonas, MRSA de piel",
+     "Exantema y Stevens-Johnson, hiperkalemia (trimetoprim bloquea ENaC), mielosupresión, kernícterus (no en el tercer trimestre ni neonatos), sube warfarina, metotrexato y fenitoína"
+    ],
+    [
+     "Fluoroquinolonas (comparación)",
+     "Inhiben ADN girasa y topoisomerasa IV; excelente concentración urinaria y prostática",
+     "Pielonefritis y prostatitis (reservar por resistencia)",
+     "Tendinopatía y rotura, prolongación del QT, disglucemia, neuropatía; no en niños ni embarazo; quelación con cationes"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Sulfonamidas, trimetoprim-sulfametoxazol, quinolonas y agentes para infecciones urinarias)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Sulfonamidas, trimetoprim y quinolonas; antisépticos urinarios)"
+   ]
+  },
+  "Inhibidores de la subunidad 50S (macrólidos, cloranfenicol, lincosamidas)": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Azitromicina",
+     "Azálida: inhibe la subunidad 50S (translocación); vida media 68 h y gran concentración intracelular; no inhibe CYP3A4 (a diferencia de eritromicina y claritromicina); esquemas de 3–5 días",
+     "Neumonía atípica, clamidia (dosis única de 1 g), tosferina, faringitis en alérgicos a penicilina, MAC en VIH",
+     "Prolongación del QT, diarrea, hepatotoxicidad colestásica; los antiácidos con Al/Mg bajan su absorción"
+    ],
+    [
+     "Claritromicina",
+     "Macrólido con mejor absorción oral que eritromicina; inhibidor potente de CYP3A4",
+     "H. pylori (triple esquema), neumonía adquirida en la comunidad, MAC",
+     "Sabor metálico; interacciones (estatinas, warfarina, colchicina, calcioantagonistas); QT; teratógena en animales"
+    ],
+    [
+     "Eritromicina",
+     "El macrólido original; agonista de motilina (procinético); inhibe CYP3A4",
+     "Alternativa en alérgicos a penicilina, gastroparesia (procinético), oftálmica neonatal",
+     "Intolerancia gastrointestinal frecuente, colestasis (estolato en embarazo), QT y torsade, estenosis pilórica en lactantes, ototoxicidad a dosis altas IV"
+    ],
+    [
+     "Cloranfenicol",
+     "Inhibe la peptidil transferasa de la 50S; bacteriostático de amplio espectro; penetra LCR y ojo; se conjuga con glucurónido (el neonato no puede)",
+     "Meningitis en alérgicos a betalactámicos donde no hay alternativas, tifoidea, rickettsias, oftálmico",
+     "Anemia aplásica idiosincrásica (irreversible, 1/30 000) y mielosupresión dependiente de dosis; síndrome del niño gris (colapso cardiovascular en neonatos); inhibe CYP2C9 (warfarina, fenitoína)"
+    ],
+    [
+     "Clindamicina",
+     "Lincosamida: misma diana 50S que los macrólidos (resistencia cruzada MLSB); excelente contra anaerobios por arriba del diafragma y grampositivos; frena la síntesis de toxinas",
+     "Infecciones de piel (MRSA comunitario), abscesos pulmonares, síndrome de choque tóxico (con betalactámico), fascitis necrosante, malaria (con quinina), Pneumocystis (con primaquina)",
+     "Colitis por Clostridioides difficile (el antibiótico más asociado), diarrea, exantema"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Tetraciclinas, macrólidos, clindamicina, cloranfenicol)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Tetraciclinas, macrólidos, clindamicina, cloranfenicol, estreptograminas y oxazolidinonas)"
+   ]
+  },
+  "Fármacos para la enfermedad de Alzheimer": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Donepezilo",
+     "Inhibidor reversible de la acetilcolinesterasa selectivo del SNC; una toma al día, vida media 70 h",
+     "Alzheimer leve a grave (elección por comodidad)",
+     "Náusea, diarrea, bradicardia y síncope (marcapasos), insomnio y sueños vívidos, calambres; no cura ni frena la enfermedad"
+    ],
+    [
+     "Rivastigmina",
+     "Inhibe acetilcolinesterasa y butirilcolinesterasa; se degrada por esterasas (sin CYP); parche transdérmico",
+     "Alzheimer y demencia por Parkinson (la única aprobada)",
+     "Náusea y pérdida de peso (menos con el parche), bradicardia; retitular si se suspende > 3 días"
+    ],
+    [
+     "Galantamina",
+     "Inhibidor de la acetilcolinesterasa que además modula alostéricamente los receptores nicotínicos; CYP2D6 y 3A4",
+     "Alzheimer leve a moderado",
+     "Náusea, vómito, bradicardia; mayor mortalidad en deterioro cognitivo leve (no usar ahí); ajustar en hepatopatía y ERC"
+    ],
+    [
+     "Memantina",
+     "Antagonista no competitivo de NMDA de baja afinidad y dependiente de voltaje: bloquea la excitotoxicidad por glutamato sin impedir la transmisión fisiológica",
+     "Alzheimer moderado a grave, solo o con donepezilo",
+     "Mareo, confusión, cefalea, estreñimiento; eliminación renal (evitar con orina alcalina; ajustar en ERC); no con amantadina ni ketamina"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Tratamiento de los trastornos degenerativos del sistema nervioso central)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Tratamiento farmacológico del parkinsonismo y otros trastornos del movimiento; Alzheimer)"
+   ]
+  },
+  "Nitroimidazoles": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Metronidazol",
+     "Profármaco reducido por ferredoxina en anaerobios y protozoarios a radicales que rompen el ADN; excelente biodisponibilidad oral y penetración en LCR y abscesos",
+     "Anaerobios (Bacteroides, C. difficile no grave), vaginosis bacteriana, tricomoniasis, giardiasis, amebiasis (con paromomicina), H. pylori, absceso cerebral",
+     "Efecto tipo disulfiram con alcohol (evitar hasta 48–72 h después), sabor metálico, neuropatía periférica y convulsiones con cursos largos, mutagénico en bacterias (evitar en el primer trimestre); sube la warfarina y el litio"
+    ],
+    [
+     "Tinidazol",
+     "Mismo mecanismo con vida media más larga (12–14 h): esquemas de dosis única o corta",
+     "Tricomoniasis, giardiasis, amebiasis, vaginosis",
+     "Igual: alcohol, sabor metálico; no en el primer trimestre"
+    ],
+    [
+     "Secnidazol",
+     "Vida media aún más larga; dosis única oral",
+     "Vaginosis bacteriana, tricomoniasis, giardiasis y amebiasis en México",
+     "Igual perfil; vulvovaginitis por Candida"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Quimioterapia de infecciones por protozoarios)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos antiprotozoarios; metronidazol)"
+   ]
+  },
+  "Retinoides": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Isotretinoína",
+     "Ácido 13-cis-retinoico oral: reduce el tamaño y la secreción de las glándulas sebáceas, normaliza la queratinización, baja P. acnes",
+     "Acné noduloquístico grave o resistente",
+     "Teratógeno mayor (categoría X: dos métodos anticonceptivos, prueba de embarazo mensual, programa de control); queilitis y xerosis, hipertrigliceridemia, transaminasas, mialgias, pseudotumor cerebral (no con tetraciclinas), posible depresión; no donar sangre durante y 1 mes después"
+    ],
+    [
+     "Tretinoína (ácido retinoico)",
+     "Tópica: normaliza la descamación del folículo y aumenta el recambio epidérmico; oral (ATRA) induce diferenciación de promielocitos",
+     "Acné comedónico, fotoenvejecimiento; oral en leucemia promielocítica aguda",
+     "Irritación, fotosensibilidad (usar de noche y con protector); oral: síndrome de diferenciación (fiebre, edema pulmonar), teratógeno"
+    ],
+    [
+     "Acitretina",
+     "Retinoide oral sistémico; con alcohol se reesterifica a etretinato, que se deposita en grasa durante años",
+     "Psoriasis grave (pustulosa, eritrodérmica)",
+     "Teratógeno con anticoncepción obligatoria 3 años después de suspender; xerosis, alopecia, hiperlipidemia, hepatotoxicidad; no alcohol"
+    ],
+    [
+     "Adapaleno (comparación)",
+     "Retinoide tópico de tercera generación, más estable y menos irritante",
+     "Acné leve a moderado (venta libre en algunos países)",
+     "Irritación leve, fotosensibilidad"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Farmacología dermatológica)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Farmacología dermatológica)"
+   ]
+  },
+  "Estatinas (inhibidores de la HMG-CoA reductasa)": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Simvastatina",
+     "Profármaco lactona; lipofílica; metabolismo CYP3A4; se toma de noche (síntesis de colesterol nocturna)",
+     "Hipercolesterolemia y prevención cardiovascular (intensidad moderada)",
+     "Miopatía y rabdomiólisis, más con dosis de 80 mg (ya no se inicia) y con inhibidores de CYP3A4 (claritromicina, itraconazol, jugo de toronja, amlodipino a dosis altas, gemfibrozilo); hepatotoxicidad; contraindicada en embarazo"
+    ],
+    [
+     "Atorvastatina",
+     "Lipofílica, vida media larga (se toma a cualquier hora); CYP3A4; alta intensidad a 40–80 mg",
+     "Prevención secundaria (SCA, EVC), diabetes, LDL muy alto",
+     "Mialgias, transaminasas, nueva diabetes (pequeño aumento); interacciones por CYP3A4"
+    ],
+    [
+     "Rosuvastatina",
+     "Hidrofílica; casi sin CYP (2C9 mínimo); la más potente por mg; alta intensidad a 20–40 mg",
+     "Alta intensidad cuando hay interacciones por CYP3A4",
+     "Proteinuria transitoria a dosis altas; en asiáticos niveles dobles (dosis menores); ciclosporina y gemfibrozilo suben su nivel"
+    ],
+    [
+     "Pravastatina",
+     "Hidrofílica; sin metabolismo por CYP (sulfatación)",
+     "Pacientes con múltiples fármacos (VIH, trasplante) por pocas interacciones",
+     "Menos potente; mialgias raras"
+    ],
+    [
+     "Fluvastatina (comparación)",
+     "CYP2C9; menor potencia",
+     "Alternativa con intolerancia",
+     "Interacciona con warfarina y fluconazol"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Farmacoterapia de la hipercolesterolemia y la dislipidemia)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos usados en dislipidemias)"
+   ]
+  },
+  "Cannabinoides": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Cannabidiol (CBD)",
+     "Sin afinidad relevante por CB1 (no psicoactivo); modula TRPV1, GPR55 y adenosina; inhibe CYP2C19 y 3A4",
+     "Convulsiones de Lennox-Gastaut, Dravet y esclerosis tuberosa (Epidiolex)",
+     "Somnolencia, diarrea, transaminasas (más con valproato); sube el clobazam (N-desmetilclobazam); productos de venta libre sin control de contenido"
+    ],
+    [
+     "Dronabinol",
+     "Δ9-THC sintético: agonista CB1 y CB2",
+     "Náusea por quimioterapia refractaria, anorexia en VIH",
+     "Euforia o disforia, taquicardia, hipotensión ortostática, dependencia, psicosis en susceptibles"
+    ],
+    [
+     "Nabilona",
+     "Análogo sintético del THC",
+     "Náusea por quimioterapia",
+     "Igual perfil psicoactivo; sedación"
+    ],
+    [
+     "Nabiximols (comparación)",
+     "Extracto THC:CBD 1:1 en spray bucal",
+     "Espasticidad en esclerosis múltiple",
+     "Mareo, fatiga; no disponible en todos los países"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Farmacoterapia de las epilepsias; Drogas de abuso)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos antiepilépticos; Drogas de abuso)"
+   ]
+  },
+  "Antipsicóticos": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Haloperidol",
+     "Butirofenona de alta potencia: antagonista D2 con poca actividad anticolinérgica y antihistamínica; IM, IV y depot",
+     "Agitación psicótica aguda, esquizofrenia, delirium, tics de Tourette, corea",
+     "Síntomas extrapiramidales (distonía aguda, acatisia, parkinsonismo), discinesia tardía, síndrome neuroléptico maligno, hiperprolactinemia, QT y torsade (sobre todo IV)"
+    ],
+    [
+     "Clorpromazina",
+     "Fenotiazina de baja potencia: D2 más bloqueo α1, H1 y muscarínico",
+     "Psicosis, hipo intratable, náusea",
+     "Sedación, hipotensión ortostática, efectos anticolinérgicos, fotosensibilidad y pigmentación azul-gris, retinopatía, ictericia colestásica, menos extrapiramidalismo"
+    ],
+    [
+     "Risperidona",
+     "Atípico: antagonista 5-HT2A > D2; metabolito activo paliperidona; depot mensual",
+     "Esquizofrenia, manía, irritabilidad en autismo",
+     "El atípico con más hiperprolactinemia y extrapiramidalismo a dosis altas; aumento de peso moderado; hipotensión"
+    ],
+    [
+     "Olanzapina",
+     "Atípico con bloqueo H1 y muscarínico intenso",
+     "Esquizofrenia, bipolar, agitación (IM)",
+     "Aumento de peso, diabetes y dislipidemia (síndrome metabólico, el peor junto con clozapina), sedación"
+    ],
+    [
+     "Clozapina",
+     "El atípico más eficaz; baja afinidad D2, alta 5-HT2A, muscarínica y α; casi sin extrapiramidalismo ni prolactina",
+     "Esquizofrenia resistente (dos antipsicóticos fallidos), suicidalidad, psicosis en Parkinson",
+     "Agranulocitosis (1 %: conteo semanal y luego mensual), miocarditis, convulsiones dependientes de dosis, sialorrea, íleo, síndrome metabólico, hipotensión; el tabaco baja sus niveles (CYP1A2)"
+    ],
+    [
+     "Quetiapina",
+     "Atípico de baja afinidad D2 (disociación rápida); sedante por H1",
+     "Bipolar (depresión), esquizofrenia, psicosis en Parkinson, insomnio (fuera de indicación)",
+     "Sedación, aumento de peso, hipotensión, cataratas (animales), QT"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Farmacoterapia de la psicosis y la manía)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Antipsicóticos y litio)"
+   ]
+  },
+  "Antiasmáticos no broncodilatadores": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Cromoglicato / nedocromilo",
+     "Estabilizadores del mastocito: impiden la desgranulación (bloqueo de canales de cloro); solo profilácticos, no sirven en la crisis; inhalados u oftálmicos",
+     "Asma leve en niños (histórico), conjuntivitis alérgica, mastocitosis (oral)",
+     "Muy seguros: tos e irritación; efecto lento (semanas) y varias dosis al día"
+    ],
+    [
+     "Montelukast",
+     "Antagonista del receptor CysLT1 de leucotrienos; oral, una toma nocturna",
+     "Asma leve persistente (alternativa al esteroide inhalado), asma por ejercicio y por aspirina, rinitis alérgica",
+     "Alteraciones neuropsiquiátricas (pesadillas, agitación, ideación suicida: advertencia en caja), síndrome de Churg-Strauss al retirar el esteroide oral"
+    ],
+    [
+     "Zileutón (comparación)",
+     "Inhibe la 5-lipooxigenasa: no se sintetizan leucotrienos",
+     "Asma (poco usado)",
+     "Hepatotoxicidad (vigilar transaminasas), inhibe CYP1A2 (teofilina, warfarina)"
+    ],
+    [
+     "Beclometasona / budesonida / fluticasona",
+     "Glucocorticoides inhalados: bajan la inflamación eosinofílica y la hiperreactividad; base del tratamiento de control",
+     "Asma persistente (primera línea de control), EPOC con exacerbaciones",
+     "Candidiasis oral y disfonía (enjuagar y espaciador), supresión suprarrenal y menor velocidad de crecimiento a dosis altas, neumonía en EPOC"
+    ],
+    [
+     "Omalizumab",
+     "Anticuerpo monoclonal anti-IgE: se une a la IgE libre y baja los receptores FcεRI en mastocitos y basófilos; SC cada 2–4 semanas según IgE y peso",
+     "Asma alérgica grave no controlada con IgE elevada, urticaria crónica espontánea",
+     "Anafilaxia (0.1–0.2 %, incluso tardía: observar tras la dosis), reacciones en el sitio; costo"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Farmacoterapia del asma)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos usados en el asma)"
+   ]
+  },
+  "Inhibidores nucleósidos de la transcriptasa inversa (INTI)": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Zidovudina (AZT)",
+     "Análogo de timidina: fosforilado por cinasas celulares termina la cadena de ADN viral; el primer antirretroviral",
+     "Prevención de la transmisión vertical (IV en el parto, jarabe al neonato), parte de esquemas antiguos",
+     "Anemia macrocítica y neutropenia (mielosupresión), miopatía, acidosis láctica y lipoatrofia (toxicidad mitocondrial)"
+    ],
+    [
+     "Lamivudina (3TC) / emtricitabina (FTC)",
+     "Análogos de citosina; muy bien tolerados; activos también contra hepatitis B",
+     "Base de casi todos los esquemas (con tenofovir); hepatitis B",
+     "Mínimos; la resistencia por M184V aparece rápido en monoterapia; rebote de hepatitis B al suspender"
+    ],
+    [
+     "Tenofovir (TDF / TAF)",
+     "Nucleótido (ya lleva un fosfato) análogo de adenina; TAF es profármaco que se concentra en linfocitos con menos exposición plasmática",
+     "Primera línea del VIH (con FTC), PrEP, hepatitis B",
+     "TDF: nefrotoxicidad tubular proximal (Fanconi) y pérdida de densidad ósea; TAF: menos riñón y hueso pero más peso y lípidos"
+    ],
+    [
+     "Abacavir",
+     "Análogo de guanosina",
+     "Alternativa a tenofovir en ERC",
+     "Reacción de hipersensibilidad potencialmente mortal (fiebre, exantema, síntomas gastrointestinales y respiratorios) en portadores de HLA-B*57:01: tamizaje obligatorio y nunca reexponer; posible aumento de riesgo cardiovascular"
+    ],
+    [
+     "Didanosina / estavudina (comparación)",
+     "Análogos antiguos con alta toxicidad mitocondrial",
+     "En desuso",
+     "Pancreatitis (didanosina), neuropatía periférica y lipoatrofia (estavudina), acidosis láctica"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Antirretrovirales y tratamiento de la infección por VIH)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Antivirales)"
+   ]
+  },
+  "Protectores de la mucosa gástrica": {
+   "columnas": [
+    "Fármaco",
+    "Rasgo distintivo",
+    "Uso clave",
+    "Ojo con"
+   ],
+   "filas": [
+    [
+     "Misoprostol",
+     "Análogo de la prostaglandina E1: aumenta moco y bicarbonato, baja la secreción ácida y mantiene el flujo mucoso; contrae el útero y madura el cérvix",
+     "Prevención de úlcera por AINE en alto riesgo; inducción del parto, aborto médico (con mifepristona) y hemorragia posparto",
+     "Diarrea y cólico (el efecto que más lo limita), abortifaciente (contraindicado en embarazo si el fin es gástrico), rotura uterina en cesárea previa a dosis altas"
+    ],
+    [
+     "Sucralfato",
+     "Sal de aluminio del sacarosa-sulfato que en medio ácido forma un gel viscoso y se pega al cráter de la úlcera; no se absorbe",
+     "Úlcera péptica (histórico), profilaxis de úlcera por estrés, mucositis",
+     "Estreñimiento; se une a otros fármacos (fluoroquinolonas, digoxina, fenitoína, warfarina: separar 2 h); aluminio en ERC; hay que darlo en ayuno y sin antiácidos"
+    ],
+    [
+     "Subsalicilato / subcitrato de bismuto",
+     "Cubre la úlcera, se une a toxinas, tiene efecto antimicrobiano directo contra H. pylori",
+     "Esquema cuádruple para H. pylori, diarrea del viajero, dispepsia",
+     "Heces y lengua negras (inocuo), salicilismo con dosis altas o en ERC (subsalicilato), encefalopatía por bismuto en uso prolongado; no en niños con infecciones virales (Reye)"
+    ],
+    [
+     "Antiácidos (comparación)",
+     "Neutralizan el ácido ya secretado; alivio rápido y corto",
+     "Pirosis ocasional",
+     "Aluminio: estreñimiento e hipofosfatemia; magnesio: diarrea; carbonato de calcio: rebote ácido y síndrome de leche y alcalinos; quelan tetraciclinas y fluoroquinolonas"
+    ]
+   ],
+   "fuentes": [
+    "Goodman & Gilman, Las bases farmacológicas de la terapéutica, 14.ª ed. (Farmacoterapia de la acidez gástrica, las úlceras pépticas y la enfermedad por reflujo gastroesofágico)",
+    "Katzung, Farmacología básica y clínica, 16.ª ed. (Fármacos usados en enfermedades gastrointestinales)"
    ]
   }
  }

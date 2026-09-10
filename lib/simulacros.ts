@@ -265,6 +265,23 @@ export function calificar(
   };
 }
 
+/**
+ * ¿La celda «Fármaco» de una tabla es este fármaco? Una celda puede decir
+ * «Rivastigmina / galantamina» o «Escopolamina (hioscina)»: se compara la
+ * primera palabra de cada nombre que quepa en ella, sin acentos.
+ */
+export function celdaEs(celda: string, farmaco: string | undefined): boolean {
+  if (!farmaco) return false;
+  const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const buscado = norm(farmaco).split(/[\s(\/,]/)[0];
+  if (!buscado) return false;
+  return norm(celda)
+    .replace(/\((comparaci[oó]n|antidoto)\)/g, "")
+    .split(/\s*(?:\/|\(|\)|,)\s*/)
+    .map((x) => x.trim().split(/\s+/)[0])
+    .some((x) => x === buscado);
+}
+
 /** «02:15:03» para el reloj; sin horas cuando no hacen falta. */
 export function formatoReloj(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));

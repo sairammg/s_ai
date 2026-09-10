@@ -25,6 +25,7 @@ import {
   type TablaFamilia,
   type SimulacroCompleto,
   type SimulacroResumen,
+  celdaEs,
 } from "@/lib/simulacros";
 
 /**
@@ -623,10 +624,8 @@ function VentanaFarmaco({
 
   const k = orden.findIndex((o) => o.ok);
   const buena = orden[k];
-  /* La fila del fármaco, resaltada. Por la primera palabra, porque la tabla
-     puede escribir «Levotiroxina (T4)». */
-  const primera = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[\s(]/)[0];
-  const esEste = (nombre: string) => !!r.farmaco && primera(nombre) === primera(r.farmaco);
+  /* La fila del fármaco, resaltada: ver `celdaEs`. */
+  const esEste = (nombre: string) => celdaEs(nombre, r.farmaco);
   const fila = tabla?.filas.find((f) => esEste(f[0]));
   const ficha = r.ficha ?? (fila ? { rasgo: fila[1] ?? "", uso: fila[2] ?? "", ojo: fila[3] ?? "" } : undefined);
 
