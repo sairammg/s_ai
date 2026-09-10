@@ -479,19 +479,27 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
               </div>
             )}
             {correcta >= 0 && opts[correcta].why && <p>{opts[correcta].why}</p>}
-            {comprobada && r.farmaco && (
+            {comprobada && (r.farmaco || r.concepto) && (
               /* La tarjeta del Farmadle que abre la ventana: misma clase,
-                 mismo icono, mismo color de «fármaco». */
+                 mismo icono, mismo color. Con fármaco es la ficha del
+                 fármaco (oliva); sin él, la del CONCEPTO que se preguntó
+                 —la albúmina, la vida media— en el color de diagnóstico. */
               <div className="sai-fd-etiquetas sim-repasar">
-                <button type="button" className="sai-fd-etiqueta" data-tipo="fx" onClick={() => setVentana(true)}>
+                <button type="button" className="sai-fd-etiqueta" data-tipo={r.farmaco ? "fx" : "dx"} onClick={() => setVentana(true)}>
                   <span className="sai-fd-ico" aria-hidden>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M8.5 15.5l7-7" />
-                    </svg>
+                    {r.farmaco ? (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                        <rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M8.5 15.5l7-7" />
+                      </svg>
+                    ) : (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 12h4l3-8 4 16 3-8h4" />
+                      </svg>
+                    )}
                   </span>
                   <span className="sai-fd-etiqueta-txt">
-                    <span className="sai-fd-k">Repasar sobre este fármaco</span>
-                    <span className="sai-fd-v">{r.farmaco}</span>
+                    <span className="sai-fd-k">{r.farmaco ? "Repasar sobre este fármaco" : "Repasar sobre esto"}</span>
+                    <span className="sai-fd-v">{r.farmaco ?? r.concepto}</span>
                   </span>
                   <span className="sai-fd-ir" aria-hidden>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -582,11 +590,12 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
         <button type="button" className="btn btn-line btn-sm" onClick={onVolver}>Guardar y salir</button>
       </div>
 
-      {ventana && comprobada && r.farmaco && (
+      {ventana && comprobada && (r.farmaco || r.concepto) && (
         <VentanaFarmaco
           reactivo={r}
           orden={opts}
           tabla={tabla}
+          familias={examen.familias}
           acerto={acerto}
           nombreExamen={examen.nombre}
           onCerrar={() => setVentana(false)}
@@ -608,11 +617,13 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
  * dentro de él queda fijo respecto al panel, no a la ventana.
  */
 function VentanaFarmaco({
-  reactivo: r, orden, tabla, acerto, nombreExamen, onCerrar, onSiguiente,
+  reactivo: r, orden, tabla, familias, acerto, nombreExamen, onCerrar, onSiguiente,
 }: {
   reactivo: ReactivoSimulacro;
   orden: OpcionSimulacro[];
   tabla?: TablaFamilia;
+  /** Todas las tablas del examen: las de los fármacos relacionados de un concepto. */
+  familias: Record<string, TablaFamilia>;
   acerto: boolean;
   nombreExamen: string;
   onCerrar: () => void;
@@ -629,25 +640,45 @@ function VentanaFarmaco({
   const fila = tabla?.filas.find((f) => esEste(f[0]));
   const ficha = r.ficha ?? (fila ? { rasgo: fila[1] ?? "", uso: fila[2] ?? "", ojo: fila[3] ?? "" } : undefined);
 
+  /* La ventana de CONCEPTO: título la respuesta, cuerpo la explicación y,
+     de apoyo, la fila de cada fármaco relacionado con su tabla. */
+  const esConcepto = !r.farmaco && !!r.concepto;
+  const relacionados = (r.relacionados ?? []).map((x) => {
+    const t = familias[x.familia];
+    const f = t?.filas.find((ff) => celdaEs(ff[0], x.farmaco));
+    return { ...x, fila: f, fuentes: t?.fuentes ?? [] };
+  });
+  const fuentes = esConcepto
+    ? [...new Set(relacionados.flatMap((x) => x.fuentes))]
+    : tabla?.fuentes ?? [];
+  const tipo = esConcepto ? "dx" : "fx";
+  const titulo = esConcepto ? r.concepto! : r.farmaco!;
+
   return createPortal(
     <div
       ref={caja}
       className="sai-fd-velo"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }}
     >
-      <div className="sai-fd-ventana" role="dialog" aria-modal="true" aria-label={`Fármaco: ${r.farmaco}`}>
-        <div className="sai-fd-ventana-cabeza" data-tipo="fx">
+      <div className="sai-fd-ventana" role="dialog" aria-modal="true" aria-label={`${esConcepto ? "Concepto" : "Fármaco"}: ${titulo}`}>
+        <div className="sai-fd-ventana-cabeza" data-tipo={tipo}>
           <div className="sai-fd-tag">
             <span className="sai-fd-ico" aria-hidden>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M8.5 15.5l7-7" />
-              </svg>
+              {esConcepto ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 12h4l3-8 4 16 3-8h4" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M8.5 15.5l7-7" />
+                </svg>
+              )}
             </span>
-            Fármaco
+            {esConcepto ? "Concepto" : "Fármaco"}
           </div>
-          <h2 className="h-lg sai-fd-ventana-titulo">{r.farmaco}</h2>
+          <h2 className="h-lg sai-fd-ventana-titulo">{titulo}</h2>
           <div className="sai-fd-ventana-meta">
-            {[r.subtema ?? r.tema, r.familia].filter(Boolean).join(" · ")}
+            {[r.subtema ?? r.tema, esConcepto ? undefined : r.familia].filter(Boolean).join(" · ")}
           </div>
           <div className="sim-ventana-veredicto">
             <span className={`pill ${acerto ? "ok" : "bad"}`}>{acerto ? "correcta" : "esa no"}</span>
@@ -657,9 +688,25 @@ function VentanaFarmaco({
         </div>
         <div className="sai-fd-ventana-cuerpo">
           {buena?.why && (
-            <div className="sai-fd-bloque"><div className="sai-fd-lbl">Por qué</div><p>{buena.why}</p></div>
+            <div className="sai-fd-bloque"><div className="sai-fd-lbl">{esConcepto ? "Qué es y por qué" : "Por qué"}</div><p>{buena.why}</p></div>
           )}
-          {ficha && (
+          {esConcepto && relacionados.length > 0 && (
+            <div className="sai-fd-bloque">
+              <div className="sai-fd-lbl">Fármacos relacionados</div>
+              <dl className="sai-fd-puntos">
+                {relacionados.map((x) => (
+                  <div key={x.farmaco} className="sai-fd-punto-fila">
+                    <dt>{x.farmaco}</dt>
+                    <dd>{x.fila ? `${x.fila[1]}. Ojo con: ${x.fila[3]}` : x.familia}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+          {esConcepto && !relacionados.length && !buena?.why && (
+            <p className="sai-fd-chico">Este concepto todavía no tiene ficha.</p>
+          )}
+          {!esConcepto && ficha && (
             <div className="sai-fd-bloque">
               <div className="sai-fd-lbl">Desglose</div>
               <dl className="sai-fd-puntos">
@@ -669,7 +716,7 @@ function VentanaFarmaco({
               </dl>
             </div>
           )}
-          {tabla && (
+          {!esConcepto && tabla && (
             <div className="sai-fd-bloque">
               <div className="sai-fd-lbl">Familia · {r.familia}</div>
               <div className="sai-fd-tabla-marco">
@@ -686,11 +733,11 @@ function VentanaFarmaco({
               </div>
             </div>
           )}
-          {!tabla && !ficha && <p className="sai-fd-chico">Este fármaco todavía no tiene ficha ni tabla comparativa.</p>}
-          {tabla?.fuentes?.length ? (
+          {!esConcepto && !tabla && !ficha && <p className="sai-fd-chico">Este fármaco todavía no tiene ficha ni tabla comparativa.</p>}
+          {fuentes.length ? (
             <div className="sai-fd-bloque">
               <div className="sai-fd-lbl">Fuentes</div>
-              <ol className="sai-fd-fuentes">{tabla.fuentes.map((f, idx) => <li key={idx}>{f}</li>)}</ol>
+              <ol className="sai-fd-fuentes">{fuentes.map((f, idx) => <li key={idx}>{f}</li>)}</ol>
             </div>
           ) : null}
         </div>
@@ -699,7 +746,7 @@ function VentanaFarmaco({
             <button
               type="button"
               className="btn btn-line btn-sm"
-              onClick={() => descargarAnki(`${nombreExamen} · ${r.farmaco}`, [tarjetaDe(r, orden, tabla, nombreExamen)])}
+              onClick={() => descargarAnki(`${nombreExamen} · ${titulo}`, [tarjetaDe(r, orden, tabla, nombreExamen, familias)])}
             >
               Exportar a Anki
             </button>
@@ -819,7 +866,7 @@ function Resultado({
           className="btn btn-line"
           onClick={() => descargarAnki(
             `${examen.nombre} · Anki`,
-            examen.reactivos.map((r, k) => tarjetaDe(r, orden[k] ?? r.opts, r.familia ? examen.familias?.[r.familia] : undefined, examen.nombre)),
+            examen.reactivos.map((r, k) => tarjetaDe(r, orden[k] ?? r.opts, r.familia ? examen.familias?.[r.familia] : undefined, examen.nombre, examen.familias)),
           )}
         >
           Exportar a Anki

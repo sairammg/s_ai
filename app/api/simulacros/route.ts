@@ -58,6 +58,7 @@ type Ficha = { rasgo: string; uso: string; ojo: string };
 type PreguntaMano = {
   tema: string; subtema?: string; parcial?: string; vineta?: string; q: string; opts: Opcion[];
   farmaco?: string; familia?: string; ficha?: Ficha;
+  concepto?: string; relacionados?: { farmaco: string; familia: string }[];
 };
 type ProblemaMano = { tema: string; subtema?: string; parcial?: string; vineta?: string; incisos: Inciso[] };
 type Examen = {
@@ -145,6 +146,10 @@ function preguntasDe(e: Examen, teoria: CasoBanco[]): ReactivoSimulacro[] {
       ...(m.farmaco ? { farmaco: m.farmaco } : {}),
       ...(m.familia ? { familia: m.familia } : {}),
       ...(m.ficha && m.ficha.rasgo ? { ficha: { rasgo: m.ficha.rasgo, uso: m.ficha.uso ?? "", ojo: m.ficha.ojo ?? "" } } : {}),
+      ...(m.concepto ? { concepto: m.concepto } : {}),
+      ...(Array.isArray(m.relacionados) && m.relacionados.length
+        ? { relacionados: m.relacionados.filter((x) => x && x.farmaco && x.familia).slice(0, 4) }
+        : {}),
     });
   }
   return salida;
@@ -204,7 +209,10 @@ function resolver(e: Examen): SimulacroCompleto {
   /* Solo las familias que este examen usa: el catálogo entero son 89 tablas
      y el examen suele tocar la mitad. */
   const familias: Record<string, TablaFamilia> = {};
-  for (const r of reactivos) if (r.familia && todas[r.familia] && !familias[r.familia]) familias[r.familia] = todas[r.familia];
+  for (const r of reactivos) {
+    if (r.familia && todas[r.familia] && !familias[r.familia]) familias[r.familia] = todas[r.familia];
+    for (const x of r.relacionados ?? []) if (todas[x.familia] && !familias[x.familia]) familias[x.familia] = todas[x.familia];
+  }
   return {
     familias,
     n: e.n,

@@ -59,6 +59,11 @@ export type ReactivoSimulacro = {
   /** El párrafo del fármaco, partido en tres: lo que lo distingue, para qué
    *  se usa y con qué hay que tener cuidado. */
   ficha?: { rasgo: string; uso: string; ojo: string };
+  /** Cuando el reactivo NO es de un fármaco: de qué es («Albúmina»). La
+   *  ventana habla de eso, no de un fármaco que el texto mencione de paso. */
+  concepto?: string;
+  /** Los fármacos con tabla que el reactivo de concepto menciona, de apoyo. */
+  relacionados?: { farmaco: string; familia: string }[];
   /** Solo en los incisos de problema: cuál es, en qué inciso va y de cuántos. */
   problema?: { n: number; inciso: number; total: number; de: number };
 };

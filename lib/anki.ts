@@ -39,6 +39,8 @@ export function tarjetaDe(
   orden: OpcionSimulacro[],
   tabla?: TablaFamilia,
   nombreExamen?: string,
+  /** Las tablas del examen, para las filas de los fármacos relacionados de un concepto. */
+  familias: Record<string, TablaFamilia> = {},
 ): TarjetaAnki {
   const k = orden.findIndex((o) => o.ok);
   const buena = orden[k] ?? r.opts.find((o) => o.ok);
@@ -58,6 +60,12 @@ export function tarjetaDe(
     buena?.why ? `<p>${escapar(buena.why)}</p>` : "",
     r.farmaco
       ? `<p><b>${escapar(r.farmaco)}</b>${r.familia ? ` · ${escapar(r.familia)}` : ""}</p>`
+      : r.concepto ? `<p><b>${escapar(r.concepto)}</b></p>` : "",
+    !r.farmaco && r.relacionados?.length
+      ? `<p><b>Fármacos relacionados</b></p><ul>${r.relacionados.map((x) => {
+          const f = familias[x.familia]?.filas.find((ff) => celdaEs(ff[0], x.farmaco));
+          return `<li><b>${escapar(x.farmaco)}</b>: ${escapar(f ? `${f[1]}. Ojo con: ${f[3]}` : x.familia)}</li>`;
+        }).join("")}</ul>`
       : "",
     ficha
       ? `<ul><li><b>Rasgo distintivo:</b> ${escapar(ficha.rasgo)}</li><li><b>Uso clave:</b> ${escapar(ficha.uso)}</li><li><b>Ojo con:</b> ${escapar(ficha.ojo)}</li></ul>`

@@ -117,19 +117,39 @@ for (const [familia, t] of Object.entries(catalogo.familias_tabla ?? {})) {
 const nombresCatalogo = new Set((catalogo.farmaco ?? []).map((x) => normaliza(x).split(/\s+/)[0]));
 const clave = (farmaco) => normaliza(farmaco).replace(/^(el|la|los|las)\s+/, "").split(/[\s(\/,]/)[0];
 
-/** El fármaco de un reactivo que no lo trae: la respuesta correcta si es un
- *  fármaco; si no, el primer fármaco con tabla que aparezca en el texto. */
+/** El fármaco de un reactivo que no lo trae: la respuesta correcta, si es
+ *  un fármaco del catálogo. Y nada más: antes se tomaba el primer fármaco
+ *  que apareciera en el texto, y una pregunta sobre la albúmina abría la
+ *  ventana de la warfarina porque la explicación la mencionaba. Sairam lo
+ *  vio en producción: «cuando se trate de fichas diferentes a fármacos
+ *  quiero que se hable de la albúmina o de la ficha en concreto». */
 function inferirFarmaco(t) {
   const ok = t.opciones[t.correcta] ?? "";
   const k = clave(ok);
   if (porNombre.has(k) || nombresCatalogo.has(k)) return ok.replace(/\s*\(.*$/, "").trim();
-  const texto = normaliza(`${t.pregunta} ${t.explicacion ?? ""}`);
-  const palabras = texto.split(/[^a-z0-9]+/);
-  for (const w of palabras) if (w.length > 4 && porNombre.has(w)) {
-    const { fila } = porNombre.get(w);
-    return fila[0].replace(/\s*\(.*$/, "").split("/")[0].trim();
-  }
   return "";
+}
+
+/**
+ * La ficha de CONCEPTO, para el reactivo que no es de un fármaco: el título
+ * es la respuesta correcta (la albúmina, el volumen de distribución, la
+ * cinética de orden cero…) y, como apoyo, los fármacos con tabla que el
+ * reactivo menciona —hasta cuatro, sin repetir—, para que la ventana pueda
+ * enseñar «fármacos relacionados» con su fila.
+ */
+function conceptoDe(t) {
+  const ok = (t.opciones[t.correcta] ?? "").replace(/\s*\(.*$/, "").trim();
+  const texto = normaliza(`${t.pregunta} ${t.explicacion ?? ""}`);
+  const vistos = new Set();
+  const relacionados = [];
+  for (const w of texto.split(/[^a-z0-9]+/)) {
+    if (w.length <= 4 || !porNombre.has(w) || vistos.has(w)) continue;
+    vistos.add(w);
+    const { familia, fila } = porNombre.get(w);
+    relacionados.push({ farmaco: fila[0].replace(/\s*\(.*$/, "").split("/")[0].trim(), familia });
+    if (relacionados.length >= 4) break;
+  }
+  return { concepto: ok || t.tema_titulo, relacionados };
 }
 
 /** La ficha desde la fila de la tabla, cuando el examen no la trae. */
@@ -157,6 +177,8 @@ for (let n = 1; n <= 20; n++) {
     const desdeTabla = farmaco && !ficha ? fichaDesdeTabla(farmaco) : null;
     const familia = ficha?.familia ?? desdeTabla?.familia;
     const fichaFinal = ficha ? { rasgo: ficha.rasgo, uso: ficha.uso, ojo: ficha.ojo } : desdeTabla?.ficha;
+    /* Sin fármaco, la ventana es del concepto. */
+    const { concepto, relacionados } = farmaco ? { concepto: "", relacionados: [] } : conceptoDe(t);
     return {
       tema: temaDe(t.tema, t.unidad),
       subtema: t.tema_titulo,
@@ -167,6 +189,8 @@ for (let n = 1; n <= 20; n++) {
       ...(farmaco ? { farmaco } : {}),
       ...(familia ? { familia } : {}),
       ...(fichaFinal ? { ficha: fichaFinal } : {}),
+      ...(concepto ? { concepto } : {}),
+      ...(relacionados.length ? { relacionados } : {}),
     };
   });
 
@@ -205,6 +229,7 @@ writeFileSync(
 
 const conFicha = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.ficha).length, 0);
 const conTabla = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.familia && catalogo.familias_tabla[p.familia]).length, 0);
-console.log(`con tabla comparativa: ${conTabla}`);
+const conConcepto = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.concepto).length, 0);
+console.log(`con tabla comparativa: ${conTabla} · de concepto: ${conConcepto}`);
 const conFarmaco = examenes.reduce((a, e) => a + e.preguntas.filter((p) => p.farmaco).length, 0);
 console.log(`${examenes.length} exámenes · ${totalPreguntas} preguntas + ${totalIncisos} incisos de problemas · ${conFarmaco} con fármaco · ${conFicha} con ficha de familia`);

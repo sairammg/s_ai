@@ -144,3 +144,4 @@
    con los mismos tokens. Una sola columna: es una tarjeta, no tres. */
 .sim-examen [data-tipo="fx"] { --sai-fd-tono: var(--sai-oliva); --sai-fd-suave: var(--sai-oliva-suave); --sai-fd-texto: var(--sai-oliva-texto); }
 .sim-repasar { grid-template-columns: 1fr; margin-top: var(--sai-e-4); }
+.sim-examen [data-tipo="dx"] { --sai-fd-tono: var(--sai-pizarra); --sai-fd-suave: var(--sai-pizarra-suave); --sai-fd-texto: var(--sai-pizarra-texto); }
