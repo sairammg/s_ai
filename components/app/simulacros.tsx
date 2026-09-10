@@ -32,7 +32,7 @@ import {
  *
  * Tres pantallas en un componente, como Juegos: el ÍNDICE de los veinte, el
  * EXAMEN en curso, y el RESULTADO. Desde el 9 de septiembre de 2026 el
- * examen se corrige AL CONTESTAR —ver `Examen`—: tras comprobar se pinta la
+ * examen se corrige AL CONTESTAR —ver `Examen`—: al tocar una opción se pinta la
  * correcta, se abre la explicación y la ventana del fármaco, y cada ventana
  * se puede exportar a Anki (`lib/anki.ts`). Lo que lo distingue de Casos es
  * el reloj, el mapa de 165 y la calificación sobre 100 al entregar.
@@ -224,8 +224,6 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
   const [orden, setOrden] = React.useState<OpcionSimulacro[][]>([]);
   /** Lo ya comprobado: índice → texto de la opción. Cerrado. */
   const [respuestas, setRespuestas] = React.useState<Record<number, string>>({});
-  /** Lo elegido y todavía sin comprobar, del reactivo en pantalla. */
-  const [elegida, setElegida] = React.useState<string | null>(null);
   const [ventana, setVentana] = React.useState(false);
   const [inicio, setInicio] = React.useState<number>(0);
   const [resultado, setResultado] = React.useState<ResultadoSimulacro | null>(null);
@@ -282,7 +280,6 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
      nueva empieza fuera de vista. */
   React.useEffect(() => {
     if (fase === "contestando") window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    setElegida(null);
   }, [i, fase]);
 
   const limite = inicio + (examen?.minutos ?? 0) * 60000;
@@ -328,14 +325,15 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
   }, [fase, restante, entregar]);
 
   /**
-   * Comprobar: se guarda y se pinta la correcta. La ventana del fármaco NO
-   * se abre sola —Sairam, corrección del 9 de septiembre de 2026: primero
-   * que se vea si falló o no, y luego la opción de «repasar sobre este
-   * fármaco»—. Queda como tarjeta debajo de la explicación.
+   * UN SOLO TOQUE. Sairam, el 9 de septiembre de 2026: «al picarle se vea
+   * luego luego la respuesta correcta, no esperar a presionar comprobar». Se
+   * va el paso intermedio de Casos: tocar una opción la contesta, se pinta la
+   * correcta y queda cerrada. La ventana del fármaco NO se abre sola: queda
+   * como tarjeta «Repasar sobre este fármaco» debajo de la explicación.
    */
-  function comprobar() {
-    if (elegida == null || !examen || respuestas[i] != null) return;
-    const nuevas = { ...respuestas, [i]: elegida };
+  function contestar(texto: string) {
+    if (!examen || respuestas[i] != null) return;
+    const nuevas = { ...respuestas, [i]: texto };
     setRespuestas(nuevas);
     guardarAvance(n, { estado: "en-curso", inicio, respuestas: nuevas });
   }
@@ -346,7 +344,6 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
     guardarAvance(n, avance);
     entregando.current = false;
     setRespuestas({});
-    setElegida(null);
     setVentana(false);
     setInicio(avance.inicio);
     setResultado(null);
@@ -403,7 +400,7 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
 
   const comprobada = respuestas[i] != null;
   const correcta = opts.findIndex((o) => o.ok);
-  const marcada = comprobada ? respuestas[i] : elegida;
+  const marcada = respuestas[i];
   const acerto = comprobada && !!opts.find((o) => o.t === respuestas[i])?.ok;
   const tabla = r.familia ? examen.familias[r.familia] : undefined;
 
@@ -453,7 +450,7 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
               type="button"
               key={o.t}
               className={`opt${estado ? " " + estado : ""}`}
-              onClick={() => { if (!comprobada) setElegida(o.t); }}
+              onClick={() => contestar(o.t)}
               disabled={comprobada}
               role="radio"
               aria-checked={marcada === o.t}
@@ -534,18 +531,11 @@ function Examen({ n, onMuro, onVolver }: { n: number; onMuro?: () => void; onVol
           <span className="tiny">
             {comprobada
               ? acerto ? "Correcto." : "Esa no."
-              : elegida == null
-                ? "Elige una opción para comprobar, o sigue y vuelves después."
-                : "Puedes cambiar de opción hasta comprobar."}
+              : "Toca una opción: se contesta al instante. O sigue y vuelves después."}
           </span>
           <button type="button" className="btn btn-line" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>
             Anterior
           </button>
-          {!comprobada && (
-            <button type="button" className="btn btn-dark" onClick={comprobar} disabled={elegida == null}>
-              Comprobar
-            </button>
-          )}
           {!comprobada && !ultima && (
             <button type="button" className="btn btn-line" onClick={() => setI(i + 1)}>Saltar</button>
           )}

@@ -46,7 +46,7 @@ Ya está en www.sailab.com.mx el apartado de Exámenes Simulacros: 20 exámenes 
 
 · 150 preguntas de opción múltiple y 5 problemas de laboratorio de 3 incisos.
 · Con reloj: 150 minutos, y se entrega solo al agotarse, como en el aula.
-· Se corrige al contestar: en cuanto compruebas ves si acertaste, la correcta y el porqué.
+· Se corrige al contestar: tocas una opción y al instante ves si acertaste, la correcta y el porqué.
 · Y un botón para repasar sobre ese fármaco: abre su ficha, la tabla comparativa de su familia y las fuentes, como en Farmadle.
 · Exporta a Anki: cada ventana, o el examen completo, en un archivo que Anki importa directo.
 · Al entregar, tu calificación, el desglose por tema y lo fallado, que suma a tu dominio.
@@ -129,7 +129,7 @@ const HTML = `<!doctype html>
         ${[
           ["150 preguntas y 5 problemas", "Opción múltiple y problemas de laboratorio de tres incisos, con el peso de cada unidad."],
           ["Con reloj", "150 minutos. Al agotarse se entrega solo, como en el examen de verdad."],
-          ["Se corrige al contestar", "En cuanto compruebas ves si acertaste, la correcta y el porqué. Nada de esperar al final."],
+          ["Se corrige al contestar", "Tocas una opción y al instante ves si acertaste, la correcta y el porqué. Nada de esperar al final."],
           ["Repasar sobre este fármaco", "Un botón debajo de cada respuesta abre su ficha, la tabla comparativa de su familia con el fármaco resaltado y las fuentes, como en Farmadle."],
           ["Exporta a Anki", "Cada ventana, o el examen completo, en un archivo que Anki importa directo: pregunta al frente, respuesta y ficha al reverso."],
           ["Suma a tu dominio", "Al entregar ves tu calificación y el desglose por tema; lo fallado se va a «Lo fallado»."],
