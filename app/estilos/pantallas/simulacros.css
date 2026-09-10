@@ -137,3 +137,10 @@
 
 /* «Ver fármaco» y «Exportar a Anki» junto a la explicación, en pequeño. */
 .sim-explain-acciones { display: flex; gap: var(--sai-e-2); flex-wrap: wrap; margin-top: var(--sai-e-4); }
+
+/* ── «Repasar sobre este fármaco» ──────────────────────────────────────────
+   La tarjeta del Farmadle bajo la explicación. Los colores por `data-tipo`
+   viven bajo `.sai-fd` y `.sai-fd-velo`; aquí se declaran para el examen,
+   con los mismos tokens. Una sola columna: es una tarjeta, no tres. */
+.sim-examen [data-tipo="fx"] { --sai-fd-tono: var(--sai-oliva); --sai-fd-suave: var(--sai-oliva-suave); --sai-fd-texto: var(--sai-oliva-texto); }
+.sim-repasar { grid-template-columns: 1fr; margin-top: var(--sai-e-4); }
