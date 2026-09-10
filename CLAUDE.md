@@ -570,6 +570,14 @@ sin decir por qué y desde fuera se veía igual de sano.
   —quien aparta no tiene cuenta todavía— pero **no puede leer**: sin política
   de `select`, la lista de nombres y teléfonos no sale con la llave que va
   horneada en el bundle. Se crea con `supabase/leads.sql`.
+- **Tope de dos sesiones por cuenta** — `limitar_sesiones` en
+  `supabase/sesiones_tope.sql`, llamada desde la página de `/app` en cada
+  carga. Conserva la sesión actual y la otra más reciente en `auth.sessions`
+  y borra el resto: el tercer aparato pierde la sesión al vencer su token
+  (una hora) y tiene que pedir código. Quien entra gana; quien presta la
+  cuenta se queda fuera. Si la función falta o falla, la app abre igual y
+  lo anota en el log. Sairam lo pidió el 9 de septiembre de 2026 al preguntar
+  si se podía saber cuándo una cuenta la usa más de una persona.
 - `codigos` — un código, un uso, con caducidad. Canje por RPC `canjear_codigo`.
 - `accesos` — `free` se otorga al registrarse; `deep` al canjear.
 - `perfil_ia` — una fila por alumno con cómo quiere que le expliquen. Que no

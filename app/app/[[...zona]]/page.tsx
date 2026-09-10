@@ -44,6 +44,23 @@ export default async function Pagina({
   // iba, así que se le da la puerta y no la presentación.
   if (!user) redirect("/entrar");
 
+  /*
+   * TOPE DE DOS SESIONES POR CUENTA. Sairam, 9 de septiembre de 2026.
+   *
+   * `limitar_sesiones` (supabase/sesiones_tope.sql) conserva esta sesión y
+   * la otra más reciente y borra el resto: el tercer aparato pierde la
+   * sesión cuando le venza el token y tiene que pedir código otra vez. Corre
+   * aquí, en cada carga de la app, con la sesión del propio alumno; es una
+   * consulta chica y no hace falta cron.
+   *
+   * Si la función no existe todavía —el SQL no se ha corrido— o falla, la
+   * app abre igual: el tope es una regla de negocio, no un candado, y un
+   * alumno con una sola sesión no tiene por qué pagar un error de la base.
+   * El motivo queda en el log del servidor, que es donde se va a buscar.
+   */
+  const { error: errorTope } = await supabase.rpc("limitar_sesiones", { p_tope: 2 });
+  if (errorTope) console.warn("[sesiones] no se pudo aplicar el tope:", errorTope.message);
+
   // Solo el primer segmento: `/app/casos/loquesea` abre Casos y no un 404.
   return <Aplicacion zonaInicial={zonaDesdeRuta(params.zona?.[0])} />;
 }
