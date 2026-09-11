@@ -32,7 +32,8 @@ import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso, leerDias, AVISO_PROGRESO } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
-import { TEMARIO, filtroDeBloque, topicosDeBloque, leerBloque, guardarBloque, type Materia, type BloqueId } from "@/lib/temario";
+import { TEMARIO, filtroDeBloque, topicosDeBloque, leerBloque, guardarBloque, hayBloqueGuardado, type Materia, type BloqueId } from "@/lib/temario";
+import { ElegirBloque } from "@/components/app/bloque";
 import { abrirBuscador } from "@/lib/buscador";
 import { ElegirTema } from "@/components/app/elegir-tema";
 
@@ -60,8 +61,20 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
      se lee del navegador en un efecto, no al inicializar: `localStorage` no
      existe en el servidor y leerlo en el render rompe la hidratación. */
   const [bloque, setBloque] = React.useState<BloqueId>("1P");
-  React.useEffect(() => { setBloque(leerBloque()); }, []);
-  const elegirBloque = React.useCallback((b: BloqueId) => { setBloque(b); guardarBloque(b); }, []);
+  /* La pregunta «¿qué examen preparas?»: se abre sola la primera vez —sin
+     elección guardada— y después desde el riel o desde «Más». */
+  const [eligiendoBloque, setEligiendoBloque] = React.useState(false);
+  const [bloquePrimeraVez, setBloquePrimeraVez] = React.useState(false);
+  React.useEffect(() => {
+    setBloque(leerBloque());
+    if (!hayBloqueGuardado()) { setBloquePrimeraVez(true); setEligiendoBloque(true); }
+  }, []);
+  const elegirBloque = React.useCallback((b: BloqueId) => {
+    setBloque(b);
+    guardarBloque(b);
+    setEligiendoBloque(false);
+    setBloquePrimeraVez(false);
+  }, []);
   /* Lo que el bloque deja pasar, para cada pantalla. Se calcula una vez por
      cambio de bloque o materia, no en cada render de cada pantalla. */
   const filtro = React.useMemo(() => filtroDeBloque(bloque, materia), [bloque, materia]);
@@ -694,7 +707,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       onAyuda={() => { marcarRecorridoVisto(); setRecorrido(true); }}
       materia={materia}
       bloque={bloque}
-      onBloque={elegirBloque}
+      onElegirBloque={() => setEligiendoBloque(true)}
       onMateria={(m) => {
         // Pulsar el lado en el que ya estás no es un cambio, y preguntar por
         // algo que no va a pasar entrena a confirmar sin leer.
@@ -759,6 +772,13 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       abierto={recorrido}
       onCerrar={() => setRecorrido(false)}
       onVerDetalle={() => setGuia(true)}
+    />
+    <ElegirBloque
+      abierto={eligiendoBloque}
+      bloque={bloque}
+      primeraVez={bloquePrimeraVez}
+      onElegir={elegirBloque}
+      onCerrar={() => setEligiendoBloque(false)}
     />
     <CambiarMateria
       desde={materia}

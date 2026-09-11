@@ -582,9 +582,13 @@ sin decir por qué y desde fuera se veía igual de sano.
   `lib/temario.ts`, sesión por sesión desde el cronograma oficial
   (`~/Downloads/temariooo.pdf`, agosto 2026 – enero 2027). Sairam, 11 de
   septiembre de 2026: «sepárame la app por parciales y por final, según el
-  temario; los temas que aún no estén, ponlos en Próximamente». El alumno
-  elige el bloque en el riel (`SelectorBloque`, también en «Más» del
-  teléfono) y eso recorta toda la app: la rueda de «¿De qué tema?» enseña
+  temario; los temas que aún no estén, ponlos en Próximamente». Al alumno
+  se le PREGUNTA —«¿Qué examen preparas?», cuatro tarjetas grandes con
+  fecha y número de temas (`ElegirBloque`)— la primera vez que entra, y
+  después la cambia desde un botón del riel que dice cuál está puesto
+  (`BotonBloque`, también en «Más» del teléfono). Sairam: «que el alumno lo
+  elija más fácil»; la primera versión eran cuatro botones chicos en el
+  riel. La elección recorta toda la app: la rueda de «¿De qué tema?» enseña
   las SESIONES del bloque —cada una atada a un tema del banco y a sus
   `concepto` de `CASOS_TEORIA`—, el diagnóstico, el repaso, el contrarreloj
   y el plan filtran por `filtroDeBloque`, y el reloj cuenta al examen del

@@ -5,8 +5,8 @@ import { BarraSuperior } from "@/components/app/barra-superior";
 import { Conexion } from "@/components/app/conexion";
 import { TEMARIO, type Materia } from "@/lib/temario";
 import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
-import { SelectorBloque } from "@/components/app/bloque";
-import type { BloqueId } from "@/lib/temario";
+import { BotonBloque } from "@/components/app/bloque";
+import { bloque, type BloqueId } from "@/lib/temario";
 
 /**
  * El marco del producto, siguiendo `ui_kits/producto/AppShell.jsx`: papel plano,
@@ -168,6 +168,10 @@ function IconoAyuda({ size = 18 }: IconoProps) {
   );
 }
 
+function bloqueNombre(id: BloqueId): string {
+  return bloque(id).nombre;
+}
+
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   const Icono = ICONOS[zona] ?? ICONOS.Cuenta;
   return <Icono size={size} />;
@@ -180,7 +184,7 @@ export function Marco({
   materia,
   onMateria,
   bloque,
-  onBloque,
+  onElegirBloque,
   onFarmadle,
   onNuevaSesion,
   onAyuda,
@@ -198,7 +202,8 @@ export function Marco({
   onMateria: (m: Materia) => void;
   /** Qué examen se prepara: 1P, 2P, 3P o el final. Recorta toda la app. */
   bloque: BloqueId;
-  onBloque: (b: BloqueId) => void;
+  /** Abre la pregunta «¿qué examen preparas?». */
+  onElegirBloque: () => void;
   /** Atajo al juego del día desde la barra, esté donde esté el alumno. */
   onFarmadle?: () => void;
   /** «Nueva sesión»: al Tutor con el hilo limpio. */
@@ -297,10 +302,12 @@ export function Marco({
           </svg>
         </button>
 
-        {/* EL BLOQUE: qué examen se prepara. Debajo de la materia porque es la
-            segunda pregunta que responde el riel —qué estudias, para cuándo—
-            y recorta lo mismo que ella: rueda, diagnóstico, repaso, plan. */}
-        <SelectorBloque bloque={bloque} onBloque={onBloque} />
+        {/* EL EXAMEN: debajo de la materia porque es la segunda pregunta que
+            responde el riel —qué estudias, para cuándo— y recorta lo mismo
+            que ella. Es un botón que dice cuál está puesto y abre la
+            pregunta con tarjetas; los cuatro botones chicos de antes no se
+            entendían («que el alumno lo elija más fácil»). */}
+        <BotonBloque bloque={bloque} onAbrir={onElegirBloque} />
 
         {/* «Nueva sesión» lleva al Tutor con el hilo limpio. En el prototipo no
             hace nada; aquí es el gesto más frecuente de la pantalla de
@@ -547,12 +554,22 @@ export function Marco({
                   </button>
                 );
               })()}
-              {/* El bloque también aquí: en el teléfono el riel no se ve, y sin
+              {/* El examen también aquí: en el teléfono el riel no se ve, y sin
                   esta fila no habría forma de pasar al segundo parcial. */}
-              <div className="sai-movil-menu-fila sai-movil-menu-bloque" role="presentation">
-                <span className="sai-movil-menu-materia-k">Examen que preparas</span>
-                <SelectorBloque bloque={bloque} onBloque={onBloque} compacto />
-              </div>
+              <button
+                type="button"
+                role="menuitem"
+                className="sai-movil-menu-fila sai-movil-menu-materia"
+                onClick={onElegirBloque}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" />
+                </svg>
+                <span className="sai-movil-menu-materia-txt">
+                  <span className="sai-movil-menu-materia-k">Examen · {bloqueNombre(bloque)}</span>
+                  <span>Cambiar de examen</span>
+                </span>
+              </button>
               {ZONAS_MAS.map((z) => (
                 <button
                   key={z}

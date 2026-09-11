@@ -85,3 +85,24 @@
 .sai-cambio-botones .btn { flex: 1; }
 .sai-cambio-botones .btn-line:disabled { color: var(--sai-tinta-3); cursor: default; }
 
+
+/* ── «¿Qué examen preparas?» ──────────────────────────────────────────────
+   La misma caja modal que el cambio de materia, más ancha: cuatro tarjetas
+   del patrón de Juegos (`.game-card`) en dos columnas, una en el teléfono.
+   La puesta lleva el filo de tinta y su píldora; el número del examen hace
+   de icono. */
+.sai-bloque-caja { width: min(720px, 100%); max-height: calc(100dvh - var(--sai-e-7) * 2); overflow-y: auto; }
+.sai-bloque-pregunta .sai-cambio-texto { margin-top: var(--sai-e-2); }
+.sai-bloque-tarjetas { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sai-e-3); margin-top: var(--sai-e-5); }
+.sai-bloque-tarjeta[aria-pressed="true"] { border-color: var(--sai-tinta); }
+.sai-bloque-num {
+  font-family: var(--sai-mono);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta);
+  font-variant-numeric: var(--sai-cifras);
+}
+.sai-bloque-pregunta .sai-cambio-botones { margin-top: var(--sai-e-5); }
+@media (max-width: 640px) {
+  .sai-bloque-tarjetas { grid-template-columns: 1fr; }
+  .sai-bloque-caja { padding: var(--sai-e-5); }
+}

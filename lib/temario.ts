@@ -259,6 +259,12 @@ export function guardarBloque(id: BloqueId) {
   try { localStorage.setItem(CLAVE_BLOQUE, id); } catch {}
 }
 
+/** ¿Ya contestó «¿qué examen preparas?» en este navegador? Si no, se le pregunta. */
+export function hayBloqueGuardado(): boolean {
+  if (typeof window === "undefined") return true;
+  try { return !!localStorage.getItem(CLAVE_BLOQUE); } catch { return true; }
+}
+
 /**
  * Lo que un bloque deja pasar del banco, por materia.
  *
