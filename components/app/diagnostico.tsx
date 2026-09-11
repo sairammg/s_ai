@@ -31,11 +31,14 @@ import { PREGUNTAS, TEMAS, SEGUNDOS_POR_PREGUNTA } from "@/lib/diagnostico";
  */
 export function Diagnostico({
   banco,
+  filtro,
   onPracticar,
   onPlan,
 }: {
   /** El banco de la materia, para el diagnóstico cronometrado. */
   banco: "CASOS" | "CASOS_TEORIA";
+  /** El bloque elegido: qué temas y conceptos entran. Sin él, todo. */
+  filtro?: { temas: Set<string>; enBloque: (x: { tema: string; concepto?: string }) => boolean };
   onPracticar: (tema?: string) => void;
   onPlan: () => void;
 }) {
@@ -75,10 +78,12 @@ export function Diagnostico({
     return () => window.removeEventListener(AVISO_PROGRESO, alCambiar);
   }, [cargar]);
 
-  const { filas } = React.useMemo(
-    () => calcularDominio(registro, asesinos),
-    [registro, asesinos],
-  );
+  /* Solo los temas del bloque: un alumno preparando el segundo parcial no
+     necesita ver su dominio de autónomo entre lo urgente. */
+  const { filas } = React.useMemo(() => {
+    const d = calcularDominio(registro, asesinos);
+    return filtro ? { ...d, filas: d.filas.filter((f) => filtro.temas.has(f.tema)) } : d;
+  }, [registro, asesinos, filtro]);
 
   /* La barra crece al entrar, escalonada. En el prototipo lo hace un
      `requestAnimationFrame` con un `setTimeout` por fila; aquí basta con
@@ -93,6 +98,7 @@ export function Diagnostico({
     return (
       <DiagnosticoEnCurso
         banco={banco}
+        filtro={filtro?.enBloque}
         /* Salir del diagnóstico devuelve a ESTA pantalla, ya recalculada: el
            `AVISO_PROGRESO` que dispara cada intento la actualizó mientras se
            contestaba. */

@@ -22,6 +22,8 @@ type Inciso = { q: string; opts: Opcion[] };
 export type CasoMultiple = {
   parcial: string;
   tema: string;
+  /** El concepto del cronograma que cubre («aines_gota»). Solo en teoría. */
+  concepto?: string;
   /** Los temas asesinos pesan ×1.6 en el dominio y en el mazo del repaso. */
   asesino?: boolean;
   vineta: string;
@@ -33,12 +35,15 @@ type Fase = "cargando" | "sin-casos" | "jugando" | "fin" | "fallo";
 export function Casos({
   banco,
   temas,
+  conceptos,
   titulo,
   onSalir,
   onMuro,
 }: {
   banco: "CASOS" | "CASOS_TEORIA";
   temas: string[];
+  /** Los conceptos de la sesión del cronograma; sin ellos, el tema entero. */
+  conceptos?: string[];
   titulo: string;
   onSalir: () => void;
   /** Se llama al terminar una ronda que el plan gratis recortó. */
@@ -84,7 +89,12 @@ export function Casos({
       .then((datos) => {
         if (!vivo) return;
         const todos: CasoMultiple[] = datos?.contenido?.[banco] ?? [];
-        const propios = temas.length ? todos.filter((c) => temas.includes(c.tema)) : todos;
+        const porTema = temas.length ? todos.filter((c) => temas.includes(c.tema)) : todos;
+        /* La sesión del cronograma recorta al concepto: «Antihipertensivos»
+           y no todo Cardiovascular. Si el recorte deja vacío —un banco sin
+           `concepto`—, manda el tema, que es mejor que una pantalla vacía. */
+        const porConcepto = conceptos?.length ? porTema.filter((c) => c.concepto && conceptos.includes(c.concepto)) : [];
+        const propios = porConcepto.length ? porConcepto : porTema;
         if (!propios.length) { setFase("sin-casos"); return; }
         const { ronda: r, recortada: rec } = limitarGratis(barajar(propios), !!datos?.deep);
         setRonda(r);
@@ -96,6 +106,7 @@ export function Casos({
       })
       .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
     return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [banco, temas]);
 
   const caso = ronda[ci];

@@ -130,3 +130,9 @@
   .sai-sel-fila, .sai-sel-marca, .sai-sel-pista { transition: none; }
   .sai-sel-fila:active:not(:disabled) { transform: none; }
 }
+
+/* ── Próximamente: las sesiones del cronograma sin contenido todavía ─────── */
+.sai-proximamente { margin-top: var(--sai-e-6); }
+.sai-proximamente-nota { margin: var(--sai-e-1) 0 var(--sai-e-3); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-proximamente-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sai-e-2); }
+.sai-proximamente-lista li { display: flex; align-items: center; gap: var(--sai-e-3); font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); }

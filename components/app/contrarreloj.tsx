@@ -7,7 +7,7 @@ import type { CasoMultiple } from "@/components/app/casos";
 import { Opciones } from "@/components/app/opcion";
 import { armarMazo } from "@/lib/repaso";
 import { leerProgreso, registrarIntento } from "@/lib/progreso";
-import { TEMARIO, type Materia } from "@/lib/temario";
+import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
 
 /**
  * Contrarreloj: noventa segundos, los que puedas.
@@ -61,10 +61,16 @@ function leerRecord(): number {
 
 export function Contrarreloj({
   materia,
+  topicos: topicosProp,
+  filtro,
   onSalir,
   onMuro,
 }: {
   materia: Materia;
+  /** Los tópicos del bloque elegido. Sin ellos, el temario entero de la materia. */
+  topicos?: Topico[];
+  /** Deja pasar solo los reactivos del bloque (tema y concepto). */
+  filtro?: (x: { tema: string; concepto?: string }) => boolean;
   onSalir: () => void;
   /** El plan gratis recorta el banco: al terminar se ofrece el completo. */
   onMuro?: () => void;
@@ -132,11 +138,11 @@ export function Contrarreloj({
     }
   }, [fase, aciertos, record]);
 
-  const topicos = TEMARIO[materia].topicos;
+  const topicos = topicosProp ?? TEMARIO[materia].topicos;
 
   function empezar() {
     const temas = new Set(topicos.flatMap((t) => t.temas));
-    const candidatos = banco.filter((c) => temas.has(c.tema) && c.incisos.length);
+    const candidatos = banco.filter((c) => temas.has(c.tema) && c.incisos.length && (!filtro || filtro(c)));
     // Se piden muchos más de los que caben en 90 s: nadie contesta 60, pero
     // quedarse sin mazo a los 70 segundos arruina la partida.
     const elegidos = armarMazo(candidatos, leerProgreso(), 60);

@@ -207,3 +207,37 @@
 }
 .sai-movil-menu-materia-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sai-movil-menu-materia-k { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+
+/* ── El selector de bloque: 1P · 2P · 3P · Final ────────────────────────────
+   Debajo de la materia, en el riel oscuro. Cuatro celdas iguales; la
+   puesta se rellena con el blanco al 14 % del riel (`relleno-noche`) y las
+   demás van en trazo. Cada celda llega a 44 de alto. */
+.sai-bloque { margin: var(--sai-e-2) 0 0; padding: 0 var(--sai-e-1); }
+.sai-bloque-fila { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sai-e-1); }
+.sai-bloque-boton {
+  min-height: var(--sai-tactil);
+  border: 1px solid var(--sai-filete-noche);
+  border-radius: var(--sai-r-md);
+  background: transparent;
+  color: var(--sai-sobre-noche-2);
+  font: inherit;
+  font-size: var(--sai-txt-sm);
+  cursor: pointer;
+  transition: background var(--sai-rapido) var(--sai-curva), color var(--sai-rapido) var(--sai-curva);
+}
+.sai-bloque-boton[aria-pressed="true"] {
+  background: var(--sai-relleno-noche);
+  border-color: var(--sai-filete-noche-fuerte);
+  color: var(--sai-sobre-noche);
+}
+@media (hover: hover) { .sai-bloque-boton:hover { border-color: var(--sai-filete-noche-fuerte); } }
+.sai-bloque-fecha { margin: var(--sai-e-2) var(--sai-e-2) 0; font-size: var(--sai-txt-xs); color: var(--sai-sobre-noche-2); }
+/* Con el riel colapsado no cabe: se esconde con el resto de los rótulos. */
+.sai-riel[data-cerrado="si"] .sai-bloque { display: none; }
+
+/* En «Más» del teléfono es una fila del menú, con el rótulo arriba y los
+   cuatro botones en claro (el menú es claro). */
+.sai-movil-menu-bloque { flex-direction: column; align-items: stretch; gap: var(--sai-e-2); cursor: default; }
+.sai-movil-menu-bloque .sai-bloque { margin: 0; padding: 0; }
+.sai-movil-menu-bloque .sai-bloque-boton { border-color: var(--sai-filete); color: var(--sai-tinta-2); }
+.sai-movil-menu-bloque .sai-bloque-boton[aria-pressed="true"] { background: var(--sai-marco); border-color: var(--sai-tinta); color: var(--sai-tinta); }

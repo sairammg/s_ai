@@ -9,7 +9,7 @@ import { Sugerencias } from "@/components/app/sugerencias";
 import { armarMazo, dominioSuave, LARGO_SESION } from "@/lib/repaso";
 import { barajar, esCorrecta, pista, sugerencias, type Caso } from "@/lib/practica";
 import { leerProgreso, registrarIntento } from "@/lib/progreso";
-import { TEMARIO, type Materia } from "@/lib/temario";
+import { TEMARIO, type Materia, type Topico } from "@/lib/temario";
 import type { CasoMultiple } from "@/components/app/casos";
 import { Explicame } from "@/components/app/explicame";
 
@@ -34,10 +34,16 @@ type Fallo = { tema: string; q: string; correcta: string };
 
 export function Repaso({
   materia,
+  topicos: topicosProp,
+  filtro,
   onTemario,
   onMuro,
 }: {
   materia: Materia;
+  /** Los tópicos del bloque elegido. Sin ellos, el temario entero de la materia. */
+  topicos?: Topico[];
+  /** Deja pasar solo los reactivos del bloque (tema y concepto). */
+  filtro?: (x: { tema: string; concepto?: string }) => boolean;
   onTemario: () => void;
   /** Se llama al cerrar una sesión que el plan gratis recortó. */
   onMuro?: () => void;
@@ -70,7 +76,7 @@ export function Repaso({
   const [acertoEscrito, setAcertoEscrito] = React.useState(false);
   const campo = React.useRef<HTMLInputElement>(null);
 
-  const topicos = TEMARIO[materia].topicos;
+  const topicos = topicosProp ?? TEMARIO[materia].topicos;
 
   React.useEffect(() => {
     let vivo = true;
@@ -95,10 +101,10 @@ export function Repaso({
   /** Todos los reactivos de teoría, de los dos bancos, con su tipo marcado. */
   const universo = React.useMemo<Reactivo[]>(
     () => [
-      ...multiples.map((c) => ({ tipo: "opcion" as const, tema: c.tema, asesino: c.asesino, caso: c })),
-      ...escritos.map((c) => ({ tipo: "escribir" as const, tema: c.tema, asesino: c.asesino, caso: c })),
+      ...multiples.filter((c) => !filtro || filtro(c)).map((c) => ({ tipo: "opcion" as const, tema: c.tema, asesino: c.asesino, caso: c })),
+      ...escritos.filter((c) => !filtro || filtro(c)).map((c) => ({ tipo: "escribir" as const, tema: c.tema, asesino: c.asesino, caso: c })),
     ],
-    [multiples, escritos]
+    [multiples, escritos, filtro]
   );
 
   const conteo = React.useMemo(() => {

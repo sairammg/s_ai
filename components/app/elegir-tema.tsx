@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/sai";
 import { Ruleta, type OpcionRuleta } from "@/components/app/ruleta";
-import { TEMARIO, PARCIALES, type Materia, type Topico } from "@/lib/temario";
+import { TEMARIO, PARCIALES, sesionesDeBloque, filtroDeBloque, bloque as datosBloque, type Materia, type Topico, type BloqueId } from "@/lib/temario";
 import { dominio, leerProgreso } from "@/lib/progreso";
 
 /**
@@ -47,21 +47,37 @@ import { dominio, leerProgreso } from "@/lib/progreso";
  */
 export function ElegirTema({
   materia,
+  bloque,
   modo,
   onElegir,
   onVolver,
 }: {
   materia: Materia;
+  /** El parcial —o el final— que se prepara: recorta el temario a sus sesiones. */
+  bloque: BloqueId;
   /** Para rotular: «Escribir el fármaco» u «Opción múltiple». */
   modo: string;
-  onElegir: (t: Topico) => void;
+  onElegir: (t: Topico & { conceptos?: string[] }) => void;
   onVolver: () => void;
 }) {
-  /* Los tópicos de la materia en curso, en el orden del temario. No se
-     mezclan las dos materias como hace Flashcards: allí manda el banco de
-     tarjetas; aquí el alumno ya eligió Teoría o Lab arriba, y ofrecerle
-     tópicos de la otra sería deshacer esa elección por la espalda. */
-  const topicos = TEMARIO[materia].topicos;
+  /*
+   * LO QUE SE ELIGE ES UNA SESIÓN DEL CRONOGRAMA, del bloque en curso.
+   *
+   * Antes eran los dieciocho tópicos del temario de la materia, todos a la
+   * vez. Desde el 11 de septiembre de 2026 la rueda enseña las sesiones del
+   * parcial elegido en el riel —«Antihipertensivos», «AINE y gota»—, cada
+   * una atada a su tema del banco y a sus conceptos, y aparte la lista de
+   * las que todavía no tienen contenido. En Lab, que no tiene sesiones, son
+   * los tópicos del parcial. En el final, todo.
+   */
+  const { listas, proximamente } = React.useMemo(() => {
+    if (materia === "lab") {
+      const { temas } = filtroDeBloque(bloque, materia);
+      return { listas: TEMARIO.lab.topicos.filter((t) => t.temas.some((x) => temas.has(x))) as (Topico & { conceptos?: string[] })[], proximamente: [] };
+    }
+    return sesionesDeBloque(bloque);
+  }, [materia, bloque]);
+  const topicos = listas;
 
   /* `leerProgreso()` y no una prop: no es estado de React sino la copia en
      memoria que mantiene `lib/progreso`, y así lo lee el resto de la app.
@@ -85,6 +101,7 @@ export function ElegirTema({
        tamaño. «1er parcial» se escribe así en español sin superíndice. */
     rotulo: `${PARCIALES[t.parcial].numero}${PARCIALES[t.parcial].ordinal} parcial`,
   }));
+  const nombreBloque = datosBloque(bloque).nombre;
 
   return (
     <>
@@ -96,8 +113,9 @@ export function ElegirTema({
         <p className="sai-eyebrow casos-rotulo">{modo}</p>
         <h2 className="h-lg">¿De qué tema?</h2>
         <p>
-          Arrastra para elegir. Si prefieres buscarlo por nombre, el buscador
-          de arriba sigue ahí.
+          {nombreBloque}: {topicos.length} {topicos.length === 1 ? "tema" : "temas"} con contenido.
+          Arrastra para elegir; si prefieres buscarlo por nombre, el buscador
+          de arriba sigue ahí. Cambias de parcial en el menú de la izquierda.
         </p>
       </div>
 
@@ -123,6 +141,24 @@ export function ElegirTema({
           return t ? [{ texto: "Practicar este tema", onClick: () => onElegir(t) }] : [];
         }}
       />
+
+      {/* LO QUE VIENE. Las sesiones del cronograma que el banco todavía no
+          cubre, con nombre y apellido: es más honesto que dejar que el alumno
+          busque «cáusticos» y no encuentre nada. */}
+      {proximamente.length > 0 && (
+        <div className="card card-p22 card-sep sai-proximamente">
+          <span className="h-sm">Próximamente en este bloque</span>
+          <p className="sai-proximamente-nota">Temas del cronograma que todavía no tienen reactivos en el banco.</p>
+          <ul className="sai-proximamente-lista">
+            {proximamente.map((s) => (
+              <li key={s.titulo}>
+                <span className="pill">próximamente</span>
+                <span>{s.titulo}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* La salida. Sin esto el único camino de vuelta es tocar «Casos» en la
           navegación, que es el mismo callejón que ya se arregló una vez en los

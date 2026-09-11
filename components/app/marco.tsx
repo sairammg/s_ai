@@ -5,6 +5,8 @@ import { BarraSuperior } from "@/components/app/barra-superior";
 import { Conexion } from "@/components/app/conexion";
 import { TEMARIO, type Materia } from "@/lib/temario";
 import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
+import { SelectorBloque } from "@/components/app/bloque";
+import type { BloqueId } from "@/lib/temario";
 
 /**
  * El marco del producto, siguiendo `ui_kits/producto/AppShell.jsx`: papel plano,
@@ -177,6 +179,8 @@ export function Marco({
   onZona,
   materia,
   onMateria,
+  bloque,
+  onBloque,
   onFarmadle,
   onNuevaSesion,
   onAyuda,
@@ -192,6 +196,9 @@ export function Marco({
   onZona: (z: Zona) => void;
   materia: Materia;
   onMateria: (m: Materia) => void;
+  /** Qué examen se prepara: 1P, 2P, 3P o el final. Recorta toda la app. */
+  bloque: BloqueId;
+  onBloque: (b: BloqueId) => void;
   /** Atajo al juego del día desde la barra, esté donde esté el alumno. */
   onFarmadle?: () => void;
   /** «Nueva sesión»: al Tutor con el hilo limpio. */
@@ -289,6 +296,11 @@ export function Marco({
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
+
+        {/* EL BLOQUE: qué examen se prepara. Debajo de la materia porque es la
+            segunda pregunta que responde el riel —qué estudias, para cuándo—
+            y recorta lo mismo que ella: rueda, diagnóstico, repaso, plan. */}
+        <SelectorBloque bloque={bloque} onBloque={onBloque} />
 
         {/* «Nueva sesión» lleva al Tutor con el hilo limpio. En el prototipo no
             hace nada; aquí es el gesto más frecuente de la pantalla de
@@ -535,6 +547,12 @@ export function Marco({
                   </button>
                 );
               })()}
+              {/* El bloque también aquí: en el teléfono el riel no se ve, y sin
+                  esta fila no habría forma de pasar al segundo parcial. */}
+              <div className="sai-movil-menu-fila sai-movil-menu-bloque" role="presentation">
+                <span className="sai-movil-menu-materia-k">Examen que preparas</span>
+                <SelectorBloque bloque={bloque} onBloque={onBloque} compacto />
+              </div>
               {ZONAS_MAS.map((z) => (
                 <button
                   key={z}

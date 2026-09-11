@@ -95,3 +95,243 @@ export function porParcial(topicos: Topico[]): { parcial: 1 | 2 | 3; topicos: To
   }
   return grupos;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL CRONOGRAMA: TRES PARCIALES Y EL FINAL
+   ───────────────────────────────────────────────────────────────────────────
+   Sairam, 11 de septiembre de 2026: «sepárame la app por parciales y por
+   final, según el temario; los temas que aún no estén, ponlos en
+   Próximamente». El temario es el cronograma oficial del semestre agosto
+   2026 – enero 2027 (`~/Downloads/temariooo.pdf`), sesión por sesión.
+
+   Cada SESIÓN del cronograma se ata a un tema del banco y a los `concepto`
+   de `CASOS_TEORIA` que la cubren. Las sesiones que comparten concepto se
+   funden en una —«AINE y gota» son dos clases y un solo concepto— para que
+   la rueda no ofrezca dos entradas con las mismas preguntas. Una sesión con
+   `conceptos: null` no tiene contenido todavía: se lista como «Próximamente»
+   y no se puede practicar.
+
+   El cronograma reparte algunos temas del banco entre dos parciales:
+   Antihipertensivos cae en el primero aunque el banco los tenga en
+   «Cardiovascular» (2P), y Macrólidos y los Antivirales caen en el tercero
+   aunque el banco los ponga en 2P. Por eso el filtro es por CONCEPTO y no
+   solo por tema: ver `filtroDeBloque`.
+
+   Lab no tiene sesiones en el cronograma —es la otra materia— y se reparte
+   con el `parcial` que ya traían sus tópicos.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+export type BloqueId = "1P" | "2P" | "3P" | "final";
+
+export type Sesion = {
+  /** El título que ve el alumno, como en el cronograma. */
+  titulo: string;
+  /** El tema del banco del que come: es el que suma al dominio. */
+  tema: string;
+  /** Los `concepto` de `CASOS_TEORIA` que la cubren. `null` = próximamente. */
+  conceptos: string[] | null;
+};
+
+export type Bloque = {
+  id: BloqueId;
+  nombre: string;
+  /** Para el riel, donde no cabe el nombre. */
+  corto: string;
+  /** La fecha del examen, `YYYY-MM-DD`. */
+  examen: string;
+  sesiones: Sesion[];
+};
+
+const G = "Generalidades y farmacocinética";
+const SA = "Sistema autónomo";
+const SNC = "Sistema nervioso central";
+const DI = "Dolor e inflamación";
+const DIU = "Diuréticos";
+const CV = "Cardiovascular";
+const SH = "Sangre y hemostasia";
+const EM = "Endocrino y metabolismo";
+const RD = "Respiratorio y digestivo";
+const AB = "Antibióticos";
+const AV = "Antivirales";
+const AF = "Antifúngicos y antiparasitarios";
+const TG = "Toxicología general";
+const MG = "Metales y gases";
+const TQ = "Tóxicos químicos";
+const AL = "Alcoholes y fármacos";
+const TB = "Tóxicos biológicos";
+const EMB = "Medicamentos en el embarazo";
+
+const SESIONES_1P: Sesion[] = [
+  { titulo: "Medicamento, veneno y dosis. Absorción", tema: G, conceptos: ["farmacocinetica_absorcion"] },
+  { titulo: "Distribución de fármacos", tema: G, conceptos: ["farmacocinetica_distribucion"] },
+  { titulo: "Metabolismo y eliminación", tema: G, conceptos: ["farmacocinetica_metabolismo", "farmacocinetica_eliminacion"] },
+  { titulo: "Farmacodinamia", tema: G, conceptos: ["farmacodinamia"] },
+  { titulo: "Vías de administración y presentaciones farmacéuticas", tema: G, conceptos: null },
+  { titulo: "Interacciones, reacciones adversas y factores que modifican la respuesta", tema: G, conceptos: null },
+  { titulo: "Simpaticomiméticos: catecolaminas y agonistas α y β", tema: SA, conceptos: ["simpaticomimeticos"] },
+  { titulo: "Simpaticolíticos", tema: SA, conceptos: ["simpaticoliticos"] },
+  { titulo: "Parasimpaticomiméticos", tema: SA, conceptos: ["parasimpaticomimeticos"] },
+  { titulo: "Parasimpaticolíticos", tema: SA, conceptos: ["antimuscarinicos"] },
+  { titulo: "Anticonvulsivantes: hidantoínas, benzodiacepinas, barbitúricos, iminostilbenos, valproato y succinimidas", tema: SNC, conceptos: ["anticonvulsivantes"] },
+  { titulo: "Anestésicos locales e intravenosos", tema: SNC, conceptos: ["anestesicos"] },
+  { titulo: "Antidepresivos", tema: SNC, conceptos: ["antidepresivos"] },
+  { titulo: "Ansiolíticos, hipnóticos y sedantes. Insomnio", tema: SNC, conceptos: ["ansioliticos"] },
+  { titulo: "AINE y gota", tema: DI, conceptos: ["aines_gota"] },
+  { titulo: "Analgésicos opioides y sus antagonistas", tema: DI, conceptos: ["opioides"] },
+  { titulo: "Antihistamínicos", tema: DI, conceptos: ["antihistaminicos"] },
+  { titulo: "Diuréticos: de la anhidrasa carbónica a los vaptanos", tema: DIU, conceptos: ["diureticos"] },
+  { titulo: "Antihipertensivos", tema: CV, conceptos: ["antihipertensivos"] },
+];
+
+const SESIONES_2P: Sesion[] = [
+  { titulo: "Antiarrítmicos", tema: CV, conceptos: ["antiarritmicos"] },
+  { titulo: "Dilatadores coronarios", tema: CV, conceptos: ["dilatadores_coronarios"] },
+  { titulo: "Insuficiencia cardiaca", tema: CV, conceptos: ["insuf_cardiaca"] },
+  { titulo: "Anticoagulantes parenterales y orales, y fibrinolíticos", tema: SH, conceptos: ["anticoagulantes"] },
+  { titulo: "Antiplaquetarios y expansores de volumen", tema: SH, conceptos: ["antiplaquetarios"] },
+  { titulo: "Dislipidemias", tema: CV, conceptos: ["dislipidemias"] },
+  { titulo: "Glucocorticoides", tema: EM, conceptos: ["glucocorticoides"] },
+  { titulo: "Diabetes: insulina y sus análogos", tema: EM, conceptos: ["insulina"] },
+  { titulo: "Diabetes: biguanidas, sulfonilureas y otros", tema: EM, conceptos: null },
+  { titulo: "Hormonas tiroideas y antitiroideos", tema: EM, conceptos: ["tiroides"] },
+  { titulo: "Inductores e inhibidores del trabajo de parto", tema: EM, conceptos: ["utero"] },
+  { titulo: "Antianémicos", tema: SH, conceptos: ["antianemicos"] },
+  { titulo: "Antitusígenos, mucolíticos y expectorantes", tema: RD, conceptos: ["tos_expectorantes"] },
+  { titulo: "Asma", tema: RD, conceptos: ["asma"] },
+  { titulo: "Antiácidos", tema: RD, conceptos: ["antiacidos"] },
+  { titulo: "Laxantes, antidiarreicos, procinéticos, antieméticos y antiespasmódicos", tema: RD, conceptos: ["antiemeticos"] },
+  { titulo: "Generalidades de quimioterapia y penicilinas", tema: AB, conceptos: ["penicilinas"] },
+  { titulo: "Cefalosporinas y otros betalactámicos", tema: AB, conceptos: ["cefalosporinas"] },
+  { titulo: "Sulfonamidas, quinolonas, nitrofurantoína, fosfomicina y metenamina", tema: AB, conceptos: ["sulfas_quinolonas"] },
+  { titulo: "Tetraciclinas, aminoglucósidos y cloranfenicol", tema: AB, conceptos: ["tetraciclinas_aminoglucosidos"] },
+];
+
+const SESIONES_3P: Sesion[] = [
+  { titulo: "Macrólidos, lincosánidos y otros antibióticos", tema: AB, conceptos: ["macrolidos"] },
+  { titulo: "Antivirales: herpes, influenza y COVID", tema: AV, conceptos: ["antivirales_resp"] },
+  { titulo: "Antivirales: hepatitis B, hepatitis C y VIH", tema: AV, conceptos: ["antivirales_hep_vih"] },
+  { titulo: "Antimicóticos", tema: AF, conceptos: ["antimicoticos"] },
+  { titulo: "Tuberculosis y lepra", tema: AF, conceptos: ["antifimicos"] },
+  { titulo: "Antihelmínticos y antiprotozoarios", tema: AF, conceptos: ["antiparasitarios"] },
+  { titulo: "El paciente intoxicado y los toxíndromes", tema: TG, conceptos: ["toxindromes"] },
+  { titulo: "Metales: plomo, mercurio y arsénico", tema: MG, conceptos: ["tox_metales"] },
+  { titulo: "Gases asfixiantes y solventes orgánicos", tema: MG, conceptos: ["tox_gases_solventes"] },
+  { titulo: "Cáusticos y corrosivos", tema: TQ, conceptos: null },
+  { titulo: "Insecticidas y raticidas", tema: TQ, conceptos: ["tox_agricolas"] },
+  { titulo: "Alcohol etílico, metílico, isopropílico y etilenglicol", tema: AL, conceptos: ["tox_alcoholes"] },
+  { titulo: "Salicilatos, paracetamol, tricíclicos y drogas de abuso", tema: AL, conceptos: ["tox_farmacos"] },
+  { titulo: "Plantas tóxicas y toxinas de origen animal", tema: TB, conceptos: ["tox_biologicos"] },
+  { titulo: "Medicamentos en el embarazo", tema: EMB, conceptos: ["embarazo"] },
+];
+
+export const BLOQUES: Bloque[] = [
+  { id: "1P", nombre: "Primer parcial", corto: "1P", examen: "2026-09-11", sesiones: SESIONES_1P },
+  { id: "2P", nombre: "Segundo parcial", corto: "2P", examen: "2026-10-16", sesiones: SESIONES_2P },
+  { id: "3P", nombre: "Tercer parcial", corto: "3P", examen: "2026-11-20", sesiones: SESIONES_3P },
+  /* El final es el semestre entero: las tres listas seguidas. */
+  { id: "final", nombre: "Examen final", corto: "Final", examen: "2026-11-27", sesiones: [...SESIONES_1P, ...SESIONES_2P, ...SESIONES_3P] },
+];
+
+export function bloque(id: BloqueId): Bloque {
+  return BLOQUES.find((b) => b.id === id) ?? BLOQUES[BLOQUES.length - 1];
+}
+
+/** El bloque que toca según la fecha: el primer examen que aún no pasó. */
+export function bloquePorFecha(hoy = new Date()): BloqueId {
+  const clave = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+  return (BLOQUES.find((b) => b.examen >= clave) ?? BLOQUES[BLOQUES.length - 1]).id;
+}
+
+const CLAVE_BLOQUE = "sai-bloque";
+
+/** El bloque que el alumno eligió en este navegador, o el que toca por fecha. */
+export function leerBloque(): BloqueId {
+  if (typeof window !== "undefined") {
+    try {
+      const v = localStorage.getItem(CLAVE_BLOQUE);
+      if (v && BLOQUES.some((b) => b.id === v)) return v as BloqueId;
+    } catch {}
+  }
+  return bloquePorFecha();
+}
+
+export function guardarBloque(id: BloqueId) {
+  try { localStorage.setItem(CLAVE_BLOQUE, id); } catch {}
+}
+
+/**
+ * Lo que un bloque deja pasar del banco, por materia.
+ *
+ * `temas` son los temas del banco que aparecen en el bloque; `conceptos`
+ * dice, para cada tema, qué conceptos entran —o `null` cuando entran todos,
+ * que es el caso de Lab (sin conceptos) y del final—. `enBloque` es el
+ * predicado que usan las pantallas para filtrar un reactivo.
+ */
+export type FiltroBloque = {
+  temas: Set<string>;
+  conceptos: Map<string, Set<string> | null>;
+  enBloque: (x: { tema: string; concepto?: string }) => boolean;
+};
+
+export function filtroDeBloque(id: BloqueId, materia: Materia): FiltroBloque {
+  const temas = new Set<string>();
+  const conceptos = new Map<string, Set<string> | null>();
+
+  if (materia === "lab") {
+    for (const t of TEMARIO.lab.topicos) {
+      if (id !== "final" && `${t.parcial}P` !== id) continue;
+      for (const tema of t.temas) { temas.add(tema); conceptos.set(tema, null); }
+    }
+  } else {
+    for (const s of bloque(id).sesiones) {
+      if (!s.conceptos) continue;
+      temas.add(s.tema);
+      if (id === "final") { conceptos.set(s.tema, null); continue; }
+      const c = conceptos.get(s.tema) ?? new Set<string>();
+      if (c) for (const k of s.conceptos) c.add(k);
+      conceptos.set(s.tema, c);
+    }
+  }
+
+  const enBloque = (x: { tema: string; concepto?: string }) => {
+    if (!temas.has(x.tema)) return false;
+    const c = conceptos.get(x.tema);
+    /* Sin concepto en el reactivo —DR_CASOS, flashcards, lab— manda el tema. */
+    if (!c || !x.concepto) return true;
+    return c.has(x.concepto);
+  };
+
+  return { temas, conceptos, enBloque };
+}
+
+/** Los tópicos del temario que caen en el bloque, para las pantallas que
+ *  eligen por tópico (Repaso, Contrarreloj, el plan). */
+export function topicosDeBloque(id: BloqueId, materia: Materia): Topico[] {
+  const { temas } = filtroDeBloque(id, materia);
+  return TEMARIO[materia].topicos.filter((t) => t.temas.some((x) => temas.has(x)));
+}
+
+/**
+ * Las sesiones del bloque como tópicos elegibles —una entrada por sesión con
+ * contenido— y aparte las que faltan. Para la rueda de «¿De qué tema?».
+ */
+export function sesionesDeBloque(id: BloqueId): { listas: (Topico & { conceptos: string[]; parcialId: BloqueId })[]; proximamente: Sesion[] } {
+  const listas: (Topico & { conceptos: string[]; parcialId: BloqueId })[] = [];
+  const proximamente: Sesion[] = [];
+  const ids: BloqueId[] = id === "final" ? ["1P", "2P", "3P"] : [id];
+  for (const bid of ids) {
+    const b = bloque(bid);
+    for (const s of b.sesiones) {
+      if (!s.conceptos) { proximamente.push(s); continue; }
+      listas.push({
+        parcial: Number(bid[0]) as 1 | 2 | 3,
+        parcialId: bid,
+        titulo: s.titulo,
+        sub: s.tema,
+        temas: [s.tema],
+        conceptos: s.conceptos,
+      });
+    }
+  }
+  return { listas, proximamente };
+}

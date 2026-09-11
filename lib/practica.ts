@@ -121,6 +121,8 @@ export type DestinoPractica = {
   titulo: string;
   /** Temas del banco con los que se arma la sesión. */
   temas: string[];
+  /** Los conceptos de la sesión del cronograma, cuando se eligió una. */
+  conceptos?: string[];
   /** Elementos disponibles para esos temas, o `null` si no se pudo consultar. */
   disponibles: number | null;
   /**

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { FECHA_PARCIAL, HORA_PARCIAL, restanteParaParcial, type Restante } from "@/lib/agenda";
+import { fechaParcial, HORA_PARCIAL, restanteParaParcial, type Restante } from "@/lib/agenda";
 
 /**
  * La cuenta regresiva al parcial.
@@ -109,7 +109,7 @@ function Cuenta({
       </div>
 
       <p className="sai-reloj-fecha">
-        {fechaLarga(FECHA_PARCIAL)} · {String(HORA_PARCIAL).padStart(2, "0")}:00
+        {fechaLarga(fechaParcial())} · {String(HORA_PARCIAL).padStart(2, "0")}:00
       </p>
     </div>
   );

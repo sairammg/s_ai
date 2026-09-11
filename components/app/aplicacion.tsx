@@ -32,7 +32,7 @@ import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso, leerDias, AVISO_PROGRESO } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
-import { TEMARIO, type Materia } from "@/lib/temario";
+import { TEMARIO, filtroDeBloque, topicosDeBloque, leerBloque, guardarBloque, type Materia, type BloqueId } from "@/lib/temario";
 import { abrirBuscador } from "@/lib/buscador";
 import { ElegirTema } from "@/components/app/elegir-tema";
 
@@ -56,6 +56,16 @@ type Modo = (typeof MODOS)[number];
 export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   const [zona, setZona] = React.useState<Zona>(zonaInicial);
   const [materia, setMateria] = React.useState<Materia>("teoria");
+  /* El examen que se prepara. Arranca por fecha —el primero que no pasó— y
+     se lee del navegador en un efecto, no al inicializar: `localStorage` no
+     existe en el servidor y leerlo en el render rompe la hidratación. */
+  const [bloque, setBloque] = React.useState<BloqueId>("1P");
+  React.useEffect(() => { setBloque(leerBloque()); }, []);
+  const elegirBloque = React.useCallback((b: BloqueId) => { setBloque(b); guardarBloque(b); }, []);
+  /* Lo que el bloque deja pasar, para cada pantalla. Se calcula una vez por
+     cambio de bloque o materia, no en cada render de cada pantalla. */
+  const filtro = React.useMemo(() => filtroDeBloque(bloque, materia), [bloque, materia]);
+  const topicosBloque = React.useMemo(() => topicosDeBloque(bloque, materia), [bloque, materia]);
   const [destino, setDestino] = React.useState<DestinoPractica | null>(null);
   /* Qué modo está esperando tema. Null = no hay nadie esperando y Casos
      enseña sus cuatro tarjetas. */
@@ -253,12 +263,13 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
     return [...out].sort((a, b) => a.localeCompare(b, "es"));
   }, []);
 
-  /* Los de la materia que se está estudiando, y solo esos: el plan reparte la
-     semana del bloque que se tiene enfrente. Mezclar teoría y lab daría una
-     semana que no corresponde a ningún parcial. */
+  /* Los de la materia Y del bloque que se está estudiando, y solo esos: el
+     plan reparte la semana del examen que se tiene enfrente. Mezclar teoría
+     y lab, o los tres parciales, daría una semana que no corresponde a
+     ningún examen. */
   const temasDeLaMateria = React.useMemo(
-    () => [...new Set(TEMARIO[materia].topicos.flatMap((t) => t.temas))],
-    [materia],
+    () => [...new Set(topicosBloque.flatMap((t) => t.temas))],
+    [topicosBloque],
   );
 
   /*
@@ -488,9 +499,10 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         cuerpo = (
           <ElegirTema
             materia={materia}
+            bloque={bloque}
             modo={pidiendoTema === "escribir" ? "Escribir el fármaco" : "Opción múltiple"}
             onElegir={(t) => {
-              setDestino({ materia, titulo: t.titulo, temas: t.temas, disponibles: null });
+              setDestino({ materia, titulo: t.titulo, temas: t.temas, conceptos: t.conceptos, disponibles: null });
               setPidiendoTema(null);
             }}
             onVolver={() => setPidiendoTema(null)}
@@ -527,6 +539,8 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         cuerpo = (
           <Contrarreloj
             materia={materia}
+            topicos={topicosBloque}
+            filtro={filtro.enBloque}
             onSalir={() => setLibre(null)}
             onMuro={abrirMuro}
           />
@@ -539,6 +553,8 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         cuerpo = (
           <Repaso
             materia={materia}
+            topicos={topicosBloque}
+            filtro={filtro.enBloque}
             onTemario={() => setLibre(null)}
             onMuro={abrirMuro}
           />
@@ -581,6 +597,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
               key={`mul-${destino.titulo}`}
               banco="CASOS_TEORIA"
               temas={destino.temas}
+              conceptos={destino.conceptos}
               titulo={destino.titulo}
               onSalir={() => irA("Casos")}
               onMuro={abrirMuro}
@@ -614,6 +631,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
            diagnóstico usa el banco de la materia que se está estudiando, igual
            que Casos. */
         banco={materia === "lab" ? "CASOS" : "CASOS_TEORIA"}
+        filtro={filtro}
         onPracticar={(tema) => practicarTema(tema)}
         onPlan={() => irA("Plan semanal")}
       />
@@ -675,6 +693,8 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       onNuevaSesion={() => { setSesion((n) => n + 1); irA("Tutor"); }}
       onAyuda={() => { marcarRecorridoVisto(); setRecorrido(true); }}
       materia={materia}
+      bloque={bloque}
+      onBloque={elegirBloque}
       onMateria={(m) => {
         // Pulsar el lado en el que ya estás no es un cambio, y preguntar por
         // algo que no va a pasar entrena a confirmar sin leer.

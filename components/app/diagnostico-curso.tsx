@@ -9,6 +9,10 @@ import {
   SEGUNDOS_POR_PREGUNTA,
   type Pregunta,
 } from "@/lib/diagnostico";
+
+/** Lo que trae cada caso del banco, para poder filtrarlo por tema y concepto
+ *  antes de armar la ronda. El resto de campos los lee `armarDiagnostico`. */
+type CasoConIncisos = Parameters<typeof armarDiagnostico>[0][number];
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { marcarDiagnosticoHecho } from "@/lib/avisos";
 import { Skeleton } from "@/components/sai";
@@ -45,10 +49,13 @@ type Fase = "cargando" | "sin-casos" | "fallo" | "corriendo" | "pausa" | "fin";
 
 export function DiagnosticoEnCurso({
   banco,
+  filtro,
   onSalir,
   onPlan,
 }: {
   banco: "CASOS" | "CASOS_TEORIA";
+  /** El bloque elegido —parcial o final— deja pasar solo sus reactivos. */
+  filtro?: (x: { tema: string; concepto?: string }) => boolean;
   onSalir: () => void;
   onPlan: () => void;
 }) {
@@ -82,7 +89,8 @@ export function DiagnosticoEnCurso({
     ])
       .then(([, datos]) => {
         if (!vivo) return;
-        const casos = datos?.contenido?.[banco] ?? [];
+        const todos: CasoConIncisos[] = datos?.contenido?.[banco] ?? [];
+        const casos = filtro ? todos.filter((c) => filtro(c as { tema: string; concepto?: string })) : todos;
         const asesinos = new Set<string>(datos?.asesinos ?? []);
         const r = armarDiagnostico(casos, leerProgreso(), asesinos);
         if (!r.length) { setFase("sin-casos"); return; }
@@ -94,6 +102,7 @@ export function DiagnosticoEnCurso({
       })
       .catch((e: unknown) => { if (!vivo) return; setMotivo(motivoDeError(e)); setFase("fallo"); });
     return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [banco]);
 
   React.useEffect(cargar, [cargar]);

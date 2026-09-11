@@ -7,8 +7,20 @@
  * funciones puras más la meta diaria, que sí es preferencia del dispositivo.
  */
 
-/** El parcial. Está en CLAUDE.md como fecha dura del negocio. */
-export const FECHA_PARCIAL = "2026-09-11";
+import { bloque, leerBloque } from "./temario";
+
+/**
+ * El examen que se está preparando.
+ *
+ * Era una constante —«2026-09-11», la fecha dura del primer parcial— y
+ * desde el 11 de septiembre de 2026 sigue al bloque elegido en el riel:
+ * primer, segundo o tercer parcial, o el final, con las fechas del
+ * cronograma oficial (`BLOQUES` en `lib/temario.ts`). Sin elección guardada
+ * es el primer examen que aún no pasó.
+ */
+export function fechaParcial(): string {
+  return bloque(leerBloque()).examen;
+}
 
 /**
  * A qué hora empieza el parcial, en hora local.
@@ -44,7 +56,7 @@ function fechaDesde(clave: string): Date {
 
 /** Días entre hoy y el parcial. Negativo si ya pasó. */
 export function diasParaParcial(hoy = new Date()): number {
-  const parcial = fechaDesde(FECHA_PARCIAL);
+  const parcial = fechaDesde(fechaParcial());
   const cero = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
   return Math.round((parcial.getTime() - cero.getTime()) / 86400000);
 }
@@ -115,8 +127,8 @@ export function semanasDelMes(ancla: Date): (string | null)[][] {
  * app esté cerrada.
  */
 export function recordatorioICS(hora: number, minuto = 0): string {
-  const parcial = fechaDesde(FECHA_PARCIAL);
-  const hasta = `${FECHA_PARCIAL.replace(/-/g, "")}T235900Z`;
+  const parcial = fechaDesde(fechaParcial());
+  const hasta = `${fechaParcial().replace(/-/g, "")}T235900Z`;
   const inicio = new Date();
   inicio.setDate(inicio.getDate() + (inicio.getHours() >= hora ? 1 : 0));
   const y = inicio.getFullYear();
@@ -175,7 +187,7 @@ export type Restante = {
  * alumno mira antes de dormirse tiene que ser la del reloj.
  */
 export function restanteParaParcial(ahora = new Date()): Restante {
-  const parcial = fechaDesde(FECHA_PARCIAL);
+  const parcial = fechaDesde(fechaParcial());
   parcial.setHours(HORA_PARCIAL, 0, 0, 0);
 
   let ms = parcial.getTime() - ahora.getTime();

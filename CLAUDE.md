@@ -578,6 +578,25 @@ sin decir por qué y desde fuera se veía igual de sano.
   cuenta se queda fuera. Si la función falta o falla, la app abre igual y
   lo anota en el log. Sairam lo pidió el 9 de septiembre de 2026 al preguntar
   si se podía saber cuándo una cuenta la usa más de una persona.
+- **El cronograma: tres parciales y el final** — `BLOQUES` en
+  `lib/temario.ts`, sesión por sesión desde el cronograma oficial
+  (`~/Downloads/temariooo.pdf`, agosto 2026 – enero 2027). Sairam, 11 de
+  septiembre de 2026: «sepárame la app por parciales y por final, según el
+  temario; los temas que aún no estén, ponlos en Próximamente». El alumno
+  elige el bloque en el riel (`SelectorBloque`, también en «Más» del
+  teléfono) y eso recorta toda la app: la rueda de «¿De qué tema?» enseña
+  las SESIONES del bloque —cada una atada a un tema del banco y a sus
+  `concepto` de `CASOS_TEORIA`—, el diagnóstico, el repaso, el contrarreloj
+  y el plan filtran por `filtroDeBloque`, y el reloj cuenta al examen del
+  bloque (`fechaParcial()` en `lib/agenda.ts` sustituyó a la constante).
+  El filtro es por CONCEPTO y no solo por tema porque el cronograma parte
+  temas del banco entre parciales: Antihipertensivos cae en 1P aunque el
+  banco los tenga en Cardiovascular; Macrólidos y Antivirales, en 3P. Las
+  sesiones con `conceptos: null` —Vías de administración, Interacciones y
+  RAM, Diabetes oral, Cáusticos— se listan como «Próximamente» y no se
+  practican; cuando el banco las cubra, se les pone su concepto y aparecen.
+  El bloque se guarda en `sai-bloque`; sin elección, es el primer examen
+  que no ha pasado (1P hasta el 11 de septiembre, luego 2P, 3P y final).
 - `codigos` — un código, un uso, con caducidad. Canje por RPC `canjear_codigo`.
 - `accesos` — `free` se otorga al registrarse; `deep` al canjear.
 - `perfil_ia` — una fila por alumno con cómo quiere que le expliquen. Que no
