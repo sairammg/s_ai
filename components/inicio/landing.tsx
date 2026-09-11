@@ -122,7 +122,7 @@ const PLANES_LP: PlanLp[] = [
     incluye: [
       { t: "Casos clínicos", v: "1 parcial" }, { t: "Reactivos de práctica", v: "1 parcial" }, { t: "Cálculo de dosis", v: "1 parcial" },
       { t: "Flashcards", v: "1 parcial" }, { t: "Explicaciones con fuente", v: "60 créditos" },
-      { t: "Materias nuevas", no: true }, { t: "Banco ENARM", no: true }, { t: "Dudas con Sairam", no: true },
+      { t: "Materias nuevas", no: true }, { t: "Banco ENARM", no: true }, { t: "Dudas con IA entrenada", no: true },
     ],
     acceso: { si: false, t: "Sin acceso al archivo completo", x: "Solo los casos, reactivos y tarjetas del parcial que elijas." },
   },
@@ -133,7 +133,7 @@ const PLANES_LP: PlanLp[] = [
     incluye: [
       { t: "Casos clínicos", v: "3 parciales", on: true }, { t: "Reactivos de práctica", v: "3 parciales", on: true }, { t: "Cálculo de dosis", v: "3 parciales", on: true },
       { t: "Flashcards", v: "3 parciales", on: true }, { t: "Explicaciones con fuente", v: "300 créditos", on: true },
-      { t: "Materias nuevas", no: true }, { t: "Banco ENARM", no: true }, { t: "Dudas con Sairam", no: true },
+      { t: "Materias nuevas", no: true }, { t: "Banco ENARM", no: true }, { t: "Dudas con IA entrenada", no: true },
     ],
     acceso: { si: true, t: "Acceso a farmacología completa", x: `Los tres parciales, el archivo de ${CASOS_FARMADLE_ANUNCIO} casos y todo lo que se agregue a la materia.` },
   },
@@ -144,7 +144,7 @@ const PLANES_LP: PlanLp[] = [
     incluye: [
       { t: "Casos clínicos", v: "Completo", on: true }, { t: "Reactivos de práctica", v: "Completo", on: true }, { t: "Cálculo de dosis", v: "Completo", on: true },
       { t: "Flashcards", v: "Completo", on: true }, { t: "Explicaciones con fuente", v: "Bolsa a tu medida", on: true },
-      { t: "Materias nuevas", v: "Incluidas", on: true }, { t: "Banco ENARM", v: "Al salir", on: true }, { t: "Dudas con Sairam", v: "1 sesión", on: true },
+      { t: "Materias nuevas", v: "Incluidas", on: true }, { t: "Banco ENARM", v: "Al salir", on: true }, { t: "Dudas con IA entrenada", v: "Incluidas", on: true },
     ],
     acceso: { si: true, t: "Acceso a todas las materias", x: "Farmacología hoy; semiología, patología clínica y el banco ENARM en cuanto salgan, sin pagar de nuevo." },
   },
@@ -184,7 +184,7 @@ const PASOS = [
 ];
 
 const PREGUNTAS_FRECUENTES = [
-  { p: "¿Qué incluye mi plan?", r: "Starter trae un parcial de farmacología, el que elijas, con 60 créditos de IA. Plus trae la materia completa, los tres parciales y el archivo de casos, con 300 créditos. Ultra trae todas las materias, las nuevas en cuanto salgan y el banco ENARM, con una bolsa de créditos a tu medida y una sesión de dudas con Sairam. Los créditos son explicaciones con fuente del tutor de IA, que tiene la explicación del banco delante y la reformula en vez de inventarla." },
+  { p: "¿Qué incluye mi plan?", r: "Starter trae un parcial de farmacología, el que elijas, con 60 créditos de IA. Plus trae la materia completa, los tres parciales y el archivo de casos, con 300 créditos. Ultra trae todas las materias, las nuevas en cuanto salgan y el banco ENARM, con una bolsa de créditos a tu medida y dudas con una IA entrenada en el banco. Los créditos son explicaciones con fuente del tutor de IA, que tiene la explicación del banco delante y la reformula en vez de inventarla." },
   { p: "¿Hay mensualidad?", r: `No. Cada plan es un pago único, sin renovaciones. Los créditos de IA son una bolsa fija que gastas a tu ritmo: una explicación con fuente cuesta 1 y un mapa de estudio, ${CREDITOS_POR_MAPA}.` },
   { p: "¿Qué materias hay?", r: "Hoy, farmacología. Semiología y patología clínica están en preparación y se van sumando con las mismas herramientas." },
   { p: "¿Funciona en el celular?", r: "Sí. Es una web app: entras desde el navegador del teléfono o la computadora, sin instalar nada." },
