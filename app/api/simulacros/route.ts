@@ -64,6 +64,8 @@ type ProblemaMano = { tema: string; subtema?: string; parcial?: string; vineta?:
 type Examen = {
   n: number;
   nombre?: string;
+  /** De qué parcial es («1P», «2P», «3P»). Sin él, del primero. */
+  parcial?: string;
   semilla?: number;
   minutos?: number;
   preguntas?: (Ref | PreguntaMano)[];
@@ -217,6 +219,7 @@ function resolver(e: Examen): SimulacroCompleto {
     familias,
     n: e.n,
     nombre: e.nombre ?? `Simulacro ${e.n}`,
+    parcial: e.parcial ?? "1P",
     preguntas: preguntas.length,
     problemas: problemas.length ? problemas[problemas.length - 1].problema!.de : 0,
     minutos: typeof e.minutos === "number" && e.minutos > 0 ? e.minutos : MINUTOS_SIMULACRO,
@@ -229,7 +232,7 @@ function resolver(e: Examen): SimulacroCompleto {
  *  que después se descartan. Son veinte archivos chicos; se cachea el banco. */
 function resumen(e: Examen): SimulacroResumen {
   const r = resolver(e);
-  return { n: r.n, nombre: r.nombre, preguntas: r.preguntas, problemas: r.problemas, reactivos: r.reactivos.length, minutos: r.minutos };
+  return { n: r.n, nombre: r.nombre, parcial: r.parcial, preguntas: r.preguntas, problemas: r.problemas, reactivos: r.reactivos.length, minutos: r.minutos };
 }
 
 export async function GET(req: Request) {

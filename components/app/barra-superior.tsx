@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { TEMARIO } from "@/lib/temario";
+import { TEMARIO, BLOQUES, type BloqueId } from "@/lib/temario";
 import type { Materia } from "@/lib/temario";
 import { useModo } from "@/components/app/shell";
 import { ABRIR_BUSCADOR } from "@/lib/buscador";
@@ -36,6 +36,8 @@ export function BarraSuperior({
   onCuenta,
   plan,
   avisos = 0,
+  bloque,
+  onBloque,
 }: {
   materia: Materia;
   /** Abrir una sesión de casos de ese tema. */
@@ -44,6 +46,9 @@ export function BarraSuperior({
   plan?: string | null;
   /** Cuántos avisos sin leer. `0` apaga el punto. */
   avisos?: number;
+  /** El examen que se prepara: las pestañas del centro de la barra. */
+  bloque: BloqueId;
+  onBloque: (b: BloqueId) => void;
 }) {
   const { modo, setModo } = useModo();
   const [texto, setTexto] = React.useState("");
@@ -161,6 +166,27 @@ export function BarraSuperior({
             ))}
           </div>
         )}
+      </div>
+
+      {/* LOS APARTADOS POR PARCIAL, EN EL CENTRO DE LA BARRA. Sairam, 11 de
+          septiembre de 2026: «rediseña el panel superior… ver ahí los
+          apartados por parcial». Es la elección que recorta toda la app, y
+          la barra es lo único que se ve en todas las zonas. Cuatro pestañas
+          con nombre entero; en el teléfono bajan a su propia fila bajo el
+          buscador (ver `.bar-bloques` en armazon.css). Con `aria-pressed`,
+          como `Pestanas`: es un grupo de botones, no pestañas ARIA. */}
+      <div className="bar-bloques tabs" role="group" aria-label="Examen que preparas">
+        {BLOQUES.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            aria-pressed={b.id === bloque}
+            className={b.id === bloque ? "on" : undefined}
+            onClick={() => onBloque(b.id)}
+          >
+            {b.id === "final" ? "Final" : `${b.nombre.split(" ")[0]} parcial`}
+          </button>
+        ))}
       </div>
 
       <div className="right">

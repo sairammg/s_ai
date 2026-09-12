@@ -287,7 +287,7 @@ export function DiagnosticoEnCurso({
         </div>
       ) : (
         <>
-          <div className="vignette" key={`v${idx}`}>{pregunta.vineta}</div>
+          {pregunta.vineta && <div className="vignette" key={`v${idx}`}>{pregunta.vineta}</div>}
           <p className="qtext">{pregunta.q}</p>
 
           <div className="opts" key={idx} role="radiogroup" aria-label="Opciones">

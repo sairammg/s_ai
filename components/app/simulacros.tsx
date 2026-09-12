@@ -4,6 +4,8 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { useModalAccesible } from "@/components/app/modal-accesible";
 import { descargarAnki, tarjetaDe } from "@/lib/anki";
+import { BLOQUES, bloque as datosBloque, sesionesDeBloque, type BloqueId } from "@/lib/temario";
+import type { Zona } from "@/lib/zonas";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { EmptyState, Skeleton } from "@/components/sai";
 import { estadoDesde } from "@/lib/dominio";
@@ -59,7 +61,19 @@ import {
 
 type Fase = "cargando" | "fallo" | "cerrado" | "indice" | "examen";
 
-export function Simulacros({ onMuro }: { onMuro?: () => void }) {
+export function Simulacros({
+  onMuro,
+  bloque = "final",
+  onBloque,
+  onZona,
+}: {
+  onMuro?: () => void;
+  bloque?: BloqueId;
+  /** Las pestañas del portal cambian el bloque de toda la app. */
+  onBloque?: (b: BloqueId) => void;
+  /** Las sugerencias del vacío llevan a otra zona. */
+  onZona?: (z: Zona) => void;
+}) {
   const [fase, setFase] = React.useState<Fase>("cargando");
   const [motivo, setMotivo] = React.useState<MotivoFallo>("red");
   const [deep, setDeep] = React.useState(false);
@@ -100,9 +114,15 @@ export function Simulacros({ onMuro }: { onMuro?: () => void }) {
 
   return (
     <Indice
-      key={version}
+      key={`${version}-${bloque}`}
       deep={deep}
-      lista={lista}
+      bloque={bloque}
+      /* Solo los del bloque puesto: al señalar un parcial, los simulacros se
+         acomodan igual que Casos y los ejercicios. El final los trae todos. */
+      lista={bloque === "final" ? lista : lista.filter((s) => s.parcial === bloque)}
+      todas={lista}
+      onBloque={onBloque}
+      onZona={onZona}
       onMuro={onMuro}
       onAbrir={(n) => { setAbierto(n); setFase("examen"); }}
     />
@@ -113,29 +133,79 @@ export function Simulacros({ onMuro }: { onMuro?: () => void }) {
 
 function Indice({
   deep,
+  bloque,
   lista,
+  todas,
   onMuro,
   onAbrir,
+  onBloque,
+  onZona,
 }: {
   deep: boolean;
+  bloque: BloqueId;
+  /** Los exámenes del bloque puesto. */
   lista: SimulacroResumen[];
+  /** Todos, para contar por parcial en las pestañas. */
+  todas: SimulacroResumen[];
   onMuro?: () => void;
   onAbrir: (n: number) => void;
+  onBloque?: (b: BloqueId) => void;
+  onZona?: (z: Zona) => void;
 }) {
   /* Se lee en un efecto y no al renderizar: `localStorage` no existe en el
      servidor y leerlo en el render rompe la hidratación. */
   const [avances, setAvances] = React.useState<Record<number, AvanceSimulacro>>({});
   React.useEffect(() => { setAvances(leerAvances()); }, []);
+  const [filtro, setFiltro] = React.useState<"todos" | "pend" | "hechos">("todos");
+
+  const b = datosBloque(bloque);
+  const faltan = diasHasta(b.examen);
+  const cuenta = faltan > 1 ? `faltan ${faltan} días para el examen` : faltan === 1 ? "el examen es mañana" : faltan === 0 ? "el examen es hoy" : "el examen ya pasó";
+
+  /* Qué le toca: el que dejó a medias, o el primero sin hacer. */
+  const estadoDe = (s: SimulacroResumen): AvanceSimulacro["estado"] | "nuevo" => avances[s.n]?.estado ?? "nuevo";
+  const enCurso = lista.find((s) => estadoDe(s) === "en-curso");
+  const siguiente = enCurso ?? lista.find((s) => estadoDe(s) === "nuevo");
+  const hechos = lista.filter((s) => estadoDe(s) === "entregado").length;
+  const visibles = lista.filter((s) =>
+    filtro === "todos" ? true : filtro === "hechos" ? estadoDe(s) === "entregado" : estadoDe(s) !== "entregado");
+
+  const cuentaPor = (id: BloqueId) => (id === "final" ? todas.length : todas.filter((s) => s.parcial === id).length);
 
   return (
-    <div className="wide">
-      <div className="view-head">
-        <h1 className="h-xl">Exámenes Simulacros</h1>
-        <p>
-          Exámenes completos con tiempo y el formato del parcial: preguntas de
-          opción múltiple y problemas de cálculo con incisos. Sin corregir hasta
-          que entregas, como en el aula. Puedes cerrar y retomar donde ibas.
-        </p>
+    <div className="wide sim-portal">
+      {/* ── Cabecera: de qué examen, qué es esto, qué trae ────────────── */}
+      <div className="sim-cab">
+        <div>
+          <div className="sim-kicker"><span className="sim-pt" aria-hidden />Farmacología · {b.nombre} · {cuenta}</div>
+          <h1 className="h-xl">Exámenes Simulacros</h1>
+          <p className="sim-sub">
+            Exámenes completos con el tiempo y el formato del parcial. Se corrigen al contestar y puedes cerrar y retomar donde ibas.
+          </p>
+          <div className="sim-rasgos">
+            {["Con cronómetro", "Ficha por fármaco", "Exporta a Anki", "Retoma donde ibas"].map((r) => (
+              <span className="sim-rasgo" key={r}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 12.5 9 17.5 20 6.5" /></svg>
+                {r}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Las pestañas por parcial, con cuántos hay en cada uno ─────── */}
+      <div className="sim-pestanas" role="group" aria-label="Simulacros por parcial">
+        {BLOQUES.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            className={x.id === bloque ? "on" : undefined}
+            aria-pressed={x.id === bloque}
+            onClick={() => onBloque?.(x.id)}
+          >
+            {x.nombre}<span className="c">{cuentaPor(x.id)}</span>
+          </button>
+        ))}
       </div>
 
       {!deep && (
@@ -145,61 +215,155 @@ function Indice({
         </div>
       )}
 
-      {lista.length === 0 && (
-        <EmptyState
-          level={0}
-          title="Todavía no hay exámenes"
-          description="Los exámenes se están preparando. En cuanto haya uno, aparece aquí."
-        />
-      )}
+      {lista.length === 0 ? (
+        /* ── Vacío: este parcial todavía no tiene simulacros ───────────── */
+        <div className="sim-vacio">
+          <span className="sim-orbe" aria-hidden />
+          <p className="sim-vacio-t">Todavía no hay simulacros del {b.nombre.toLowerCase()}</p>
+          <p className="sim-vacio-p">
+            Llegan junto con su temario, unos días antes del examen. Mientras, los del primer parcial y el final siguen abiertos.
+          </p>
+          <div className="sim-vacio-acciones">
+            <button type="button" className="btn btn-line" onClick={() => onBloque?.("1P")}>Ir al primer parcial</button>
+            <button type="button" className="btn btn-dark" onClick={() => onBloque?.("final")}>Ver el final</button>
+          </div>
+          <div className="sim-mientras">
+            <div className="sim-mientras-lbl">Mientras tanto, para el {b.nombre.toLowerCase()}</div>
+            <div className="sim-sug">
+              <button type="button" onClick={() => onZona?.("Casos")}>
+                <span className="ic" aria-hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" /></svg>
+                </span>
+                <div><div className="t">{sesionesDeBloque(bloque).listas.length} temas listos</div><div className="d">Casos y ejercicios de este parcial</div></div>
+              </button>
+              <button type="button" onClick={() => onZona?.("Diagnóstico")}>
+                <span className="ic" aria-hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 13h4l2-6 3 12 2.5-8 1.5 2h5" /></svg>
+                </span>
+                <div><div className="t">Diagnóstico del bloque</div><div className="d">Qué traes débil de este parcial</div></div>
+              </button>
+              <button type="button" onClick={() => onZona?.("Notas")}>
+                <span className="ic" aria-hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" /></svg>
+                </span>
+                <div><div className="t">Tus notas</div><div className="d">Lo que vas apuntando del temario</div></div>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* ── El panel del Farmadle: «El caso de hoy», aquí «Lo dejaste a medias»
+              o «Te toca». Sairam, 12 de septiembre de 2026, con la captura del
+              Farmadle delante: mismo recuadro con la malla clara, el rótulo con el
+              punto que late, el gancho grande, las píldoras y el par de botones.
+              Son las clases del Farmadle tal cual (`pantallas/farmadle.css`). */}
+          {siguiente && deep && (() => {
+            const a = avances[siguiente.n];
+            const contestadas = Object.keys(a?.respuestas ?? {}).length;
+            const restanteMs = enCurso && a ? a.inicio + siguiente.minutos * 60000 - Date.now() : 0;
+            const min = Math.max(0, Math.round(restanteMs / 60000));
+            return (
+              <section className="sai-fd-hoy sim-hoy" aria-labelledby="sim-hoy-rotulo">
+                <div id="sim-hoy-rotulo" className="sai-fd-hoy-rotulo">
+                  <span className="sai-fd-latido" aria-hidden />
+                  {enCurso ? "Lo dejaste a medias" : "Te toca"}
+                </div>
+                <p className="sai-fd-gancho">{siguiente.nombre} · {b.nombre}</p>
+                <div className="sai-fd-meta">
+                  <span className="pill">{siguiente.reactivos} reactivos</span>
+                  <span className="pill">{siguiente.minutos} min</span>
+                  {enCurso
+                    ? <span className="pill warn">{contestadas} de {siguiente.reactivos} contestadas{min > 0 ? ` · ${min} min en el reloj` : " · tiempo agotado"}</span>
+                    : <span className="pill">Llevas {hechos} de {lista.length}</span>}
+                </div>
+                <div className="sai-fd-acciones">
+                  <button type="button" className="btn btn-dark" onClick={() => onAbrir(siguiente.n)}>{enCurso ? "Retomar" : "Empezar"}</button>
+                  {(() => {
+                    const otro = lista.find((s) => s.n !== siguiente.n && estadoDe(s) !== "entregado");
+                    return otro ? <button type="button" className="btn btn-line" onClick={() => onAbrir(otro.n)}>Enséñame otro</button> : null;
+                  })()}
+                </div>
+              </section>
+            );
+          })()}
 
-      <div className="games sim-lista">
-        {lista.map((s) => {
-          const a = avances[s.n];
-          const vacio = s.reactivos === 0;
-          const cerrada = !deep || vacio;
-          const contestadas = a ? Object.keys(a.respuestas).length : 0;
-          return (
-            <button
-              type="button"
-              key={s.n}
-              className="game-card sim-card"
-              data-cerrada={cerrada ? "si" : undefined}
-              disabled={cerrada}
-              onClick={() => onAbrir(s.n)}
-            >
-              <span className="ic sim-num" aria-hidden>{s.n}</span>
-              <div>
-                <span className="h-sm">{s.nombre}</span>
-                <p>
-                  {vacio
-                    ? "Todavía sin contenido."
-                    : `${s.preguntas} ${s.preguntas === 1 ? "pregunta" : "preguntas"}${s.problemas ? ` · ${s.problemas} ${s.problemas === 1 ? "problema" : "problemas"}` : ""} · ${s.minutos} min`}
-                </p>
-                {vacio
-                  ? <span className="pill modo-pista">próximamente</span>
-                  : <Estado avance={a} contestadas={contestadas} total={s.reactivos} />}
-              </div>
-            </button>
-          );
-        })}
-      </div>
+          {/* ── Filtros ───────────────────────────────────────────────── */}
+          <div className="sim-filtros" role="group" aria-label="Filtrar simulacros">
+            {([["todos", "Todos"], ["pend", "Pendientes"], ["hechos", "Hechos"]] as const).map(([k, n]) => (
+              <button key={k} type="button" className={`sim-chip${filtro === k ? " on" : ""}`} aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{n}</button>
+            ))}
+            <span className="sim-ayuda">Toca una tarjeta para empezar o retomar</span>
+          </div>
+
+          {/* ── La rejilla ────────────────────────────────────────────── */}
+          <div className="sim-rejilla">
+            {visibles.map((s, i) => {
+              const est = estadoDe(s);
+              const a = avances[s.n];
+              const esSig = !enCurso && siguiente?.n === s.n;
+              const curso = est === "en-curso";
+              const calif = a?.resultado?.calificacion;
+              const contestadas = Object.keys(a?.respuestas ?? {}).length;
+              const cerrada = !deep;
+              return (
+                <button
+                  type="button"
+                  key={s.n}
+                  className="sim"
+                  style={{ "--sim-retraso": `${i * 60}ms` } as React.CSSProperties}
+                  data-cerrada={cerrada ? "si" : undefined}
+                  disabled={cerrada}
+                  onClick={() => onAbrir(s.n)}
+                >
+                  {esSig && <span className="sim-sig-et" aria-hidden />}
+                  <span className="top">
+                    <span className="num">{s.nombre}</span>
+                    {curso ? <span className="pill warn">En curso</span>
+                      : est === "entregado" ? <span className="pill ok">Hecho</span>
+                      : esSig ? <span className="pill sim-toca">Te toca</span>
+                      : <span className="pill">Pendiente</span>}
+                  </span>
+                  <span className="t">{b.id === "final" ? `${datosBloque(s.parcial as BloqueId).nombre} completo` : `${b.nombre} completo`}</span>
+                  <span className="desc">
+                    {s.preguntas} preguntas de teoría y {s.problemas} problemas de laboratorio de tres incisos, con el peso de cada unidad.
+                  </span>
+                  <span className="datos"><span>{s.reactivos} reactivos</span><span>{s.minutos} min</span></span>
+                  <span className="pie">
+                    {est === "entregado" && calif != null ? (
+                      <>
+                        <span className="mejor">Calificación <b>{calif}</b></span>
+                        <span className="mini"><i style={{ "--sai-avance": calif } as React.CSSProperties} /></span>
+                      </>
+                    ) : curso ? (
+                      <>
+                        <span className="mejor"><b>{contestadas}</b> de {s.reactivos}</span>
+                        <span className="mini"><i style={{ "--sai-avance": Math.round((contestadas / Math.max(s.reactivos, 1)) * 100) } as React.CSSProperties} /></span>
+                      </>
+                    ) : (
+                      <span className="chico">Aún sin intentos</span>
+                    )}
+                    <span className={`btn btn-sm ${curso || esSig ? "btn-dark" : "btn-line"}`}>
+                      {curso ? "Retomar" : est === "entregado" ? "Repetir" : "Empezar"}<span className="dur">{s.minutos} min</span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
-/** La píldora de cada tarjeta: sin empezar, en curso o calificado. */
-function Estado({ avance, contestadas, total }: { avance?: AvanceSimulacro; contestadas: number; total: number }) {
-  if (!avance) return <span className="pill modo-pista">sin empezar</span>;
-  if (avance.estado === "en-curso") {
-    return <span className="pill warn modo-pista">en curso · {contestadas} de {total}</span>;
-  }
-  const c = avance.resultado?.calificacion ?? 0;
-  return (
-    <span className={`pill modo-pista ${c >= APROBATORIA ? "ok" : "bad"}`}>
-      calificado · {c} de 100
-    </span>
-  );
+
+/** Días de calendario hasta una fecha `YYYY-MM-DD`. Negativo si ya pasó. */
+function diasHasta(clave: string, hoy = new Date()): number {
+  const [a, m, d] = clave.split("-").map(Number);
+  const f = new Date(a, m - 1, d);
+  const cero = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  return Math.round((f.getTime() - cero.getTime()) / 86400000);
 }
 
 // ── El examen ─────────────────────────────────────────────────────────────

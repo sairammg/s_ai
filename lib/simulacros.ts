@@ -71,6 +71,8 @@ export type ReactivoSimulacro = {
 export type SimulacroResumen = {
   n: number;
   nombre: string;
+  /** De qué parcial es: «1P», «2P», «3P». La app enseña los del bloque puesto. */
+  parcial: string;
   preguntas: number;
   problemas: number;
   /** Reactivos en total: preguntas más todos los incisos de los problemas. */

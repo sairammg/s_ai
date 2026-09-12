@@ -256,3 +256,44 @@
   .search .kbd { display: none; }
   .search input { padding-right: 14px; }
 }
+
+/* ── Los apartados por parcial, en la barra de arriba ─────────────────────
+   Cuatro pestañas píldora (`.tabs`, del catálogo) entre el buscador y los
+   iconos. El buscador cede ancho para que quepan con nombre entero; en el
+   teléfono la barra envuelve y las pestañas bajan a su propia fila, a lo
+   ancho, con las cuatro celdas iguales. `.tabs` trae un `margin-bottom` de
+   24 pensado para el acceso; aquí sobra. */
+.bar { flex-wrap: wrap; }
+/* Como el `.seg` del prototipo del portal: blanco con filete, píldora, la
+   misma altura que el buscador (44), y la activa en crema. `.tabs` traía el
+   relleno en `marco`, que es el color del fondo de la barra, y se perdía. */
+/* Con `.bar` delante a propósito: `.tabs` se declara en `pantallas/acceso.css`,
+   que entra DESPUÉS que esta hoja, y a igual especificidad ganaba. */
+.bar .bar-bloques {
+  flex: none;
+  margin-bottom: 0;
+  height: var(--sai-tactil);
+  align-items: center;
+  padding: 4px;
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete);
+  border-radius: var(--sai-r-pastilla);
+}
+.bar .bar-bloques button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--sai-r-pastilla);
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+  white-space: nowrap;
+  transition: color var(--sai-medio) var(--sai-curva), background var(--sai-medio) var(--sai-curva);
+}
+.bar .bar-bloques button.on { background: var(--sai-crema); color: var(--sai-tinta); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .bar .bar-bloques button:hover { color: var(--sai-tinta); } }
+@media (max-width: 1180px) {
+  .search { width: min(320px, 34vw); }
+}
+@media (max-width: 900px) {
+  .bar .bar-bloques { order: 9; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); width: auto; height: auto; }
+  .bar .bar-bloques button { padding-left: 0; padding-right: 0; }
+}

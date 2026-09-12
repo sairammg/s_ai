@@ -303,7 +303,9 @@ export function Casos({
           paciente, y el alumno lo está releyendo para contestar—. Ver el texto
           que estás leyendo desaparecer y volver a entrar es de las cosas que
           más se sienten mal y menos se saben explicar. */}
-      <div className="vignette" key={`v${ci}`}>{caso.vineta}</div>
+      {/* Sin viñeta no hay tarjeta: las preguntas directas del segundo
+          parcial no traen caso, y una caja vacía se lee como que falta algo. */}
+      {caso.vineta && <div className="vignette" key={`v${ci}`}>{caso.vineta}</div>}
 
       <p className="qtext">{inciso.q}</p>
 

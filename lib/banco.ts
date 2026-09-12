@@ -12,8 +12,12 @@
  * app miente. Corre el script cada vez que edites el banco.
  */
 
-/** Preguntas contestables: incisos de opción múltiple más las de escribir. */
-export const PREGUNTAS = 751;
+/** Preguntas contestables: incisos de opción múltiple más las de escribir.
+ *
+ *  751 → 1 136 el 12 de septiembre de 2026, al entrar el banco del segundo
+ *  parcial (`scripts/importar-2p.mjs`): 300 reactivos de teoría, 55 de ellos
+ *  también como «escribir el fármaco», y 10 problemas de lab de 3 incisos. */
+export const PREGUNTAS = 1136;
 
 /** Viñetas que describen a un paciente. Las de aula no cuentan como caso.
  *
@@ -23,7 +27,7 @@ export const PREGUNTAS = 751;
  *  masculino, femenino, años, acude, ingresa, hospital, consulta». Al
  *  comprometerla con «Niño de 3 años» pasó a contar. El script tenía razón
  *  antes y la tiene ahora: aquello no describía a un paciente. */
-export const CASOS_CLINICOS = 519;
+export const CASOS_CLINICOS = 572;
 
 export const FLASHCARDS = 154;
 
@@ -49,7 +53,7 @@ export const ASESINOS = 360;
  * El conteo crudo del archivo. **No se le enseña al alumno**: es para cuadrar
  * el banco, no para venderlo.
  */
-export const TOTAL_ELEMENTOS = 864;
+export const TOTAL_ELEMENTOS = 1229;
 
 /**
  * «Más de 500», no «519». Un número redondo se lee como promesa y uno exacto

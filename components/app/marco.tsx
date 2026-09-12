@@ -5,7 +5,7 @@ import { BarraSuperior } from "@/components/app/barra-superior";
 import { Conexion } from "@/components/app/conexion";
 import { TEMARIO, type Materia } from "@/lib/temario";
 import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
-import { BotonBloque } from "@/components/app/bloque";
+import { PanelContexto } from "@/components/app/contexto";
 import { bloque, type BloqueId } from "@/lib/temario";
 
 /**
@@ -185,6 +185,7 @@ export function Marco({
   onMateria,
   bloque,
   onElegirBloque,
+  onBloque,
   onFarmadle,
   onNuevaSesion,
   onAyuda,
@@ -204,6 +205,8 @@ export function Marco({
   bloque: BloqueId;
   /** Abre la pregunta «¿qué examen preparas?». */
   onElegirBloque: () => void;
+  /** Cambio directo desde las pestañas de la barra. */
+  onBloque: (b: BloqueId) => void;
   /** Atajo al juego del día desde la barra, esté donde esté el alumno. */
   onFarmadle?: () => void;
   /** «Nueva sesión»: al Tutor con el hilo limpio. */
@@ -281,33 +284,15 @@ export function Marco({
           </button>
         </div>
 
-        {/* El selector de materia. En el prototipo dice «Farmacología» y no se
-            puede tocar; aquí es el conmutador que ya existía en la barra. */}
-        <button
-          type="button"
-          className="workspace"
-          aria-label={`Materia: ${TEMARIO[materia].nombre}. Cambiar`}
-          onClick={() => {
-            const ids = Object.keys(TEMARIO) as Materia[];
-            const otra = ids[(ids.indexOf(materia) + 1) % ids.length];
-            if (otra !== materia) onMateria(otra);
-          }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
-          </svg>
-          {TEMARIO[materia].nombre}
-          <svg className="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </button>
-
-        {/* EL EXAMEN: debajo de la materia porque es la segunda pregunta que
-            responde el riel —qué estudias, para cuándo— y recorta lo mismo
-            que ella. Es un botón que dice cuál está puesto y abre la
-            pregunta con tarjetas; los cuatro botones chicos de antes no se
-            entendían («que el alumno lo elija más fácil»). */}
-        <BotonBloque bloque={bloque} onAbrir={onElegirBloque} />
+        {/* EL PANEL DE CONTEXTO: qué examen preparas y de qué materia. Antes
+            eran dos botones parecidos, y antes cuatro chips «1P · 2P · 3P ·
+            Final»; Sairam pidió rediseñarlo. Ver `contexto.tsx`. */}
+        <PanelContexto
+          materia={materia}
+          onMateria={onMateria}
+          bloque={bloque}
+          onElegirBloque={onElegirBloque}
+        />
 
         {/* «Nueva sesión» lleva al Tutor con el hilo limpio. En el prototipo no
             hace nada; aquí es el gesto más frecuente de la pantalla de
@@ -396,6 +381,8 @@ export function Marco({
         <header className="sai-encabezado">
           <BarraSuperior
             materia={materia}
+            bloque={bloque}
+            onBloque={onBloque}
             onTema={onTema}
             onCuenta={() => onZona("Cuenta")}
             avisos={avisos}

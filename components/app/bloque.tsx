@@ -16,30 +16,6 @@ import { BLOQUES, bloque, sesionesDeBloque, type BloqueId } from "@/lib/temario"
  * palma, no acertarle a «2P» en una columna de 264 px.
  */
 
-/** El botón del riel (y del menú «Más»): dice qué examen está puesto y abre la pregunta. */
-export function BotonBloque({ bloque: actual, onAbrir }: { bloque: BloqueId; onAbrir: () => void }) {
-  const b = bloque(actual);
-  return (
-    <button
-      type="button"
-      className="workspace sai-bloque-boton"
-      aria-label={`Examen que preparas: ${b.nombre}, ${fechaCorta(b.examen)}. Cambiar`}
-      onClick={onAbrir}
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-        <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" />
-      </svg>
-      <span className="sai-bloque-boton-txt">
-        <span className="sai-bloque-boton-k">Examen</span>
-        <span>{b.nombre} · {fechaCorta(b.examen)}</span>
-      </span>
-      <svg className="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-        <path d="m6 9 6 6 6-6" />
-      </svg>
-    </button>
-  );
-}
-
 /**
  * La pregunta: cuatro tarjetas, una por examen. Con `primeraVez` no hay
  * botón de cerrar —hay que contestar— y el texto lo dice; después se puede

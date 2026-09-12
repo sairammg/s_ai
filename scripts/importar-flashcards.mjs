@@ -31,6 +31,8 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const carpeta = process.argv[2];
+/** `--parcial 2P` para los exámenes de otro parcial. */
+const PARCIAL = (() => { const i = process.argv.indexOf("--parcial"); return i > 0 ? process.argv[i + 1] : "1P"; })();
 if (!carpeta || !existsSync(join(carpeta, "salida"))) {
   console.error("Uso: node scripts/importar-flashcards.mjs <carpeta con salida/examen_NN.json>");
   process.exit(1);
@@ -104,9 +106,12 @@ const normaliza = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u03
  *  «Levotiroxina (T4)», «Escopolamina (hioscina)». Cada uno por su primera
  *  palabra. */
 function nombresDeCelda(celda) {
+  /* Fuera lo que va entre paréntesis ANTES de partir: «Insulina regular
+     (rápida)» daba «rapida» como nombre de fármaco, y con eso cualquier
+     explicación que dijera «rápida» enlazaba a la insulina. */
   return normaliza(celda)
-    .replace(/\((comparaci[oó]n|antídoto|antidoto)\)/g, "")
-    .split(/\s*(?:\/|\(|\)|,)\s*/)
+    .replace(/\([^)]*\)/g, " ")
+    .split(/\s*(?:\/|,)\s*/)
     .map((x) => x.trim().split(/\s+/)[0])
     .filter((x) => x.length > 3);
 }
@@ -211,6 +216,10 @@ for (let n = 1; n <= 20; n++) {
   examenes.push({
     n,
     nombre: `Simulacro ${n}`,
+    /* De qué parcial es: la app enseña solo los del bloque puesto. Los de
+       la carpeta de hoy son todos del primero; cuando lleguen los del
+       segundo, se importan con otro valor. */
+    parcial: PARCIAL,
     semilla: 20260911 + n,
     minutos: 150,
     preguntas,
@@ -218,12 +227,16 @@ for (let n = 1; n <= 20; n++) {
   });
 }
 
+/* Conserva los exámenes de OTROS parciales que ya estén en el archivo: este
+   importador solo manda sobre los del suyo (`PARCIAL`). */
+let previos = [];
+try { previos = (JSON.parse(readFileSync(new URL("data/simulacros.json", raiz), "utf8")).examenes ?? []).filter((e) => e.parcial && e.parcial !== PARCIAL); } catch {}
 writeFileSync(
   new URL("data/simulacros.json", raiz),
   JSON.stringify({
     generado: new Date().toISOString().slice(0, 10),
-    fuente: "examenes farma s_ai/salida (importado con scripts/importar-flashcards.mjs)",
-    examenes,
+    fuente: "examenes farma s_ai/salida (importado con scripts/importar-flashcards.mjs) + lotes de otros parciales",
+    examenes: [...examenes, ...previos],
   }),
 );
 

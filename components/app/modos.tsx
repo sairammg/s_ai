@@ -80,14 +80,18 @@ const TONO: Partial<Record<Modo, string>> = { contrarreloj: "b", escribir: "c", 
 export function Modos({
   onElegir,
   onSimulacros,
+  rotulo,
 }: {
   onElegir: (m: Modo, pideTema: boolean) => void;
   /** La tarjeta de Simulacros lleva a su zona. */
   onSimulacros: () => void;
+  /** El bloque puesto —«Segundo parcial»—: todo lo de aquí se arma con él. */
+  rotulo?: string;
 }) {
   return (
     <div className="wide">
       <div className="view-head">
+        {rotulo && <p className="sai-eyebrow casos-rotulo">{rotulo}</p>}
         <h2 className="h-lg">Cómo quieres practicar</h2>
         <p>
           Cuatro formas de resolver el mismo banco, y los exámenes simulacros.

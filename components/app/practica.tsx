@@ -275,7 +275,7 @@ export function Practica({
       {/* La viñeta se remonta con el caso: cada uno es un paciente distinto,
           así que aquí sí entra animada. El campo va FUERA de la clave —lleva
           foco propio y remontarlo tiraría el cursor a media palabra. */}
-      <div className="vignette" key={idx}>{caso.vineta}</div>
+      {caso.vineta && <div className="vignette" key={idx}>{caso.vineta}</div>}
       <p className="qtext">{caso.q || "¿Qué fármaco corresponde?"}</p>
 
       {!resuelto && (

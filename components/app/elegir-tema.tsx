@@ -115,7 +115,7 @@ export function ElegirTema({
         <p>
           {nombreBloque}: {topicos.length} {topicos.length === 1 ? "tema" : "temas"} con contenido.
           Arrastra para elegir; si prefieres buscarlo por nombre, el buscador
-          de arriba sigue ahí. Cambias de parcial en el menú de la izquierda.
+          de arriba sigue ahí. Cambias de parcial en las pestañas de arriba.
         </p>
       </div>
 

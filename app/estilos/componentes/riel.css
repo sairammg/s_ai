@@ -208,13 +208,64 @@
 .sai-movil-menu-materia-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sai-movil-menu-materia-k { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
 
-/* ── El examen que se prepara: el botón del riel ───────────────────────────
-   Va con la clase `.workspace` del botón de materia —misma altura, mismo
-   relleno, misma flecha— porque es su hermano: qué estudias, para cuándo.
-   Dos renglones: el rótulo chico arriba y el examen con su fecha abajo. */
-.sai-bloque-boton { margin-top: var(--sai-e-2); text-align: left; }
-.sai-bloque-boton-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.sai-bloque-boton-txt > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sai-bloque-boton-k { font-size: var(--sai-txt-xs); color: var(--sai-sobre-noche-2); }
-/* Con el riel colapsado queda solo el icono, como el de materia. */
-.sai-riel[data-cerrado="si"] .sai-bloque-boton-txt { display: none; }
+/* ── El panel de contexto: examen y materia ────────────────────────────────
+   Un solo bloque en el riel oscuro, con dos filas tocables. El examen va
+   arriba y en grande —título a `md`, fecha y cuenta regresiva en `xs`— y
+   la materia debajo como renglón. Filete de noche, relleno `noche-2`, y el
+   hover un paso más claro, como `.workspace`. Cada fila llega a 44. */
+.sai-contexto {
+  /* `flex: none` es obligatorio: `.side` es una columna flexible con scroll,
+     y un hijo con `overflow: hidden` pierde su mínimo automático y se deja
+     aplastar a cero cuando el riel no cabe. Medido: 232×2 px sin esto. */
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sai-filete-noche-fuerte);
+  border-radius: var(--sai-r-lg);
+  background: var(--sai-noche-2);
+  overflow: hidden;
+}
+.sai-contexto-examen,
+.sai-contexto-materia {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-e-3);
+  width: 100%;
+  min-height: var(--sai-tactil);
+  padding: var(--sai-e-3) var(--sai-e-4);
+  border: 0;
+  background: transparent;
+  color: var(--sai-sobre-noche);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--sai-rapido) var(--sai-curva);
+}
+.sai-contexto-examen { padding-top: var(--sai-e-4); padding-bottom: var(--sai-e-4); }
+.sai-contexto-materia { border-top: 1px solid var(--sai-filete-noche); }
+@media (hover: hover) and (pointer: fine) {
+  .sai-contexto-examen:hover, .sai-contexto-materia:hover { background: var(--sai-noche-3); }
+}
+.sai-contexto-ico {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sai-r-md);
+  background: var(--sai-relleno-noche);
+  color: var(--sai-sobre-noche);
+}
+.sai-contexto-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.sai-contexto-k { font-size: var(--sai-txt-xs); color: var(--sai-sobre-noche-2); }
+.sai-contexto-titulo { font-size: var(--sai-txt-md); line-height: 1.25; letter-spacing: -.01em; }
+.sai-contexto-meta { font-size: var(--sai-txt-xs); color: var(--sai-sobre-noche-2); }
+.sai-contexto-valor { font-size: var(--sai-txt-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sai-contexto-chev { flex: none; color: var(--sai-sobre-noche-2); }
+.sai-contexto-cambiar { flex: none; font-size: var(--sai-txt-xs); color: var(--sai-sobre-noche-2); }
+/* Con el riel colapsado quedan los dos iconos, uno sobre otro. */
+.sai-riel[data-cerrado="si"] .sai-contexto-txt,
+.sai-riel[data-cerrado="si"] .sai-contexto-chev,
+.sai-riel[data-cerrado="si"] .sai-contexto-cambiar { display: none; }
+.sai-riel[data-cerrado="si"] .sai-contexto-examen,
+.sai-riel[data-cerrado="si"] .sai-contexto-materia { justify-content: center; padding-left: var(--sai-e-2); padding-right: var(--sai-e-2); }

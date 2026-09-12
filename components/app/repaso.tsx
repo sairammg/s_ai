@@ -390,7 +390,7 @@ export function Repaso({
         {/* Es lectura, no datos: la columna `narrow` la capa a una medida
             cómoda. Una viñeta clínica a 100 caracteres por línea obliga a
             rastrear con el dedo para no perder el renglón. */}
-        <div className="vignette">{actual.caso.vineta}</div>
+        {actual.caso.vineta && <div className="vignette">{actual.caso.vineta}</div>}
         <p className="qtext">
           {actual.tipo === "opcion"
             ? actual.caso.incisos[0].q

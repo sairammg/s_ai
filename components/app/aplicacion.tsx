@@ -32,7 +32,7 @@ import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso, leerDias, AVISO_PROGRESO } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
-import { TEMARIO, filtroDeBloque, topicosDeBloque, leerBloque, guardarBloque, hayBloqueGuardado, type Materia, type BloqueId } from "@/lib/temario";
+import { TEMARIO, filtroDeBloque, topicosDeBloque, leerBloque, guardarBloque, hayBloqueGuardado, bloque as datosBloque, type Materia, type BloqueId } from "@/lib/temario";
 import { ElegirBloque } from "@/components/app/bloque";
 import { abrirBuscador } from "@/lib/buscador";
 import { ElegirTema } from "@/components/app/elegir-tema";
@@ -524,6 +524,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       } else if (libre === null) {
         cuerpo = (
           <Modos
+            rotulo={datosBloque(bloque).nombre}
             onSimulacros={() => irA("Exámenes Simulacros")}
             onElegir={(m, pideTema) => {
               /* LOS DOS QUE NECESITAN TEMA ABREN EL BUSCADOR.
@@ -670,7 +671,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   } else if (zona === "Exámenes Simulacros") {
     /* Los exámenes completos con tiempo. El muro lo pone `/api/simulacros`;
        la pantalla solo abre el modal de planes. */
-    cuerpo = <Simulacros onMuro={abrirMuro} />;
+    cuerpo = <Simulacros onMuro={abrirMuro} bloque={bloque} onBloque={elegirBloque} onZona={irA} />;
   } else if (zona === "Mesa") {
     cuerpo = <Mesa />;
   } else if (zona === "Progreso") {
@@ -708,6 +709,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       materia={materia}
       bloque={bloque}
       onElegirBloque={() => setEligiendoBloque(true)}
+      onBloque={elegirBloque}
       onMateria={(m) => {
         // Pulsar el lado en el que ya estás no es un cambio, y preguntar por
         // algo que no va a pasar entrena a confirmar sin leer.
