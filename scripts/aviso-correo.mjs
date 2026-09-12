@@ -36,6 +36,11 @@ const soloHtml = args.includes("--html");
  * de erratas, y por eso es corto y va al grano.
  */
 const correccion = args.includes("--correccion");
+/**
+ * `--2p`: la bienvenida al segundo parcial, del 12 de septiembre de 2026:
+ * la app por parciales, el banco nuevo en Casos y los 20 simulacros del 2P.
+ */
+const bienvenida2p = args.includes("--2p");
 const LLAVE = process.env.RESEND_API_KEY;
 if (!soloHtml && !LLAVE) { console.error("Falta RESEND_API_KEY en el entorno."); process.exit(1); }
 if (!soloHtml && !prueba && !lista) { console.error("Uso: --prueba correo | --lista archivo [--si] | --html"); process.exit(1); }
@@ -215,9 +220,61 @@ const HTML_CORRECCION = `<!doctype html>
   </td></tr>
 </table></td></tr></table></body></html>`;
 
-const asunto = correccion ? ASUNTO_CORRECCION : ASUNTO;
-const texto = correccion ? TEXTO_CORRECCION : TEXTO;
-const html = correccion ? HTML_CORRECCION : HTML;
+const ASUNTO_2P = "Bienvenido al segundo parcial: la app ya está lista para el 16 de octubre";
+const TEXTO_2P = `Hola:
+
+Pasó el primer parcial y la app ya está acomodada para el segundo, que es el viernes 16 de octubre.
+
+Lo nuevo:
+
+· La app se organiza por parcial. Arriba hay cuatro pestañas: primer, segundo, tercer parcial y final. Con «Segundo parcial» puesto, Casos, el diagnóstico, el repaso, el plan y la cuenta regresiva se acomodan a ese temario.
+· 300 preguntas nuevas del segundo parcial en Casos, repartidas en opción múltiple, repaso y escribir el fármaco, y 10 problemas de laboratorio de tres incisos con su procedimiento.
+· 20 simulacros del segundo parcial: 150 preguntas y 5 problemas, con reloj, corrección al contestar, la ficha de cada fármaco para repasar y exportación a Anki.
+· El apartado de simulacros rediseñado: ves cuál te toca, cuál dejaste a medias y tu calificación en cada uno.
+
+Entra aquí: ${ENLACE}
+
+Los simulacros y el banco completo son parte de los planes de pago. Si todavía no tienes plan, en la app tocas «Ver planes» y lo activas por WhatsApp en dos minutos.
+
+Un simulacro por semana desde ahora, y uno al día la última semana, es la forma de llegar al 16 sabiendo qué te falta.
+
+Suerte,
+www.sailab.com.mx
+
+Si no quieres recibir avisos como este, responde a este correo y te quito de la lista.`;
+const HTML_2P = HTML
+  .replace(/Nuevo en la app/g, "Segundo parcial")
+  .replace("Exámenes Simulacros: veinte exámenes completos para el parcial del viernes", "La app ya está lista para el segundo parcial")
+  .replace(`<div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">20</div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">exámenes</div>`, `<div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">300</div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">preguntas nuevas</div>`)
+  .replace(`<div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">150<span style="font-size:14px;color:#5C5C55"> + 5</span></div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">preguntas y problemas</div>`, `<div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">20</div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">simulacros del 2P</div>`)
+  .replace(`<div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">150<span style="font-size:14px;color:#5C5C55"> min</span></div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">con reloj</div>`, `<div style="font-size:30px;line-height:1;font-weight:300;color:#0D0D0C">16<span style="font-size:14px;color:#5C5C55"> oct</span></div>
+            <div style="margin-top:8px;font-size:12px;color:#5C5C55">el examen</div>`)
+  .replace(/Ya está en <a href="https:\/\/www\.sailab\.com\.mx"[^>]*>www\.sailab\.com\.mx<\/a> el apartado de[\s\S]*?<\/p>/, `Pasó el primer parcial y <a href="https://www.sailab.com.mx" style="color:#0D0D0C;text-decoration:underline">www.sailab.com.mx</a> ya está acomodada para el segundo, que es el <strong style="font-weight:500">viernes 16 de octubre</strong>.</p>`)
+  .replace(/<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\s*<tr>\s*<td width="28"[\s\S]*?<\/table>/, `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${[
+    ["La app por parcial", "Arriba hay cuatro pestañas. Con «Segundo parcial» puesto, Casos, el diagnóstico, el repaso, el plan y la cuenta regresiva se acomodan a ese temario."],
+    ["300 preguntas nuevas en Casos", "Repartidas en opción múltiple, repaso y escribir el fármaco, más 10 problemas de laboratorio con su procedimiento."],
+    ["20 simulacros del segundo parcial", "150 preguntas y 5 problemas, con reloj y corrección al contestar. La ficha de cada fármaco para repasar, y todo se exporta a Anki."],
+    ["El apartado de simulacros, rediseñado", "Ves cuál te toca, cuál dejaste a medias y tu calificación en cada uno."],
+  ].map(([t, d]) => `
+        <tr>
+          <td width="28" valign="top" style="padding:10px 12px 10px 0"><div style="width:10px;height:10px;margin-top:6px;border-radius:5px;background:#5F9E52"></div></td>
+          <td valign="top" style="padding:10px 0;border-bottom:1px solid rgba(13,13,12,.11)">
+            <div style="font-size:16px;line-height:1.4;color:#0D0D0C">${t}</div>
+            <div style="margin-top:3px;font-size:14px;line-height:1.55;color:#5C5C55">${d}</div>
+          </td>
+        </tr>`).join("")}
+      </table>`)
+  .replace(/El parcial es el <strong[^>]*>viernes 11<\/strong>\. Un simulacro al día de aquí al viernes es la mejor forma de llegar sabiendo exactamente qué te falta\./, `El examen es el <strong style="font-weight:500;color:#0D0D0C">viernes 16 de octubre</strong>. Un simulacro por semana desde ahora, y uno al día la última semana, es la forma de llegar sabiendo qué te falta.`)
+  .replace("Los simulacros son parte de los planes de pago.", "Los simulacros y el banco completo son parte de los planes de pago.");
+
+const asunto = correccion ? ASUNTO_CORRECCION : bienvenida2p ? ASUNTO_2P : ASUNTO;
+const texto = correccion ? TEXTO_CORRECCION : bienvenida2p ? TEXTO_2P : TEXTO;
+const html = correccion ? HTML_CORRECCION : bienvenida2p ? HTML_2P : HTML;
 
 if (soloHtml) { process.stdout.write(html); process.exit(0); }
 
