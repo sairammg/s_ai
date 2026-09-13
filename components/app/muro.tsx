@@ -68,7 +68,7 @@ export function Muro({
 
   if (!abierto) return null;
 
-  function pedirPorWhatsApp() {
+  function enlaceDelMuro() {
     /*
      * SIN EMOJI, y no por gusto.
      *
@@ -93,7 +93,7 @@ export function Muro({
       `• Foco principal: ${foco ?? "—"}\n\n` +
       `Quiero el plan «${PLAN.nombre}» (${precioLargo(PLAN)}).\n` +
       `Pago por transferencia — ¿me pasas tu cuenta/CLABE?\n\n— Enviado desde s_ai`;
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
   }
 
   async function canjear() {
@@ -134,7 +134,13 @@ export function Muro({
         footer={
           <>
             <Button variant="texto" className="sai-boton-quieto" size="medio" onClick={onCerrar}>Ahora no</Button>
-            <BotonVivo tamano="medio" onClick={pedirPorWhatsApp}>Pídelo por WhatsApp</BotonVivo>
+            {/* Enlace de verdad y no `window.open`: en el teléfono, la ventana
+                que abre un script se bloquea a veces, y este es el botón que
+                cobra. `BotonVivo` no acepta `href`, así que va envuelto en el
+                `<a>` y el botón solo pinta. */}
+            <a href={enlaceDelMuro()} target="_blank" rel="noopener" className="muro-whatsapp">
+              <BotonVivo tamano="medio" tabIndex={-1}>Pídelo por WhatsApp</BotonVivo>
+            </a>
           </>
         }
       >

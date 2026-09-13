@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Apartar } from "@/components/inicio/apartar";
+import { enlaceWhatsAppTexto } from "@/lib/planes";
 import { CASOS_FARMADLE_ANUNCIO, PREGUNTAS } from "@/lib/banco";
 
 /**
@@ -841,7 +842,26 @@ function Plan({ plan, paraTi }: { plan: PlanLp; paraTi: boolean }) {
         <span className="m">${fmt(precio)}</span>
         <span className="p">MXN, pago único</span>
       </div>
-      <Link className={"btn btn-lg " + (plan.oscuro ? "btn-sol" : plan.destacado ? "btn-dark" : "btn-line")} href={`${ENLACES.crear}&plan=${plan.id}`}>Consigue {plan.nombre}</Link>
+      {/* A WHATSAPP, NO A CREAR CUENTA. «Consigue Plus» mandaba a `/entrar?modo=crear`
+          y ahí se perdía la venta: el plan se cobra por WhatsApp, así que el
+          botón abre el chat con el plan, la bolsa y el precio ya escritos.
+          Sairam, 12 de septiembre de 2026. Enlace de verdad y no `window.open`,
+          que el teléfono a veces bloquea. */}
+      <a
+        className={"btn btn-lg " + (plan.oscuro ? "btn-sol" : plan.destacado ? "btn-dark" : "btn-line")}
+        href={enlaceWhatsAppTexto([
+          `Hola, quiero el plan «${plan.nombre}» de s.ai lab.`,
+          "",
+          `${plan.nombre} — $${fmt(bolsa.precio)} MXN, ${fmt(bolsa.n)} créditos de IA.`,
+          "Pago por transferencia: ¿me pasas tu cuenta o CLABE?",
+          "",
+          "— Enviado desde www.sailab.com.mx",
+        ])}
+        target="_blank"
+        rel="noopener"
+      >
+        Consigue {plan.nombre}
+      </a>
       <p className="ahorro">{plan.ahorro ? <><b>Ahorra ${fmt(plan.ahorro)}</b> comparado con el precio normal</> : plan.nota}</p>
       <div className="incluye">
         {plan.incluye.map((f) => (

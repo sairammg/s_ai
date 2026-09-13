@@ -105,7 +105,23 @@ export function precioLargo(p: Plan) {
   return `$${p.precio} ${MONEDA}`;
 }
 
-const WHATSAPP = "528110094890";
+/** El WhatsApp de Sairam, donde se cobra. Un solo sitio para toda la app. */
+export const WHATSAPP = "528110094890";
+
+/**
+ * Un enlace a WhatsApp con el mensaje ya escrito. Lo usan el muro, la
+ * pantalla de planes y la portada: antes cada uno armaba su URL y la portada
+ * ni siquiera llegaba a WhatsApp —«Consigue Plus» mandaba a crear cuenta—.
+ *
+ * Va como `href` en un `<a target="_blank">`, no en `window.open`: en el
+ * teléfono, Safari y el WhatsApp del sistema bloquean a veces la ventana
+ * que abre un script, y un enlace de verdad nunca. Sairam, 12 de septiembre
+ * de 2026: «arregla el link de que al contratar un plan pueda mandarme
+ * mensaje a mi WhatsApp».
+ */
+export function enlaceWhatsAppTexto(lineas: string[]) {
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lineas.join("\n"))}`;
+}
 
 /**
  * El mensaje que se abre en WhatsApp.
@@ -151,5 +167,5 @@ export function enlaceWhatsApp(
     "— Enviado desde s_ai"
   );
 
-  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lineas.join("\n"))}`;
+  return enlaceWhatsAppTexto(lineas);
 }

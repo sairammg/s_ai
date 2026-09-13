@@ -77,3 +77,7 @@
   .plan-cabeza .pill { margin-left: 0; }
   .plan-cabeza .h-sm { flex: 1 0 100%; }
 }
+
+/* El enlace que envuelve al botón del muro: sin subrayado ni color de enlace,
+   el gesto lo pone el BotonVivo de dentro. */
+.muro-whatsapp { display: inline-block; text-decoration: none; color: inherit; }

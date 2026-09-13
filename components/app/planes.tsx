@@ -82,13 +82,16 @@ function Tarjeta({
           Solo el plan que manda lleva el relleno: dos botones en tinta lado a
           lado se anulan (regla 9) y la tarjeta elevada ya está contestando
           «esta». El otro va en línea, a la misma altura y con el mismo radio. */}
-      <button
-        type="button"
+      {/* Enlace de verdad, no `window.open`: en el teléfono la ventana que abre
+          un script se bloquea a veces y el alumno se quedaba sin WhatsApp. */}
+      <a
         className={`btn ${plan.manda ? "btn-dark" : "btn-line"} btn-bloque plan-cta`}
-        onClick={() => window.open(enlaceWhatsApp(plan, ctx), "_blank", "noopener")}
+        href={enlaceWhatsApp(plan, ctx)}
+        target="_blank"
+        rel="noopener"
       >
         Pedirlo por WhatsApp
-      </button>
+      </a>
     </div>
   );
 }
