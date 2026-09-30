@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Apartar } from "@/components/inicio/apartar";
+import { Activaciones } from "@/components/inicio/activaciones";
 import { enlaceWhatsAppTexto } from "@/lib/planes";
 import { CASOS_FARMADLE_ANUNCIO, PREGUNTAS } from "@/lib/banco";
 
@@ -924,6 +925,76 @@ function Precio() {
   );
 }
 
+/* ── CLASES ─────────────────────────────────────────────────────────────────
+   Pedido de Sairam el 29 de septiembre de 2026: clases pregrabadas o
+   individuales, 12 personalizadas en el semestre, de $2,100 a $1,500. Va
+   aparte de los tres planes porque no es banco ni créditos: es tiempo con
+   alguien. Se cobra igual que los planes, por WhatsApp. */
+const CLASES = {
+  nombre: "Clases del semestre",
+  para: "Para cuando practicar no basta y necesitas que alguien te lo explique",
+  clases: 12,
+  precio: 1500,
+  anterior: 2100,
+  incluye: [
+    "12 clases personalizadas en el semestre",
+    "Pregrabadas, para verlas a tu ritmo, o individuales, en vivo contigo",
+    "Sobre los temas que a ti se te atoran",
+    "Se agendan por WhatsApp",
+  ],
+};
+
+function Clases() {
+  const descuento = Math.round((1 - CLASES.precio / CLASES.anterior) * 100);
+  return (
+    <section id="clases" className="clases-sec">
+      <div className="wrap">
+        <Aparece className="centro">
+          <h2 className="titulo">¿Prefieres que te lo expliquen?</h2>
+          <p className="lead">Clases pregrabadas o individuales, sobre lo que a ti te cuesta.</p>
+        </Aparece>
+        <Aparece i={1}>
+          <article className="clases" aria-label={CLASES.nombre}>
+            <div className="izq">
+              <div className="cima">
+                <span className="nombre">{CLASES.nombre}</span>
+                <span className="insignia">-{descuento}%</span>
+              </div>
+              <p className="para">{CLASES.para}</p>
+              <ul className="lista">
+                {CLASES.incluye.map((t) => <li key={t}><Tick />{t}</li>)}
+              </ul>
+            </div>
+            <div className="der">
+              <div className="cuota">
+                <s aria-label={"Antes " + fmt(CLASES.anterior)}>${fmt(CLASES.anterior)}</s>
+                <span className="m">${fmt(CLASES.precio)}</span>
+                <span className="p">MXN, el semestre</span>
+              </div>
+              <a
+                className="btn btn-dark btn-lg"
+                href={enlaceWhatsAppTexto([
+                  "Hola, quiero las clases del semestre de s.ai lab.",
+                  "",
+                  `${CLASES.nombre} — $${fmt(CLASES.precio)} MXN, ${CLASES.clases} clases personalizadas.`,
+                  "Pago por transferencia: ¿me pasas tu cuenta o CLABE?",
+                  "",
+                  "— Enviado desde www.sailab.com.mx",
+                ])}
+                target="_blank"
+                rel="noopener"
+              >
+                Quiero mis clases<Flecha />
+              </a>
+              <p className="ahorro"><b>Ahorra ${fmt(CLASES.anterior - CLASES.precio)}</b> comparado con el precio normal</p>
+            </div>
+          </article>
+        </Aparece>
+      </div>
+    </section>
+  );
+}
+
 function Preguntas() {
   const [abierta, setAbierta] = React.useState(0);
   return (
@@ -990,11 +1061,13 @@ export function Landing({ onEntrar }: { onEntrar?: () => void }) {
       <ComoFunciona />
       <Adentro />
       <Precio />
+      <Clases />
       <section id="apartar" className="apartar">
         <div className="wrap"><Aparece suave><Apartar /></Aparece></div>
       </section>
       <Preguntas />
       <Final onEntrar={entrar} />
+      <Activaciones />
     </div>
   );
 }
