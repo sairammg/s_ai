@@ -264,11 +264,29 @@
    ancho, con las cuatro celdas iguales. `.tabs` trae un `margin-bottom` de
    24 pensado para el acceso; aquí sobra. */
 .bar { flex-wrap: wrap; }
-/* Como el `.seg` del prototipo del portal: blanco con filete, píldora, la
-   misma altura que el buscador (44), y la activa en crema. `.tabs` traía el
-   relleno en `marco`, que es el color del fondo de la barra, y se perdía. */
+/* Como el `.seg` del prototipo del portal: blanco con filete, la misma altura
+   que el buscador (44), y la activa en crema. `.tabs` traía el relleno en
+   `marco`, que es el color del fondo de la barra, y se perdía. */
 /* Con `.bar` delante a propósito: `.tabs` se declara en `pantallas/acceso.css`,
    que entra DESPUÉS que esta hoja, y a igual especificidad ganaba. */
+
+/* ── EL RADIO, QUE ERA PÍLDORA Y NO PODÍA SERLO ───────────────────────────
+   Heredaba `--sai-r-pastilla` de `.tabs`, y en la pantalla de acceso está
+   bien: ahí esa píldora vive sola en una página vacía y no tiene con qué
+   discutir. En la barra de arriba cae entre un buscador de 12 y —a la
+   derecha— la campana, el conmutador de tema y «Tu plan», los tres también a
+   12. Tres esquinas distintas en una sola fila, y la que se sale es esta.
+
+   Se alinea con el buscador y no al revés porque el buscador NO puede
+   cambiar: `--sai-r-md` es el radio del CAMPO, ese es el oficio del token, y
+   un campo que se vuelve píldora deja de parecer un campo. Aquí lo que hay es
+   un control con el alto de un campo pegado a un campo.
+
+   El de los botones de dentro no se copia del contenedor: se calcula. Con 12
+   fuera y 4 de relleno, lo concéntrico son 8, y el token de esa talla es
+   `--sai-r-sm` —9, «botón pequeño», que es literalmente lo que son—. Repetir
+   el 12 del padre dejaría las esquinas de la pestaña activa despegadas del
+   filete por dentro, que es el defecto que se ve sin saber nombrarlo. */
 .bar .bar-bloques {
   flex: none;
   margin-bottom: 0;
@@ -277,12 +295,12 @@
   padding: 4px;
   background: var(--sai-lienzo);
   border: 1px solid var(--sai-filete);
-  border-radius: var(--sai-r-pastilla);
+  border-radius: var(--sai-r-md);
 }
 .bar .bar-bloques button {
   height: 36px;
   padding: 0 16px;
-  border-radius: var(--sai-r-pastilla);
+  border-radius: var(--sai-r-sm);
   font-size: var(--sai-txt-sm);
   color: var(--sai-tinta-2);
   white-space: nowrap;
