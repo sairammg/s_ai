@@ -1,6 +1,7 @@
 /**
- * El temario de las dos materias, portado tal cual desde la constante TEMARIO
- * de `public/app.html`. Aquí solo cambia la forma, no el contenido:
+ * El temario de cada materia. Las dos de Farmacología vienen portadas tal cual
+ * desde la constante TEMARIO de `public/app.html`. Aquí solo cambia la forma,
+ * no el contenido:
  *
  * - el prefijo "1P · " del nombre pasa a ser el campo `parcial`;
  * - `st` e `icon` desaparecen: en v3.6 el estado lo dice el menisco, que se
@@ -13,10 +14,24 @@
  * menú. Las preguntas siguen viniendo de `/api/contenido`, detrás del muro.
  */
 
-export type Materia = "teoria" | "lab";
+/**
+ * Las materias entre las que conmuta el alumno.
+ *
+ * Los dos primeros ids se quedan con el nombre que tenían —`teoria` y `lab`,
+ * sin decir de qué— porque están GUARDADOS: `arranque.tsx` persiste la materia
+ * elegida en el alta, y renombrarlos mandaría a Farmacología Teoría a todo el
+ * que ya hubiera elegido Lab. El nombre que se lee está en `nombre`.
+ *
+ * MATERIA NO ES LO QUE SE VENDE: Teoría y Lab son dos materias y un solo
+ * acceso. La unidad de venta vive en `lib/materias.ts`, y cada sección dice
+ * cuál le toca en `acceso`.
+ */
+import type { Acceso } from "./materias";
+
+export type Materia = "teoria" | "lab" | "patologia" | "semiologia";
 
 /** Banco de `/api/contenido` del que come cada materia al practicar. */
-export type Banco = "DR_CASOS" | "CASOS";
+export type Banco = "DR_CASOS" | "CASOS" | "PATO_CASOS" | "SEMIO_CASOS";
 
 export type Topico = {
   parcial: 1 | 2 | 3;
@@ -31,6 +46,17 @@ export type Seccion = {
   sub: string;
   desc: string;
   banco: Banco;
+  /**
+   * Qué hay que haber comprado para practicarla. Teoría y Lab comparten el
+   * de Farmacología: son dos materias y una sola venta.
+   */
+  acceso: Acceso;
+  /**
+   * Los tópicos del temario. **Vacío quiere decir que la materia todavía no
+   * se puede practicar**, y eso es lo único que lo dice: no hay una bandera
+   * `activa` aparte porque una bandera y una lista pueden contradecirse, y la
+   * que mintiera ofrecería una materia sin nada dentro. Ver `materiasActivas`.
+   */
   topicos: Topico[];
 };
 
@@ -40,6 +66,7 @@ export const TEMARIO: Record<Materia, Seccion> = {
     sub: "materia · cronograma ago–dic 2026",
     desc: "Temario por parcial. Toca un tema para practicar sus preguntas de concepto.",
     banco: "DR_CASOS",
+    acceso: "farmacologia",
     topicos: [
       { parcial: 1, titulo: "Generalidades y farmacocinética", sub: "Concepto, absorción, distribución, metabolismo, vías, RAM, farmacodinamia", temas: ["Generalidades y farmacocinética"] },
       { parcial: 1, titulo: "Sistema autónomo", sub: "Simpático/parasimpático, miméticos y líticos", temas: ["Sistema autónomo"] },
@@ -66,6 +93,7 @@ export const TEMARIO: Record<Materia, Seccion> = {
     sub: "materia · cálculos",
     desc: "Toca un tema para resolver casos clínicos de cálculo.",
     banco: "CASOS",
+    acceso: "farmacologia",
     topicos: [
       { parcial: 1, titulo: "Dosificación y soluciones", sub: "mg/kg, mg/m², %, goteo", temas: ["Dosificación", "Superficie corporal", "Goteo", "Aforar o diluir", "Soluciones %"] },
       { parcial: 1, titulo: "Curvas farmacocinéticas", sub: "Identificar regímenes IV/oral", temas: ["Curva farmacocinética"] },
@@ -76,7 +104,71 @@ export const TEMARIO: Record<Materia, Seccion> = {
       { parcial: 3, titulo: "Etanol como antídoto", sub: "Carga y mantenimiento integrados", temas: ["Etanol como antídoto"] },
     ],
   },
+
+  /* ── LAS DOS QUE VIENEN ────────────────────────────────────────────────
+     Declaradas y VACÍAS a propósito. La app ya sabe conmutar de materia,
+     recortar su banco por separado y cobrarla aparte —esa es toda la
+     plomería, y está puesta—; lo que no hay todavía es contenido.
+
+     `topicos: []` es lo que las mantiene fuera de la vista: `materiasActivas`
+     no las devuelve, así que el conmutador no las ofrece y nadie llega a una
+     materia sin nada dentro. Se encienden solas el día que se les escriba el
+     temario aquí y se llene su archivo en `data/` — no hay que tocar ninguna
+     ruta ni ninguna bandera.
+
+     Los `temas` de sus tópicos tendrán que coincidir con el campo `tema` del
+     archivo del banco, igual que en Farmacología: es la llave por la que se
+     cruzan el índice y el contenido, y también por la que el dominio suma. */
+  patologia: {
+    nombre: "Patología Clínica",
+    sub: "materia · sin contenido todavía",
+    desc: "Toca un tema para practicar sus casos.",
+    banco: "PATO_CASOS",
+    acceso: "patologia",
+    topicos: [],
+  },
+  semiologia: {
+    nombre: "Semiología",
+    sub: "propedéutica médica · sin contenido todavía",
+    desc: "Toca un tema para practicar sus casos.",
+    banco: "SEMIO_CASOS",
+    acceso: "semiologia",
+    topicos: [],
+  },
 };
+
+/**
+ * Las materias que se le pueden ofrecer al alumno HOY: las que tienen temario.
+ *
+ * Todo lo que recorra las materias —el conmutador del riel, el del menú móvil,
+ * la pregunta del alta— tiene que recorrer esto y no `Object.keys(TEMARIO)`,
+ * que incluye las que están declaradas sin contenido.
+ */
+export function materiasActivas(): Materia[] {
+  return (Object.keys(TEMARIO) as Materia[]).filter((m) => TEMARIO[m].topicos.length > 0);
+}
+
+/**
+ * De qué ACCESO es un tema del banco, sacado del temario.
+ *
+ * Es lo que sube con cada intento a `/api/progreso` para que el dominio no
+ * mezcle materias. Se deriva del tema y no se pasa desde cada pantalla porque
+ * son cinco las que registran intentos, y la primera que se olvidara de
+ * decirlo mandaría Patología a Farmacología sin que nada fallara.
+ *
+ * Un tema que no esté en ningún temario —los del Farmadle, las flashcards—
+ * es de Farmacología: hoy no existe otra cosa fuera del temario.
+ */
+let ACCESO_DE_TEMA: Map<string, Acceso> | null = null;
+export function accesoDeTema(tema: string): Acceso {
+  if (!ACCESO_DE_TEMA) {
+    ACCESO_DE_TEMA = new Map();
+    for (const m of Object.keys(TEMARIO) as Materia[])
+      for (const t of TEMARIO[m].topicos)
+        for (const x of t.temas) if (!ACCESO_DE_TEMA.has(x)) ACCESO_DE_TEMA.set(x, TEMARIO[m].acceso);
+  }
+  return ACCESO_DE_TEMA.get(tema) ?? "farmacologia";
+}
 
 /** Rótulo de cada parcial, partido para poder volar el ordinal. */
 export const PARCIALES: Record<1 | 2 | 3, { numero: string; ordinal: string }> = {
@@ -284,8 +376,15 @@ export function filtroDeBloque(id: BloqueId, materia: Materia): FiltroBloque {
   const temas = new Set<string>();
   const conceptos = new Map<string, Set<string> | null>();
 
-  if (materia === "lab") {
-    for (const t of TEMARIO.lab.topicos) {
+  /* EL CRONOGRAMA ES DE TEORÍA DE FARMACOLOGÍA Y DE NADIE MÁS. Esta rama
+     decía `if (materia === "lab") … else <cronograma>`, y mientras solo
+     existían esas dos el `else` era exacto. Con Patología y Semiología
+     declaradas dejó de serlo: caerían en el `else` y se filtrarían contra las
+     sesiones de Farmacología, o sea contra temas que no son suyos, y el
+     bloque les saldría vacío sin que nada avisara. Se pregunta por lo que sí
+     es, no por lo que no es. */
+  if (materia !== "teoria") {
+    for (const t of TEMARIO[materia].topicos) {
       if (id !== "final" && `${t.parcial}P` !== id) continue;
       for (const tema of t.temas) { temas.add(tema); conceptos.set(tema, null); }
     }

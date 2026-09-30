@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { claveHilo } from "@/lib/hilo";
+import { esAcceso } from "@/lib/materias";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -75,10 +76,25 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ fallados });
   }
 
-  const { data, error } = await supabase
+  /* ── EL FILTRO POR MATERIA ───────────────────────────────────────────────
+     Con `?materia=patologia` el agregado sale de esa materia sola. Sin el
+     parámetro salen todas juntas, que es lo que devolvía esta ruta cuando solo
+     había una y es lo que siguen esperando las pantallas que no lo mandan.
+
+     Un valor que no sea una materia conocida se IGNORA en vez de rebotar con
+     un 400: el que pregunta es el panel de Progreso, y dejarlo sin datos por
+     un parámetro mal escrito le pinta al alumno un dominio de cero. Con el
+     filtro fuera ve de más, no de menos. */
+  const pedida = req.nextUrl.searchParams.get("materia");
+  const materia = esAcceso(pedida) ? pedida : null;
+
+  let consulta = supabase
     .from("intentos")
     .select("tema, acierto, dia, cuenta_dominio")
-    .eq("user_id", user.id)
+    .eq("user_id", user.id);
+  if (materia) consulta = consulta.eq("materia", materia);
+
+  const { data, error } = await consulta
     .order("creado_en", { ascending: false })
     .limit(TECHO);
 
@@ -143,7 +159,7 @@ export async function GET(req: NextRequest) {
 }
 
 type Entrada = {
-  tema?: unknown; acierto?: unknown; dia?: unknown; importado?: unknown; cuentaDominio?: unknown;
+  tema?: unknown; materia?: unknown; acierto?: unknown; dia?: unknown; importado?: unknown; cuentaDominio?: unknown;
   detalle?: { pregunta?: unknown; eligio?: unknown; correcta?: unknown; porque?: unknown };
 };
 
@@ -195,6 +211,14 @@ export async function POST(req: NextRequest) {
     .map((x) => ({
       user_id: user.id,
       tema: String(x.tema).slice(0, 120),
+      /* DE QUÉ MATERIA ES EL REACTIVO. Lo que no diga materia cuenta como
+         Farmacología, igual que el default de la columna: una cola local
+         guardada antes de que este campo existiera se sube tal cual, y todo
+         lo que hay ahí dentro es de Farmacología porque no había otra cosa.
+         Un valor desconocido cae en el mismo sitio en vez de tumbar el lote
+         entero contra el `check` de la tabla — el alumno perdería la sesión
+         de práctica que acaba de hacer. */
+      materia: esAcceso(x.materia) ? x.materia : "farmacologia",
       acierto: !!x.acierto,
       // Solo se acepta una fecha con forma de fecha; cualquier otra cosa va nula.
       dia: typeof x.dia === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.dia) ? x.dia : null,

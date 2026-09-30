@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createServerClient } from "@/lib/supabase/server";
+import { accesosDe } from "@/lib/acceso-servidor";
+import { ACCESOS, ACCESO_DE_BANCO, IDS_ACCESO, abre } from "@/lib/materias";
 import { claveDeHoy, indiceDelDia } from "@/lib/farmadle";
 
 export const runtime = "nodejs";
@@ -46,6 +48,36 @@ function banco(): Banco {
     } catch {
       CACHE!.FARMADLE_CATALOGO = { farmaco: [], familias_tabla: {} };
     }
+
+    /*
+     * LAS MATERIAS CON ARCHIVO PROPIO.
+     *
+     * Farmacología reparte su banco entre tres archivos y se carga arriba, a
+     * mano, porque así creció. Las demás traen uno cada una —lo dice
+     * `ACCESOS[x].archivo`— con la misma forma que `contenido.json`: un objeto
+     * con una clave por banco.
+     *
+     * Un archivo que falte o que no se pueda leer deja sus bancos VACÍOS, no
+     * revienta la ruta. Es la diferencia entre «Patología todavía no tiene
+     * casos» y «la app no carga»: lo primero es el estado normal hoy, y lo
+     * segundo se llevaría por delante Farmacología, que sí funciona. Cada
+     * banco se declara siempre, aunque venga vacío, para que el recorte y el
+     * conteo de más abajo no tengan que preguntar si existe.
+     */
+    for (const id of IDS_ACCESO) {
+      const archivo = ACCESOS[id].archivo;
+      if (!archivo) continue;
+      let leido: Record<string, unknown> = {};
+      try {
+        leido = JSON.parse(readFileSync(join(process.cwd(), "data", archivo), "utf8"));
+      } catch {
+        leido = {};
+      }
+      for (const nombre of ACCESOS[id].bancos) {
+        const arr = (leido as Record<string, unknown>)[nombre];
+        CACHE![nombre] = Array.isArray(arr) ? arr : [];
+      }
+    }
   }
   return CACHE!;
 }
@@ -77,6 +109,19 @@ const LIMITES: Record<string, { modo: "porTema" | "temasCompletos"; n: number }>
    * `GET`, donde se añade a la respuesta de free.
    */
   CASOS_FARMADLE: { modo: "porTema",      n: 2 }, // 46 gratis de 200 · 77%
+  /*
+   * Los bancos de las materias nuevas, con la probadita puesta desde el
+   * primer día. Están vacíos, así que hoy no recortan nada — y esa es la
+   * razón de escribirlos ya: el `if (!cfg)` de `probadita` deja un banco sin
+   * configurar en TRES elementos para todo el mundo, incluido quien pagó. El
+   * día que se llene el archivo, un banco olvidado aquí no se notaría como un
+   * error sino como una materia comprada que solo enseña tres casos.
+   *
+   * Dos por tema es la proporción de los otros cuatro (77–90 % tras el muro);
+   * cuando haya banco de verdad se recalcula con la forma que tenga.
+   */
+  PATO_CASOS:   { modo: "porTema",        n: 2 },
+  SEMIO_CASOS:  { modo: "porTema",        n: 2 },
 };
 
 const tema = (x: any) => String(x?.tema ?? "_");
@@ -164,22 +209,28 @@ export async function GET() {
     return NextResponse.json({ error: "no_auth" }, { status: 401 });
   }
 
-  const { data: acceso, error } = await supabase
-    .from("accesos")
-    .select("tipo")
-    .eq("user_id", user.id)
-    .eq("tipo", "deep")
-    .maybeSingle();
+  /* QUÉ COMPRÓ, POR MATERIA. Una sola consulta para todas: antes se preguntaba
+     «¿tiene deep?» y la respuesta valía para el banco entero, porque el banco
+     entero era una materia. Ahora cada banco se recorta contra SU materia.
 
-  // Si la consulta falla, tratamos como free: nunca regalamos el banco completo
-  // por un error de red.
-  const deep = !error && !!acceso;
+     `accesosDe` falla cerrado —conjunto vacío si la consulta revienta—, así
+     que un error de red entrega la probadita y nunca el banco completo. */
+  const otorgados = await accesosDe(supabase, user.id);
+
+  /* `deep` se queda significando FARMACOLOGÍA y no «compró algo».
+     Es lo que lee `esDeep()` en el navegador para decidir si enseña el muro, y
+     es lo único que había cuando se escribió. Con «compró algo» bastaría pagar
+     Semiología para que la app dejara de ofrecerle el plan de Farmacología a
+     quien no lo tiene — el muro desaparecería sin que el banco se abriera, que
+     es la peor de las dos mentiras posibles. El desglose va aparte, en
+     `materias`. */
+  const deep = abre(otorgados, "farmacologia");
 
   const b = banco();
   const cuerpo: Banco = {};
-  for (const nombre of ["CASOS", "CASOS_TEORIA", "DR_CASOS", "FLASHCARDS", "CASOS_FARMADLE"]) {
+  for (const nombre of Object.keys(ACCESO_DE_BANCO)) {
     const arr = b[nombre] ?? [];
-    cuerpo[nombre] = deep ? arr : probadita(nombre, arr);
+    cuerpo[nombre] = abre(otorgados, ACCESO_DE_BANCO[nombre]) ? arr : probadita(nombre, arr);
   }
   // El catálogo del Farmadle no es un banco: va entero, ver `banco()`.
   cuerpo.FARMADLE_CATALOGO = b.FARMADLE_CATALOGO ?? { farmaco: [], familias_tabla: {} };
@@ -197,8 +248,24 @@ export async function GET() {
     }
   }
 
+  /* EL ESTADO DE CADA MATERIA, dicho por el servidor.
+     `abierta` es lo que compró; `elementos` es lo que hay en el archivo. Son
+     dos cosas distintas y las dos hacen falta: una materia comprada y vacía no
+     se puede ofrecer, y una materia con banco y sin comprar es justo la que
+     lleva muro. Derivarlo de los archivos —y no de una bandera escrita a
+     mano— es lo que impide anunciar una materia que no tiene nada dentro. */
+  const materias = Object.fromEntries(
+    IDS_ACCESO.map((id) => [
+      id,
+      {
+        abierta: abre(otorgados, id),
+        elementos: ACCESOS[id].bancos.reduce((n, k) => n + (b[k]?.length ?? 0), 0),
+      },
+    ])
+  );
+
   return NextResponse.json(
-    { deep, asesinos: temasAsesinos(b), contenido: cuerpo },
+    { deep, materias, asesinos: temasAsesinos(b), contenido: cuerpo },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }

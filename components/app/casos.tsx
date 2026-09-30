@@ -4,6 +4,7 @@ import * as React from "react";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { EmptyState, Skeleton } from "@/components/sai";
 import { barajar, limitarGratis } from "@/lib/practica";
+import { bancoAbierto } from "@/lib/materias";
 import { registrarIntento } from "@/lib/progreso";
 import { Explicame } from "@/components/app/explicame";
 
@@ -96,7 +97,7 @@ export function Casos({
         const porConcepto = conceptos?.length ? porTema.filter((c) => c.concepto && conceptos.includes(c.concepto)) : [];
         const propios = porConcepto.length ? porConcepto : porTema;
         if (!propios.length) { setFase("sin-casos"); return; }
-        const { ronda: r, recortada: rec } = limitarGratis(barajar(propios), !!datos?.deep);
+        const { ronda: r, recortada: rec } = limitarGratis(barajar(propios), bancoAbierto(datos, banco));
         setRonda(r);
         setRecortada(rec);
         setCi(0);

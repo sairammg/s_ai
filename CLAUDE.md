@@ -6,9 +6,12 @@ Contexto permanente para Claude Code en este repo. Léelo antes de tocar nada.
 
 ## Qué es esto
 
-Plataforma de práctica de Farmacología para estudiantes de sexto semestre de
-la UANL. Next.js 14 (App Router) + Supabase + Tailwind, desplegado con Coolify
-en un VPS propio.
+Plataforma de práctica para estudiantes de sexto semestre. Next.js 14 (App
+Router) + Supabase + Tailwind, desplegado con Coolify en un VPS propio.
+
+La materia con contenido es **Farmacología** —teoría y lab—. Patología Clínica
+y Semiología están declaradas, con su acceso y su banco, y sin contenido: ver
+«Las materias».
 
 **Fecha dura: el parcial es el 11 de septiembre de 2026.** Nada que se entregue
 después de esa fecha sirve para esta ventana de venta.
@@ -71,6 +74,35 @@ Si el contenido llega al navegador, ya no hay muro. El recorte se hace en
 
 **Falla cerrado**: si Supabase no responde, se entrega la versión free. Nunca
 la completa.
+
+### 1b. Las materias: cuatro para el alumno, tres para la caja
+
+Son dos conceptos y por eso tienen dos nombres. Confundirlos es lo que hace que
+alguien pierda la mitad de lo que pagó.
+
+- **Materia** (`lib/temario.ts`) es lo que el alumno elige en el conmutador:
+  Teoría de Farmacología, Lab de Farmacología, Patología y Semiología.
+- **Acceso** (`lib/materias.ts`) es lo que se **vende**: tres. Teoría y Lab son
+  dos materias y **un solo acceso**, porque así se ha cobrado siempre.
+
+`accesos.materia` guarda el acceso, más el comodín `todas` —el semestre
+completo, y lo que tenía todo el que pagó antes de la migración—. Pregunta
+siempre con `abre()` de `lib/materias.ts`: la primera ruta que compare a mano y
+se olvide del comodín le cierra el banco a quien compró todo.
+
+Migración: `supabase/materias.sql`. Corre **después** de `schema.sql` y
+`saldo_ia.sql`, porque redefine `canjear_codigo`.
+
+**Una materia sin `topicos` no existe para el alumno.** No hay bandera
+`activa`: `materiasActivas()` mira si hay temario, y todo lo que recorra
+materias tiene que recorrer eso y no `Object.keys(TEMARIO)`. Para encender
+Patología o Semiología se escriben sus tópicos en `lib/temario.ts` y se llena
+`data/contenido-<materia>.json`; no hay que tocar ninguna ruta.
+
+Cada banco nuevo va en `ACCESOS[x].bancos` **y** en los `LIMITES` de
+`/api/contenido`. Un banco sin límite se recorta a tres elementos para todo el
+mundo, también para quien lo pagó, y eso no se ve como un error: se ve como una
+materia comprada que casi no trae nada.
 
 ### 2. Un solo sistema de tokens, y vive en `app/estilos/sistema/`
 

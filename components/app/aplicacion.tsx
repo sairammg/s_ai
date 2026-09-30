@@ -32,7 +32,7 @@ import { calcularDominio } from "@/lib/dominio";
 import { cargarProgreso, leerProgreso, leerDias, AVISO_PROGRESO } from "@/lib/progreso";
 import { EmptyState, Button } from "@/components/sai";
 import { Pestanas } from "@/components/app/controles";
-import { TEMARIO, filtroDeBloque, topicosDeBloque, leerBloque, guardarBloque, hayBloqueGuardado, bloque as datosBloque, type Materia, type BloqueId } from "@/lib/temario";
+import { TEMARIO, filtroDeBloque, topicosDeBloque, leerBloque, guardarBloque, hayBloqueGuardado, materiasActivas, bloque as datosBloque, type Materia, type BloqueId } from "@/lib/temario";
 import { ElegirBloque } from "@/components/app/bloque";
 import { abrirBuscador } from "@/lib/buscador";
 import { ElegirTema } from "@/components/app/elegir-tema";
@@ -271,7 +271,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
      es estático— y no en cada render de Notas. */
   const temasDelBanco = React.useMemo(() => {
     const out = new Set<string>();
-    for (const id of Object.keys(TEMARIO) as Materia[])
+    for (const id of materiasActivas())
       for (const t of TEMARIO[id].topicos) for (const tema of t.temas) out.add(tema);
     return [...out].sort((a, b) => a.localeCompare(b, "es"));
   }, []);

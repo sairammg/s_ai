@@ -3,7 +3,7 @@
 import * as React from "react";
 import { BarraSuperior } from "@/components/app/barra-superior";
 import { Conexion } from "@/components/app/conexion";
-import { TEMARIO, type Materia } from "@/lib/temario";
+import { TEMARIO, materiasActivas, type Materia } from "@/lib/temario";
 import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
 import { PanelContexto } from "@/components/app/contexto";
 import { bloque, type BloqueId } from "@/lib/temario";
@@ -232,7 +232,7 @@ export function Marco({
      reabrirlo. */
   const [cerrado, setCerrado] = React.useState(false);
 
-  const materias = (Object.keys(TEMARIO) as Materia[]).map((id) => ({
+  const materias = materiasActivas().map((id) => ({
     id,
     label: TEMARIO[id].nombre,
     meta: `${TEMARIO[id].topicos.length} temas`,
@@ -521,7 +521,7 @@ export function Marco({
                 confirmación, para que un toque sin querer no cambie el temario.
               */}
               {(() => {
-                const ids = Object.keys(TEMARIO) as Materia[];
+                const ids = materiasActivas();
                 const otra = ids[(ids.indexOf(materia) + 1) % ids.length];
                 if (otra === materia) return null;
                 return (

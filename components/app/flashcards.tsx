@@ -9,7 +9,7 @@ import {
 } from "@/components/sai";
 import { LIMITE_GRATIS } from "@/lib/practica";
 import { AVISO_PROGRESO, dominio, leerProgreso, registrarRepaso, type Progreso } from "@/lib/progreso";
-import { TEMARIO, PARCIALES, type Materia, type Topico } from "@/lib/temario";
+import { TEMARIO, PARCIALES, materiasActivas, type Materia, type Topico } from "@/lib/temario";
 import { Ruleta } from "@/components/app/ruleta";
 import { TituloSeccion } from "@/components/app/titular";
 
@@ -199,7 +199,7 @@ export function Flashcards({ onMuro }: { onMuro?: () => void }) {
     // Los tópicos que de verdad tienen mazo, en orden de temario. Se recorren
     // las dos materias porque el banco manda: si algún día hay flashcards de
     // lab, aparecen solas.
-    const topicos = (Object.keys(TEMARIO) as Materia[])
+    const topicos = materiasActivas()
       .flatMap((m) => TEMARIO[m].topicos)
       .filter((t) => t.temas.some((x) => (cuenta[x] ?? 0) > 0));
 

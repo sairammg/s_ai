@@ -12,6 +12,8 @@
  */
 
 import { claveDia } from "./agenda";
+import { accesoDeTema } from "./temario";
+import type { Acceso } from "./materias";
 
 export type Intentos = { intentos: number; aciertos: number };
 /** Por tema: `{ "Sistema autónomo": { intentos, aciertos } }`. */
@@ -31,6 +33,12 @@ export type PorDiaTema = Record<string, Record<string, Intentos>>;
 /** Un intento pendiente de subir. */
 type Pendiente = {
   tema: string;
+  /**
+   * De qué acceso es, sacado del temario (`accesoDeTema`). Opcional porque la
+   * cola vive en el navegador: lo encolado antes de este campo sube sin él, y
+   * `/api/progreso` lo cuenta como Farmacología, que es lo que era.
+   */
+  materia?: Acceso;
   acierto: boolean;
   dia: string;
   cuentaDominio?: boolean;
@@ -203,7 +211,7 @@ export function registrarLote(
   escribirCache(CLAVE_DIAS, memoria.dias);
   escribirCache(CLAVE_COLA, [
     ...cola(),
-    ...lote.map(({ tema, acierto, detalle }) => ({ tema, acierto, dia, cuentaDominio: true, detalle })),
+    ...lote.map(({ tema, acierto, detalle }) => ({ tema, materia: accesoDeTema(tema), acierto, dia, cuentaDominio: true, detalle })),
   ]);
   avisar();
   void subirCola();
@@ -248,7 +256,7 @@ function registrar(tema: string, acierto: boolean, cuentaDominio: boolean, detal
   if (acierto) d.aciertos++;
 
   escribirCache(CLAVE_DIAS, memoria.dias);
-  escribirCache(CLAVE_COLA, [...cola(), { tema, acierto, dia, cuentaDominio, detalle }]);
+  escribirCache(CLAVE_COLA, [...cola(), { tema, materia: accesoDeTema(tema), acierto, dia, cuentaDominio, detalle }]);
   avisar();
 
   void subirCola();

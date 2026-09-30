@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { TEMARIO, bloque, type BloqueId, type Materia } from "@/lib/temario";
+import { TEMARIO, bloque, materiasActivas, type BloqueId, type Materia } from "@/lib/temario";
 import { fechaLarga } from "@/components/app/bloque";
 
 /**
@@ -34,7 +34,9 @@ export function PanelContexto({
     : faltan === 0 ? "es hoy"
     : "ya pasó";
 
-  const ids = Object.keys(TEMARIO) as Materia[];
+  // Solo las que tienen temario: ver `materiasActivas`. Con las declaradas
+  // vacías dentro, el conmutador llevaría a una materia sin nada que practicar.
+  const ids = materiasActivas();
   const otra = ids[(ids.indexOf(materia) + 1) % ids.length];
 
   return (

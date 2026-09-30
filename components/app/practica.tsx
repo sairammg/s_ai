@@ -11,6 +11,7 @@ import {
   type Caso,
 } from "@/lib/practica";
 import { registrarIntento } from "@/lib/progreso";
+import { bancoAbierto } from "@/lib/materias";
 import { Sugerencias } from "@/components/app/sugerencias";
 
 /**
@@ -72,7 +73,7 @@ export function Practica({
         const banco: Caso[] = datos?.contenido?.DR_CASOS ?? [];
         const propios = banco.filter((c) => temas.includes(c.tema));
         if (!propios.length) { setFase("sin-casos"); return; }
-        const { ronda: r, recortada: rec } = limitarGratis(barajar(propios), !!datos?.deep);
+        const { ronda: r, recortada: rec } = limitarGratis(barajar(propios), bancoAbierto(datos, "DR_CASOS"));
         setRonda(r);
         setRecortada(rec);
         setIdx(0);

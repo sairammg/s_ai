@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { TEMARIO, BLOQUES, type BloqueId } from "@/lib/temario";
-import type { Materia } from "@/lib/temario";
+import { materiasActivas, type Materia } from "@/lib/temario";
 import { useModo } from "@/components/app/shell";
 import { ABRIR_BUSCADOR } from "@/lib/buscador";
 
@@ -109,7 +109,7 @@ export function BarraSuperior({
     const q = plano(texto.trim());
     if (q.length < 2) return [];
     const out: { tema: string; donde: string }[] = [];
-    for (const id of Object.keys(TEMARIO) as Materia[]) {
+    for (const id of materiasActivas()) {
       for (const topico of TEMARIO[id].topicos) {
         for (const tema of topico.temas) {
           if (plano(tema).includes(q) || plano(topico.titulo).includes(q)) {
