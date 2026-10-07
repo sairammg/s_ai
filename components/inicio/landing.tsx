@@ -119,7 +119,7 @@ type PlanLp = {
 const PLANES_LP: PlanLp[] = [
   {
     id: "starter", nombre: "Starter", para: "Para pasar el parcial que viene",
-    bolsas: [{ n: 60, precio: 99 }],
+    bolsas: [{ n: 60, precio: 299 }],
     nota: "Un parcial de farmacología, el que tú elijas.",
     incluye: [
       { t: "Casos clínicos", v: "1 parcial" }, { t: "Reactivos de práctica", v: "1 parcial" }, { t: "Cálculo de dosis", v: "1 parcial" },
@@ -130,8 +130,8 @@ const PLANES_LP: PlanLp[] = [
   },
   {
     id: "plus", nombre: "Plus", para: "Para toda la materia", destacado: true, descuento: "-25%",
-    bolsas: [{ n: 300, precio: 299, anterior: 399 }],
-    ahorro: 100,
+    bolsas: [{ n: 300, precio: 799, anterior: 1065 }],
+    ahorro: 266,
     incluye: [
       { t: "Casos clínicos", v: "3 parciales", on: true }, { t: "Reactivos de práctica", v: "3 parciales", on: true }, { t: "Cálculo de dosis", v: "3 parciales", on: true },
       { t: "Flashcards", v: "3 parciales", on: true }, { t: "Explicaciones con fuente", v: "300 créditos", on: true },
@@ -141,8 +141,8 @@ const PLANES_LP: PlanLp[] = [
   },
   {
     id: "ultra", nombre: "Ultra", para: "Para llegar al ENARM con todo", oscuro: true, descuento: "-20%", mejor: true,
-    bolsas: [{ n: 1000, precio: 799, anterior: 999 }, { n: 2500, precio: 1199, anterior: 1499 }, { n: 5000, precio: 1999, anterior: 2499 }],
-    ahorro: 200,
+    bolsas: [{ n: 1000, precio: 1320, anterior: 1650 }, { n: 2500, precio: 1980, anterior: 2475 }, { n: 5000, precio: 3300, anterior: 4125 }],
+    ahorro: 330,
     incluye: [
       { t: "Casos clínicos", v: "Completo", on: true }, { t: "Reactivos de práctica", v: "Completo", on: true }, { t: "Cálculo de dosis", v: "Completo", on: true },
       { t: "Flashcards", v: "Completo", on: true }, { t: "Explicaciones con fuente", v: "Bolsa a tu medida", on: true },
