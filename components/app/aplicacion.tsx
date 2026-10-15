@@ -672,7 +672,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
       />
     );
   } else if (zona === "Lo fallado") {
-    cuerpo = <Fallado onRepasar={(tema) => practicarTema(tema)} />;
+    cuerpo = <Fallado onRepasar={(tema) => practicarTema(tema)} filtro={filtro} parcial={datosBloque(bloque).nombre} />;
   } else if (zona === "Notas") {
     /* Los temas del banco, para que la nota pueda colgar de uno. Se pasan las
        DOS materias: una nota de warfarina no sabe si eso era teoría o lab. */
@@ -696,7 +696,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
   } else if (zona === "Mesa") {
     cuerpo = <Mesa />;
   } else if (zona === "Progreso") {
-    cuerpo = <Progreso onPracticar={() => irA("Casos")} onMuro={abrirMuro} />;
+    cuerpo = <Progreso onPracticar={() => irA("Casos")} onMuro={abrirMuro} filtro={filtro} parcial={datosBloque(bloque).nombre} />;
   } else {
     cuerpo = (
       <Cuenta

@@ -69,7 +69,19 @@ type Mapa = {
   cierre: string;
 };
 
-export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onMuro?: () => void }) {
+export function Progreso({
+  onPracticar,
+  onMuro,
+  filtro,
+  parcial,
+}: {
+  onPracticar: () => void;
+  onMuro?: () => void;
+  /** Los temas del parcial elegido arriba. Sin él, se mide todo el semestre. */
+  filtro?: { temas: Set<string> };
+  /** Su nombre —«Primer parcial»—, para el titular. */
+  parcial?: string;
+}) {
   /* `leerProgreso` y `leerDias` leen la copia local, que en el servidor está
      vacía. Hasta montar no se pinta nada, igual que la portada de Practicar:
      así el primer render del cliente coincide con el del servidor. */
@@ -118,10 +130,21 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
     return () => { vivo = false; };
   }, []);
 
-  const { general, filas } = React.useMemo(
-    () => calcularDominio(registro, asesinos),
-    [registro, asesinos]
+  /* EL DOMINIO DEL PARCIAL ELEGIDO. Sairam, 14 de octubre de 2026: al
+     cambiar de parcial arriba tiene que cambiar el contenido, no solo el panel
+     de la izquierda. Se mide sobre los temas del parcial: el dominio, los
+     medidos, los focos rojos, el radar y la lista por tema. La racha y las
+     respuestas del mes NO se filtran: son actividad del alumno, no de un
+     parcial. */
+  const registroParcial = React.useMemo(
+    () => (filtro ? Object.fromEntries(Object.entries(registro).filter(([t]) => filtro.temas.has(t))) : registro),
+    [registro, filtro]
   );
+  const { general, filas } = React.useMemo(
+    () => calcularDominio(registroParcial, asesinos),
+    [registroParcial, asesinos]
+  );
+  const universo = filtro ? filtro.temas.size : UNIVERSO_TEMAS;
 
   /**
    * El mapa se arma con el dominio real, no con conceptos de ejemplo. El
@@ -162,10 +185,15 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
   if (!listo) return <div className="sai-prog" aria-busy="true" />;
 
   if (general == null) {
+    /* Sin datos en ESTE parcial no es lo mismo que sin datos: quien practicó
+       el primero y mira el tercero no es un alumno nuevo. */
+    const practicoOtros = Object.values(registro).some((d) => d.intentos > 0);
     return (
       <Vacio
-        titulo="Aquí va a vivir tu progreso"
-        entrada="Todavía no has resuelto ningún caso. En cuanto termines la primera sesión, esta pantalla te muestra tus temas, tu racha y lo que fallaste."
+        titulo={practicoOtros && parcial ? `Todavía nada del ${parcial.toLowerCase()}` : "Aquí va a vivir tu progreso"}
+        entrada={practicoOtros
+          ? "Lo que llevas practicado es de otros parciales. En cuanto resuelvas casos de estos temas, aquí aparecen tu dominio y tus temas débiles."
+          : "Todavía no has resuelto ningún caso. En cuanto termines la primera sesión, esta pantalla te muestra tus temas, tu racha y lo que fallaste."}
         intentos={0}
         onEmpezar={onPracticar}
       />
@@ -206,7 +234,7 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
       <header className="sai-prog-cab">
         {/* EL TITULAR EN DOS TONOS: el dato que importa, en tinta. */}
         <h1 className="sai-dos-tonos">
-          <span className="sai-dos-tonos-gris">Tu dominio,</span>
+          <span className="sai-dos-tonos-gris">{parcial ? `Tu dominio en ${parcial.toLowerCase()},` : "Tu dominio,"}</span>
           <span>{general} % ponderado.</span>
         </h1>
         <p className="sai-prog-entrada">
@@ -232,7 +260,7 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
           <span className="sai-cifra-oscura-k">respuestas este mes</span>
         </div>
         <div className="sai-cifra-oscura">
-          <span className="sai-cifra-oscura-n">{filas.length}<span className="sai-prog-de">/{UNIVERSO_TEMAS}</span></span>
+          <span className="sai-cifra-oscura-n">{filas.length}<span className="sai-prog-de">/{universo}</span></span>
           <span className="sai-cifra-oscura-k">temas medidos</span>
         </div>
         <div className="sai-cifra-oscura">

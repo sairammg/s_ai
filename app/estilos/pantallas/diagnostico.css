@@ -228,3 +228,20 @@
   .sai-diag-fila .btn { grid-column: 2; justify-self: start; }
   .sai-fallado-caso { padding: var(--sai-e-4); }
 }
+
+/* Lo fallado del parcial elegido: la línea que dice cuántos quedan fuera y el
+   botón para verlos. Enlace de texto, tocable a 44 con su `::after`. */
+.view-head .sai-fallado-filtro { margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-fallado-filtro-btn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--sai-peso-semi);
+  color: var(--sai-tinta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.sai-fallado-filtro-btn::after { content: ""; position: absolute; inset: 50% -6px auto -6px; height: var(--sai-tactil); transform: translateY(-50%); }

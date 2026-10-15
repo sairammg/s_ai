@@ -38,8 +38,22 @@ type Fallado = {
   creado_en: string;
 };
 
-export function Fallado({ onRepasar }: { onRepasar: (tema?: string) => void }) {
-  const [fallados, setFallados] = React.useState<Fallado[] | null>(null);
+export function Fallado({
+  onRepasar,
+  filtro,
+  parcial,
+}: {
+  onRepasar: (tema?: string) => void;
+  /** Los temas del parcial elegido arriba. Sin él, se enseña todo. */
+  filtro?: { temas: Set<string> };
+  /** Su nombre —«Primer parcial»—, para decir qué se está filtrando. */
+  parcial?: string;
+}) {
+  /* `todos` es lo que manda el servidor; `fallados`, lo que se enseña. */
+  const [todos, setTodos] = React.useState<Fallado[] | null>(null);
+  const [verTodos, setVerTodos] = React.useState(false);
+  /* Cambiar de parcial vuelve a filtrar: «ver todos» era para el de antes. */
+  React.useEffect(() => setVerTodos(false), [filtro]);
   const [fallo, setFallo] = React.useState<MotivoFallo | null>(null);
 
   const cargar = React.useCallback(() => {
@@ -47,7 +61,7 @@ export function Fallado({ onRepasar }: { onRepasar: (tema?: string) => void }) {
     fetch("/api/progreso?fallados=1")
       .then(comprobarRespuesta)
       .then((r) => r.json())
-      .then((d: { fallados: Fallado[] }) => setFallados(d.fallados))
+      .then((d: { fallados: Fallado[] }) => setTodos(d.fallados))
       .catch((e) => setFallo(motivoDeError(e)));
   }, []);
 
@@ -61,6 +75,16 @@ export function Fallado({ onRepasar }: { onRepasar: (tema?: string) => void }) {
     );
   }
 
+  /* LO FALLADO DEL PARCIAL ELEGIDO. Sairam, 14 de octubre de 2026: al
+     cambiar de parcial arriba «se cambie tanto el contenido como el panel de
+     la izquierda». Esta pantalla enseñaba los fallos de todo el semestre, de
+     Teoría y de Lab, con cualquier parcial puesto. Ahora filtra por los temas
+     del parcial, y lo que queda fuera no se esconde en silencio: se cuenta, y
+     está a un toque. */
+  const fallados = todos == null ? null
+    : filtro && !verTodos ? todos.filter((f) => filtro.temas.has(f.tema))
+    : todos;
+  const fuera = todos && fallados ? todos.length - fallados.length : 0;
   const n = fallados?.length ?? 0;
 
   /* Los temas con su cuenta, en el orden en que aparecen —el del caso más
@@ -84,7 +108,7 @@ export function Fallado({ onRepasar }: { onRepasar: (tema?: string) => void }) {
               {fallados == null
                 ? "buscando…"
                 : n === 0
-                  ? "nada pendiente."
+                  ? fuera > 0 ? "nada pendiente aquí." : "nada pendiente."
                   : `${n} ${n === 1 ? "caso espera" : "casos esperan"} revancha.`}
             </span>
           </h1>
@@ -92,9 +116,21 @@ export function Fallado({ onRepasar }: { onRepasar: (tema?: string) => void }) {
             {fallados == null
               ? "Buscando lo que quedó pendiente…"
               : n === 0
-                ? "Los casos que fallaste ya los volviste a acertar."
+                ? fuera > 0
+                  ? "En este parcial no tienes casos pendientes."
+                  : "Los casos que fallaste ya los volviste a acertar."
                 : "Vuelven solos a tus sesiones, pero puedes atacarlos ahora."}
           </p>
+          {filtro && todos != null && (fuera > 0 || verTodos) && (
+            <p className="sai-fallado-filtro">
+              {verTodos
+                ? "Estás viendo los de todos los parciales y de Lab."
+                : `${parcial ? `Solo ${parcial.toLowerCase()}. ` : ""}${fuera} ${fuera === 1 ? "más es" : "más son"} de otros parciales o de Lab.`}{" "}
+              <button type="button" className="sai-fallado-filtro-btn" onClick={() => setVerTodos((v) => !v)}>
+                {verTodos ? `Ver solo ${parcial ? parcial.toLowerCase() : "este parcial"}` : "Ver todos"}
+              </button>
+            </p>
+          )}
         </div>
 
         {primero && (
