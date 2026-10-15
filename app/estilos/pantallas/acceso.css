@@ -58,7 +58,7 @@
 
 /* ── El conmutador Entrar / Crear cuenta ─────────────────────────────────── */
 .tabs{display:flex;gap:3px;padding:4px;background:var(--sai-marco);border-radius:var(--sai-r-pastilla);margin-bottom:24px;width:fit-content}
-.tabs button{padding:9px 20px;border-radius:var(--sai-r-pastilla);font-size: var(--sai-txt-sm);font-weight:var(--sai-peso-ligero);color:var(--sai-tinta-2);
+.tabs button{padding:9px 20px;border-radius:var(--sai-r-pastilla);font-size: var(--sai-txt-sm);font-weight: var(--sai-peso-normal);color:var(--sai-tinta-2);
   /* El área táctil llega a 44 sin engordar la píldora. */
   position:relative}
 .tabs button::after{content:"";position:absolute;inset:50% 0 auto 0;height:var(--sai-tactil);transform:translateY(-50%)}
@@ -139,13 +139,13 @@
   position: relative;
   padding: 11px 14px;
   font-size: var(--sai-txt-sm);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   color: var(--sai-tinta-2);
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 }
 .subnav button::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
-.subnav button.on { color: var(--sai-tinta); border-bottom-color: var(--sai-tinta); }
+.subnav button.on { color: var(--sai-tinta); border-bottom-color: var(--sai-tinta); font-weight: var(--sai-peso-semi); }
 
 /* La cabecera de Perfil. */
 .perfil-cabeza { display: flex; gap: 18px; align-items: center; margin-bottom: 26px; }

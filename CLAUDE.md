@@ -365,7 +365,7 @@ sin decir por qué y desde fuera se veía igual de sano.
   se le PREGUNTA —«¿Qué examen preparas?», cuatro tarjetas grandes con
   fecha y número de temas (`ElegirBloque`)— la primera vez que entra, y
   después la cambia desde un botón del riel que dice cuál está puesto
-  (`BotonBloque`, también en «Más» del teléfono). Sairam: «que el alumno lo
+  (`BotonBloque`; en el teléfono, las pestañas de la barra de arriba). Sairam: «que el alumno lo
   elija más fácil»; la primera versión eran cuatro botones chicos en el
   riel. La elección recorta toda la app: la rueda de «¿De qué tema?» enseña
   las SESIONES del bloque —cada una atada a un tema del banco y a sus

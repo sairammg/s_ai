@@ -184,7 +184,9 @@ export function BarraSuperior({
             className={b.id === bloque ? "on" : undefined}
             onClick={() => onBloque(b.id)}
           >
-            {b.id === "final" ? "Final" : `${b.nombre.split(" ")[0]} parcial`}
+            {/* «parcial» se apaga en el teléfono: con cuatro columnas de 85 px
+                «Segundo parcial» no cabe y los rótulos se montaban. */}
+            {b.id === "final" ? "Final" : <>{b.nombre.split(" ")[0]}<span className="bar-bloque-cola"> parcial</span></>}
           </button>
         ))}
       </div>

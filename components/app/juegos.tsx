@@ -81,17 +81,17 @@ const FICHAS: Ficha[] = [
    iconos porque no se usan en ningún otro sitio. */
 const GLIFOS: Record<Juego, React.ReactNode> = {
   farmadle: (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M8 9h8M8 13h5" />
     </svg>
   ),
   dxdle: (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" />
     </svg>
   ),
   memorama: (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" />
       <rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" />
     </svg>
@@ -103,7 +103,12 @@ export function Juegos({ onElegir }: { onElegir: (j: Juego) => void }) {
     <div className="wide">
       <div className="view-head">
         {/* Título de pantalla: `h1.h-xl`, como manda la regla 11. Iba en `h2.h-lg`. */}
-        <h1 className="h-xl">Juegos</h1>
+        {/* El titular en dos tonos del rediseño de octubre de 2026
+            (`componentes/lenguaje.css`). */}
+        <h1 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">Juegos,</span>
+          <span>rondas cortas que cuentan.</span>
+        </h1>
         <p>
           Rondas cortas para fijar lo que ya practicaste. Usan tus temas, no una
           lista genérica, y cuentan para tu dominio igual que todo lo demás.

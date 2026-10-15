@@ -4,9 +4,10 @@ import * as React from "react";
 import { BarraSuperior } from "@/components/app/barra-superior";
 import { Conexion } from "@/components/app/conexion";
 import { TEMARIO, materiasActivas, type Materia } from "@/lib/temario";
-import { ZONAS as LISTA_ZONAS, ZONAS_MOVIL, ZONAS_MAS, ROTULOS_RIEL, type Zona } from "@/lib/zonas";
+import { DESTINOS, ZONAS_DE, ROTULO_CORTO, portadaDe, destinoDe, type Destino, type Zona } from "@/lib/zonas";
+import { Pestanas } from "@/components/app/controles";
 import { PanelContexto } from "@/components/app/contexto";
-import { bloque, type BloqueId } from "@/lib/temario";
+import { type BloqueId } from "@/lib/temario";
 
 /**
  * El marco del producto, siguiendo `ui_kits/producto/AppShell.jsx`: papel plano,
@@ -17,44 +18,26 @@ import { bloque, type BloqueId } from "@/lib/temario";
  */
 
 /**
- * La regla del sistema para la barra inferior son cuatro destinos. Aquí van
- * SEIS, y hay que decir por qué y qué costó.
+ * LA NAVEGACIÓN SON CINCO DESTINOS, NO ONCE ZONAS.
  *
- * Cada uno es una tarea distinta de la semana antes del parcial —el temario,
- * practicar, preguntarle al tutor, las flashcards, mirar el calendario, ver el
- * avance— y esconder cualquiera detrás de un menú lo vuelve invisible: ya pasó
- * con los juegos, que eran lo único de la app que había que saber que existía
- * para encontrarlo.
+ * Tutor, Practicar, Mi avance y Estudio en el riel; Cuenta al pie, porque no
+ * es un destino de estudio. En el teléfono son las cinco celdas de la barra.
+ * Cada zona cuelga de un destino —el mapa está en `lib/zonas.ts`— y, dentro de
+ * uno con varias, una fila de pestañas pasa de una a otra.
  *
- * Lo que costó es el rótulo. Con cinco cabía el nombre escrito debajo de cada
- * icono en la barra del teléfono; con seis, «Flashcards» y «Calendario» no
- * entran en 62 px. Así que en el teléfono la barra pasa a iconos, y el nombre
- * sale solo bajo el que está activo — que es el que hace falta nombrar.
- *
- * Cuenta va aparte, al fondo del riel: no es un destino de estudio, es donde
- * se sale. Mezclarla con las demás la convertía en una zona más.
+ * Así quedó el 14 de octubre de 2026, cuando Sairam dijo «cuesta encontrar las
+ * cosas»: el riel había llegado a once destinos sueltos, y en el teléfono siete
+ * vivían detrás de «Más». Lo que se esconde detrás de un menú no se encuentra:
+ * ya había pasado con los juegos.
  */
-/* «Juegos» entra entre Práctica y Tutor, y el sitio no es casual: el riel se
-   lee como un recorrido —qué estudiar, cómo practicarlo, cómo jugarlo, a quién
-   preguntarle— y meterlo al final lo habría dejado como un apéndice. */
 /* Las zonas, su tipo y sus direcciones viven en `lib/zonas.ts`: la página de
    `/app` es un componente de SERVIDOR y necesita traducir el segmento de la
    URL antes de pintar, mientras que este archivo es de cliente. Se reexportan
    para no cambiar los imports de las pantallas que ya los traen de aquí. */
-export { ZONAS, ZONAS_MOVIL, RUTA_DE_ZONA, zonaDesdeRuta } from "@/lib/zonas";
+export { ZONAS, RUTA_DE_ZONA, zonaDesdeRuta } from "@/lib/zonas";
 export type { Zona } from "@/lib/zonas";
 
 /** Cada zona con su glifo: los del paquete donde existen, los propios donde no. */
-
-function GlifoMas() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="4" cy="10" r="1.6" fill="currentColor" />
-      <circle cx="10" cy="10" r="1.6" fill="currentColor" />
-      <circle cx="16" cy="10" r="1.6" fill="currentColor" />
-    </svg>
-  );
-}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    LOS ICONOS DEL RIEL · portados literales del prototipo
@@ -134,6 +117,13 @@ export const ICONOS: Record<Zona, (p: IconoProps) => JSX.Element> = {
       <path d="M12 20a8 8 0 1 0-8-8" /><path d="M4 12v4h4" />
     </svg>
   ),
+  /* Practicar: la diana. Es el destino que junta las cinco formas de
+     contestar, así que no podía llevar el icono de ninguna de ellas. */
+  Practicar: ({ size = 18 }) => (
+    <svg {...caja(size)}>
+      <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" />
+    </svg>
+  ),
   Juegos: ({ size = 18 }) => (
     <svg {...caja(size)}>
       <rect x="2" y="7" width="20" height="12" rx="4" />
@@ -168,14 +158,20 @@ function IconoAyuda({ size = 18 }: IconoProps) {
   );
 }
 
-function bloqueNombre(id: BloqueId): string {
-  return bloque(id).nombre;
-}
-
 function GlifoZona({ zona, size = 18 }: { zona: Zona; size?: number }) {
   const Icono = ICONOS[zona] ?? ICONOS.Cuenta;
   return <Icono size={size} />;
 }
+
+/** Cada destino lleva el icono de una de sus zonas: Mi avance el de Progreso,
+    Estudio el de Notas. Así la guía y el riel enseñan el mismo dibujo. */
+const ICONO_DESTINO: Record<Destino, Zona> = {
+  Tutor: "Tutor",
+  Practicar: "Practicar",
+  "Mi avance": "Progreso",
+  Estudio: "Notas",
+  Cuenta: "Cuenta",
+};
 
 
 export function Marco({
@@ -231,6 +227,12 @@ export function Marco({
      preferencia de la ventana, no del recorrido: cambiar de zona no debería
      reabrirlo. */
   const [cerrado, setCerrado] = React.useState(false);
+
+  /* El destino encendido, y las pestañas de sus zonas si tiene más de una.
+     La portada de Practicar no lleva pestañas: ya ES el índice de las cinco. */
+  const puesto = destinoDe(zona);
+  const hermanas = ZONAS_DE[puesto].filter((z) => z !== "Practicar");
+  const conPestanas = hermanas.length > 1 && zona !== "Practicar";
 
   const materias = materiasActivas().map((id) => ({
     id,
@@ -305,31 +307,22 @@ export function Marco({
         </button>
 
         <nav className="sai-riel-zonas nav" aria-label="Secciones">
-          {LISTA_ZONAS.map((z) => (
-            <React.Fragment key={z}>
-              {/* El rótulo de grupo del prototipo: parte la lista entre lo que
-                  haces ahora y cómo vas. */}
-              {ROTULOS_RIEL[z] && <div className="nav-label">{ROTULOS_RIEL[z]}</div>}
-              <button
-                type="button"
-                className="sai-riel-destino"
-                /* El ancla del recorrido guiado. Apuntaba a `[aria-label="…"]`
-                   y esos rótulos desaparecieron cuando el riel pasó de iconos
-                   sueltos a etiquetas escritas: el `aria-label` sobraba con el
-                   texto delante, se quitó, y el recorrido se quedó sin un solo
-                   destino. Un atributo de datos no depende de cómo se rotule
-                   el botón mañana. */
-                data-zona={z}
-                data-puesta={zona === z ? "si" : undefined}
-                aria-current={zona === z ? "page" : undefined}
-                title={z}
-                onClick={() => onZona(z)}
-              >
-                <GlifoZona zona={z} size={20} />
-                <span className="sai-riel-etiqueta">{z}</span>
-                {cuentas?.[z] != null && <span className="count">{cuentas[z]}</span>}
-              </button>
-            </React.Fragment>
+          {DESTINOS.map((d) => (
+            <button
+              key={d}
+              type="button"
+              className="sai-riel-destino"
+              /* El ancla del recorrido guiado: un atributo de datos no depende
+                 de cómo se rotule el botón mañana. */
+              data-destino={d}
+              data-puesta={puesto === d ? "si" : undefined}
+              aria-current={puesto === d ? "page" : undefined}
+              title={d}
+              onClick={() => onZona(portadaDe(d))}
+            >
+              <GlifoZona zona={ICONO_DESTINO[d]} size={20} />
+              <span className="sai-riel-etiqueta">{d}</span>
+            </button>
           ))}
         </nav>
 
@@ -345,13 +338,13 @@ export function Marco({
             <button
               type="button"
               className="sai-riel-destino"
-              data-zona="Cuenta"
+              data-destino="Cuenta"
               data-puesta={zona === "Cuenta" ? "si" : undefined}
               aria-current={zona === "Cuenta" ? "page" : undefined}
               onClick={() => onZona("Cuenta")}
             >
               <GlifoZona zona="Cuenta" size={20} />
-              <span className="sai-riel-etiqueta">Ajustes</span>
+              <span className="sai-riel-etiqueta">Cuenta</span>
             </button>
             {onAyuda && (
               <button type="button" className="sai-riel-destino" onClick={onAyuda}>
@@ -423,6 +416,16 @@ export function Marco({
           engancha la animación.
         */}
         <div key={zona} data-zona={zona} className="sai-contenido">
+          {conPestanas && (
+            <Pestanas
+              variante="subrayado"
+              className="sai-subzonas"
+              etiqueta={puesto}
+              items={hermanas.map((z) => ROTULO_CORTO[z] ?? z)}
+              value={ROTULO_CORTO[zona] ?? zona}
+              onChange={(r) => onZona(hermanas.find((z) => (ROTULO_CORTO[z] ?? z) === r) ?? zona)}
+            />
+          )}
           {children}
         </div>
 
@@ -468,110 +471,31 @@ export function Marco({
         la app en el teléfono, así que quien usa lector de pantalla o teclado no
         podía cambiar de zona. Se compone con botones de verdad.
 
-        Cuatro destinos más «Más». Con las ocho zonas cada celda medía 48 px y
-        el rótulo del activo se cortaba a media palabra.
+        Cinco destinos, los mismos del riel más Cuenta. Con las ocho zonas cada
+        celda medía 48 px y el rótulo del activo se cortaba a media palabra.
       */}
       <nav className="sai-movil" aria-label="Secciones">
         <div className="sai-movil-caja">
-          {ZONAS_MOVIL.map((z) => {
-            const activa = zona === z;
+          {/* Los cinco destinos, Cuenta incluida. Ya no hay «Más»: lo que
+              escondía ahora cuelga de un destino, y la materia —que también
+              vivía ahí— pasó a la portada de Practicar. */}
+          {[...DESTINOS, "Cuenta" as const].map((d) => {
+            const activo = puesto === d;
             return (
               <button
-                key={z}
+                key={d}
                 type="button"
                 className="sai-movil-destino"
-                data-zona={z}
-                onClick={() => onZona(z)}
-                aria-current={activa ? "page" : undefined}
-                data-puesta={activa ? "si" : undefined}
+                data-destino={d}
+                onClick={() => onZona(portadaDe(d))}
+                aria-current={activo ? "page" : undefined}
+                data-puesta={activo ? "si" : undefined}
               >
-                <GlifoZona zona={z} size={20} />
-                <span>{z}</span>
+                <GlifoZona zona={ICONO_DESTINO[d]} size={20} />
+                <span>{d}</span>
               </button>
             );
           })}
-
-          {/*
-            «MÁS»: Juegos, Flashcards, Calendario y Cuenta.
-
-            Cuenta iba aparte y separada por un filo porque no es un destino de
-            estudio, es donde se sale. Aquí sigue siendo lo último de la lista,
-            que dice lo mismo sin gastar una celda — y sin ella, canjear el
-            código por WhatsApp seguiría sin tener puerta en el teléfono, que
-            es como se paga esto.
-          */}
-          <details className="sai-movil-mas">
-            <summary className="sai-movil-destino" data-puesta={ZONAS_MAS.includes(zona as never) ? "si" : undefined}>
-              <GlifoMas />
-              <span>Más</span>
-            </summary>
-            <div className="sai-movil-menu" role="menu">
-              {/*
-                LA MATERIA, QUE EN EL TELÉFONO NO TENÍA PUERTA.
-
-                El conmutador Teoría/Lab vive en el riel, y el riel se esconde
-                entero por debajo de 900 px: en un teléfono no había forma de
-                pasar a los casos de cálculo. Sairam lo encontró usándolo: «no
-                se ve el panel para hacer cambio de teoría a farmacología lab».
-
-                Va como primera fila de «Más», que es el único menú del teléfono,
-                y dice a dónde lleva —«Cambiar a Lab»— y no dónde estás: el nombre
-                de la materia puesta ya lo lleva el buscador de arriba. Pasa por
-                el mismo `onMateria` que el riel, o sea por la pregunta de
-                confirmación, para que un toque sin querer no cambie el temario.
-              */}
-              {(() => {
-                const ids = materiasActivas();
-                const otra = ids[(ids.indexOf(materia) + 1) % ids.length];
-                if (otra === materia) return null;
-                return (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="sai-movil-menu-fila sai-movil-menu-materia"
-                    onClick={() => onMateria(otra)}
-                  >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
-                    </svg>
-                    <span className="sai-movil-menu-materia-txt">
-                      <span className="sai-movil-menu-materia-k">Materia · {TEMARIO[materia].nombre}</span>
-                      <span>Cambiar a {TEMARIO[otra].nombre}</span>
-                    </span>
-                  </button>
-                );
-              })()}
-              {/* El examen también aquí: en el teléfono el riel no se ve, y sin
-                  esta fila no habría forma de pasar al segundo parcial. */}
-              <button
-                type="button"
-                role="menuitem"
-                className="sai-movil-menu-fila sai-movil-menu-materia"
-                onClick={onElegirBloque}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" />
-                </svg>
-                <span className="sai-movil-menu-materia-txt">
-                  <span className="sai-movil-menu-materia-k">Examen · {bloqueNombre(bloque)}</span>
-                  <span>Cambiar de examen</span>
-                </span>
-              </button>
-              {ZONAS_MAS.map((z) => (
-                <button
-                  key={z}
-                  type="button"
-                  role="menuitem"
-                  className="sai-movil-menu-fila"
-                  onClick={() => onZona(z)}
-                  aria-current={zona === z ? "page" : undefined}
-                >
-                  <GlifoZona zona={z} size={20} />
-                  {z === "Cuenta" ? "Cuenta y ajustes" : z}
-                </button>
-              ))}
-            </div>
-          </details>
         </div>
       </nav>
     </div>

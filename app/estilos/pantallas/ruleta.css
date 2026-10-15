@@ -155,7 +155,7 @@
 .sai-car-cuenta-atras {
   margin: var(--sai-e-7) 0;
   font-size: clamp(72px, 26vw, 128px);
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-medio);
   line-height: 1;
   font-variant-numeric: tabular-nums;

@@ -35,7 +35,7 @@
    `--sai-txt-display`, que ya existe y hoy solo usa la portada.
    ───────────────────────────────────────────────────────────────────────── */
 .clock{display:flex;flex-direction:column;justify-content:center}
-.clock .t{font-size:46px;font-weight: var(--sai-peso-fino);letter-spacing:var(--sai-track-display);line-height:1;font-variant-numeric:tabular-nums}
+.clock .t{font-size:46px;font-weight: var(--sai-peso-ligero);letter-spacing:var(--sai-track-display);line-height:1;font-variant-numeric:tabular-nums}
 .clock .t small{font-size: var(--sai-txt-lg);font-weight:var(--sai-peso-normal);color:var(--sai-tinta-3);margin-left:4px;letter-spacing:-.02em}
 .clock .d{margin-top:10px;font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);font-weight:var(--sai-peso-normal)}
 

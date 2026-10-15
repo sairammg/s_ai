@@ -99,7 +99,7 @@
   font-family: var(--sai-fuente);
   font-variant-numeric: var(--sai-cifras);
   font-size: var(--sai-cifra-tamano, var(--sai-txt-xl));
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-medio);
 }
 .sai-cifra[data-chica="si"] {

@@ -34,9 +34,12 @@
   padding: var(--sai-e-3) var(--sai-e-5);
   text-align: left;
   cursor: pointer;
+  /* Rediseño de octubre de 2026: la opción es una superficie gris cálida,
+     como las tarjetas, y el filete queda transparente hasta que hay algo que
+     decir —el hover o la señal de correcta/fallada—. */
   border-radius: var(--sai-r-lg);
-  background: var(--sai-lienzo);
-  border: 1px solid var(--sai-filete);
+  background: var(--sai-marco);
+  border: 1px solid transparent;
   font-family: var(--sai-fuente);
   color: var(--sai-tinta);
   transition:
@@ -116,7 +119,7 @@
    algo y el gris del hover lo pisaría —antes no pasaba porque la señal iba en
    línea y ganaba a cualquier hoja. */
 @media (hover: hover) and (pointer: fine) {
-  .sai-sel-fila:hover:not(:disabled):not([data-senal]) { border-color: var(--sai-filete-fuerte); }
+  .sai-sel-fila:hover:not(:disabled):not([data-senal]) { background: var(--sai-crema-honda); }
   .sai-sel-fila:hover:not(:disabled):not([data-senal]) .sai-sel-marca { border-color: var(--sai-tinta-3); }
   .sai-sel-fila:hover:not(:disabled) .sai-sel-pista { opacity: .45; }
   .sai-sel-fila[aria-checked=true]:hover .sai-sel-pista,

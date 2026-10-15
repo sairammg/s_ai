@@ -1,0 +1,115 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRACTICAR · la portada, sobre la referencia «Crack» y el widget de tareas
+   ───────────────────────────────────────────────────────────────────────────
+   Aquí solo va la DISPOSICIÓN de esta pantalla. Las piezas —titular en dos
+   tonos, tarjetas negra y gris, widget, cifras oscuras, panel y filas— viven
+   en `componentes/lenguaje.css`, que comparte toda la app.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sai-portada {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sai-ancho-panel-portada);
+  gap: var(--sai-e-7);
+  align-items: start;
+  max-width: var(--sai-ancho-portada);
+  margin-inline: auto;
+}
+/* El marco de la app tope el contenido a 940; esta zona lo suelta. */
+.sai-columnas[data-zona="Practicar"] { max-width: var(--sai-ancho-portada); }
+.sai-portada-principal { min-width: 0; }
+
+/* ── La fecha, con su cifra volada ───────────────────────────────────────── */
+.sai-fecha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sai-e-1);
+  margin: var(--sai-e-7) 0 var(--sai-e-4);
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-semi);
+  letter-spacing: var(--sai-track-cerrado);
+  line-height: 1;
+}
+/* No es `<sup>`: va a 12.5, la talla mínima, alineada arriba. */
+.sai-fecha-volada {
+  font-size: var(--sai-txt-xs);
+  font-weight: var(--sai-peso-medio);
+  letter-spacing: var(--sai-track-normal);
+  color: var(--sai-tinta-2);
+  font-variant-numeric: var(--sai-cifras);
+}
+
+/* ── Las dos destacadas ─────────────────────────────────────────────────── */
+.sai-destacadas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sai-e-4); }
+
+/* ── La cabeza de la sección de temas: «12 lines» ───────────────────────── */
+.sai-seccion-cabeza {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sai-e-2) var(--sai-e-5);
+  margin: var(--sai-e-8) 0 var(--sai-e-4);
+}
+.sai-cifra-seccion {
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-semi);
+  letter-spacing: var(--sai-track-display);
+  font-variant-numeric: var(--sai-cifras);
+}
+.sai-cifra-seccion span { color: var(--sai-tinta-3); font-weight: var(--sai-peso-medio); }
+.sai-seccion-nota { font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); }
+
+/* ── La rejilla de temas: los widgets salen de `componentes/lenguaje.css` ── */
+.sai-temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sai-e-4); }
+
+/* ── Próximamente ─────────────────────────────────────────────────────────── */
+.sai-proximos { margin-top: var(--sai-e-7); }
+.sai-proximos-k { font-size: var(--sai-txt-sm); font-weight: var(--sai-peso-medio); color: var(--sai-tinta-2); }
+.sai-proximos ul { display: flex; flex-wrap: wrap; gap: var(--sai-e-2); margin: var(--sai-e-3) 0 0; padding: 0; list-style: none; }
+
+/* ── El panel de la derecha: `.sai-panel-claro`, fijo al bajar ──────────── */
+.sai-portada .sai-panel-claro { position: sticky; top: var(--sai-e-5); }
+.sai-saludo {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--sai-e-7);
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-semi);
+  letter-spacing: var(--sai-track-display);
+  line-height: 1.04;
+}
+
+/* ── La fila de materia, solo en el teléfono ─────────────────────────────── */
+.sai-portada-materia { display: none; }
+
+@media (max-width: 1100px) {
+  .sai-portada { grid-template-columns: minmax(0, 1fr); }
+  .sai-portada .sai-panel-claro { position: static; }
+}
+
+@media (max-width: 900px) {
+  .sai-portada-materia {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    min-height: var(--sai-tactil);
+    margin-top: var(--sai-e-5);
+    padding: var(--sai-e-3) var(--sai-e-4);
+    border: 1px solid var(--sai-filete);
+    border-radius: var(--sai-r-lg);
+    background: var(--sai-lienzo);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--sai-txt-sm);
+    font-weight: var(--sai-peso-medio);
+    color: var(--sai-tinta);
+    text-align: left;
+  }
+  .sai-portada-materia-k { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+}
+
+@media (max-width: 639px) {
+  .sai-destacadas { grid-template-columns: 1fr; }
+  .sai-temas { grid-template-columns: 1fr; }
+}

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/sai";
 import { Ruleta, type OpcionRuleta } from "@/components/app/ruleta";
-import { TEMARIO, PARCIALES, sesionesDeBloque, filtroDeBloque, bloque as datosBloque, type Materia, type Topico, type BloqueId } from "@/lib/temario";
+import { PARCIALES, temasDelBloque, bloque as datosBloque, type Materia, type Topico, type BloqueId } from "@/lib/temario";
 import { dominio, leerProgreso } from "@/lib/progreso";
 
 /**
@@ -70,13 +70,7 @@ export function ElegirTema({
    * las que todavía no tienen contenido. En Lab, que no tiene sesiones, son
    * los tópicos del parcial. En el final, todo.
    */
-  const { listas, proximamente } = React.useMemo(() => {
-    if (materia === "lab") {
-      const { temas } = filtroDeBloque(bloque, materia);
-      return { listas: TEMARIO.lab.topicos.filter((t) => t.temas.some((x) => temas.has(x))) as (Topico & { conceptos?: string[] })[], proximamente: [] };
-    }
-    return sesionesDeBloque(bloque);
-  }, [materia, bloque]);
+  const { listas, proximamente } = React.useMemo(() => temasDelBloque(materia, bloque), [materia, bloque]);
   const topicos = listas;
 
   /* `leerProgreso()` y no una prop: no es estado de React sino la copia en
@@ -110,8 +104,10 @@ export function ElegirTema({
           a 34 px, y al volver atrás el título cambiaba de tamaño y de peso
           entre dos pantallas que son el mismo paso. */}
       <div className="view-head">
-        <p className="sai-eyebrow casos-rotulo">{modo}</p>
-        <h2 className="h-lg">¿De qué tema?</h2>
+        <h2 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">{modo},</span>
+          <span>¿de qué tema?</span>
+        </h2>
         <p>
           {nombreBloque}: {topicos.length} {topicos.length === 1 ? "tema" : "temas"} con contenido.
           Arrastra para elegir; si prefieres buscarlo por nombre, el buscador

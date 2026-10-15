@@ -40,6 +40,9 @@ type Estado = {
   invitaciones: Invitacion[];
 };
 
+/** Los mazos toman, en orden, los seis degradados (`--sai-degradado-*`). */
+const TONOS = ["bosque", "cielo", "ambar", "pizarra", "rosa", "oliva"] as const;
+
 const ERRORES: Record<string, string> = {
   correo_invalido: "Ese correo no se ve bien.",
   ya_invitado: "Ese correo ya está invitado.",
@@ -105,6 +108,11 @@ export function Mesa() {
     return <div className="narrow mesa-cargando"><Skeleton /><Skeleton /><Skeleton /></div>;
   }
 
+  /* REDISEÑO DEL 14 DE OCTUBRE DE 2026 (referencia «Crack»): titular en dos
+     tonos, cifras oscuras, los miembros como filas de un panel claro y los
+     mazos como tarjetas de color. Las piezas son de `componentes/lenguaje.css`;
+     la disposición, `.sai-mesa-*` en `pantallas/cuenta.css`. */
+
   /* Invitaciones esperando: van ARRIBA de todo, incluso antes que la mesa
      propia. Enterarte de que te invitaron es lo único urgente de esta
      pantalla; lo demás está donde lo dejaste. */
@@ -112,30 +120,47 @@ export function Mesa() {
 
   if (!estado.mesa) {
     return (
-      <div className="narrow">
-        <div className="view-head">
-          <h2 className="h-lg">Mesa de estudio</h2>
-          <p>Un grupo para compartir mazos de casos. Tú la creas e invitas; los mazos que alguien agrega les aparecen a todos.</p>
-        </div>
+      <div className="narrow sai-mesa">
+        <h1 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">Mesa de estudio,</span>
+          <span>{pendientes.length ? "te están esperando." : "estudia en grupo."}</span>
+        </h1>
+        <p className="sai-mesa-entrada">
+          Un grupo para compartir mazos de casos. Tú la creas e invitas; los mazos que alguien agrega les aparecen a todos.
+        </p>
 
+        {/* Cada invitación, en la tarjeta negra: es lo que toca. Con una
+            invitación esperando, lo primario es «Entrar»; crear otra mesa pasa
+            a línea. Sin invitación, crear es lo único y va en la tarjeta. Una
+            acción con relleno por pantalla (regla 9). */}
         {pendientes.map((i) => (
-          <div className="card card-p22 card-sep" key={i.id}>
-            <span className="h-sm">Te invitaron a una mesa</span>
-            <p className="tiny parrafo-tarjeta">Con tu correo, {i.email}.</p>
-            <button type="button" className="btn btn-dark" disabled={ocupado}
+          <div className="sai-tarjeta-noche sai-mesa-noche" key={i.id}>
+            <span className="sai-tarjeta-noche-k">Invitación</span>
+            <h2 className="sai-tarjeta-noche-t">Te invitaron a una mesa</h2>
+            <p className="sai-tarjeta-noche-sub">Con tu correo, {i.email}.</p>
+            <button type="button" className="btn sai-btn-claro" disabled={ocupado}
               onClick={() => accion({ accion: "entrar", mesa: i.mesa_id }, "Ya estás dentro")}>
               Entrar
             </button>
           </div>
         ))}
 
-        {/* Con una invitación esperando, lo primario es «Entrar»; crear otra
-            mesa pasa a línea. Sin invitación, crear es lo único y lleva el
-            relleno. Una acción con relleno por pantalla (regla 9). */}
-        <button type="button" className={`btn ${pendientes.length ? "btn-line" : "btn-dark"} boton-suelto`} disabled={ocupado}
-          onClick={() => accion({ accion: "crear" }, "Mesa creada")}>
-          Crear mi mesa
-        </button>
+        {pendientes.length ? (
+          <button type="button" className="btn btn-line boton-suelto" disabled={ocupado}
+            onClick={() => accion({ accion: "crear" }, "Mesa creada")}>
+            Crear mi mesa
+          </button>
+        ) : (
+          <div className="sai-tarjeta-noche sai-mesa-noche">
+            <span className="sai-tarjeta-noche-k">Hasta {LUGARES} lugares</span>
+            <h2 className="sai-tarjeta-noche-t">Arma tu mesa</h2>
+            <p className="sai-tarjeta-noche-sub">Invitas por correo y compartes los mazos que armes desde Lo fallado.</p>
+            <button type="button" className="btn sai-btn-claro" disabled={ocupado}
+              onClick={() => accion({ accion: "crear" }, "Mesa creada")}>
+              Crear mi mesa
+            </button>
+          </div>
+        )}
         {aviso && <p className="tiny mesa-aviso" role="status">{aviso}</p>}
       </div>
     );
@@ -146,31 +171,48 @@ export function Mesa() {
   const lugares = estado.lugares ?? LUGARES;
   // El creador ocupa lugar aunque no tenga fila en miembros.
   const ocupados = miembros.length + 1;
+  const esperando = miembros.filter((m) => m.estado === "pendiente").length;
 
   return (
-    <div className="narrow">
-      <div className="view-head">
-        <h2 className="h-lg">Mesa de estudio</h2>
-        <p>
-          {ocupados} de {lugares} lugares ocupados. Los mazos que alguien agrega
-          les aparecen a todos.
-        </p>
+    <div className="narrow sai-mesa">
+      <h1 className="sai-dos-tonos">
+        <span className="sai-dos-tonos-gris">Mesa de estudio,</span>
+        <span>{ocupados === 1 ? "por ahora solo tú." : `${ocupados} en la mesa.`}</span>
+      </h1>
+      <p className="sai-mesa-entrada">Los mazos que alguien agrega les aparecen a todos.</p>
+
+      <div className="sai-cifras-oscuras sai-mesa-cifras">
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{ocupados}/{lugares}</span>
+          <span className="sai-cifra-oscura-k">lugares ocupados</span>
+        </div>
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{mazos.length}</span>
+          <span className="sai-cifra-oscura-k">{mazos.length === 1 ? "mazo" : "mazos"}</span>
+        </div>
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{esperando}</span>
+          <span className="sai-cifra-oscura-k">{esperando === 1 ? "invitación pendiente" : "invitaciones pendientes"}</span>
+        </div>
       </div>
 
       {estado.soyCreador ? (
-        <div className="card card-p22 mesa-invitar">
-          <input
-            className="field"
-            type="email"
-            value={correo}
-            placeholder="correo@ejemplo.com"
-            aria-label="Correo de quien quieres invitar"
-            onChange={(e) => setCorreo(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && correo.trim()) invitar(); }}
-          />
-          <button type="button" className="btn btn-dark" disabled={ocupado || !correo.trim()} onClick={invitar}>
-            Invitar
-          </button>
+        <div className="card sai-mesa-invitar">
+          <label className="label" htmlFor="sai-mesa-correo">Invitar con su correo</label>
+          <div className="mesa-invitar">
+            <input
+              id="sai-mesa-correo"
+              className="field"
+              type="email"
+              value={correo}
+              placeholder="correo@ejemplo.com"
+              onChange={(e) => setCorreo(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && correo.trim()) invitar(); }}
+            />
+            <button type="button" className="btn btn-dark" disabled={ocupado || !correo.trim()} onClick={invitar}>
+              Invitar
+            </button>
+          </div>
         </div>
       ) : (
         /* Quien no la creó NO ve el campo. Es la primera decisión, y esconder
@@ -180,75 +222,81 @@ export function Mesa() {
 
       {aviso && <p className="tiny mesa-aviso" role="status">{aviso}</p>}
 
-      <div className="card card-filas card-sep">
-        {miembros.length === 0 && (
+      {/* LOS MIEMBROS: filas del panel claro, con la inicial del correo. */}
+      <section className="sai-panel-claro sai-mesa-panel" aria-labelledby="sai-mesa-miembros-k">
+        <span className="sai-panel-claro-k" id="sai-mesa-miembros-k">Quién está</span>
+        {miembros.length === 0 ? (
           <p className="tiny mesa-vacio">Todavía no hay nadie más. Invita con su correo.</p>
-        )}
-        {miembros.map((m) => (
-          <div className="mesa-miembro" key={m.id}>
-            <span className="av" aria-hidden />
-            <div className="b">
-              <span>{m.email}</span>
-              <p className="tiny">
-                {m.estado === "activo"
-                  ? "en la mesa"
-                  : `invitación mandada el ${fecha(m.invitado_en)}`}
-              </p>
-            </div>
-            <span className={`pill${m.estado === "activo" ? "" : " warn"}`}>
-              {m.estado === "activo" ? "activo" : "pendiente"}
-            </span>
-            {/* Los botones de la fila van juntos, en su grupo: así se alinean
-                entre sí y con los de las otras filas. */}
-            {estado.soyCreador && (
-              <span className="mesa-acciones">
-                {m.estado === "pendiente" && <Avisar email={m.email} />}
-                <button type="button" className="btn btn-line btn-sm" disabled={ocupado}
-                  onClick={() => borrar(`/api/mesa?mesa=${estado.mesa!.id}&email=${encodeURIComponent(m.email)}`, "Fuera de la mesa")}>
-                  Sacar
-                </button>
-              </span>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="card card-p22 card-sep">
-        <h3 className="h-sm titulo-tarjeta">Mazos compartidos</h3>
-        {mazos.length === 0 ? (
-          <p className="tiny parrafo-tarjeta parrafo-final">
-            Todavía no hay mazos. Se arman desde Lo fallado, con los casos que quieras compartir.
-          </p>
         ) : (
-          mazos.map((z) => {
+          <ul className="sai-lista-filas">
+            {miembros.map((m) => (
+              <li className="sai-lista-fila sai-mesa-fila" key={m.id}>
+                <span className="sai-lista-fila-ic" aria-hidden="true">{m.email[0]?.toUpperCase()}</span>
+                <span className="sai-lista-fila-txt">
+                  <span className="sai-lista-fila-t sai-mesa-correo">{m.email}</span>
+                  <span className="sai-lista-fila-sub">
+                    {m.estado === "activo"
+                      ? "en la mesa"
+                      : `invitación mandada el ${fecha(m.invitado_en)}`}
+                  </span>
+                </span>
+                <span className={`pill${m.estado === "activo" ? "" : " warn"}`}>
+                  {m.estado === "activo" ? "activo" : "pendiente"}
+                </span>
+                {/* Los botones de la fila van juntos, en su grupo: así se
+                    alinean entre sí y con los de las otras filas. */}
+                {estado.soyCreador && (
+                  <span className="mesa-acciones">
+                    {m.estado === "pendiente" && <Avisar email={m.email} />}
+                    <button type="button" className="btn btn-line btn-sm" disabled={ocupado}
+                      onClick={() => borrar(`/api/mesa?mesa=${estado.mesa!.id}&email=${encodeURIComponent(m.email)}`, "Fuera de la mesa")}>
+                      Sacar
+                    </button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* LOS MAZOS: tarjetas de color, degradado oscuro y letra blanca. */}
+      <h2 className="h-md sai-mesa-sub">Mazos compartidos</h2>
+      {mazos.length === 0 ? (
+        <p className="tiny sai-mesa-nada">
+          Todavía no hay mazos. Se arman desde Lo fallado, con los casos que quieras compartir.
+        </p>
+      ) : (
+        <div className="sai-mesa-mazos">
+          {mazos.map((z, i) => {
             const mio = z.autor_id === estado.yo;
             return (
-              <div className="list-row" key={z.id}>
-                <div className="b">
-                  <span>{z.titulo}</span>
-                  <p>
-                    {z.claves.length} {z.claves.length === 1 ? "caso" : "casos"} ·{" "}
-                    {mio ? (z.copia_de ? "tu copia" : "lo armaste tú") : "de la mesa"}
-                  </p>
-                </div>
+              <div className="sai-tarjeta-color sai-mesa-mazo" data-tono={TONOS[i % TONOS.length]} key={z.id}>
+                <span className="sai-tarjeta-color-k">
+                  {z.claves.length} {z.claves.length === 1 ? "caso" : "casos"}
+                </span>
+                <h3 className="sai-tarjeta-color-t">{z.titulo}</h3>
+                <span className="sai-tarjeta-color-sub">
+                  {mio ? (z.copia_de ? "tu copia" : "lo armaste tú") : "de la mesa"}
+                </span>
                 {/* Copiar solo lo ajeno: copiar el tuyo no hace nada útil. */}
                 {!mio && (
-                  <button type="button" className="btn btn-line btn-sm" disabled={ocupado}
+                  <button type="button" className="btn btn-sm sai-mesa-vidrio" disabled={ocupado}
                     onClick={() => accion({ accion: "copiar", mazo: z.id }, "Copiado a tus mazos")}>
                     Copiar
                   </button>
                 )}
                 {mio && (
-                  <button type="button" className="btn btn-line btn-sm" disabled={ocupado}
+                  <button type="button" className="btn btn-sm sai-mesa-vidrio" disabled={ocupado}
                     onClick={() => borrar(`/api/mesa?mazo=${z.id}`, "Mazo borrado")}>
                     Borrar
                   </button>
                 )}
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
 
       {estado.soyCreador ? (
         <Disolver mesa={estado.mesa.id} ocupado={ocupado} onDisolver={borrar} />

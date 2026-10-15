@@ -132,7 +132,7 @@
 }
 .sai-muro-cifra {
   font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-cerrado);
   font-variant-numeric: var(--sai-cifras);
   color: var(--sai-tinta);
@@ -169,7 +169,7 @@
    es el que la pide. */
 .sai-muro-precio {
   font-size: var(--sai-txt-display);
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-medio);
   line-height: var(--sai-alto-apretado);
   font-variant-numeric: var(--sai-cifras);
@@ -193,3 +193,164 @@
 .sai-muro-canje-fila { display: flex; gap: var(--sai-e-3); align-items: flex-end; }
 .sai-muro-canje-campo { flex: 1; min-width: 0; }
 .sai-muro-resultado { margin-top: var(--sai-e-3); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MESA DE ESTUDIO · `components/app/mesa.tsx`, lenguaje de octubre de 2026
+   ───────────────────────────────────────────────────────────────────────────
+   La Mesa no tiene hoja propia —sus reglas viejas, `.mesa-*`, viven en
+   `pantallas/acceso.css`— y crear una obligaba a tocar `global.css`. Vive
+   aquí, junto a Cuenta, porque las dos son «lo tuyo» y no práctica. Prefijo
+   `.sai-mesa-`. Las piezas son de `componentes/lenguaje.css`.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sai-mesa-entrada { margin: var(--sai-e-3) 0 var(--sai-e-7); font-size: var(--sai-txt-md); color: var(--sai-tinta-2); max-width: 56ch; }
+
+.sai-mesa-noche { min-height: 0; }
+.sai-mesa-noche + .sai-mesa-noche { margin-top: var(--sai-e-3); }
+.sai-mesa-noche .sai-tarjeta-noche-sub { margin-bottom: var(--sai-e-5); }
+.sai-mesa-noche :focus-visible { outline-color: var(--sai-lienzo); }
+
+.sai-mesa-cifras { margin-bottom: var(--sai-e-4); }
+
+.sai-mesa-invitar { padding: var(--sai-e-5); }
+
+/* Los miembros: panel claro y filas que no se tocan enteras (lo que se toca
+   son sus botones), así que sin cursor de mano ni cambio de color. */
+.sai-mesa-panel { margin-top: var(--sai-e-4); padding-top: var(--sai-e-5); padding-bottom: var(--sai-e-3); }
+.sai-mesa-panel .sai-panel-claro-k { margin-top: 0; }
+.sai-lista-fila.sai-mesa-fila { cursor: default; flex-wrap: wrap; }
+.sai-mesa-fila .sai-lista-fila-ic { font-size: var(--sai-txt-sm); font-weight: var(--sai-peso-semi); }
+.sai-mesa-correo { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .sai-lista-fila.sai-mesa-fila:hover { color: var(--sai-tinta-3); }
+}
+
+/* Los mazos: tarjetas de color en rejilla. */
+.sai-mesa-sub { margin: var(--sai-e-7) 0 var(--sai-e-3); }
+.sai-mesa-nada { color: var(--sai-tinta-2); }
+.sai-mesa-mazos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sai-e-3); }
+.sai-mesa-mazo { min-height: 168px; }
+.sai-mesa-mazo .sai-tarjeta-color-t { margin: var(--sai-e-2) 0 0; }
+.sai-mesa-mazo .btn { margin-top: auto; }
+.sai-mesa-mazo .sai-tarjeta-color-sub { margin-bottom: var(--sai-e-4); }
+/* El botón sobre el degradado: vidrio y letra blanca. Un `.btn-line` en
+   tinta no se leería sobre el color. */
+.btn.sai-mesa-vidrio { background: var(--sai-vidrio-degradado); color: var(--sai-sobre-degradado); border: 0; }
+.sai-mesa-mazo :focus-visible { outline-color: var(--sai-sobre-degradado); }
+/* Apagado con color y no con opacidad (regla 8). `.btn:disabled` pierde
+   contra estas dos clases, así que el apagado se repite aquí. */
+.btn.sai-mesa-vidrio:disabled,
+.sai-mesa-noche .btn.sai-btn-claro:disabled { background: var(--sai-crema-honda); color: var(--sai-tinta-3); }
+@media (hover: hover) and (pointer: fine) {
+  .btn.sai-mesa-vidrio:not(:disabled):hover { background: var(--sai-lienzo); color: var(--sai-tinta); }
+}
+
+@media (max-width: 639px) {
+  .sai-mesa-fila .mesa-acciones { width: 100%; justify-content: flex-start; padding-left: calc(36px + var(--sai-e-3)); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CUENTA · el lenguaje de octubre de 2026 (referencia «Crack»)
+   ───────────────────────────────────────────────────────────────────────────
+   Cabecera (titular en dos tonos, canje en la tarjeta negra, cifras oscuras)
+   y apartado abierto a la izquierda; el panel claro con los seis apartados a
+   la derecha, como el de la portada de Practicar. En el teléfono el panel
+   baja ENTRE la cabecera y el apartado: es la navegación de la pantalla, y al
+   fondo de todo no se encontraría.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* El marco tope el contenido a 940; con panel a la derecha, esta zona lo
+   suelta al ancho de la portada, igual que Practicar. */
+.sai-columnas[data-zona="Cuenta"] { max-width: var(--sai-ancho-portada); }
+
+.sai-cuenta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sai-ancho-panel-portada);
+  grid-template-areas: "cabeza panel" "apartado panel";
+  grid-template-rows: auto 1fr;
+  gap: var(--sai-e-7);
+  align-items: start;
+  max-width: var(--sai-ancho-portada);
+  margin-inline: auto;
+}
+.sai-cuenta-cabeza { grid-area: cabeza; min-width: 0; }
+.sai-cuenta-panel { grid-area: panel; position: sticky; top: var(--sai-e-5); }
+.sai-cuenta-apartado { grid-area: apartado; min-width: 0; }
+
+.sai-cuenta-correo { margin: var(--sai-e-3) 0 var(--sai-e-6); font-size: var(--sai-txt-md); color: var(--sai-tinta-2); overflow-wrap: anywhere; }
+
+/* ── El canje en la tarjeta negra ─────────────────────────────────────────── */
+.sai-cuenta-canje { min-height: 0; }
+.sai-cuenta-canje .sai-tarjeta-noche-sub { max-width: 52ch; }
+.sai-cuenta-canje-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sai-e-2);
+  width: 100%;
+  margin-top: var(--sai-e-5);
+}
+.sai-cuenta-canje .sai-cuenta-canje-fila .btn { margin-top: 0; flex: none; }
+/* El campo sobre la noche: un escalón más claro que la tarjeta y la letra
+   en papel. Mide 44 como el botón de al lado. */
+.sai-cuenta-codigo {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: var(--sai-tactil);
+  padding: 0 var(--sai-e-4);
+  border: 1px solid var(--sai-noche-4);
+  border-radius: var(--sai-r-md);
+  background: var(--sai-noche-3);
+  font-family: var(--sai-mono);
+  font-size: var(--sai-txt-md);
+  letter-spacing: var(--sai-track-normal);
+  text-transform: uppercase;
+  color: var(--sai-lienzo);
+}
+.sai-cuenta-codigo::placeholder { color: var(--sai-sobre-noche-2); }
+.sai-cuenta-codigo:focus { outline: 2px solid var(--sai-lienzo); outline-offset: 2px; }
+.sai-cuenta-canje :focus-visible { outline-color: var(--sai-lienzo); }
+.sai-cuenta-canje .btn.sai-btn-claro:disabled { background: var(--sai-noche-4); color: var(--sai-sobre-noche-2); }
+.sai-cuenta-resultado { margin: var(--sai-e-3) 0 0; font-size: var(--sai-txt-sm); color: var(--sai-sobre-noche); }
+.sai-cuenta-resultado[data-ok="si"] { color: var(--sai-lienzo); font-weight: var(--sai-peso-medio); }
+/* «Ver los planes»: un enlace, no otro botón con relleno. 44 de alto. */
+.sai-cuenta-enlace {
+  min-height: var(--sai-tactil);
+  margin-top: var(--sai-e-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-sobre-noche);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-cuenta-enlace:hover { color: var(--sai-lienzo); }
+}
+
+.sai-cuenta-cifras { margin-top: var(--sai-e-3); }
+
+/* ── El panel de apartados ───────────────────────────────────────────────── */
+.sai-cuenta-panel .sai-panel-claro-k { margin-top: 0; }
+.sai-cuenta-fila { padding-inline: var(--sai-e-2); border-radius: var(--sai-r-lg); }
+.sai-cuenta-fila[data-activa="si"] { background: var(--sai-lienzo); color: var(--sai-tinta); }
+.sai-cuenta-panel .sai-lista-filas li + li { border-top: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .sai-cuenta-fila:not([data-activa="si"]):hover { background: var(--sai-crema-honda); }
+}
+
+/* El apartado abierto: los grupos de ajustes siguen en `.card` gris. */
+.sai-cuenta-guardar { margin-top: var(--sai-e-4); }
+
+@media (max-width: 1100px) {
+  .sai-cuenta {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "cabeza" "panel" "apartado";
+    grid-template-rows: none;
+    gap: var(--sai-e-6);
+  }
+  .sai-cuenta-panel { position: static; }
+}
+@media (max-width: 639px) {
+  .sai-cuenta-canje-fila .btn { flex: 1 1 100%; }
+}

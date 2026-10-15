@@ -361,17 +361,19 @@ function Inicio({
   return (
     <>
       <header className="sai-fd-cabecera">
-        <div className="sai-eyebrow">farmadle</div>
-        {/* `h1.h-xl`, el mismo título de pantalla que el resto de la app. La
-            clase propia (34 px, peso 500) se fue con la regla 11. */}
-        <h1 className="h-xl">¿De qué fármaco se trata?</h1>
+        {/* El titular en dos tonos del rediseño de octubre de 2026: el nombre
+            del juego en gris, la pregunta en tinta. */}
+        <h1 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">Farmadle,</span>
+          <span>¿de qué fármaco se trata?</span>
+        </h1>
         <p className="sai-fd-entrada">
           Un caso clínico y cuatro pistas que se abren de una en una. Cada fallo abre la siguiente;
           la única forma de avanzar es responder.
         </p>
       </header>
 
-      <section className="sai-fd-hoy" aria-labelledby="sai-fd-hoy-rotulo">
+      <section className="sai-fd-hoy sai-en-color" aria-labelledby="sai-fd-hoy-rotulo">
         <div id="sai-fd-hoy-rotulo" className="sai-fd-hoy-rotulo"><span className="sai-fd-latido" aria-hidden />El caso de hoy</div>
         <p className="sai-fd-gancho">{primeraOracion(delDia.pistas[0])}</p>
         <div className="sai-fd-meta">
@@ -421,12 +423,22 @@ function Inicio({
             aria-label="Buscar síntoma, diagnóstico o tema"
           />
         </div>
-        <div className="sai-fd-chips" role="group" aria-label="Filtrar por tema">
-          <button type="button" className="sai-fd-chip" aria-pressed={tema === "todos"} onClick={() => setTema("todos")}>Todos</button>
+        {/* EL TEMA EN UNA LISTA, no en fichas. Sairam, 14 de octubre de 2026:
+            «haz de esto un listado, no así desglosado». Eran 24 fichas en
+            cinco renglones que empujaban los casos media pantalla abajo; un
+            `<select>` cabe al lado del buscador y en el teléfono abre la lista
+            nativa, que se recorre con el pulgar. */}
+        <select
+          className="field sai-fd-tema"
+          value={tema}
+          onChange={(e) => setTema(e.target.value)}
+          aria-label="Filtrar por tema"
+        >
+          <option value="todos">Todos los temas</option>
           {temas.map(([id, t]) => (
-            <button type="button" key={id} className="sai-fd-chip" aria-pressed={tema === id} onClick={() => setTema(id)}>{t}</button>
+            <option key={id} value={id}>{t}</option>
           ))}
-        </div>
+        </select>
         <span className="sai-fd-conteo" aria-live="polite">{lista.length} {lista.length === 1 ? "caso" : "casos"} · {hechos} resueltos</span>
       </div>
 

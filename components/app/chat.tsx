@@ -3,6 +3,7 @@
 import * as React from "react";
 import { esDeep, MENSAJE_IA_FREE } from "@/lib/acceso";
 import { Franja } from "@/components/app/franja";
+import { ICONOS } from "@/components/app/marco";
 import type { Zona } from "@/lib/zonas";
 
 /**
@@ -25,6 +26,37 @@ const ESTELA = 3;
 
 /** Lo que separa la respuesta de las sugerencias. No aparece en farmacología. */
 export const MARCA = "§§";
+
+/* Las tres sugerencias de arranque. Son las mismas frases de siempre; ahora
+   cada una lleva un rótulo y un tono de `--sai-degradado-*`. */
+const TRAZO = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const ARRANQUE = [
+  {
+    texto: "Explícame lo que fallé",
+    rotulo: "Repaso",
+    tono: "bosque",
+    icono: <svg {...TRAZO}><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" /></svg>,
+  },
+  {
+    texto: "Nueva sesión de casos",
+    rotulo: "Práctica",
+    tono: "cielo",
+    icono: <svg {...TRAZO}><path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" /></svg>,
+  },
+  {
+    texto: "¿Qué es lo que más cae de autónomo?",
+    rotulo: "Examen",
+    tono: "ambar",
+    icono: <svg {...TRAZO}><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg>,
+  },
+];
+
+/* Los tres atajos del pie: antes mosaicos, ahora filas. */
+const ATAJOS: { zona: Zona; titulo: string; sub: string }[] = [
+  { zona: "Casos", titulo: "Casos clínicos", sub: "Una sesión armada con los temas que traes más débiles." },
+  { zona: "Notas", titulo: "Tus notas", sub: "Lo que escribes para consultarlo en dos minutos." },
+  { zona: "Diagnóstico", titulo: "Diagnóstico", sub: "Qué tema te está costando y cuántos intentos lo sostienen." },
+];
 
 /**
  * Un párrafo del tutor, palabra por palabra y con negritas.
@@ -242,28 +274,39 @@ export function Chat({ onMuro, onZona }: {
   const sugerencias = ultimo?.rol === "tutor" ? sugerenciasDe(ultimo.texto) : [];
 
   /* EL ESCENARIO DEL PROTOTIPO.
-     `chatting` es lo que esconde el saludo, los mosaicos, las píldoras y la
-     franja en cuanto hay conversación — lo hace CSS, no React, así que no hay
-     un segundo árbol que mantener. */
+     `chatting` es lo que esconde el saludo, las sugerencias, la franja y las
+     filas en cuanto hay conversación — lo hace CSS, no React, así que no hay
+     un segundo árbol que mantener.
+
+     REDISEÑO DEL 14 DE OCTUBRE DE 2026, sobre la referencia «Crack»: el
+     inicio abre con el titular en dos tonos, las sugerencias son tarjetas de
+     color, la franja se parte en tarjeta negra (reloj), gris (frase) y clara
+     (calendario), y los tres mosaicos pasan a filas de un panel claro. Las
+     piezas son las de `componentes/lenguaje.css`; la disposición, en
+     `pantallas/tutor.css`. */
   return (
-    <div className={`stage${vacio ? "" : " chatting"}`}>
+    <div className={`stage sai-tutor${vacio ? "" : " chatting"}`}>
       {/*
         EL TITULAR SE ESCONDE CUANDO HAY CONVERSACIÓN, PERO NO DESAPARECE.
 
-        Con el hilo lleno un titular de 36 px empuja hacia abajo justo lo que
-        el alumno está leyendo. Pero una página sin encabezado es una página
-        que un lector de pantalla no sabe nombrar, así que con `chatting`
-        sigue ahí, para quien lo necesita, sin ocupar un píxel.
+        Con el hilo lleno un titular grande empuja hacia abajo justo lo que el
+        alumno está leyendo. Pero una página sin encabezado es una página que
+        un lector de pantalla no sabe nombrar, así que con `chatting` sigue
+        ahí, para quien lo necesita, sin ocupar un píxel.
 
-        El prototipo saluda por el nombre —«Hola de nuevo, Ana Sofía»—. Aquí no
-        se puede: `/api/me` devuelve el correo y nada más, y sacar un nombre de
-        la parte de antes de la arroba da «sairammg», que es peor que no
-        saludar. Cuando exista el campo, va aquí.
+        En dos tonos: el saludo en gris, la pregunta en tinta. Sin nombre:
+        `/api/me` devuelve el correo y nada más, y sacar un nombre de la parte
+        de antes de la arroba da «sairammg», que es peor que no saludar.
       */}
-      <h1 className={vacio ? "welcome h-xl" : "sai-solo-lector"}>
-        {vacio ? "Hola de nuevo" : "Tutor"}
+      <h1 className={vacio ? "sai-dos-tonos sai-tutor-titular" : "sai-solo-lector"}>
+        {vacio ? (
+          <>
+            <span className="sai-dos-tonos-gris">Hola,</span>
+            <span>¿qué no te cuadra?</span>
+          </>
+        ) : "Tutor"}
       </h1>
-      <p className="sub">
+      <p className="sub sai-tutor-entrada">
         Tu tutor sabe qué temas traes débiles y cómo pediste que te expliquen.
         Pídele una sesión, una explicación o un repaso de lo que fallaste.
       </p>
@@ -302,10 +345,14 @@ export function Chat({ onMuro, onZona }: {
           y sin menú, porque dice de qué está hablando el tutor. */}
       {cerrado === true ? (
         /* EL TUTOR EN PLAN FREE: el compositor no se ofrece. Sairam pidió que
-           la IA se conecte solo en planes de pago y que aquí se diga. */
-        <div className="sai-ia-cerrada" role="status">
-          <p>{MENSAJE_IA_FREE}</p>
-          {onMuro && <button type="button" className="btn btn-dark" onClick={onMuro}>Ver planes</button>}
+           la IA se conecte solo en planes de pago y que aquí se diga. Va en la
+           tarjeta negra del lenguaje nuevo, con el mensaje de siempre y su
+           botón claro: es la única acción de la pantalla para ese alumno. */
+        <div className="sai-tarjeta-noche sai-tutor-cerrado" role="status">
+          <span className="sai-tarjeta-noche-k">Tutor con IA</span>
+          <span className="sai-tarjeta-noche-t">Solo en planes de pago</span>
+          <p className="sai-tarjeta-noche-sub">{MENSAJE_IA_FREE}</p>
+          {onMuro && <button type="button" className="btn sai-btn-claro" onClick={onMuro}>Ver planes</button>}
         </div>
       ) : (
       <div className="composer">
@@ -363,17 +410,31 @@ export function Chat({ onMuro, onZona }: {
       </p>
       )}
 
-      {/* Las píldoras: las que propuso la IA sobre lo que acaba de decir si
-          hay conversación, y tres de arranque si no. Solo al terminar de
-          escribir — aparecer a media respuesta las vuelve un blanco móvil. */}
-      {!escribiendo && cerrado !== true && (
+      {/* LAS SUGERENCIAS DE ARRANQUE, en tarjetas de color: degradado oscuro y
+          letra blanca. Solo con el hilo vacío y al terminar de escribir —
+          aparecer a media respuesta las vuelve un blanco móvil—. */}
+      {!escribiendo && cerrado !== true && sugerencias.length === 0 && (
+        <div className="sai-tutor-arranque">
+          {ARRANQUE.map((a) => (
+            <button
+              type="button"
+              key={a.texto}
+              className="sai-tarjeta-color sai-tutor-sugerencia"
+              data-tono={a.tono}
+              onClick={() => void mandar(a.texto)}
+            >
+              <span className="sai-tarjeta-color-ic" aria-hidden="true">{a.icono}</span>
+              <span className="sai-tarjeta-color-k">{a.rotulo}</span>
+              <span className="sai-tarjeta-color-t">{a.texto}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Las que propuso la IA sobre lo que acaba de decir. */}
+      {!escribiendo && cerrado !== true && sugerencias.length > 0 && (
         <div className="chips">
-          {(sugerencias.length > 0
-            ? sugerencias
-            : ["Explícame lo que fallé",
-               "Nueva sesión de casos",
-               "¿Qué es lo que más cae de autónomo?"]
-          ).map((t) => (
+          {sugerencias.map((t) => (
             <button type="button" key={t} className="chip" onClick={() => void mandar(t)}>
               {t}
             </button>
@@ -383,35 +444,27 @@ export function Chat({ onMuro, onZona }: {
 
       <Franja />
 
-      <div className="cards">
-        <button type="button" className="tile accent" onClick={() => onZona?.("Casos")}>
-          <span className="ic" aria-hidden>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6">
-              <path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" />
-            </svg>
-          </span>
-          <h3 className="h-sm">Casos clínicos</h3>
-          <p>Una sesión armada con los temas que traes más débiles.</p>
-        </button>
-        <button type="button" className="tile" onClick={() => onZona?.("Notas")}>
-          <span className="ic" aria-hidden>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
-            </svg>
-          </span>
-          <h3 className="h-sm">Tus notas</h3>
-          <p>Lo que escribes para consultarlo en dos minutos, no para imprimirlo.</p>
-        </button>
-        <button type="button" className="tile" onClick={() => onZona?.("Diagnóstico")}>
-          <span className="ic" aria-hidden>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-              <path d="M4 19V9M10 19V4M16 19v-7M22 19H2" />
-            </svg>
-          </span>
-          <h3 className="h-sm">Diagnóstico</h3>
-          <p>Qué tema te está costando y cuántos intentos lo sostienen.</p>
-        </button>
-      </div>
+      {/* LOS TRES ATAJOS, como filas de un panel claro. Llevan a otras zonas;
+          la navegación la sigue mandando `aplicacion.tsx`. */}
+      <section className="sai-panel-claro sai-tutor-atajos" aria-labelledby="sai-tutor-atajos-k">
+        <span className="sai-panel-claro-k" id="sai-tutor-atajos-k">También desde aquí</span>
+        <ul className="sai-lista-filas">
+          {ATAJOS.map((a) => (
+            <li key={a.zona}>
+              <button type="button" className="sai-lista-fila" onClick={() => onZona?.(a.zona)}>
+                <span className="sai-lista-fila-ic" aria-hidden="true">{ICONOS[a.zona]({ size: 18 })}</span>
+                <span className="sai-lista-fila-txt">
+                  <span className="sai-lista-fila-t">{a.titulo}</span>
+                  <span className="sai-lista-fila-sub">{a.sub}</span>
+                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

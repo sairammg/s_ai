@@ -140,7 +140,7 @@
   background: none;
   font-family: var(--sai-fuente);
   font-size: var(--sai-txt-base);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   line-height: 1.7;
   color: var(--sai-tinta-2);
 }
@@ -176,151 +176,226 @@
    445 clases, y dos de ellas —`.check` y `.dia`— ya existían.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.plan-panel { max-width: 1200px; }
+/* ══ PLAN SEMANAL, EN EL LENGUAJE DE LA PORTADA ═════════════════════════════
+   14 de octubre de 2026: titular en dos tonos, HOY como el widget de
+   recordatorios que mandó Sairam —franja de color con el día, hoja clara con
+   las tareas palomeables y el botón redondo—, al lado la tarjeta gris con los
+   minutos de cada día en barras, y los otros seis días como widgets
+   compactos. Las piezas vienen de `componentes/lenguaje.css`; aquí va la
+   disposición y la fila de tarea, que es de esta pantalla.
+
+   Se fueron la franja con aro, las filas por día y la tarjeta de tarea con
+   filete (`.plan-franja`, `.plan-fila`, `.plan-tarea`…): ninguna otra
+   pantalla las montaba (comprobado a grep).
+   ══════════════════════════════════════════════════════════════════════════ */
+.sai-plan { display: flex; flex-direction: column; gap: var(--sai-e-6); min-width: 0; }
 
 /* ── 1 · cabecera ── */
-.plan-cab {
+.sai-plan-cab {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--sai-e-6);
-  align-items: start;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--sai-filete);
+  align-items: end;
 }
-/* La entradilla es la de `.view-head` del catálogo —mismo aire, misma
-   tinta—; dentro de la cabecera en rejilla no lleva el margen de abajo. */
-.plan-cab .view-head { margin-bottom: 0; }
+.sai-plan-cab-txt { display: flex; flex-direction: column; gap: var(--sai-e-3); min-width: 0; }
+.sai-plan-entrada { max-width: 56ch; font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
 .plan-cab-der { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sai-e-3); }
-.plan-semana { display: flex; align-items: center; gap: 4px; }
-.plan-rango { font-size: var(--sai-txt-sm); padding: 0 10px; min-width: 184px; text-align: center; }
+.plan-semana { display: flex; align-items: center; gap: var(--sai-e-1); }
+.sai-plan-rango { min-width: 184px; justify-content: center; font-variant-numeric: var(--sai-cifras); }
 .plan-nav {
-  width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--sai-r-sm);
-  color: var(--sai-tinta-2); transition: .22s var(--sai-curva); position: relative;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--sai-e-7);
+  height: var(--sai-e-7);
+  border-radius: var(--sai-r-pastilla);
+  color: var(--sai-tinta-2);
+  transition: background var(--sai-medio) var(--sai-curva), color var(--sai-medio) var(--sai-curva);
 }
-/* 32 a la vista, 44 al dedo — el extensor invisible de los botones chicos. */
+/* 34 a la vista, 44 al dedo — el extensor invisible de los botones chicos. */
 .plan-nav::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
 @media (hover: hover) {
   .plan-nav:hover { background: var(--sai-crema); color: var(--sai-tinta); }
 }
-/* La fila de acciones del sistema: `gap` de un paso y se parte si no cabe. */
 .plan-acciones { display: flex; gap: var(--sai-e-3); flex-wrap: wrap; justify-content: flex-end; }
 
-/* ── 2 · franja de resumen ── */
-.plan-franja {
-  display: flex; align-items: center; margin: 22px 0 6px;
-  border-radius: var(--sai-r-xl); overflow: hidden; position: relative;
-  background: var(--sai-malla-clara-base);
-}
-.plan-capa { position: absolute; inset: -40%; filter: blur(48px); background: var(--sai-malla-clara); }
-.plan-franja > div { position: relative; z-index: 2; padding: 20px 24px; }
-.plan-avance { display: flex; align-items: center; gap: var(--sai-e-4); flex: 1; min-width: 260px; }
-.plan-aro { width: 54px; height: 54px; flex: none; }
-.plan-aro circle { fill: none; stroke-width: 4; }
-.plan-aro .f0 { stroke: var(--sai-filete-fuerte); }
-.plan-aro .f1 { stroke: var(--sai-tinta); stroke-linecap: round; transition: stroke-dashoffset .9s var(--sai-curva); }
-.plan-pc { font-size: var(--sai-txt-xl); font-weight: var(--sai-peso-ligero); letter-spacing: var(--sai-track-medio); line-height: 1.15; }
-.plan-dato { border-left: 1px solid var(--sai-filete); min-width: 132px; }
-.plan-dato .num { font-size: var(--sai-txt-xl); display: block; line-height: 1.1; font-weight: var(--sai-peso-ligero); font-variant-numeric: var(--sai-cifras); }
-
 .plan-aviso {
-  display: flex; align-items: center; gap: 10px; margin-top: 18px;
+  display: flex; align-items: center; gap: 10px;
   padding: 11px 15px; border-radius: var(--sai-r-md);
   background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); font-size: var(--sai-txt-sm);
 }
-.plan-cargando { display: grid; gap: 12px; margin-top: 18px; }
-
-/* ── 3 · la semana en filas ── */
+.plan-cargando { display: grid; gap: 12px; }
+/* `planes.tsx` (otra pantalla) monta `.plan-lista`, y esta regla le pisaba el
+   margen desde aquí. Se queda tal cual para no moverle nada a Planes; lo suyo
+   es que viva en `planes.css`. */
 .plan-lista { margin-top: 14px; }
-.plan-fila {
-  display: grid; grid-template-columns: 132px minmax(0, 1fr) 96px;
-  gap: 18px; align-items: start; padding: 16px 14px;
-  border-radius: var(--sai-r-lg); border-top: 1px solid var(--sai-filete);
-}
-.plan-fila:first-child { border-top: 0; }
-.plan-fila.hoy { background: var(--sai-crema); }
-.plan-dia { padding-top: 2px; }
-.plan-dia .n { font-size: var(--sai-txt-base); text-transform: capitalize; }
-.plan-dia .f { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); margin-top: 2px; font-variant-numeric: var(--sai-cifras); }
-.plan-hoy-et {
-  display: inline-block; margin-top: 6px; font-size: var(--sai-txt-xs); padding: 2px 8px;
-  border-radius: var(--sai-r-pastilla); background: var(--sai-tinta); color: var(--sai-lienzo);
-}
-.plan-tareas { display: flex; flex-wrap: wrap; gap: 9px; min-height: var(--sai-tactil); }
-.plan-der { text-align: right; padding-top: 4px; }
-.plan-der .m { font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); font-variant-numeric: var(--sai-cifras); }
-.plan-mini { height: 3px; border-radius: var(--sai-r-pastilla); background: var(--sai-crema-honda); overflow: hidden; margin-top: 8px; }
-/* El ancho sale de `--sai-avance` (0–100), que es lo único que el marcado
-   escribe en línea: un valor dinámico viaja como variable, no como estilo. */
-.plan-mini i { display: block; height: 100%; width: calc(var(--sai-avance, 0) * 1%); border-radius: var(--sai-r-pastilla); background: var(--sai-pasto); transition: width .6s var(--sai-curva); }
 
-/* ── la tarjeta de una tarea ── */
-.plan-tarea {
-  position: relative; display: flex; align-items: flex-start; gap: 10px;
-  width: 262px; padding: 11px 12px;
-  background: var(--sai-lienzo); border: 1px solid var(--sai-filete); border-radius: var(--sai-r-md);
-  transition: transform .25s var(--sai-curva), box-shadow .25s var(--sai-curva), background .25s var(--sai-curva);
+/* ── 2 · arriba: hoy y la tarjeta gris ── */
+.sai-plan-arriba {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--sai-e-4);
+  align-items: stretch;
 }
+/* Sin hoy en la semana que se ve, la gris no se estira sola a todo lo ancho. */
+.sai-plan-arriba > .sai-plan-lado:only-child { grid-column: 2; }
+.sai-plan-lado { display: flex; flex-direction: column; gap: var(--sai-e-4); min-width: 0; }
+.sai-plan-gris { flex: 1; }
+.sai-plan-gris-pie {
+  margin-top: auto;
+  padding-top: var(--sai-e-4);
+  max-width: 48%;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+}
+
+/* ── 3 · los días, en widget ── */
+.sai-plan-seccion {
+  margin: var(--sai-e-2) 0 0;
+  font-size: var(--sai-txt-lg);
+  font-weight: var(--sai-peso-semi);
+  letter-spacing: var(--sai-track-medio);
+}
+.sai-plan-dias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sai-e-4);
+}
+/* En HOY la hoja deja sitio abajo al botón redondo, que va absoluto. */
+.sai-plan-dia[data-grande] .sai-widget-hoja { padding-bottom: calc(var(--sai-tactil) + var(--sai-e-6)); }
+.sai-plan-dia:not([data-grande]) .sai-widget-franja { padding-bottom: var(--sai-e-5); }
+.sai-plan-dia:not([data-grande]) .sai-widget-hoja { padding: var(--sai-e-3) var(--sai-e-4) var(--sai-e-2); }
+/* El agregar de los compactos: una fila más, con su aro de 22 como la
+   palomita, que se toca a 44 de alto. */
+.sai-plan-agregar {
+  display: flex;
+  align-items: center;
+  gap: var(--sai-e-1);
+  width: 100%;
+  min-height: var(--sai-tactil);
+  margin-top: auto;
+  margin-left: calc(-1 * var(--sai-e-3));
+  font: inherit;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+  text-align: left;
+  cursor: pointer;
+}
+.sai-plan-agregar-ic {
+  display: grid;
+  place-items: center;
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+}
+.sai-plan-agregar-ic svg { width: 22px; height: 22px; padding: 3px; border-radius: var(--sai-r-pastilla); box-shadow: inset 0 0 0 1.4px var(--sai-filete-fuerte); }
 @media (hover: hover) {
-  .plan-tarea:hover { box-shadow: var(--sai-sombra-2); transform: translateY(-1px); }
+  .sai-plan-agregar:hover { color: var(--sai-tinta); }
 }
-/* La hecha se apaga con color, no con opacidad (regla 8): la opacidad
-   arrastraba la palomita verde y el texto por debajo del contraste mínimo.
-   Fondo de marco y el título en tinta-3, tachado. */
-.plan-tarea.hecha { background: var(--sai-marco); }
-.plan-tarea.hecha .t { color: var(--sai-tinta-3); text-decoration: line-through; }
-
-.plan-check {
-  width: 19px; height: 19px; border-radius: var(--sai-r-pastilla); border: 1.5px solid var(--sai-filete-fuerte);
-  flex: none; margin-top: 1px; display: grid; place-items: center;
-  color: transparent; transition: .25s var(--sai-curva); position: relative;
+.sai-plan-libre { margin: var(--sai-e-2) 0 0; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+/* El botón redondo es un botón de verdad aquí: lleva cursor y foco. */
+.sai-plan-mas { border: 0; cursor: pointer; color: var(--sai-tinta); }
+@media (hover: hover) and (pointer: fine) {
+  .sai-plan-mas:hover { background: var(--sai-tinta); color: var(--sai-lienzo); }
 }
-/* 19 a la vista y 44 al dedo. La palomita del prototipo es un `span`; aquí es
-   un botón de verdad, y un botón de 19px no se toca en un teléfono. */
-.plan-check::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
-.plan-tarea.hecha .plan-check { background: var(--sai-pasto); border-color: var(--sai-pasto); color: var(--sai-sobre-malla); }
-.plan-check:disabled { cursor: default; }
 
-.plan-cuerpo { flex: 1; min-width: 0; text-align: left; }
-.plan-cuerpo .t { font-size: var(--sai-txt-sm); line-height: 1.4; display: block; }
-.plan-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
+/* ── la fila de una tarea ── */
+.sai-plan-tareas { display: flex; flex-direction: column; margin: var(--sai-e-3) 0 0; padding: 0; list-style: none; }
+.sai-plan-tarea {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sai-tactil) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--sai-e-1);
+  margin-left: calc(-1 * var(--sai-e-3));
+}
+.sai-plan-tarea + .sai-plan-tarea { border-top: 1px solid var(--sai-filete); }
+
+/* La palomita se ve de 22 y se toca a 44: la celda entera es el botón. Va
+   en tinta-3 (el aro de lo pendiente) y en tinta al hacerse, como las metas
+   del widget de Practicar. */
+.sai-plan-check {
+  display: grid;
+  place-items: center;
+  width: var(--sai-tactil);
+  height: var(--sai-tactil);
+  border-radius: var(--sai-r-pastilla);
+  color: var(--sai-tinta-3);
+  transition: color var(--sai-medio) var(--sai-curva);
+}
+.sai-plan-tarea[data-hecha] .sai-plan-check { color: var(--sai-tinta); }
+.sai-plan-check:disabled { cursor: default; }
+@media (hover: hover) {
+  .sai-plan-check:not(:disabled):hover { color: var(--sai-tinta); }
+}
+
+.sai-plan-cuerpo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--sai-tactil);
+  padding: var(--sai-e-2) 0;
+  text-align: left;
+  font: inherit;
+  color: var(--sai-tinta);
+  cursor: pointer;
+}
+.sai-plan-t { font-size: var(--sai-txt-sm); line-height: 1.4; }
+.sai-plan-dia[data-grande] .sai-plan-t { font-size: var(--sai-txt-md); }
+.sai-plan-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sai-e-1) 6px;
+  font-size: var(--sai-txt-xs);
+  color: var(--sai-tinta-3);
+  font-variant-numeric: var(--sai-cifras);
+}
+/* Lo hecho se apaga con color y tachado, no con opacidad (regla 8). */
+.sai-plan-tarea[data-hecha] .sai-plan-t { color: var(--sai-tinta-3); text-decoration: line-through; }
+@media (hover: hover) {
+  .sai-plan-cuerpo:hover .sai-plan-t { text-decoration: underline; text-underline-offset: 3px; }
+  .sai-plan-tarea[data-hecha] .sai-plan-cuerpo:hover .sai-plan-t { text-decoration: line-through; }
+}
 /* El tono del tema llega en `--sai-tono` desde `tonoDe()`: es dato, no estilo. */
 .plan-pt { width: 7px; height: 7px; border-radius: var(--sai-r-pastilla); flex: none; display: block; background: var(--sai-tono); }
-.plan-meta .min { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
-.plan-origen { font-size: var(--sai-txt-xs); padding: 2px 7px; border-radius: var(--sai-r-pastilla); background: var(--sai-crema); color: var(--sai-tinta-2); }
-.plan-origen.auto { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }
 
-/* Los botones de mover salen al pasar el ratón EN EL PROTOTIPO. Aquí también
-   salen al enfocar con teclado: escondidos tras `:hover` a secas, mover una
-   tarea sin ratón era imposible, y es la única alternativa al arrastre. */
-.plan-mover { position: absolute; top: 7px; right: 7px; display: flex; gap: 2px; opacity: 0; transition: opacity .22s var(--sai-curva); }
-.plan-tarea:focus-within .plan-mover { opacity: 1; }
+/* Mover de día: las flechas salen al pasar el ratón o al enfocar con
+   teclado, y sin ratón se quedan puestas (es la única forma de mover una
+   tarea en un teléfono). La que no tiene a dónde ir se apaga con color. */
+.sai-plan-mover { display: flex; gap: 2px; opacity: 0; transition: opacity var(--sai-medio) var(--sai-curva); }
+.sai-plan-tarea:focus-within .sai-plan-mover { opacity: 1; }
 @media (hover: hover) {
-  .plan-tarea:hover .plan-mover { opacity: 1; }
-  .plan-mover button:hover { background: var(--sai-crema); color: var(--sai-tinta); }
+  .sai-plan-tarea:hover .sai-plan-mover { opacity: 1; }
+  .sai-plan-mover button:not(:disabled):hover { background: var(--sai-crema); color: var(--sai-tinta); }
 }
-.plan-mover button { width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--sai-r-sm); color: var(--sai-tinta-3); position: relative; }
-.plan-mover button::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
-
-.plan-mas {
-  display: inline-flex; align-items: center; gap: 7px; height: var(--sai-tactil);
-  padding: 0 14px; border-radius: var(--sai-r-md); border: 1px dashed var(--sai-filete-fuerte);
-  color: var(--sai-tinta-2); font-size: var(--sai-txt-sm); transition: .22s var(--sai-curva);
+@media (hover: none) {
+  .sai-plan-mover { opacity: 1; }
 }
-@media (hover: hover) {
-  .plan-mas:hover { border-style: solid; color: var(--sai-tinta); background: var(--sai-crema); }
+.sai-plan-mover button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--sai-r-sm);
+  color: var(--sai-tinta-2);
 }
+.sai-plan-mover button::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: var(--sai-tactil); height: var(--sai-tactil); transform: translate(-50%, -50%); }
+.sai-plan-mover button:disabled { color: var(--sai-filete-fuerte); cursor: default; }
 
 /* ── 4 · compositor ── */
 .plan-compositor {
   display: flex; gap: 9px; align-items: center; flex-wrap: wrap;
-  margin-top: var(--sai-e-4); padding: var(--sai-e-4);
-  border: 1px solid var(--sai-filete); border-radius: var(--sai-r-lg); background: var(--sai-crema);
+  padding: var(--sai-e-4);
+  border-radius: var(--sai-r-xl); background: var(--sai-crema-honda);
 }
 .plan-compositor .field { height: var(--sai-tactil); width: auto; font-size: var(--sai-txt-sm); }
 .plan-compositor .plan-campo { flex: 1; min-width: 190px; }
 
 /* ── 5 · pie ── */
-.plan-pie { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--sai-e-4); margin-top: 26px; align-items: start; }
+.plan-pie { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--sai-e-4); align-items: start; }
 
 /* ── el aviso ── */
 .plan-toast {
@@ -332,20 +407,14 @@
 .plan-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 980px) {
-  .plan-cab { grid-template-columns: 1fr; }
+  .sai-plan-cab { grid-template-columns: 1fr; align-items: start; }
   .plan-cab-der { align-items: flex-start; }
   .plan-acciones { justify-content: flex-start; }
-  .plan-franja { flex-wrap: wrap; }
-  .plan-dato { border-left: 0; border-top: 1px solid var(--sai-filete); flex: 1; }
   .plan-pie { grid-template-columns: 1fr; }
 }
-@media (max-width: 680px) {
-  .plan-fila { grid-template-columns: 1fr; gap: 10px; }
-  .plan-der { text-align: left; }
-  .plan-tarea { width: 100%; }
-  /* Sin ratón no hay `:hover`, así que las flechas se quedan puestas: es la
-     única forma de mover una tarea en un teléfono. */
-  .plan-mover { opacity: 1; }
+@media (max-width: 760px) {
+  .sai-plan-arriba { grid-template-columns: 1fr; }
+  .sai-plan-arriba > .sai-plan-lado:only-child { grid-column: auto; }
 }
 
 /* ── La rejilla del bloque y lo que entró por fallar ──────────────────────

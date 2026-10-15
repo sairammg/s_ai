@@ -32,6 +32,10 @@
    nueva. Cuando la última pantalla esté portada, las de arriba se borran. */
 @import "./componentes/armazon.css";
 @import "./componentes/comunes.css";
+/* El lenguaje del rediseño de octubre de 2026: después de `comunes` para
+   ganarle a las piezas del prototipo, antes de las pantallas para que una
+   pantalla todavía pueda ajustarlo. */
+@import "./componentes/lenguaje.css";
 
 /* ── La capa de pantallas ─────────────────────────────────────────────────
    Una hoja por pantalla, migradas en la Fase 3 desde las 30 etiquetas <style>
@@ -65,6 +69,7 @@
 @import "./pantallas/flashcards.css";
 @import "./pantallas/juego-pistas.css";
 @import "./pantallas/juegos.css";
+@import "./pantallas/practicar.css";
 @import "./pantallas/movimiento.css";
 @import "./pantallas/pensando.css";
 @import "./pantallas/perfil-ia.css";

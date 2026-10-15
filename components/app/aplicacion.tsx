@@ -17,6 +17,7 @@ import { diasDeSemana, type Tarea } from "@/lib/plan";
 import { Cuenta } from "@/components/app/cuenta";
 import { Farmadle, CasoDelDia } from "@/components/app/farmadle";
 import { Juegos, type Juego } from "@/components/app/juegos";
+import { Practicar } from "@/components/app/practicar";
 import { Memorama } from "@/components/app/memorama";
 import { Muro } from "@/components/app/muro";
 import { Repaso } from "@/components/app/repaso";
@@ -62,7 +63,7 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
      existe en el servidor y leerlo en el render rompe la hidratación. */
   const [bloque, setBloque] = React.useState<BloqueId>("1P");
   /* La pregunta «¿qué examen preparas?»: se abre sola la primera vez —sin
-     elección guardada— y después desde el riel o desde «Más». */
+     elección guardada— y después desde el riel o desde la barra de arriba. */
   const [eligiendoBloque, setEligiendoBloque] = React.useState(false);
   const [bloquePrimeraVez, setBloquePrimeraVez] = React.useState(false);
   React.useEffect(() => {
@@ -620,6 +621,26 @@ export function Aplicacion({ zonaInicial = "Casos" }: { zonaInicial?: Zona }) {
         </>
       );
     }
+  } else if (zona === "Practicar") {
+    /* La portada del destino: las cinco formas de practicar. La materia pasa
+       por la misma pregunta de confirmación que el riel. */
+    cuerpo = (
+      <Practicar
+        onElegir={irA}
+        onTema={(t) => {
+          /* Igual que elegir en la rueda de temas: el destino lleva el título,
+             los temas del banco y los conceptos de la sesión. */
+          setDestino({ materia, titulo: t.titulo, temas: t.temas, conceptos: t.conceptos, disponibles: null });
+          setLibre(null);
+          setZona("Casos");
+          empujarRuta("Casos");
+        }}
+        materia={materia}
+        onMateria={(m) => { if (m !== materia) setMateriaPedida(m); }}
+        bloque={bloque}
+        nombre={perfil?.nombre}
+      />
+    );
   } else if (zona === "Tutor") {
     cuerpo = <Chat key={sesion} onMuro={abrirMuro} onZona={irA} />;
   } else if (zona === "Juegos") {

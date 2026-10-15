@@ -192,7 +192,10 @@ export function DiagnosticoEnCurso({
     return (
       <div className="narrow">
         <div className="view-head">
-          <h2 className="h-lg">Sin casos para medir</h2>
+          <h1 className="sai-dos-tonos">
+            <span className="sai-dos-tonos-gris">Diagnóstico,</span>
+            <span>sin casos para medir.</span>
+          </h1>
           <p>Esta materia todavía no tiene reactivos con los que armar el diagnóstico.</p>
         </div>
         <button type="button" className="btn btn-line boton-suelto" onClick={onSalir}>Volver</button>
@@ -207,23 +210,34 @@ export function DiagnosticoEnCurso({
       : null;
 
     return (
-      <div className="narrow">
-        <div className="cierre-cabeza">
-          <span className="pill ok">Diagnóstico terminado</span>
-          <h1 className="h-xl">
-            {contestadas ? `${aciertos} de ${contestadas}` : "Sin respuestas"}
+      <div className="narrow sai-diag-cierre">
+        {/* El cierre, en el lenguaje de la portada: titular en dos tonos con el
+            resultado y las tres cifras en tarjetas oscuras. */}
+        <div className="view-head">
+          <h1 className="sai-dos-tonos">
+            <span className="sai-dos-tonos-gris">Diagnóstico terminado,</span>
+            <span>{contestadas ? `${aciertos} de ${contestadas} bien.` : "sin respuestas."}</span>
           </h1>
-          <p className="mute">
+          <p>
             {contestadas
               ? `${medidos.length} ${medidos.length === 1 ? "tema medido" : "temas medidos"}, ${minutos} ${minutos === 1 ? "minuto" : "minutos"}. Tu dominio y tu plan de la semana ya están recalculados.`
               : "No se contestó ninguna pregunta, así que no hay nada que medir todavía."}
           </p>
         </div>
 
-        <div className="grid3">
-          <div className="kpi"><span className="num">{aciertos}</span><p className="tiny">correctas</p></div>
-          <div className="kpi"><span className="num">{fallos.length}</span><p className="tiny">a repasar</p></div>
-          <div className="kpi"><span className="num">{saltadas}</span><p className="tiny">sin contestar</p></div>
+        <div className="sai-cifras-oscuras">
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{aciertos}</span>
+            <span className="sai-cifra-oscura-k">correctas</span>
+          </div>
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{fallos.length}</span>
+            <span className="sai-cifra-oscura-k">a repasar</span>
+          </div>
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{saltadas}</span>
+            <span className="sai-cifra-oscura-k">sin contestar</span>
+          </div>
         </div>
 
         {/* AQUÍ LLEGAN LAS EXPLICACIONES, todas juntas, que es lo que la
@@ -233,7 +247,7 @@ export function DiagnosticoEnCurso({
             <h3 className="h-sm titulo-tarjeta">Lo que se fue a tu plan</h3>
             {fallos.map((f, i) => (
               <div className="list-row" key={i}>
-                <span className="pill bad">falló</span>
+                <span className="sai-pildora-borde sai-diag-falla">falló</span>
                 <div className="b">
                   <span>{f.q}</span>
                   <p>{f.porque}</p>
@@ -256,8 +270,9 @@ export function DiagnosticoEnCurso({
   return (
     <div className="narrow">
       <div className="case-head diag-en-curso">
-        <span className="pill">Pregunta {idx + 1} de {ronda.length}</span>
-        <div className="case-prog"><i style={{ width: `${avance}%` }} /></div>
+        <span className="sai-pildora-borde">Pregunta {idx + 1} de {ronda.length}</span>
+        {/* El avance va en variable CSS (regla 1): `.case-prog i` lo lee. */}
+        <div className="case-prog"><i style={{ "--sai-avance": avance } as React.CSSProperties} /></div>
         <span className="tiny diag-reloj">
           {restante != null ? `${reloj(restante)} restantes` : ""}
         </span>

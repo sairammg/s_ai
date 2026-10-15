@@ -27,7 +27,7 @@
   display: block;
   margin-bottom: 7px;
   font-size: var(--sai-txt-sm);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   color: var(--sai-tinta-2);
 }
 .sai-campo-rotulo small {

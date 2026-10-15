@@ -62,6 +62,10 @@ export const ZONAS = [
   "Lo fallado",
   "Juegos",
   "Mesa",
+  /* La portada de «Practicar»: el índice de las cinco formas de practicar.
+     No sale en la navegación como zona propia — es a donde lleva tocar el
+     destino. */
+  "Practicar",
 ] as const;
 
 export type Zona = (typeof ZONAS)[number] | "Cuenta";
@@ -92,6 +96,7 @@ export const RUTA_DE_ZONA: Record<Zona, string> = {
   "Lo fallado": "fallado",
   Juegos: "juegos",
   Mesa: "mesa",
+  Practicar: "practicar",
   Cuenta: "cuenta",
 };
 
@@ -105,37 +110,51 @@ export function zonaDesdeRuta(ruta: string | undefined): Zona {
 }
 
 /**
- * EL RÓTULO DE GRUPO DEL RIEL.
+ * LOS CINCO DESTINOS DE LA NAVEGACIÓN.
  *
- * El prototipo parte la lista en dos con un rótulo —«Tu bloque»— antes de
- * «Plan semanal». No es decorativo: separa lo que haces ahora (tutor, casos,
- * diagnóstico, notas) de cómo vas (plan, progreso, fallado, juegos).
+ * Sairam, 14 de octubre de 2026: «cuesta encontrar las cosas». El riel había
+ * llegado a once destinos sueltos, y en el teléfono siete vivían detrás de
+ * «Más» —entre ellos Exámenes Simulacros, que es lo que se vende, y Cuenta,
+ * que es donde se canjea el código—. Cinco formas de contestar preguntas
+ * (Casos, Diagnóstico, Simulacros, Juegos, Lo fallado) iban como hermanas de
+ * Notas y de la Mesa, sin nada que dijera que son lo mismo.
+ *
+ * Ahora la navegación enseña cinco destinos, y cada zona cuelga de uno. Las
+ * zonas y sus direcciones no cambian —`/app/simulacros` sigue funcionando—:
+ * lo que cambia es por qué puerta se entra. Dentro de un destino con varias
+ * zonas, una fila de pestañas pasa de una a otra.
+ *
+ * Con cinco caben todos en la barra del teléfono con su nombre entero, y
+ * «Más» desaparece.
  */
-export const ROTULOS_RIEL: Partial<Record<Zona, string>> = {
-  "Plan semanal": "Tu bloque",
+export const DESTINOS = ["Tutor", "Practicar", "Mi avance", "Estudio"] as const;
+
+/** Cuenta va aparte en el riel —al pie, no es un destino de estudio— pero en
+    la barra del teléfono es la quinta celda. */
+export type Destino = (typeof DESTINOS)[number] | "Cuenta";
+
+/** Las zonas de cada destino, en el orden de sus pestañas. */
+export const ZONAS_DE: Record<Destino, readonly Zona[]> = {
+  Tutor: ["Tutor"],
+  Practicar: ["Practicar", "Casos", "Diagnóstico", "Exámenes Simulacros", "Juegos", "Lo fallado"],
+  "Mi avance": ["Progreso", "Plan semanal"],
+  Estudio: ["Notas", "Mesa"],
+  Cuenta: ["Cuenta"],
 };
 
-/**
- * LOS CUATRO QUE VAN EN LA BARRA DEL TELÉFONO, Y POR QUÉ SON CUATRO.
- *
- * La barra llevaba las siete zonas más Cuenta. Ocho celdas en un teléfono de
- * 390 salen a 48 px cada una, y ahí no cabe un rótulo entero: el del activo
- * —el único que se pintaba— se recortaba con puntos suspensivos. «Progre…» en
- * una barra de navegación no se lee como densidad, se lee como algo roto.
- * Está medido en las capturas de la Fase 0.
- *
- * Cuatro destinos más «Más» dan cinco celdas de 75 px, donde el rótulo entero
- * cabe con holgura — y se pintan los cinco, no solo el activo.
- *
- * «Plan semanal» no cabe ni con cinco celdas, así que va detrás de «Más».
- */
-export const ZONAS_MOVIL = ["Tutor", "Casos", "Progreso", "Lo fallado"] as const satisfies readonly Zona[];
+/** A dónde lleva tocar el destino: su primera zona. */
+export function portadaDe(d: Destino): Zona {
+  return ZONAS_DE[d][0];
+}
 
-/**
- * Lo que vive detrás de «Más».
- *
- * Cuenta va al final: no es un destino de estudio, es donde se sale. Y tiene
- * que estar — sin ella, canjear el código que llega por WhatsApp seguiría sin
- * tener puerta en el teléfono, que es como se paga esto.
- */
-export const ZONAS_MAS = ["Diagnóstico", "Exámenes Simulacros", "Notas", "Plan semanal", "Juegos", "Mesa", "Cuenta"] as const satisfies readonly Zona[];
+/** De qué destino cuelga una zona: es el que se enciende en la navegación. */
+export function destinoDe(z: Zona): Destino {
+  for (const d of [...DESTINOS, "Cuenta"] as const) if (ZONAS_DE[d].includes(z)) return d;
+  return "Tutor";
+}
+
+/** El rótulo de una zona en las pestañas, donde «Exámenes Simulacros» no cabe
+    junto a sus cuatro hermanas en un teléfono. */
+export const ROTULO_CORTO: Partial<Record<Zona, string>> = {
+  "Exámenes Simulacros": "Simulacros",
+};

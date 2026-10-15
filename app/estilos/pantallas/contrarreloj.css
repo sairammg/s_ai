@@ -61,7 +61,7 @@
 .cr-reloj {
   min-width: 92px;
   font-size: var(--sai-txt-display);
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-medio);
   line-height: var(--sai-alto-dato);
   font-variant-numeric: var(--sai-cifras);

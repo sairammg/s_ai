@@ -40,22 +40,22 @@ const FICHAS: Ficha[] = [
 /* Los iconos, uno por modo. Van aquí porque no se usan en ningún otro sitio. */
 const GLIFOS: Record<Modo, React.ReactNode> = {
   repaso: (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
       <path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" />
     </svg>
   ),
   contrarreloj: (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
       <circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" />
     </svg>
   ),
   escribir: (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
       <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
     </svg>
   ),
   opcion: (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
       <path d="M4 7h16M4 12h16M4 17h9" /><circle cx="19" cy="17" r="2.4" />
     </svg>
   ),
@@ -91,8 +91,12 @@ export function Modos({
   return (
     <div className="wide">
       <div className="view-head">
-        {rotulo && <p className="sai-eyebrow casos-rotulo">{rotulo}</p>}
-        <h2 className="h-lg">Cómo quieres practicar</h2>
+        {/* Titular en dos tonos: el parcial puesto en gris, la pregunta en
+            tinta. El rótulo de arriba se fue: ahora es el primer renglón. */}
+        <h2 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">{rotulo ? `${rotulo},` : "Casos,"}</span>
+          <span>¿cómo quieres practicar?</span>
+        </h2>
         <p>
           Cuatro formas de resolver el mismo banco, y los exámenes simulacros.
           Las dos que piden tema lo dicen; el resto cruza el temario entero.
@@ -120,7 +124,7 @@ export function Modos({
             rejilla. */}
         <button type="button" className="game-card" onClick={onSimulacros}>
           <span className="ic" aria-hidden>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--sai-tinta)" strokeWidth="1.6" strokeLinecap="round">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
               <rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" />
             </svg>
           </span>

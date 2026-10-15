@@ -56,11 +56,11 @@ export function marcarGuiaVista() {
  * Y si una zona se borra, esto deja de compilar en vez de mentir en silencio
  * —`ICONOS` está tipado como `Record<Zona, …>`—.
  */
-const PASOS: { zona: Zona; texto: string }[] = [
+const PASOS: { zona: Zona; nombre?: string; texto: string }[] = [
   {
-    zona: "Casos",
+    zona: "Practicar",
     texto:
-      "El banco. Casos clínicos con incisos y su desglose: por qué la correcta lo es y por qué cada distractor no.",
+      "Casos clínicos con su desglose, el diagnóstico, los exámenes simulacros y los juegos. Todo lo que contestas está aquí.",
   },
   {
     zona: "Tutor",
@@ -68,14 +68,16 @@ const PASOS: { zona: Zona; texto: string }[] = [
       "Cuando algo no cuadra, se lo preguntas. Tiene delante la explicación del banco, así que reformula en vez de inventar.",
   },
   {
-    zona: "Plan semanal",
+    zona: "Progreso",
+    nombre: "Mi avance",
     texto:
-      "Qué te toca hoy. Lo arma tu diagnóstico, y lo que fallas vuelve a caer a los dos y a los siete días.",
+      "Tu dominio real y tu plan de la semana. Los temas que más pesan en el examen cuentan ×1.6.",
   },
   {
-    zona: "Progreso",
+    zona: "Notas",
+    nombre: "Estudio",
     texto:
-      "Tu dominio real y qué temas traes débiles. Los que más pesan en el examen cuentan ×1.6.",
+      "Tus notas y la mesa de estudio que compartes con tu grupo.",
   },
 ];
 
@@ -132,7 +134,7 @@ export function Guia({ abierta, onCerrar }: { abierta: boolean; onCerrar: () => 
               <span className="sai-guia-paso-icono">{ICONOS[p.zona]({ size: 20 })}</span>
               <span>
                 {/* El nombre de la zona es el título de la fila: `h-sm`. */}
-                <b className="h-sm sai-guia-paso-nombre">{p.zona}</b>
+                <b className="h-sm sai-guia-paso-nombre">{p.nombre ?? p.zona}</b>
                 <span className="sai-guia-texto">{p.texto}</span>
               </span>
             </div>

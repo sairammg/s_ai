@@ -129,7 +129,7 @@
   border-radius: var(--sai-r-sm);
   text-align: left;
   font-size: var(--sai-txt-base);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   transition: background .2s var(--sai-curva);
 }
 @media (hover: hover) and (pointer: fine){
@@ -314,4 +314,5 @@
 @media (max-width: 900px) {
   .bar .bar-bloques { order: 9; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); width: auto; height: auto; }
   .bar .bar-bloques button { padding-left: 0; padding-right: 0; }
+  .bar .bar-bloque-cola { display: none; }
 }

@@ -2,36 +2,26 @@
 
 import * as React from "react";
 import { esDeep, MENSAJE_IA_FREE } from "@/lib/acceso";
-import {
-  Badge,
-  Banner,
-  Button,
-  DomainMap,
-  EmptyState,
-  ProgressBar,
-  Table,
-} from "@/components/sai";
+import { DomainMap } from "@/components/sai";
 import { calcularDominio, type FilaDominio } from "@/lib/dominio";
 import { Vacio } from "@/components/app/vacio";
+import { comprobarRespuesta } from "@/components/app/fallo";
 import { claveDia, racha } from "@/lib/agenda";
 import { AVISO_PROGRESO, leerDias, leerProgreso, type Progreso as Registro } from "@/lib/progreso";
-import { Arco } from "@/components/app/arco";
-import { TituloSeccion } from "@/components/app/titular";
 import { TEMARIO } from "@/lib/temario";
 
 /**
- * Una cifra con su rótulo, como las tarjetas de dos en dos de la referencia.
- * El rótulo va arriba y chico, la cifra grande, y el pie explica de qué es —
- * un número sin denominador no dice nada.
- */
-
-/**
- * El mosaico de Progreso.
+ * MI AVANCE · PROGRESO, en el lenguaje de la portada de Practicar.
  *
- * Va en un `<style>` dentro del archivo, como `panel.tsx` y `chat.tsx`: las
- * consultas de medio y los estados no caben en el atributo `style`.
+ * Sairam, 14 de octubre de 2026, con la referencia «Crack» delante: el
+ * titular en dos tonos dice el dato que importa —el dominio ponderado—, las
+ * cifras van en tarjetas oscuras, la semana en una tarjeta gris con barras y
+ * el mapa de estudio en la tarjeta negra, cuyo botón es la única acción con
+ * relleno de la pantalla (regla 9). Abajo, el dominio tema por tema en filas
+ * con su barra, y el radar en una tarjeta clara.
  *
- * Sin comillas invertidas en el contenido: esto es una plantilla literal.
+ * Las piezas viven en `componentes/lenguaje.css`; aquí y en
+ * `pantallas/progreso.css` solo va la disposición.
  */
 
 /**
@@ -61,23 +51,10 @@ const UNIVERSO_TEMAS = (() => {
 })();
 
 
-/**
- * s-result / s-dash: el diagnóstico, pero con lo que el alumno resolvió de
- * verdad. El original inventaba las respuestas cuando no había sesión
- * (`computeDx` simulaba «un patrón realista»); aquí, sin práctica, la pantalla
- * lo dice y no dibuja nada.
- */
-
 const PALABRA: Record<FilaDominio["estado"], string> = {
   atencion: "foco rojo",
   repasar: "a repasar",
   solido: "sólido",
-};
-
-const TONO: Record<FilaDominio["estado"], "revision" | "inferido" | "verificado"> = {
-  atencion: "revision",
-  repasar: "inferido",
-  solido: "verificado",
 };
 
 type Mapa = {
@@ -93,8 +70,15 @@ type Mapa = {
 };
 
 export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onMuro?: () => void }) {
+  /* `leerProgreso` y `leerDias` leen la copia local, que en el servidor está
+     vacía. Hasta montar no se pinta nada, igual que la portada de Practicar:
+     así el primer render del cliente coincide con el del servidor. */
+  const [listo, setListo] = React.useState(false);
   const [registro, setRegistro] = React.useState<Registro>({});
   const [asesinos, setAsesinos] = React.useState<Set<string>>(new Set());
+  /* Si no llegó la lista de asesinos, el dominio se calcula sin su ×1.6. No
+     es un estado vacío (regla 10): la pantalla sigue, pero lo dice. */
+  const [sinPeso, setSinPeso] = React.useState(false);
   const [mapa, setMapa] = React.useState<Mapa | null>(null);
   const [fuente, setFuente] = React.useState<"ia" | "fallback" | null>(null);
   const [armando, setArmando] = React.useState(false);
@@ -111,6 +95,7 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
   React.useEffect(() => {
     const refrescar = () => setRegistro({ ...leerProgreso() });
     refrescar();
+    setListo(true);
     window.addEventListener(AVISO_PROGRESO, refrescar);
     return () => window.removeEventListener(AVISO_PROGRESO, refrescar);
   }, []);
@@ -122,12 +107,14 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
   React.useEffect(() => {
     let vivo = true;
     fetch("/api/contenido")
-      .then((r) => (r.ok ? r.json() : null))
+      .then(comprobarRespuesta)
+      .then((r) => r.json())
       .then((datos) => {
-        if (!vivo || !datos) return;
-        setAsesinos(new Set<string>(datos.asesinos ?? []));
+        if (!vivo) return;
+        setAsesinos(new Set<string>(datos?.asesinos ?? []));
+        setSinPeso(false);
       })
-      .catch(() => {});
+      .catch(() => { if (vivo) setSinPeso(true); });
     return () => { vivo = false; };
   }, []);
 
@@ -172,6 +159,8 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
     }
   }
 
+  if (!listo) return <div className="sai-prog" aria-busy="true" />;
+
   if (general == null) {
     return (
       <Vacio
@@ -183,37 +172,15 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
     );
   }
 
-  // El mapa tiene seis ejes fijos: los seis temas con más práctica.
+  /* El radar tiene seis ejes fijos: los seis temas con más práctica. Los
+     rótulos son HTML (Fase 2), así que se envuelven y no se recortan. */
   const ejes = filas.slice().sort((a, b) => b.intentos - a.intentos).slice(0, 6);
-
-  /*
-   * LOS RÓTULOS YA NO SE RECORTAN.
-   *
-   * Aquí vivía un `rotuloEje` que cortaba el nombre a 18 caracteres por la
-   * última palabra que cupiera: «Sistema nervioso…», «Reposición de…». No era
-   * una decisión de diseño, era una servidumbre del SVG — un `<text>` no se
-   * envuelve, así que un nombre largo se salía del `viewBox` y desaparecía.
-   *
-   * En la Fase 2 los rótulos del mapa pasaron a ser HTML, que se envuelve
-   * solo. Así que el recorte sobra y los temas se llaman como se llaman.
-   */
-
   const faltan = 6 - ejes.length;
-
-  const resueltos = filas.reduce((a, f) => a + f.intentos, 0);
-  const correctos = filas.reduce((a, f) => a + f.aciertos, 0);
   const rojos = filas.filter((f) => f.estado === "atencion").length;
 
-  /* Las cuatro cifras de la cabecera del prototipo. Tres salen de datos que la
-     app ya guarda; la cuarta NO, y por eso cambia:
-
-       · días de racha        → `racha()`, que ya existía
-       · casos este mes       → suma de `leerDias()` del mes en curso
-       · aciertos al primero  → el dominio general ponderado
-       · MIN POR SESIÓN       → esto la app no lo mide. No hay reloj de sesión
-         en ninguna parte, y ponerle un número inventado a una cifra que el
-         alumno va a leer como suya es peor que cambiarla. En su sitio va
-         «temas medidos», que sí se sabe y también sitúa. */
+  /* Las cifras salen de datos que la app guarda. «Minutos por sesión» no:
+     no hay reloj de sesión en ninguna parte, y un número inventado que el
+     alumno lee como suyo es peor que no ponerlo. */
   const dias: Record<string, { intentos: number; aciertos: number }> = leerDias();
   const hoy = new Date();
   const prefijo = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
@@ -222,199 +189,205 @@ export function Progreso({ onPracticar, onMuro }: { onPracticar: () => void; onM
     .reduce((a, [, d]) => a + d.intentos, 0);
   const diasDeRacha = racha(dias, hoy);
 
-  /* La semana del prototipo: lunes a domingo, con los intentos de cada día. */
+  /* La semana: lunes a domingo, con los intentos de cada día. Las barras miden
+     contra el día más alto; con cero en todos se quedan en su mínimo. */
   const semana = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(hoy);
     d.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7) + i);
     const clave = claveDia(d);
-    return { letra: ["L", "M", "M", "J", "V", "S", "D"][i], n: dias[clave]?.intentos ?? 0 };
+    return { n: dias[clave]?.intentos ?? 0, hoy: clave === claveDia(hoy) };
   });
+  const maxSemana = Math.max(1, ...semana.map((d) => d.n));
   const enLaSemana = semana.reduce((a, d) => a + d.n, 0);
   const sinSesion = semana.filter((d) => d.n === 0).length;
 
-
-
   return (
-    <div className="wide">
-      <div className="view-head">
-        <h2 className="h-lg">Progreso</h2>
-        <p>
+    <div className="sai-prog">
+      <header className="sai-prog-cab">
+        {/* EL TITULAR EN DOS TONOS: el dato que importa, en tinta. */}
+        <h1 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">Tu dominio,</span>
+          <span>{general} % ponderado.</span>
+        </h1>
+        <p className="sai-prog-entrada">
           {rojos > 0
-            ? `${rojos} ${rojos === 1 ? "tema está" : "temas están"} por debajo del 50 %. Son los que conviene atacar primero.`
-            : "Ningún tema por debajo del 50 %. Ahora toca subir los que traes a medias."}
+            ? `${rojos} ${rojos === 1 ? "tema está" : "temas están"} por debajo del 40 %. Son los que conviene atacar primero.`
+            : "Ningún tema por debajo del 40 %. Ahora toca subir los que traes a medias."}
         </p>
+        {sinPeso && (
+          <p className="sai-prog-nota" role="status">
+            No se pudo cargar qué temas pesan doble, así que este dominio va sin
+            ponderar. Se corrige solo al volver a entrar con conexión.
+          </p>
+        )}
+      </header>
+
+      <div className="sai-cifras-oscuras sai-prog-cifras">
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{diasDeRacha}</span>
+          <span className="sai-cifra-oscura-k">{diasDeRacha === 1 ? "día de racha" : "días de racha"}</span>
+        </div>
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{esteMes}</span>
+          <span className="sai-cifra-oscura-k">respuestas este mes</span>
+        </div>
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{filas.length}<span className="sai-prog-de">/{UNIVERSO_TEMAS}</span></span>
+          <span className="sai-cifra-oscura-k">temas medidos</span>
+        </div>
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{rojos}</span>
+          <span className="sai-cifra-oscura-k">{rojos === 1 ? "tema en foco rojo" : "temas en foco rojo"}</span>
+        </div>
       </div>
 
-      <div className="stats">
-        <div className="stat">
-          <span className="num">{diasDeRacha}</span>
-          <p className="tiny">{diasDeRacha === 1 ? "día de racha" : "días de racha"}</p>
-        </div>
-        <div className="stat">
-          <span className="num">{esteMes}</span>
-          <p className="tiny">respuestas este mes</p>
-        </div>
-        <div className="stat">
-          <span className="num">{general}%</span>
-          <p className="tiny">de dominio ponderado</p>
-        </div>
-        <div className="stat">
-          <span className="num">{filas.length}</span>
-          <p className="tiny">temas medidos</p>
-        </div>
-      </div>
-
-      <div className="grid2">
-        <div>
-          <div className="card card-p22">
-            <h3 className="h-sm titulo-tarjeta">Esta semana</h3>
-            <div className="week">
-              {semana.map((d, i) => (
-                <div key={i} className={`day${d.n > 0 ? " on" : ""}`}>
-                  {d.letra}<b>{d.n}</b>
-                </div>
-              ))}
-            </div>
-            <p className="tiny semana-pie">
-              {enLaSemana} {enLaSemana === 1 ? "respuesta" : "respuestas"} en siete días
-              {sinSesion === 0
-                ? ", sin saltarte ninguno."
-                : sinSesion === 7
-                  ? "."
-                  : `. ${sinSesion} ${sinSesion === 1 ? "día" : "días"} sin sesión.`}
-            </p>
-          </div>
-
-          <div className="card card-p22 card-sep">
-            <h3 className="h-sm titulo-tarjeta">Dominio por tema</h3>
-            <div>
-              {filas.map((f) => (
-                <div key={f.tema} className={`topic${f.estado === "atencion" ? " weak" : ""}`}>
-                  <span>{f.tema}</span>
-                  <span className="pc">{f.pct}%</span>
-                  <div className="bar"><i style={{ width: `${f.pct}%` }} /></div>
-                </div>
-              ))}
-            </div>
-          </div>
+      <div className="sai-prog-destacadas">
+        {/* LA TARJETA NEGRA: el mapa de estudio. Su botón es la acción de la
+            pantalla y la única con relleno: claro sobre noche. Mientras arma,
+            se apaga y lo dice con la etiqueta. */}
+        <div className="sai-tarjeta-noche">
+          <span className="sai-tarjeta-noche-k">Mapa de estudio</span>
+          <span className="sai-tarjeta-noche-t">{mapa ? mapa.titular : "Qué atacar primero."}</span>
+          <span className="sai-tarjeta-noche-sub">
+            {mapa
+              ? "Tu camino de hoy está abajo, con el tiempo acumulado de cada paso."
+              : cerrado === true
+                ? MENSAJE_IA_FREE
+                : "Con tu dominio de ahora, en el orden que más te conviene."}
+          </span>
+          {avisoMapa && cerrado !== true && (
+            <span className="sai-tarjeta-noche-sub sai-prog-aviso" role="status">{avisoMapa}</span>
+          )}
+          {cerrado === true && !mapa ? (
+            onMuro && <button type="button" className="btn sai-btn-claro" onClick={onMuro}>Ver planes</button>
+          ) : (
+            <button
+              type="button"
+              className="btn sai-btn-claro"
+              onClick={armarMapa}
+              disabled={armando}
+              aria-busy={armando || undefined}
+            >
+              {armando ? "Armando tu mapa…" : mapa ? "Armarlo de nuevo" : "Armar mi mapa"}
+            </button>
+          )}
         </div>
 
-        <div>
-          {/* Mapa de estudio con IA: el plan de ataque sobre el dominio real. */}
-          <div className="card card-p22">
-        {/* La cabeza de la tarjeta grande: `h-md`, que es el corte de tarjeta
-            grande del canon (regla 11). Iba en un h2 de 26 px con el tamaño y
-            el peso escritos en línea —«en 400 competía con el cuerpo»—; el 19
-            de `h-md` le da cabeza sin salirse del vocabulario, y es h3 como
-            las demás tarjetas de esta pantalla: el h2 es «Progreso». La
-            entradilla va en secundario: sm sobre tinta-2. */}
-        <h3 className="h-md">Mapa de estudio</h3>
-        <p className="sai-progreso-mapa-entrada">
-          Qué atacar primero, con tu dominio de ahora.
-        </p>
-
-        {/* La acción primaria de Progreso, y la única: `.btn.btn-dark`, no
-            `BotonVivo` —ese se queda para el muro, la bienvenida y el
-            arranque—. Mientras arma, el botón se apaga y lo dice con la
-            etiqueta, que es lo que un lector de pantalla puede leer. */}
-        {cerrado === true && !mapa && (
-          <div className="sai-ia-cerrada" role="status">
-            <p>{MENSAJE_IA_FREE}</p>
-            {onMuro && <button type="button" className="btn btn-dark" onClick={onMuro}>Ver planes</button>}
-          </div>
-        )}
-        {!mapa && cerrado !== true && (
-          <button
-            type="button"
-            className="btn btn-dark"
-            onClick={armarMapa}
-            disabled={armando}
-            aria-busy={armando || undefined}
-          >
-            {armando ? "Armando tu mapa…" : "Armar mi mapa"}
-          </button>
-        )}
-        {avisoMapa && cerrado !== true && (
-          <div className="sai-progreso-mapa-aviso">
-            <Banner tone="aviso">{avisoMapa}</Banner>
-          </div>
-        )}
-
-        {mapa && (
-          <>
-            <h4 className="h-sm sai-progreso-mapa-titular">{mapa.titular}</h4>
-            {fuente === "fallback" && (
-              <p className="tiny sai-progreso-mapa-nota">
-                Plan determinista: la IA no respondió y este se arma con tus números.
-              </p>
-            )}
-            {/*
-              EL CAMINO, no una lista de pasos.
-              La referencia pone las horas a la izquierda y una barra de color
-              por bloque; aquí el equivalente honesto es el tiempo ACUMULADO,
-              que sale de sumar `tiempo_sugerido_min` paso a paso. Deja de
-              decir «este paso dura 12 minutos» —que no sitúa nada— y pasa a
-              decir «a los 25 minutos vas por aquí», que es lo que un alumno
-              usa para decidir si le entra hoy.
-              El dato ya estaba en la respuesta y no se estaba aprovechando.
-            */}
-            <ol className="sai-camino">
-              {mapa.orden.map((paso, i) => {
-                const desde = mapa.orden
-                  .slice(0, i)
-                  .reduce((a, p) => a + (p.tiempo_sugerido_min || 0), 0);
-                return (
-                  <li key={paso.concepto} className="sai-camino-paso" data-prioridad={paso.prioridad}>
-                    <div className="sai-camino-reloj">
-                      {desde === 0 ? "empieza" : `+${desde} min`}
-                    </div>
-                    <div className="sai-camino-barra" aria-hidden />
-                    <div className="sai-camino-cuerpo">
-                      <div className="sai-camino-cabeza">
-                        <span className="sai-camino-nombre">{paso.concepto}</span>
-                        <span className={`pill${paso.prioridad === "alta" ? " warn" : ""}`}>
-                          {paso.prioridad}
-                        </span>
-                        <span className="sai-camino-dura">{paso.tiempo_sugerido_min} min</span>
-                      </div>
-                      <p className="sai-camino-porque">{paso.porque_truena}</p>
-                      <ul className="sai-camino-lista">
-                        {paso.que_estudiar.map((q) => <li key={q}>{q}</li>)}
-                      </ul>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            <p className="sai-progreso-mapa-cierre">{mapa.cierre}</p>
-          </>
-        )}
-      </div>
-
-
-          {/* EL RADAR SE QUEDA, y ocupa el sitio que en el prototipo tenía «Lo
-              que se movió» — «+18 · Antibióticos · 2 sem». Esa tarjeta necesita
-              instantáneas históricas del dominio para poder restar dos fechas,
-              y la app guarda solo el acumulado: no hay de dónde sacar el «+18».
-              El radar cuenta lo mismo que ella —dónde estás fuerte y dónde no—
-              con datos que sí existen. */}
-          <div className="card card-p22 card-sep">
-            <h3 className="h-sm titulo-tarjeta">Por eje</h3>
-            {ejes.length >= 3 ? (
-              <DomainMap
-                className="sai-radar-progreso"
-                axes={[...ejes.map((f) => f.tema), ...Array.from({ length: Math.max(0, faltan) }, () => "\u2014")]}
-                values={[...ejes.map((f) => f.pct), ...Array.from({ length: Math.max(0, faltan) }, () => 0)]}
-                kinds={[...ejes.map(() => "motor" as const), ...Array.from({ length: Math.max(0, faltan) }, () => "sinDatos" as const)]}
+        {/* LA TARJETA GRIS: la semana en barras, una por día; hoy en tinta. */}
+        <div className="sai-tarjeta-gris">
+          <span className="sai-tarjeta-gris-t">Esta<br />semana</span>
+          <span className="sai-pildora-borde">
+            {enLaSemana} {enLaSemana === 1 ? "respuesta" : "respuestas"}
+          </span>
+          <span className="sai-prog-semana-pie">
+            {sinSesion === 0
+              ? "Sin saltarte ningún día."
+              : sinSesion === 7
+                ? "Ningún día con sesión todavía."
+                : `${sinSesion} ${sinSesion === 1 ? "día" : "días"} sin sesión.`}
+          </span>
+          <span className="sai-barras-mini" aria-hidden="true">
+            {semana.map((d, i) => (
+              <span
+                key={i}
+                className="sai-barra-mini"
+                data-hoy={d.hoy ? "si" : undefined}
+                style={{ "--sai-alto": d.n / maxSemana } as React.CSSProperties}
               />
-            ) : (
-              <p className="tiny">
-                Con tres temas practicados aparece aquí el diagnóstico por eje.
-                Llevas {ejes.length}.
-              </p>
-            )}
-          </div>
+            ))}
+          </span>
         </div>
+      </div>
+
+      {mapa && (
+        <section className="card sai-prog-mapa" aria-label="Tu mapa de estudio">
+          {fuente === "fallback" && (
+            <p className="tiny sai-progreso-mapa-nota">
+              Plan determinista: la IA no respondió y este se arma con tus números.
+            </p>
+          )}
+          {/* EL CAMINO: el tiempo ACUMULADO a la izquierda —«a los 25 minutos
+              vas por aquí»—, que es lo que sirve para decidir si le entra hoy. */}
+          <ol className="sai-camino">
+            {mapa.orden.map((paso, i) => {
+              const desde = mapa.orden
+                .slice(0, i)
+                .reduce((a, p) => a + (p.tiempo_sugerido_min || 0), 0);
+              return (
+                <li key={paso.concepto} className="sai-camino-paso" data-prioridad={paso.prioridad}>
+                  <div className="sai-camino-reloj">
+                    {desde === 0 ? "empieza" : `+${desde} min`}
+                  </div>
+                  <div className="sai-camino-barra" aria-hidden />
+                  <div className="sai-camino-cuerpo">
+                    <div className="sai-camino-cabeza">
+                      <span className="sai-camino-nombre">{paso.concepto}</span>
+                      <span className="sai-pildora-borde" data-prioridad={paso.prioridad}>
+                        {paso.prioridad}
+                      </span>
+                      <span className="sai-camino-dura">{paso.tiempo_sugerido_min} min</span>
+                    </div>
+                    <p className="sai-camino-porque">{paso.porque_truena}</p>
+                    <ul className="sai-camino-lista">
+                      {paso.que_estudiar.map((q) => <li key={q}>{q}</li>)}
+                    </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="sai-progreso-mapa-cierre">{mapa.cierre}</p>
+        </section>
+      )}
+
+      <div className="sai-prog-pie">
+        {/* EL RADAR SE QUEDA, en una tarjeta clara. Cuenta dónde estás fuerte
+            y dónde no con datos que existen. */}
+        <section className="card sai-prog-radar" aria-labelledby="sai-prog-radar-t">
+          <h2 id="sai-prog-radar-t" className="sai-prog-seccion">Por eje</h2>
+          {ejes.length >= 3 ? (
+            <DomainMap
+              className="sai-radar-progreso"
+              axes={[...ejes.map((f) => f.tema), ...Array.from({ length: Math.max(0, faltan) }, () => "\u2014")]}
+              values={[...ejes.map((f) => f.pct), ...Array.from({ length: Math.max(0, faltan) }, () => 0)]}
+              kinds={[...ejes.map(() => "motor" as const), ...Array.from({ length: Math.max(0, faltan) }, () => "sinDatos" as const)]}
+            />
+          ) : (
+            <p className="tiny">
+              Con tres temas practicados aparece aquí el diagnóstico por eje.
+              Llevas {ejes.length}.
+            </p>
+          )}
+        </section>
+        {/* EL DOMINIO POR TEMA, en filas del panel claro: nombre, juicio,
+            porcentaje y su barra. Solo temas con intentos: lo que no se ha
+            practicado no tiene porcentaje que enseñar. */}
+        <section className="sai-panel-claro sai-prog-temas" aria-labelledby="sai-prog-temas-t">
+          <h2 id="sai-prog-temas-t" className="sai-prog-seccion">
+            Dominio por tema <span>{filas.length}</span>
+          </h2>
+          <ul className="sai-lista-filas">
+            {filas.map((f) => (
+              <li key={f.tema} className="sai-prog-tema" data-estado={f.estado}>
+                <span className="sai-prog-tema-txt">
+                  <span className="sai-lista-fila-t">{f.tema}</span>
+                  <span className="sai-lista-fila-sub">
+                    {PALABRA[f.estado]}
+                    {f.asesino ? " · pesa doble" : ""} · {f.aciertos}/{f.intentos}
+                  </span>
+                </span>
+                <span className="sai-prog-tema-pct">{f.pct} %</span>
+                <span
+                  className="sai-prog-barra"
+                  role="img"
+                  aria-label={`${f.pct} % de dominio en ${f.tema}`}
+                  style={{ "--sai-avance": f.pct } as React.CSSProperties}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+
       </div>
     </div>
   );

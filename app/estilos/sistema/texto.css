@@ -42,7 +42,7 @@
   font-size: var(--sai-txt-display);
   line-height: var(--sai-alto-apretado);
   letter-spacing: var(--sai-track-display);
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
 }
 .sai-display {
   font-size: var(--sai-txt-2xl);
@@ -72,12 +72,12 @@
   font-size: var(--sai-txt-md);
   line-height: var(--sai-alto-normal);
   letter-spacing: var(--sai-track-normal);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
 }
 .sai-cuerpo-s {
   font-size: var(--sai-txt-sm);
   line-height: var(--sai-alto-normal);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   color: var(--sai-tinta-2);
 }
 
@@ -85,7 +85,7 @@
 .sai-eyebrow {
   font-size: var(--sai-txt-xs);
   line-height: var(--sai-alto-apretado);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-medio);
   color: var(--sai-tinta-3);
 }
 
@@ -94,13 +94,13 @@
   font-size: var(--sai-txt-2xl);
   line-height: var(--sai-alto-dato);
   letter-spacing: var(--sai-track-display);
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
   font-variant-numeric: var(--sai-cifras);
 }
 .sai-dato-fila { display: flex; align-items: baseline; gap: var(--sai-unidad-separacion); }
 .sai-dato-unidad {
   font-size: var(--sai-txt-sm);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   color: var(--sai-tinta-3);
   letter-spacing: var(--sai-track-normal);
 }
@@ -130,16 +130,22 @@
 /* ── Las clases de tipografía DEL PROTOTIPO. Conviven con las `.sai-*` de arriba
    mientras quedan pantallas sin portar; se van con la última. ── */
 /* tipografía: todo en 300, como el panel anterior */
-.h-xl{font-size:clamp(26px,3vw,36px);font-weight: var(--sai-peso-ligero);letter-spacing:-.032em;line-height:1.1}
+/* LOS PESOS DE LOS TÍTULOS, 14 de octubre de 2026. Sairam: «mejora los
+   pesos, las letras». El título de tarjeta (`h-sm`, 16 px) iba en 400, igual
+   que la descripción de 14 px que lleva debajo: lo único que los separaba era
+   el tamaño, y a dos píxeles de diferencia la tarjeta se leía como un solo
+   párrafo. Ese mismo día, con la referencia «Crack», todos los títulos
+   pasaron a 600: el titular es lo que se lee primero y tiene que pesar. */
+.h-xl{font-size:clamp(32px,3.6vw,46px);font-weight: var(--sai-peso-semi);letter-spacing:var(--sai-track-display);line-height:1.04}
 /* `.h-lg` estaba a 28 px A MANO, y en el archivo que DEFINE la escala. Sus
    vecinas `.h-md` y `.h-sm` sí salían de un token; esta no, y la usan al menos
    diez pantallas —Casos, Diagnóstico, Lo fallado, Memorama, Juegos, Modos,
    Planes, Plan semanal, Progreso—. Una sola línea fijaba el tamaño de casi
    todos los títulos grandes de la app fuera de la escala.
    26 y no 28: es el token de al lado, a dos píxeles. */
-.h-lg{font-size:var(--sai-txt-xl);font-weight: var(--sai-peso-ligero);letter-spacing:-.028em;line-height:1.15}
-.h-md{font-size: var(--sai-txt-lg);font-weight:var(--sai-peso-normal);letter-spacing:-.02em}
-.h-sm{font-size: var(--sai-txt-md);font-weight: var(--sai-peso-normal);letter-spacing:-.01em}
+.h-lg{font-size:var(--sai-txt-xl);font-weight: var(--sai-peso-semi);letter-spacing:-.028em;line-height:1.15}
+.h-md{font-size: var(--sai-txt-lg);font-weight:var(--sai-peso-semi);letter-spacing:-.02em}
+.h-sm{font-size: var(--sai-txt-md);font-weight: var(--sai-peso-semi);letter-spacing:-.01em}
 .mute{color:var(--sai-tinta-2)}
 .tiny{font-size: var(--sai-txt-xs);color:var(--sai-tinta-3)}
 .num{font-variant-numeric:tabular-nums;font-weight: var(--sai-peso-ligero);letter-spacing:-.03em}

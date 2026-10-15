@@ -46,7 +46,7 @@
   padding: 0;
   min-height: 0;
   font-size: var(--sai-txt-sm);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   color: var(--sai-tinta-2);
 }
 .sai-distintivo[data-plano="si"] .sai-distintivo-punto { opacity: 1; }

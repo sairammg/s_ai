@@ -36,6 +36,12 @@ function minutos(cuerpo: string): number {
   return Math.max(1, Math.round(palabras / 200));
 }
 
+/** Cada nota toma siempre el mismo de los seis degradados (`--sai-degradado-*`). */
+const TONOS = ["bosque", "cielo", "ambar", "pizarra", "rosa", "oliva"] as const;
+function tonoDe(id: number): string {
+  return TONOS[Math.abs(id) % TONOS.length];
+}
+
 function etiqueta(n: Nota): string {
   const partes = [n.tema, `${minutos(n.cuerpo)} min`].filter(Boolean);
   return partes.join(" · ");
@@ -154,50 +160,85 @@ export function Notas({ temas }: { temas: string[] }) {
     return <div className="wide"><EstadoFallo motivo={fallo} que="tu cuaderno" onReintentar={cargar} /></div>;
   }
 
+  const cuantas = notas?.length ?? null;
+
+  /* REDISEÑO DEL 14 DE OCTUBRE DE 2026 (referencia «Crack»): titular en dos
+     tonos, la lista como filas de un panel claro y el editor como un widget
+     —franja de color con el tema y el estado del guardado, hoja blanca con el
+     título y el cuerpo—. Las piezas son de `componentes/lenguaje.css`; la
+     disposición, `.sai-notas-*` en `pantallas/tutor.css`. */
   return (
-    <div className="wide">
-      <div className="view-head notas-cabeza">
-        <div>
-          <h2 className="h-lg">Notas</h2>
-          <p>Escritas para consultarse en dos minutos, no para imprimirse.</p>
-        </div>
+    <div className="wide sai-notas">
+      <header className="sai-notas-cabeza">
+        <h1 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">Tus notas,</span>
+          <span>
+            {cuantas === null ? "tu cuaderno." : cuantas === 0 ? "todavía en blanco." : `${cuantas} ${cuantas === 1 ? "escrita" : "escritas"}.`}
+          </span>
+        </h1>
         {/* Con el cuaderno vacío, la acción con relleno es la del estado vacío
             («Escribir la primera»); este pasa a línea para no duplicarla. */}
         <button type="button" className={`btn ${notas && notas.length === 0 ? "btn-line" : "btn-dark"}`} onClick={nueva}>
           Nota nueva
         </button>
-      </div>
+      </header>
+      <p className="sai-notas-entrada">Escritas para consultarse en dos minutos, no para imprimirse.</p>
 
       {notas && notas.length === 0 ? (
-        <div className="empty">
-          <span className="orb" aria-hidden />
-          <h1 className="h-xl">Todavía no has escrito nada</h1>
-          <p className="mute">
+        /* El estado vacío, en la tarjeta negra: lo que toca, con su acción. */
+        <div className="sai-tarjeta-noche sai-notas-vacio">
+          <span className="sai-tarjeta-noche-k">Tu cuaderno</span>
+          <h2 className="sai-tarjeta-noche-t">Todavía no has escrito nada</h2>
+          <p className="sai-tarjeta-noche-sub">
             Una nota es lo que te dirías a ti mismo la noche antes del parcial.
             No hace falta que esté bonita.
           </p>
-          <button type="button" className="btn btn-dark" onClick={nueva}>Escribir la primera</button>
+          <button type="button" className="btn sai-btn-claro" onClick={nueva}>Escribir la primera</button>
         </div>
       ) : (
-        <div className="notes">
-          <div className="note-list">
-            {(notas ?? []).map((n) => (
-              <button
-                type="button"
-                key={n.id}
-                className={n.id === activa ? "on" : undefined}
-                onClick={() => abrir(n.id)}
-              >
-                <span className="t">{n.titulo.trim() || "Sin título"}</span>
-                <br />
-                <span className="tiny">{etiqueta(n)}</span>
-              </button>
-            ))}
-          </div>
+        <div className="sai-notas-rejilla">
+          {/* LA LISTA: filas del panel claro. La activa se levanta a papel. */}
+          <nav className="sai-panel-claro sai-notas-lista" aria-label="Tus notas">
+            <span className="sai-panel-claro-k">
+              {cuantas === null ? "Cargando…" : `${cuantas} ${cuantas === 1 ? "nota" : "notas"}`}
+            </span>
+            <ul className="sai-lista-filas">
+              {(notas ?? []).map((n) => (
+                <li key={n.id}>
+                  <button
+                    type="button"
+                    className="sai-lista-fila sai-notas-fila"
+                    data-activa={n.id === activa ? "si" : undefined}
+                    aria-current={n.id === activa ? "true" : undefined}
+                    onClick={() => abrir(n.id)}
+                  >
+                    <span className="sai-lista-fila-ic" data-tono={tonoDe(n.id)} aria-hidden="true">
+                      {(n.titulo.trim() || "S")[0].toUpperCase()}
+                    </span>
+                    <span className="sai-lista-fila-txt">
+                      <span className="sai-lista-fila-t">{n.titulo.trim() || "Sin título"}</span>
+                      <span className="sai-lista-fila-sub">{etiqueta(n)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          <div className="note-body">
-            {nota && (
-              <>
+          {/* EL EDITOR, en widget: la franja de color dice de qué tema es y si
+              ya se guardó; la hoja blanca es donde se escribe. */}
+          {nota && (
+            <div className="sai-widget sai-notas-editor" data-tono={tonoDe(nota.id)}>
+              <div className="sai-widget-franja">
+                <span>
+                  <span className="sai-widget-k">{nota.tema ?? "Sin tema"}</span>
+                  <span className="sai-widget-meta">{minutos(nota.cuerpo)} min de lectura</span>
+                </span>
+                <span className="sai-widget-pildora" aria-live="polite">
+                  {estado === "guardando" ? "guardando…" : estado === "guardado" ? "guardado" : "al día"}
+                </span>
+              </div>
+              <div className="sai-widget-hoja">
                 <div className="nota-fila">
                   {/* El tema es el equivalente de la `k` del prototipo, pero
                       elegido de la lista real del banco: escrito a mano no
@@ -211,16 +252,13 @@ export function Notas({ temas }: { temas: string[] }) {
                     <option value="">Sin tema</option>
                     {temas.map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
-                  <span className="tiny nota-estado" aria-live="polite">
-                    {estado === "guardando" ? "guardando…" : estado === "guardado" ? "guardado" : ""}
-                  </span>
-                  <button type="button" className="btn btn-line btn-sm" onClick={() => borrar(nota.id)}>
+                  <button type="button" className="btn btn-line btn-sm sai-notas-borrar" onClick={() => borrar(nota.id)}>
                     Borrar
                   </button>
                 </div>
 
                 <input
-                  className="nota-titulo"
+                  className="nota-titulo sai-notas-titulo"
                   value={nota.titulo}
                   aria-label="Título de la nota"
                   placeholder="Título"
@@ -234,9 +272,9 @@ export function Notas({ temas }: { temas: string[] }) {
                   placeholder="Lo que te dirías a ti mismo la noche antes del parcial…"
                   onChange={(e) => editar({ cuerpo: e.target.value })}
                 />
-              </>
-            )}
-          </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

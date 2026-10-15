@@ -11,26 +11,110 @@
 
    El contenido no se tocó: es el mismo CSS, movido.
    ═══════════════════════════════════════════════════════════════════════════ */
-/* ── HOJA_BENTO ──────────────────────────────────────────────── */
-/* ══ PROGRESO, EN EL LENGUAJE DE LA PLANTILLA ═══════════════════════════════
-   Antes esto era un mosaico de seis columnas donde cada pieza declaraba cuánto
-   ocupaba. Funcionaba, pero es un tablero, y la plantilla no tiene tableros:
-   tiene tarjetas anchas, una por renglón, con mucho aire dentro.
 
-   El cambio no es solo de forma. En el mosaico la jerarquía la daba el TAMAÑO
-   —lo ancho manda—, y aquí todas miden igual, así que la jerarquía la da el
-   ORDEN: primero cuánto llevas, luego dónde flojeas, después qué hacer. Se lee
-   de arriba abajo, que es como se lee una página. */
+/* ══ MI AVANCE, EN EL LENGUAJE DE LA PORTADA ════════════════════════════════
+   14 de octubre de 2026, sobre la referencia «Crack». Las piezas —titular en
+   dos tonos, cifras oscuras, tarjetas negra y gris, panel claro y filas—
+   vienen de `componentes/lenguaje.css`; aquí solo va cómo se acomodan en
+   esta pantalla y las filas de dominio, que son de Progreso y de nadie más.
 
+   (Aquí vivía `.sai-cifras`, sin pantalla que la montara: es el nombre que
+   chocó con otras hojas. Se fue con el mosaico.)
+   ══════════════════════════════════════════════════════════════════════════ */
+.sai-prog { display: flex; flex-direction: column; gap: var(--sai-e-6); min-width: 0; }
+.sai-prog-cab { display: flex; flex-direction: column; gap: var(--sai-e-3); }
+.sai-prog-entrada { max-width: 60ch; font-size: var(--sai-txt-md); line-height: var(--sai-alto-normal); color: var(--sai-tinta-2); }
+.sai-prog-nota { max-width: 60ch; font-size: var(--sai-txt-sm); color: var(--sai-aviso-texto); }
 
-/* ── Las tres cifras, dentro de la tarjeta de dominio ────────────────────── */
-.sai-cifras {
+/* La cifra de temas medidos lleva su denominador, más callado. */
+.sai-prog-de { font-weight: var(--sai-peso-medio); color: var(--sai-sobre-noche-2); }
+.sai-prog-cifras { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+
+/* ── Las dos destacadas: el mapa (negra) y la semana (gris) ─────────────── */
+.sai-prog-destacadas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sai-e-4); }
+.sai-prog-destacadas .sai-tarjeta-noche-t { max-width: 22ch; }
+.sai-prog-aviso { color: var(--sai-sobre-noche); }
+/* El botón de la negra va al pie (`margin-top: auto` de lenguaje.css); con
+   el texto largo del plan free, este margen evita que se le pegue. */
+.sai-prog-destacadas .sai-tarjeta-noche-sub { margin-bottom: var(--sai-e-4); }
+.sai-prog-semana-pie {
+  margin-top: auto;
+  padding-top: var(--sai-e-4);
+  max-width: 45%;
+  font-size: var(--sai-txt-sm);
+  color: var(--sai-tinta-2);
+}
+
+/* ── El mapa armado: el camino, a lo ancho ──────────────────────────────── */
+.sai-prog-mapa { padding: var(--sai-e-5); }
+
+/* ── El pie: el radar y el dominio por tema ─────────────────────────────
+   Uno debajo del otro y no lado a lado: medido a 940, la mitad de la rejilla
+   dejaba el hexágono en 70 px y partía «Cardiovascular» en dos renglones. */
+.sai-prog-pie { display: flex; flex-direction: column; gap: var(--sai-e-4); }
+.sai-prog-seccion {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sai-e-2);
+  margin: 0 0 var(--sai-e-3);
+  font-size: var(--sai-txt-lg);
+  font-weight: var(--sai-peso-semi);
+  letter-spacing: var(--sai-track-medio);
+}
+.sai-prog-seccion span { font-size: var(--sai-txt-sm); font-weight: var(--sai-peso-medio); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
+.sai-prog-radar { padding: var(--sai-e-6) var(--sai-e-5); }
+.sai-prog-radar .sai-radar-progreso { margin-top: var(--sai-e-3); }
+
+/* La fila de un tema: texto y porcentaje arriba, la barra a todo el ancho
+   abajo. No se toca: no lleva el 44 de los controles, solo el aire de fila. */
+.sai-prog-tema {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: var(--sai-e-6);
-  margin-top: var(--sai-e-7);
-  padding-top: var(--sai-e-7);
-  border-top: 1px solid var(--sai-filete);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sai-e-2) var(--sai-e-3);
+  padding: var(--sai-e-3) 0;
+}
+.sai-prog-tema-txt { display: flex; flex-direction: column; min-width: 0; }
+.sai-prog-tema-pct {
+  font-size: var(--sai-txt-md);
+  font-weight: var(--sai-peso-medio);
+  font-variant-numeric: var(--sai-cifras);
+  color: var(--sai-tinta);
+}
+/* La barra: el avance llega como `--sai-avance` (0–100) y el color dice el
+   juicio —atención, a medias o sólido—, no adorna. */
+.sai-prog-barra {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 6px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+  overflow: hidden;
+}
+.sai-prog-barra::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--sai-avance, 0) * 1%);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-tinta-2);
+}
+.sai-prog-tema[data-estado="atencion"] .sai-prog-barra::before { background: var(--sai-aviso); }
+.sai-prog-tema[data-estado="solido"] .sai-prog-barra::before { background: var(--sai-pasto); }
+.sai-prog-tema[data-estado="atencion"] .sai-lista-fila-sub { color: var(--sai-aviso-texto); }
+
+/* La prioridad de cada paso del camino, en píldora de filete; la alta en
+   el texto de atención. */
+.sai-camino .sai-pildora-borde[data-prioridad="alta"] { color: var(--sai-aviso-texto); }
+
+@media (max-width: 760px) {
+  .sai-prog-destacadas { grid-template-columns: 1fr; }
+}
+/* En el teléfono el radar necesita cada píxel para sus rótulos laterales:
+   la tarjeta le cede su relleno de los lados. */
+@media (max-width: 639px) {
+  .sai-prog-radar { padding: var(--sai-e-5) var(--sai-e-2); }
+  .sai-prog-radar .sai-prog-seccion { padding-left: var(--sai-e-3); }
 }
 
 /* El juicio al lado del número. Los tres tonos salen del vocabulario que ya
@@ -48,10 +132,6 @@
 .sai-chip[data-tono=bien]     { background: var(--sai-exito-suave);     color: var(--sai-exito-texto); }
 .sai-chip[data-tono=atencion] { background: var(--sai-aviso-suave); color: var(--sai-aviso-texto); }/* ── La lista de temas ──────────────────────────────────────────────────── */
 
-
-@media (max-width: 640px) {
-  .sai-tile { padding: var(--sai-e-6); }
-}
 
 /* ── El camino de hoy ───────────────────────────────────────────────────── */
 .sai-camino { list-style: none; margin: var(--sai-e-3) 0; padding: 0; display: grid; gap: var(--sai-e-3); }
@@ -176,7 +256,7 @@
    en peso fino con cifras tabulares, como `.sai-dato`. */
 .sai-reloj-cifra {
   font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-medio);
   line-height: var(--sai-alto-dato);
   font-variant-numeric: var(--sai-cifras);
@@ -316,7 +396,7 @@
    `--sai-txt-display`, que es el token que existe para eso. */
 .sai-arco-cifra {
   font-size: var(--sai-txt-display);
-  font-weight: var(--sai-peso-fino);
+  font-weight: var(--sai-peso-ligero);
   letter-spacing: var(--sai-track-medio);
   line-height: var(--sai-alto-dato);
   font-variant-numeric: var(--sai-cifras);
@@ -336,3 +416,4 @@
   .sai-pomodoro-boton, .sai-arco-trazo, .sai-arco-punta { transition: none; }
   .sai-pomodoro-boton:active { transform: none; }
 }
+

@@ -26,8 +26,15 @@ import { PREGUNTAS, TEMAS, SEGUNDOS_POR_PREGUNTA } from "@/lib/diagnostico";
  * real y cuántos intentos lo sostienen—, que además es la información con la
  * que se decide qué practicar.
  *
- * Lo demás va literal: el `hero-soft` con su malla clara, la lista de temas
- * con la barra que crece, y las dos tarjetas de la derecha.
+ * ── EL REDISEÑO DEL 14 DE OCTUBRE DE 2026 ────────────────────────────────
+ *
+ * Con la referencia «Crack», como la portada de Practicar: el titular en dos
+ * tonos dice el dato («Diagnóstico, / tu tema más débil es X.»), el tema
+ * débil va en la tarjeta negra con su acción, una gris enseña los temas en
+ * barras, y los resultados son filas con la cifra en un cuadro de degradado
+ * —rosa, ámbar o bosque según el estado— y su barra. «Repetir el
+ * diagnóstico» y «Cómo se calcula» bajan al panel claro de la derecha, con
+ * dos cifras oscuras. Se fue el `hero-soft` en malla pastel.
  */
 export function Diagnostico({
   banco,
@@ -124,46 +131,65 @@ export function Diagnostico({
     );
   }
 
-  /* Sin nada contestado no hay diagnóstico que enseñar: la lista vacía, el
-     hero sin tema y dos tarjetas explicando un cálculo que no se ha hecho se
-     leen como una pantalla rota. */
+  const minutos = Math.round((PREGUNTAS * SEGUNDOS_POR_PREGUNTA) / 60);
+
   /* Sin nada contestado, esta pantalla no puede enseñar un diagnóstico — pero
-     ahora sí puede DARLO, que es mucho mejor respuesta que un estado vacío
-     mandando a practicar a ciegas. La copia es la de la pantalla 07 del
-     catálogo, con las cifras salidas de `lib/diagnostico.ts` en vez de
+     sí puede DARLO, que es mucho mejor respuesta que un estado vacío mandando
+     a practicar a ciegas. Las cifras salen de `lib/diagnostico.ts` y no
      escritas a mano: si mañana son 24 preguntas, aquí dirá 24. */
   if (!filas.length) {
     return (
-      <div className="narrow">
-        <div className="view-head">
-          <h2 className="h-lg">Hagamos el diagnóstico</h2>
-          <p>
-            {PREGUNTAS} preguntas, unos{" "}
-            {Math.round((PREGUNTAS * SEGUNDOS_POR_PREGUNTA) / 60)} minutos. Sales con
-            tus temas ordenados por urgencia y el plan de la semana ya armado.
-          </p>
-        </div>
+      <div className="sai-diag sai-diag-vacio">
+        <div className="sai-diag-principal">
+          <div className="view-head">
+            <h1 className="sai-dos-tonos">
+              <span className="sai-dos-tonos-gris">Diagnóstico,</span>
+              <span>todavía sin medir.</span>
+            </h1>
+            <p>
+              Sales con tus temas ordenados por urgencia y el plan de la semana
+              ya armado.
+            </p>
+          </div>
 
-        <div className="grid3">
-          <div className="kpi"><span className="num">{PREGUNTAS}</span><p className="tiny">preguntas</p></div>
-          <div className="kpi"><span className="num">{Math.round((PREGUNTAS * SEGUNDOS_POR_PREGUNTA) / 60)}</span><p className="tiny">minutos</p></div>
-          <div className="kpi"><span className="num">{TEMAS}</span><p className="tiny">temas medidos</p></div>
-        </div>
+          <div className="sai-diag-destacadas">
+            {/* La tarjeta negra con la acción de la pantalla, la única con
+                relleno (regla 9). */}
+            <div className="sai-tarjeta-noche">
+              <span className="sai-tarjeta-noche-k">Hagamos el diagnóstico</span>
+              <span className="sai-tarjeta-noche-t">
+                {PREGUNTAS} preguntas, unos {minutos} minutos
+              </span>
+              <span className="sai-tarjeta-noche-sub">
+                No se califica: si fallas todo, el plan simplemente empieza más
+                abajo. Puedes rehacerlo cuando quieras y el porcentaje se recalcula.
+              </span>
+              <button type="button" className="btn sai-btn-claro" onClick={() => setCorriendo(true)}>
+                Empezar diagnóstico
+              </button>
+            </div>
 
-        <div className="card card-p22 card-sep">
-          <p className="tiny parrafo-tarjeta parrafo-final">
-            No se califica: si fallas todo, el plan simplemente empieza más abajo.
-            Puedes rehacerlo cuando quieras y el porcentaje se recalcula.
-          </p>
-        </div>
+            <div className="sai-cifras-oscuras sai-diag-cifras-vacio">
+              <div className="sai-cifra-oscura">
+                <span className="sai-cifra-oscura-n">{PREGUNTAS}</span>
+                <span className="sai-cifra-oscura-k">preguntas</span>
+              </div>
+              <div className="sai-cifra-oscura">
+                <span className="sai-cifra-oscura-n">{minutos}</span>
+                <span className="sai-cifra-oscura-k">minutos</span>
+              </div>
+              <div className="sai-cifra-oscura">
+                <span className="sai-cifra-oscura-n">{TEMAS}</span>
+                <span className="sai-cifra-oscura-k">temas medidos</span>
+              </div>
+            </div>
+          </div>
 
-        <div className="cierre-acciones">
-          <button type="button" className="btn btn-line" onClick={() => onPracticar()}>
-            Ahora no
-          </button>
-          <button type="button" className="btn btn-dark" onClick={() => setCorriendo(true)}>
-            Empezar diagnóstico
-          </button>
+          <div className="sai-diag-salida">
+            <button type="button" className="btn btn-line" onClick={() => onPracticar()}>
+              Ahora no
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -171,89 +197,154 @@ export function Diagnostico({
 
   const debil = filas.reduce((a, b) => (b.pct < a.pct ? b : a));
 
+  /* El dominio general DEL BLOQUE, con la misma ponderación ×1.6 que
+     `calcularDominio`. El `general` de ahí mide todos los temas contestados,
+     también los de otro parcial, y al lado de esta lista no cuadraría. */
+  let suma = 0;
+  let peso = 0;
+  for (const f of filas) {
+    const w = f.asesino ? 1.6 : 1;
+    suma += f.aciertos * w;
+    peso += f.intentos * w;
+  }
+  const general = peso ? Math.round((suma / peso) * 100) : null;
+  const enAtencion = filas.filter((f) => f.estado === "atencion").length;
+  const solidos = filas.filter((f) => f.estado === "solido").length;
+
+  /* Las barras de la tarjeta gris: los temas en el orden de la lista, como
+     mucho ocho para que no se monten sobre el texto. El más débil va en tinta. */
+  const barras = filas.slice(0, 8);
+
   return (
-    <div className="wide">
-      <div className="view-head">
-        <h2 className="h-lg">Diagnóstico</h2>
-        <p>
-          {filas.length
-            ? `${filas.length} ${filas.length === 1 ? "tema medido" : "temas medidos"} con lo que llevas contestado.`
-            : "Todavía no has contestado nada, así que no hay nada que medir."}
-        </p>
-      </div>
-
-      <div className="grid2">
-        <div>
-          {(
-            <div className="hero-soft">
-              <h3 className="h-lg">{debil.tema}, {debil.pct}%</h3>
-              <p>
-                Es tu tema más débil, medido sobre {debil.intentos}{" "}
-                {debil.intentos === 1 ? "intento" : "intentos"}
-                {debil.asesino ? ", y pesa ×1.6 en el parcial" : ""}.
-              </p>
-              {/* La acción primaria de la pantalla, y la única. */}
-              <button type="button" className="btn btn-dark" onClick={() => onPracticar(debil.tema)}>
-                Practicar este tema
-              </button>
-            </div>
-          )}
-
-          <div className="card card-p22 card-sep">
-            <h3 className="h-sm titulo-tarjeta">Resultado por tema</h3>
-            <div>
-              {filas.map((f) => (
-                <FilaTema key={f.tema} fila={f} suelta={suelta} onPracticar={onPracticar} />
-              ))}
-            </div>
-          </div>
+    <div className="sai-diag">
+      <div className="sai-diag-principal">
+        <div className="view-head">
+          <h1 className="sai-dos-tonos">
+            <span className="sai-dos-tonos-gris">Diagnóstico,</span>
+            <span>tu tema más débil es {debil.tema}.</span>
+          </h1>
+          <p>
+            {filas.length} {filas.length === 1 ? "tema medido" : "temas medidos"} con lo
+            que llevas contestado.
+          </p>
         </div>
 
-        <div>
-          <div className="card card-p22">
-            <h3 className="h-sm titulo-tarjeta-s">Repetir el diagnóstico</h3>
-            {/* Este botón MENTÍA: decía «reordena tu plan completo» y abría una
-                sesión de práctica normal, porque el diagnóstico cronometrado no
-                existía. Ahora abre el diagnóstico, y la frase es cierta —cada
-                respuesta mueve el dominio, y el plan se deriva del dominio. */}
-            <p className="tiny parrafo-tarjeta">
-              {PREGUNTAS} preguntas de {TEMAS} temas, unos{" "}
-              {Math.round((PREGUNTAS * SEGUNDOS_POR_PREGUNTA) / 60)} minutos. Conviene
-              rehacerlo cada dos semanas o al cerrar un bloque. Reordena tu plan completo.
-            </p>
-            {/* Secundario a propósito: la primaria de esta pantalla ya es
-                «Practicar este tema», en el hero. Dos rellenos de acción a la
-                vista es no tener ninguno (regla 9). */}
-            <button type="button" className="btn btn-line btn-bloque" onClick={() => setCorriendo(true)}>
-              Empezar
+        <div className="sai-diag-destacadas">
+          {/* LA TARJETA NEGRA: el tema débil y su acción, la primaria de la
+              pantalla y la única con relleno (regla 9). */}
+          <div className="sai-tarjeta-noche">
+            <span className="sai-tarjeta-noche-k">Tu tema más débil</span>
+            <span className="sai-tarjeta-noche-t">{debil.tema}</span>
+            <span className="sai-tarjeta-noche-sub">
+              {debil.pct} %, medido sobre {debil.intentos}{" "}
+              {debil.intentos === 1 ? "intento" : "intentos"}
+              {debil.asesino ? ". Pesa ×1.6 en el parcial" : ""}.
+            </span>
+            <button type="button" className="btn sai-btn-claro" onClick={() => onPracticar(debil.tema)}>
+              Practicar este tema
             </button>
           </div>
-          <div className="card card-p22 card-sep">
-            <h3 className="h-sm titulo-tarjeta-s">Cómo se calcula</h3>
-            <p className="tiny parrafo-tarjeta parrafo-final">
-              Cada tema se mide por aciertos sobre intentos. Los temas que más
-              caen en el parcial pesan ×1.6 en el dominio general.
-            </p>
+
+          {/* LA TARJETA GRIS: cómo están los temas, en barras. */}
+          <div className="sai-tarjeta-gris">
+            <span className="sai-tarjeta-gris-t">Tus temas<br />medidos</span>
+            <span className="sai-pildora-borde">
+              {solidos} {solidos === 1 ? "sólido" : "sólidos"} de {filas.length}
+            </span>
+            <span className="sai-barras-mini" aria-hidden="true">
+              {barras.map((f) => (
+                <span
+                  key={f.tema}
+                  className="sai-barra-mini"
+                  data-hoy={f.tema === debil.tema ? "si" : undefined}
+                  style={{ "--sai-alto": f.pct / 100 } as React.CSSProperties}
+                />
+              ))}
+            </span>
           </div>
         </div>
+
+        <div className="sai-diag-cabeza">
+          <span className="sai-diag-cifra">{filas.length}<span> {filas.length === 1 ? "tema" : "temas"}</span></span>
+          <span className="sai-diag-nota">
+            Ordenados por urgencia: primero los que más pesan en el parcial y,
+            dentro de ellos, lo más débil.
+          </span>
+        </div>
+
+        <ul className="sai-diag-filas">
+          {filas.map((f) => (
+            <FilaTema key={f.tema} fila={f} suelta={suelta} onPracticar={onPracticar} />
+          ))}
+        </ul>
       </div>
+
+      {/* EL PANEL DE LA DERECHA: las cifras, repetir y cómo se calcula. En el
+          teléfono baja debajo de todo. */}
+      <aside className="sai-panel-claro sai-diag-panel">
+        <div className="sai-cifras-oscuras">
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{general === null ? "—" : `${general}%`}</span>
+            <span className="sai-cifra-oscura-k">dominio del bloque</span>
+          </div>
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{enAtencion}</span>
+            <span className="sai-cifra-oscura-k">bajo 40 %</span>
+          </div>
+        </div>
+
+        <span className="sai-panel-claro-k">Repetir el diagnóstico</span>
+        {/* Este botón MENTÍA: decía «reordena tu plan completo» y abría una
+            sesión de práctica normal, porque el diagnóstico cronometrado no
+            existía. Ahora abre el diagnóstico, y la frase es cierta —cada
+            respuesta mueve el dominio, y el plan se deriva del dominio. */}
+        <p className="sai-diag-panel-p">
+          {PREGUNTAS} preguntas de {TEMAS} temas, unos {minutos} minutos. Conviene
+          rehacerlo cada dos semanas o al cerrar un bloque. Reordena tu plan completo.
+        </p>
+        {/* Secundario a propósito: la primaria ya es «Practicar este tema», en
+            la tarjeta negra. Dos rellenos de acción a la vista es no tener
+            ninguno (regla 9). */}
+        <button type="button" className="btn btn-line btn-bloque" onClick={() => setCorriendo(true)}>
+          Empezar diagnóstico
+        </button>
+
+        <span className="sai-panel-claro-k">Cómo se calcula</span>
+        <p className="sai-diag-panel-p">
+          Cada tema se mide por aciertos sobre intentos. Los temas que más caen
+          en el parcial pesan ×1.6 en el dominio general. Bajo 40 % pide
+          atención; de 70 % para arriba es sólido.
+        </p>
+      </aside>
     </div>
   );
 }
+
+/** El degradado de cada estado: el color solo lleva la cifra, en blanco. */
+const TONO_ESTADO = { atencion: "rosa", repasar: "ambar", solido: "bosque" } as const;
+const NOMBRE_ESTADO = { atencion: "pide atención", repasar: "por repasar", solido: "sólido" } as const;
 
 function FilaTema({
   fila, suelta, onPracticar,
 }: { fila: FilaDominio; suelta: boolean; onPracticar: (tema: string) => void }) {
   return (
-    <div className={`topic${fila.estado === "atencion" ? " weak" : ""}`}>
-      <span>{fila.tema}</span>
-      <span className="pc">{fila.pct}%</span>
-      <div className="bar">
-        <i style={{ width: suelta ? `${fila.pct}%` : 0 }} />
-      </div>
-      <button type="button" className="btn btn-line btn-sm go" onClick={() => onPracticar(fila.tema)}>
+    <li className="sai-diag-fila" data-tono={TONO_ESTADO[fila.estado]}>
+      <span className="sai-diag-fila-pct">{fila.pct}%</span>
+      <span className="sai-diag-fila-txt">
+        <span className="sai-diag-fila-t">{fila.tema}</span>
+        <span className="sai-diag-fila-sub">
+          {NOMBRE_ESTADO[fila.estado]} · {fila.intentos} {fila.intentos === 1 ? "intento" : "intentos"}
+          {fila.asesino ? " · pesa ×1.6" : ""}
+        </span>
+        {/* La barra crece al entrar: se pinta a cero y se suelta en el primer
+            cuadro. El ancho va en variable CSS (regla 1). */}
+        <span className="sai-diag-fila-barra" aria-hidden="true">
+          <i style={{ "--sai-avance": suelta ? fila.pct : 0 } as React.CSSProperties} />
+        </span>
+      </span>
+      <button type="button" className="btn btn-line btn-sm" onClick={() => onPracticar(fila.tema)}>
         Practicar
       </button>
-    </div>
+    </li>
   );
 }

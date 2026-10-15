@@ -147,6 +147,36 @@
   --sai-azulejo-lila:linear-gradient(150deg,#D8CDEA,#A9D6EF);
   --sai-azulejo-pasto:linear-gradient(150deg,#F4EE9B,#C6DCAC);
 
+  /* ── LOS DEGRADADOS DE TARJETA, PARA LETRA BLANCA ──────────────────────
+     Sairam, 14 de octubre de 2026: «que las cards tengan fondos degradados
+     de contraste alto para que las letras sean blancas, únicamente en el
+     color». Los azulejos de arriba son lavados y piden tinta encima; estos
+     son su contraparte oscura. Cada uno va de un tono hondo al corte `-texto`
+     de su familia —colores que ya existían—, y los DOS extremos pasan AA con
+     blanco a cualquier tamaño. Contraste contra #FFFFFF, calculado:
+
+       bosque   #14201E 16.73 → #276B57 6.31
+       cielo    #163A57 11.82 → #2C6B99 5.72
+       pizarra  #26344A 12.56 → #4A5F7D 6.51
+       rosa     #5E2626 11.79 → #8E4444 6.86
+       ambar    #5C3410 10.75 → #8A5620 6.12
+       oliva    #3A4416 10.40 → #566321 6.56
+
+     El texto encima es `--sai-sobre-degradado` (blanco) y, para lo
+     secundario, `--sai-sobre-degradado-2`. Solo sobre estos fondos: el resto
+     de la app sigue en tinta. Son iguales de día y de noche — ya son oscuros. */
+  --sai-degradado-bosque:linear-gradient(150deg,#14201E,#276B57);
+  --sai-degradado-cielo:linear-gradient(150deg,#163A57,#2C6B99);
+  --sai-degradado-pizarra:linear-gradient(150deg,#26344A,#4A5F7D);
+  --sai-degradado-rosa:linear-gradient(150deg,#5E2626,#8E4444);
+  --sai-degradado-ambar:linear-gradient(150deg,#5C3410,#8A5620);
+  --sai-degradado-oliva:linear-gradient(150deg,#3A4416,#566321);
+  --sai-sobre-degradado:#FFFFFF;
+  /* .88 y no .82: a .82 el extremo claro del cielo (#2C6B99) daba 4.43, bajo
+     el 4.5 de texto. A .88 el peor de los seis queda en 4.85 — calculado. */
+  --sai-sobre-degradado-2:rgba(255,255,255,.88);
+  --sai-vidrio-degradado:rgba(255,255,255,.16);
+
   /* ── EL RIEL, QUE ES OSCURO EN LOS DOS MODOS ───────────────────────────
      `.side` se pinta con `--sai-noche` siempre, así que sus filetes NO pueden
      salir de `--sai-filete` —ese es oscuro de día y se perdería—. Para eso

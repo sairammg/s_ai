@@ -6,6 +6,7 @@ import { useModalAccesible } from "@/components/app/modal-accesible";
 import { descargarAnki, tarjetaDe } from "@/lib/anki";
 import { BLOQUES, bloque as datosBloque, sesionesDeBloque, type BloqueId } from "@/lib/temario";
 import type { Zona } from "@/lib/zonas";
+import { ICONOS } from "@/components/app/marco";
 import { EstadoFallo, motivoDeError, comprobarRespuesta, type MotivoFallo } from "@/components/app/fallo";
 import { EmptyState, Skeleton } from "@/components/sai";
 import { estadoDesde } from "@/lib/dominio";
@@ -131,6 +132,55 @@ export function Simulacros({
 
 // ── El índice ─────────────────────────────────────────────────────────────
 
+/** Los seis degradados de tarjeta (`--sai-degradado-*`); cada examen toma el suyo. */
+const TONOS = ["pizarra", "bosque", "cielo", "ambar", "rosa", "oliva"] as const;
+
+/* Lo que trae cada examen. No se toca: es información, así que va como filas
+   del panel claro y no como botones. */
+const RASGOS = [
+  { t: "Con cronómetro", sub: "al llegar a cero se entrega solo" },
+  { t: "Se corrige al contestar", sub: "la correcta y su porqué al instante" },
+  { t: "Ficha por fármaco", sub: "con la tabla de su familia" },
+  { t: "Exporta a Anki", sub: "cada reactivo o el examen entero" },
+  { t: "Retoma donde ibas", sub: "cada respuesta se guarda sola" },
+];
+
+function Palomita({ hecho }: { hecho: boolean }) {
+  return hecho ? (
+    <svg className="sai-meta-ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="10" fill="currentColor" />
+      <path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="var(--sai-lienzo)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ) : (
+    <svg className="sai-meta-ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+/**
+ * EL PORTAL, en el lenguaje de octubre de 2026 (la referencia «Crack» y el
+ * widget; ver `componentes/lenguaje.css`). Sairam, 14 de octubre: «haz así
+ * todo el resto de la app».
+ *
+ * - El titular en dos tonos: la zona en gris, el parcial en tinta.
+ * - La tarjeta NEGRA dice lo que toca y lleva la única acción con relleno de
+ *   la pantalla (regla 9). Según el caso es el muro del plan free, el vacío
+ *   del parcial, el examen a medias o el siguiente sin hacer.
+ * - La GRIS es el avance del parcial: una barra por examen, alta según su
+ *   calificación —o lo contestado si va a medias—, y en tinta el que toca.
+ * - Cada examen es un WIDGET: franja en degradado con su nombre, reactivos y
+ *   minutos, y en la hoja tres palomitas que se marcan con el avance guardado.
+ * - Lo secundario —qué trae cada examen y a dónde más ir— baja al panel claro.
+ */
 function Indice({
   deep,
   bloque,
@@ -153,10 +203,14 @@ function Indice({
   onZona?: (z: Zona) => void;
 }) {
   /* Se lee en un efecto y no al renderizar: `localStorage` no existe en el
-     servidor y leerlo en el render rompe la hidratación. */
-  const [avances, setAvances] = React.useState<Record<number, AvanceSimulacro>>({});
+     servidor. Y hasta leerlo no se pinta nada, como en Practicar con `listo`:
+     si no, la tarjeta negra decía «Te toca: Simulacro 1» y un instante después
+     «Lo dejaste a medias: Simulacro 4». */
+  const [avances, setAvances] = React.useState<Record<number, AvanceSimulacro> | null>(null);
   React.useEffect(() => { setAvances(leerAvances()); }, []);
   const [filtro, setFiltro] = React.useState<"todos" | "pend" | "hechos">("todos");
+
+  if (!avances) return <div className="sai-sim-portada" aria-busy="true" />;
 
   const b = datosBloque(bloque);
   const faltan = diasHasta(b.examen);
@@ -164,195 +218,285 @@ function Indice({
 
   /* Qué le toca: el que dejó a medias, o el primero sin hacer. */
   const estadoDe = (s: SimulacroResumen): AvanceSimulacro["estado"] | "nuevo" => avances[s.n]?.estado ?? "nuevo";
+  const contestadasDe = (s: SimulacroResumen) => Object.keys(avances[s.n]?.respuestas ?? {}).length;
+  const califDe = (s: SimulacroResumen) => avances[s.n]?.resultado?.calificacion ?? null;
   const enCurso = lista.find((s) => estadoDe(s) === "en-curso");
   const siguiente = enCurso ?? lista.find((s) => estadoDe(s) === "nuevo");
-  const hechos = lista.filter((s) => estadoDe(s) === "entregado").length;
+  const entregados = lista.filter((s) => estadoDe(s) === "entregado");
+  const hechos = entregados.length;
+  const califs = entregados.map(califDe).filter((c): c is number => c != null);
+  const mejor = califs.length ? Math.max(...califs) : null;
+  /* Con todos entregados, lo que toca es repetir el más flojo. */
+  const masFlojo = !siguiente && entregados.length
+    ? entregados.reduce((p, s) => ((califDe(s) ?? 0) < (califDe(p) ?? 0) ? s : p))
+    : undefined;
+  const otro = siguiente ? lista.find((s) => s.n !== siguiente.n && estadoDe(s) !== "entregado") : undefined;
   const visibles = lista.filter((s) =>
     filtro === "todos" ? true : filtro === "hechos" ? estadoDe(s) === "entregado" : estadoDe(s) !== "entregado");
 
   const cuentaPor = (id: BloqueId) => (id === "final" ? todas.length : todas.filter((s) => s.parcial === id).length);
+  const nombreDe = (s: SimulacroResumen) => (b.id === "final" ? datosBloque(s.parcial as BloqueId).nombre : b.nombre);
+
+  /* El tiempo que le queda al examen a medias. Solo se pinta en el
+     navegador (el índice llega después del `fetch`), así que leer el reloj
+     aquí no rompe la hidratación. */
+  const aMedias = enCurso ? avances[enCurso.n] : undefined;
+  const minRestan = enCurso && aMedias
+    ? Math.max(0, Math.round((aMedias.inicio + enCurso.minutos * 60000 - Date.now()) / 60000))
+    : 0;
 
   return (
-    <div className="wide sim-portal">
-      {/* ── Cabecera: de qué examen, qué es esto, qué trae ────────────── */}
-      <div className="sim-cab">
-        <div>
-          <div className="sim-kicker"><span className="sim-pt" aria-hidden />Farmacología · {b.nombre} · {cuenta}</div>
-          <h1 className="h-xl">Exámenes Simulacros</h1>
-          <p className="sim-sub">
-            Exámenes completos con el tiempo y el formato del parcial. Se corrigen al contestar y puedes cerrar y retomar donde ibas.
+    <div className="sai-sim-portada">
+      <div className="sai-sim-principal">
+        <div className="view-head sai-sim-cabeza">
+          <h1 className="sai-dos-tonos">
+            <span className="sai-dos-tonos-gris">Exámenes Simulacros,</span>
+            <span>{b.nombre.toLowerCase()}.</span>
+          </h1>
+          <p>
+            Farmacología · {cuenta}. Exámenes completos con el tiempo y el formato del parcial; puedes cerrar y retomar donde ibas.
           </p>
-          <div className="sim-rasgos">
-            {["Con cronómetro", "Ficha por fármaco", "Exporta a Anki", "Retoma donde ibas"].map((r) => (
-              <span className="sim-rasgo" key={r}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 12.5 9 17.5 20 6.5" /></svg>
-                {r}
-              </span>
-            ))}
-          </div>
         </div>
-      </div>
 
-      {/* ── Las pestañas por parcial, con cuántos hay en cada uno ─────── */}
-      <div className="sim-pestanas" role="group" aria-label="Simulacros por parcial">
-        {BLOQUES.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            className={x.id === bloque ? "on" : undefined}
-            aria-pressed={x.id === bloque}
-            onClick={() => onBloque?.(x.id)}
-          >
-            {x.nombre}<span className="c">{cuentaPor(x.id)}</span>
-          </button>
-        ))}
-      </div>
-
-      {!deep && (
-        <div className="sai-ia-cerrada sim-cerrado" role="status">
-          <p>{MENSAJE_SIMULACROS_FREE}</p>
-          {onMuro && <button type="button" className="btn btn-dark" onClick={onMuro}>Ver planes</button>}
+        {/* ── Los parciales, con cuántos exámenes trae cada uno ─────────── */}
+        <div className="sai-sim-parciales" role="group" aria-label="Simulacros por parcial">
+          {BLOQUES.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              className="sai-sim-parcial"
+              aria-pressed={x.id === bloque}
+              onClick={() => onBloque?.(x.id)}
+            >
+              {/* En el teléfono va el nombre corto, como en la barra de arriba:
+                  «Segundo parcial» y su cuenta no caben en media columna. */}
+              <span className="sai-sim-parcial-largo">{x.nombre}</span>
+              <span className="sai-sim-parcial-corto">{x.id === "final" ? "Final" : x.nombre.split(" ")[0]}</span>
+              <span className="sai-sim-parcial-n">{cuentaPor(x.id)}</span>
+            </button>
+          ))}
         </div>
-      )}
 
-      {lista.length === 0 ? (
-        /* ── Vacío: este parcial todavía no tiene simulacros ───────────── */
-        <div className="sim-vacio">
-          <span className="sim-orbe" aria-hidden />
-          <p className="sim-vacio-t">Todavía no hay simulacros del {b.nombre.toLowerCase()}</p>
-          <p className="sim-vacio-p">
-            Llegan junto con su temario, unos días antes del examen. Mientras, los del primer parcial y el final siguen abiertos.
-          </p>
-          <div className="sim-vacio-acciones">
-            <button type="button" className="btn btn-line" onClick={() => onBloque?.("1P")}>Ir al primer parcial</button>
-            <button type="button" className="btn btn-dark" onClick={() => onBloque?.("final")}>Ver el final</button>
-          </div>
-          <div className="sim-mientras">
-            <div className="sim-mientras-lbl">Mientras tanto, para el {b.nombre.toLowerCase()}</div>
-            <div className="sim-sug">
-              <button type="button" onClick={() => onZona?.("Casos")}>
-                <span className="ic" aria-hidden>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8 13h8M8 17h5" /></svg>
-                </span>
-                <div><div className="t">{sesionesDeBloque(bloque).listas.length} temas listos</div><div className="d">Casos y ejercicios de este parcial</div></div>
-              </button>
-              <button type="button" onClick={() => onZona?.("Diagnóstico")}>
-                <span className="ic" aria-hidden>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 13h4l2-6 3 12 2.5-8 1.5 2h5" /></svg>
-                </span>
-                <div><div className="t">Diagnóstico del bloque</div><div className="d">Qué traes débil de este parcial</div></div>
-              </button>
-              <button type="button" onClick={() => onZona?.("Notas")}>
-                <span className="ic" aria-hidden>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" /></svg>
-                </span>
-                <div><div className="t">Tus notas</div><div className="d">Lo que vas apuntando del temario</div></div>
-              </button>
+        <div className="sai-sim-destacadas">
+          {/* ── LA TARJETA NEGRA: lo que toca, con la acción de la pantalla ── */}
+          {!deep ? (
+            <div className="sai-tarjeta-noche" role="status">
+              <span className="sai-tarjeta-noche-k">Solo planes de pago</span>
+              <span className="sai-tarjeta-noche-t">El examen completo, como el día</span>
+              <span className="sai-tarjeta-noche-sub">{MENSAJE_SIMULACROS_FREE}</span>
+              {onMuro && (
+                <div className="sai-sim-noche-acciones">
+                  <button type="button" className="btn sai-btn-claro" onClick={onMuro}>Ver planes</button>
+                </div>
+              )}
             </div>
+          ) : lista.length === 0 ? (
+            <div className="sai-tarjeta-noche">
+              <span className="sai-tarjeta-noche-k">{b.nombre}</span>
+              <span className="sai-tarjeta-noche-t">Todavía no hay simulacros de este parcial</span>
+              <span className="sai-tarjeta-noche-sub">
+                Llegan junto con su temario, unos días antes del examen. Mientras, los del primer parcial y el final siguen abiertos.
+              </span>
+              <div className="sai-sim-noche-acciones">
+                <button type="button" className="btn sai-btn-claro" onClick={() => onBloque?.("final")}>Ver el final</button>
+                <button type="button" className="sai-sim-noche-otro" onClick={() => onBloque?.("1P")}>Ir al primer parcial</button>
+              </div>
+            </div>
+          ) : siguiente ? (
+            <div className="sai-tarjeta-noche">
+              <span className="sai-tarjeta-noche-k">{enCurso ? "Lo dejaste a medias" : "Te toca"}</span>
+              <span className="sai-tarjeta-noche-t">{siguiente.nombre}</span>
+              <span className="sai-tarjeta-noche-sub">
+                {nombreDe(siguiente)} · {siguiente.reactivos} reactivos · {siguiente.minutos} min
+              </span>
+              {enCurso && (
+                <span className="sai-tarjeta-noche-sub">
+                  {contestadasDe(enCurso)} de {enCurso.reactivos} contestadas · {minRestan > 0 ? `${minRestan} min en el reloj` : "tiempo agotado"}
+                </span>
+              )}
+              <div className="sai-sim-noche-acciones">
+                <button type="button" className="btn sai-btn-claro" onClick={() => onAbrir(siguiente.n)}>
+                  {enCurso ? "Retomar" : "Empezar"}
+                </button>
+                {otro && (
+                  <button type="button" className="sai-sim-noche-otro" onClick={() => onAbrir(otro.n)}>Enséñame otro</button>
+                )}
+              </div>
+            </div>
+          ) : masFlojo ? (
+            <div className="sai-tarjeta-noche">
+              <span className="sai-tarjeta-noche-k">Los hiciste todos</span>
+              <span className="sai-tarjeta-noche-t">Repite el más flojo: {masFlojo.nombre}</span>
+              <span className="sai-tarjeta-noche-sub">
+                Sacaste {califDe(masFlojo) ?? "—"} de 100 · {masFlojo.reactivos} reactivos · {masFlojo.minutos} min
+              </span>
+              <div className="sai-sim-noche-acciones">
+                <button type="button" className="btn sai-btn-claro" onClick={() => onAbrir(masFlojo.n)}>Abrir</button>
+              </div>
+            </div>
+          ) : null}
+
+          {/* ── LA TARJETA GRIS: el avance del parcial, en barras ────────── */}
+          {lista.length > 0 && (
+            <div className="sai-tarjeta-gris">
+              <span className="sai-tarjeta-gris-t">Tu<br />avance</span>
+              <span className="sai-pildora-borde">Llevas {hechos} de {lista.length}</span>
+              <span className="sai-barras-mini sai-sim-barras" aria-hidden="true">
+                {lista.map((s) => {
+                  const est = estadoDe(s);
+                  const alto = est === "entregado"
+                    ? (califDe(s) ?? 0) / 100
+                    : est === "en-curso" ? contestadasDe(s) / Math.max(s.reactivos, 1) : 0;
+                  return (
+                    <span
+                      key={s.n}
+                      className="sai-barra-mini"
+                      data-hoy={siguiente?.n === s.n ? "si" : undefined}
+                      style={{ "--sai-alto": alto } as React.CSSProperties}
+                    />
+                  );
+                })}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {lista.length > 0 && (
+          <>
+            {/* ── La cabeza de la rejilla, con los filtros ─────────────── */}
+            <div className="sai-sim-seccion">
+              <span className="sai-sim-cifra">{lista.length}<span> {lista.length === 1 ? "examen" : "exámenes"}</span></span>
+              <div className="sai-sim-filtros" role="group" aria-label="Filtrar simulacros">
+                {([["todos", "Todos"], ["pend", "Pendientes"], ["hechos", "Hechos"]] as const).map(([k, nom]) => (
+                  <button key={k} type="button" className="sai-sim-filtro" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{nom}</button>
+                ))}
+              </div>
+            </div>
+
+            {/* ── LOS EXÁMENES, en widgets ─────────────────────────────── */}
+            <div className="sai-sim-rejilla">
+              {visibles.map((s) => {
+                const est = estadoDe(s);
+                const calif = califDe(s);
+                const contestadas = contestadasDe(s);
+                const avance = est === "entregado" ? 100 : Math.round((contestadas / Math.max(s.reactivos, 1)) * 100);
+                const metas = [
+                  { texto: "Empezado", hecho: est !== "nuevo" },
+                  { texto: `${est === "entregado" ? s.reactivos : contestadas} de ${s.reactivos} contestadas`, hecho: est === "entregado" || contestadas >= s.reactivos },
+                  { texto: est === "entregado" && calif != null ? `Entregado · ${calif} de 100` : "Entregado con calificación", hecho: est === "entregado" },
+                ];
+                const pildora = est === "en-curso" ? "En curso"
+                  : est === "entregado" ? (calif != null ? `${calif} / 100` : "Hecho")
+                  : siguiente?.n === s.n ? "Te toca" : "Pendiente";
+                const accion = est === "en-curso" ? "Retomar" : est === "entregado" ? "Repetir" : "Empezar";
+                return (
+                  <button
+                    type="button"
+                    key={s.n}
+                    className="sai-widget sai-sim-examen"
+                    data-tono={TONOS[(s.n - 1) % TONOS.length]}
+                    data-cerrada={!deep ? "si" : undefined}
+                    disabled={!deep}
+                    aria-label={`${accion} ${s.nombre}: ${pildora}`}
+                    onClick={() => onAbrir(s.n)}
+                  >
+                    <span className="sai-widget-franja">
+                      <span>
+                        <span className="sai-widget-k">{s.nombre}</span>
+                        <span className="sai-widget-meta">{s.reactivos} reactivos · {s.minutos} min</span>
+                      </span>
+                      <span className="sai-widget-pildora">{pildora}</span>
+                    </span>
+                    <span className="sai-widget-hoja">
+                      <span className="sai-widget-t">{nombreDe(s)} completo</span>
+                      <span className="sai-sim-examen-sub">
+                        {s.preguntas} preguntas de teoría y {s.problemas} problemas de tres incisos
+                      </span>
+                      <span className="sai-widget-metas">
+                        {metas.map((m) => (
+                          <span key={m.texto} className="sai-meta" data-hecho={m.hecho ? "si" : undefined}>
+                            <Palomita hecho={m.hecho} />
+                            {m.texto}
+                          </span>
+                        ))}
+                      </span>
+                      {est !== "nuevo" && (
+                        <span className="sai-sim-avance" aria-hidden="true">
+                          <i style={{ "--sai-avance": avance } as React.CSSProperties} />
+                        </span>
+                      )}
+                      {deep && (
+                        <span className="sai-widget-mas" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                          </svg>
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {visibles.length === 0 && (
+              <p className="sai-sim-nada">
+                {filtro === "hechos" ? "Todavía no entregas ninguno de este parcial." : "Ya entregaste todos los de este parcial."}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* ── EL PANEL CLARO: cifras, qué trae cada examen y a dónde más ir ── */}
+      <aside className="sai-panel-claro">
+        <div className="sai-cifras-oscuras">
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{hechos}/{lista.length}</span>
+            <span className="sai-cifra-oscura-k">entregados</span>
+          </div>
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{mejor ?? "—"}</span>
+            <span className="sai-cifra-oscura-k">mejor calificación</span>
           </div>
         </div>
-      ) : (
-        <>
-          {/* ── El panel del Farmadle: «El caso de hoy», aquí «Lo dejaste a medias»
-              o «Te toca». Sairam, 12 de septiembre de 2026, con la captura del
-              Farmadle delante: mismo recuadro con la malla clara, el rótulo con el
-              punto que late, el gancho grande, las píldoras y el par de botones.
-              Son las clases del Farmadle tal cual (`pantallas/farmadle.css`). */}
-          {siguiente && deep && (() => {
-            const a = avances[siguiente.n];
-            const contestadas = Object.keys(a?.respuestas ?? {}).length;
-            const restanteMs = enCurso && a ? a.inicio + siguiente.minutos * 60000 - Date.now() : 0;
-            const min = Math.max(0, Math.round(restanteMs / 60000));
-            return (
-              <section className="sai-fd-hoy sim-hoy" aria-labelledby="sim-hoy-rotulo">
-                <div id="sim-hoy-rotulo" className="sai-fd-hoy-rotulo">
-                  <span className="sai-fd-latido" aria-hidden />
-                  {enCurso ? "Lo dejaste a medias" : "Te toca"}
-                </div>
-                <p className="sai-fd-gancho">{siguiente.nombre} · {b.nombre}</p>
-                <div className="sai-fd-meta">
-                  <span className="pill">{siguiente.reactivos} reactivos</span>
-                  <span className="pill">{siguiente.minutos} min</span>
-                  {enCurso
-                    ? <span className="pill warn">{contestadas} de {siguiente.reactivos} contestadas{min > 0 ? ` · ${min} min en el reloj` : " · tiempo agotado"}</span>
-                    : <span className="pill">Llevas {hechos} de {lista.length}</span>}
-                </div>
-                <div className="sai-fd-acciones">
-                  <button type="button" className="btn btn-dark" onClick={() => onAbrir(siguiente.n)}>{enCurso ? "Retomar" : "Empezar"}</button>
-                  {(() => {
-                    const otro = lista.find((s) => s.n !== siguiente.n && estadoDe(s) !== "entregado");
-                    return otro ? <button type="button" className="btn btn-line" onClick={() => onAbrir(otro.n)}>Enséñame otro</button> : null;
-                  })()}
-                </div>
-              </section>
-            );
-          })()}
 
-          {/* ── Filtros ───────────────────────────────────────────────── */}
-          <div className="sim-filtros" role="group" aria-label="Filtrar simulacros">
-            {([["todos", "Todos"], ["pend", "Pendientes"], ["hechos", "Hechos"]] as const).map(([k, n]) => (
-              <button key={k} type="button" className={`sim-chip${filtro === k ? " on" : ""}`} aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{n}</button>
-            ))}
-            <span className="sim-ayuda">Toca una tarjeta para empezar o retomar</span>
-          </div>
+        <span className="sai-panel-claro-k">Qué trae cada examen</span>
+        <ul className="sai-lista-filas">
+          {RASGOS.map((r) => (
+            <li key={r.t}>
+              <div className="sai-lista-fila sai-sim-rasgo">
+                <span className="sai-lista-fila-ic" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5 9 17.5 20 6.5" /></svg>
+                </span>
+                <span className="sai-lista-fila-txt">
+                  <span className="sai-lista-fila-t">{r.t}</span>
+                  <span className="sai-lista-fila-sub">{r.sub}</span>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
 
-          {/* ── La rejilla ────────────────────────────────────────────── */}
-          <div className="sim-rejilla">
-            {visibles.map((s, i) => {
-              const est = estadoDe(s);
-              const a = avances[s.n];
-              const esSig = !enCurso && siguiente?.n === s.n;
-              const curso = est === "en-curso";
-              const calif = a?.resultado?.calificacion;
-              const contestadas = Object.keys(a?.respuestas ?? {}).length;
-              const cerrada = !deep;
-              return (
-                <button
-                  type="button"
-                  key={s.n}
-                  className="sim"
-                  style={{ "--sim-retraso": `${i * 60}ms` } as React.CSSProperties}
-                  data-cerrada={cerrada ? "si" : undefined}
-                  disabled={cerrada}
-                  onClick={() => onAbrir(s.n)}
-                >
-                  {esSig && <span className="sim-sig-et" aria-hidden />}
-                  <span className="top">
-                    <span className="num">{s.nombre}</span>
-                    {curso ? <span className="pill warn">En curso</span>
-                      : est === "entregado" ? <span className="pill ok">Hecho</span>
-                      : esSig ? <span className="pill sim-toca">Te toca</span>
-                      : <span className="pill">Pendiente</span>}
-                  </span>
-                  <span className="t">{b.id === "final" ? `${datosBloque(s.parcial as BloqueId).nombre} completo` : `${b.nombre} completo`}</span>
-                  <span className="desc">
-                    {s.preguntas} preguntas de teoría y {s.problemas} problemas de laboratorio de tres incisos, con el peso de cada unidad.
-                  </span>
-                  <span className="datos"><span>{s.reactivos} reactivos</span><span>{s.minutos} min</span></span>
-                  <span className="pie">
-                    {est === "entregado" && calif != null ? (
-                      <>
-                        <span className="mejor">Calificación <b>{calif}</b></span>
-                        <span className="mini"><i style={{ "--sai-avance": calif } as React.CSSProperties} /></span>
-                      </>
-                    ) : curso ? (
-                      <>
-                        <span className="mejor"><b>{contestadas}</b> de {s.reactivos}</span>
-                        <span className="mini"><i style={{ "--sai-avance": Math.round((contestadas / Math.max(s.reactivos, 1)) * 100) } as React.CSSProperties} /></span>
-                      </>
-                    ) : (
-                      <span className="chico">Aún sin intentos</span>
-                    )}
-                    <span className={`btn btn-sm ${curso || esSig ? "btn-dark" : "btn-line"}`}>
-                      {curso ? "Retomar" : est === "entregado" ? "Repetir" : "Empezar"}<span className="dur">{s.minutos} min</span>
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
+        <span className="sai-panel-claro-k">Para el {b.nombre.toLowerCase()}, también</span>
+        <ul className="sai-lista-filas">
+          {([
+            { zona: "Casos", sub: `${sesionesDeBloque(bloque).listas.length} temas listos para practicar` },
+            { zona: "Diagnóstico", sub: "qué traes débil de este parcial" },
+            { zona: "Lo fallado", sub: "lo que no te salió, aquí también" },
+            { zona: "Notas", sub: "lo que vas apuntando del temario" },
+          ] as { zona: Zona; sub: string }[]).map((m) => (
+            <li key={m.zona}>
+              <button type="button" className="sai-lista-fila" onClick={() => onZona?.(m.zona)}>
+                <span className="sai-lista-fila-ic" aria-hidden="true">{ICONOS[m.zona]({ size: 18 })}</span>
+                <span className="sai-lista-fila-txt">
+                  <span className="sai-lista-fila-t">{m.zona}</span>
+                  <span className="sai-lista-fila-sub">{m.sub}</span>
+                </span>
+                <Chevron />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
     </div>
   );
 }
@@ -945,30 +1089,35 @@ function Resultado({
   const sinContestar = resultado.total - resultado.contestadas;
 
   return (
-    <div className="narrow cierre">
-      <div className="cierre-cabeza">
+    <div className="narrow cierre sai-sim-resultado">
+      {/* El titular en dos tonos, como el portal: el examen en gris, la
+          calificación en tinta. Debajo, las tres cifras en tarjetas oscuras. */}
+      <div className="view-head sai-sim-res-cabeza">
         <span className={`pill ${aprobado ? "ok" : "bad"}`}>
           {aprobado ? `Aprobado · ${APROBATORIA} o más` : `Por debajo de ${APROBATORIA}`}
         </span>
-        <h1 className="h-xl">{resultado.calificacion} de 100</h1>
-        <p className="mute">
-          {examen.nombre}: {resultado.aciertos} de {resultado.total} correctas
+        <h1 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">{examen.nombre},</span>
+          <span>{resultado.calificacion} de 100.</span>
+        </h1>
+        <p>
+          {resultado.aciertos} de {resultado.total} correctas
           en {resultado.minutos} {resultado.minutos === 1 ? "minuto" : "minutos"}.
         </p>
       </div>
 
-      <div className="grid3">
-        <div className="kpi">
-          <span className="num">{resultado.teoria.aciertos}<span className="sim-de"> / {resultado.teoria.total}</span></span>
-          <p className="tiny">preguntas</p>
+      <div className="sai-cifras-oscuras sai-sim-res-cifras">
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{resultado.teoria.aciertos}<span className="sai-sim-de"> / {resultado.teoria.total}</span></span>
+          <span className="sai-cifra-oscura-k">preguntas</span>
         </div>
-        <div className="kpi">
-          <span className="num">{resultado.problemas.aciertos}<span className="sim-de"> / {resultado.problemas.total}</span></span>
-          <p className="tiny">incisos de problemas</p>
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{resultado.problemas.aciertos}<span className="sai-sim-de"> / {resultado.problemas.total}</span></span>
+          <span className="sai-cifra-oscura-k">incisos de problemas</span>
         </div>
-        <div className="kpi">
-          <span className="num">{sinContestar}</span>
-          <p className="tiny">sin contestar</p>
+        <div className="sai-cifra-oscura">
+          <span className="sai-cifra-oscura-n">{sinContestar}</span>
+          <span className="sai-cifra-oscura-k">sin contestar</span>
         </div>
       </div>
 

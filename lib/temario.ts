@@ -441,3 +441,23 @@ export function sesionesDeBloque(id: BloqueId): { listas: (Topico & { conceptos:
   }
   return { listas, proximamente };
 }
+
+
+/**
+ * Los temas que se pueden practicar en un bloque, para una materia.
+ *
+ * Teoría los saca de las SESIONES del cronograma —cada una con sus
+ * `conceptos`—; Lab, de sus tópicos que caen en el bloque. Vivía dentro de
+ * `ElegirTema`; salió aquí cuando la portada de Practicar empezó a pintar los
+ * mismos temas como tarjetas, para que las dos pantallas no discrepen.
+ */
+export function temasDelBloque(
+  materia: Materia,
+  id: BloqueId,
+): { listas: (Topico & { conceptos?: string[] })[]; proximamente: Sesion[] } {
+  if (materia === "lab") {
+    const { temas } = filtroDeBloque(id, materia);
+    return { listas: TEMARIO.lab.topicos.filter((t) => t.temas.some((x) => temas.has(x))), proximamente: [] };
+  }
+  return sesionesDeBloque(id);
+}

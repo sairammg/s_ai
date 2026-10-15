@@ -13,32 +13,10 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ══════════  DIAGNÓSTICO / PROGRESO  ══════════ */
-/* ── LA MALLA CLARA, POR TOKEN Y NO LITERAL ───────────────────────────────
-   El prototipo escribe aquí las cuatro paradas del degradado a mano. Copiado
-   así, de noche esta tarjeta se queda CLARA dentro de una app oscura: un
-   rectángulo de 30 px de relleno en amarillo y verde pastel en medio del
-   panel negro.
-
-   `sistema/color.css` ya trae `--sai-malla-clara` con EXACTAMENTE estos
-   valores, y `nocturno.css` ya trae su versión de noche —las mismas paradas al
-   .20 sobre un verde muy oscuro—. Estaba escrita y sin usar.
-
-   El `background-color` de debajo no es decorativo: es el color plano
-   equivalente, para cuando el degradado no llega a pintarse. Y el texto pasa a
-   los tokens de tinta, que se invierten con el modo — escrito a mano se
-   quedaba en negro sobre la malla oscura, medido a 1.04:1. */
-.hero-soft{border-radius:var(--sai-r-xl);padding:30px;position:relative;overflow:hidden;
-  background-color:var(--sai-malla-clara-base);
-  background-image:var(--sai-malla-clara)}
-.hero-soft p{margin-top:8px;color:var(--sai-tinta-2);max-width:48ch}
-.hero-soft .btn{margin-top:20px}
-.topic{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--sai-filete)}
-.topic:last-child{border-bottom:0;padding-bottom:0}
-.topic .pc{font-size: var(--sai-txt-sm);color:var(--sai-tinta-3);font-variant-numeric:tabular-nums}
-.topic .bar{grid-column:1/3;height:4px;border-radius:var(--sai-r-pastilla);background:var(--sai-marco);overflow:hidden}
-.topic .bar i{display:block;height:100%;border-radius:var(--sai-r-pastilla);background:linear-gradient(90deg,var(--sai-cielo),var(--sai-pasto));transition:width 1s var(--sai-curva)}
-.topic.weak .bar i{background:linear-gradient(90deg,var(--sai-sol),var(--sai-ambar))}
-.topic .go{grid-row:1/3;grid-column:3}
+/* `.hero-soft` (la malla pastel) y `.topic` (la fila con barra) se fueron
+   con el rediseño del 14 de octubre de 2026: Diagnóstico pasó al lenguaje de
+   `componentes/lenguaje.css`, y sus reglas nuevas van al final de esta hoja.
+   Lo que queda aquí arriba (`.grid2`, `.stats`, `.week`…) es de Progreso. */
 .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 
@@ -71,3 +49,182 @@
 /* Los esqueletos de carga de Diagnóstico y del diagnóstico en curso. Iba como
    `style={{ display: "grid", gap: 12 }}` en los dos componentes. */
 .diag-carga { display: grid; gap: var(--sai-e-3); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIAGNÓSTICO Y LO FALLADO · el rediseño del 14 de octubre de 2026
+   ───────────────────────────────────────────────────────────────────────────
+   Sobre la referencia «Crack», como la portada de Practicar. Aquí solo va la
+   DISPOSICIÓN y las filas propias; las piezas —titular en dos tonos, tarjetas
+   negra y gris, cifras oscuras, panel claro, píldora de filete— salen de
+   `componentes/lenguaje.css`.
+
+   Prefijo `sai-diag-` y no `sai-dx-`: ése ya es del Juego de pistas
+   (`pantallas/juego-pistas.css`). Lo fallado no tenía hoja propia —sus
+   `.fail` viven en `pantallas/plan.css`, que es de otra pantalla—, así que
+   sus reglas nuevas van aquí con prefijo `sai-fallado-`.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── La disposición: contenido y panel a la derecha, como la portada ─────── */
+.sai-columnas[data-zona="Diagnóstico"],
+.sai-columnas[data-zona="Lo fallado"] { max-width: var(--sai-ancho-portada); }
+
+.sai-diag,
+.sai-fallado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sai-ancho-panel-portada);
+  gap: var(--sai-e-7);
+  align-items: start;
+  max-width: var(--sai-ancho-portada);
+  margin-inline: auto;
+}
+/* Las filas y los casos van en `--sai-marco`, el gris cálido de `.card`: en
+   blanco, sobre el panel blanco, no se distinguían.
+   Sin panel —el diagnóstico sin hacer, Lo fallado vacío—, una sola pista y
+   el ancho de lectura de siempre, pegado a la izquierda como las pestañas. */
+.sai-diag-vacio,
+.sai-fallado[data-solo="si"] { grid-template-columns: minmax(0, 1fr); max-width: var(--sai-ancho-contenido); margin-inline: 0; }
+.sai-diag-principal,
+.sai-fallado-principal { min-width: 0; }
+.sai-diag-panel,
+.sai-fallado-panel { position: sticky; top: var(--sai-e-5); }
+
+/* ── Las dos destacadas: la negra y la gris ─────────────────────────────── */
+.sai-diag-destacadas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sai-e-4); margin-top: var(--sai-e-7); }
+.sai-diag-cifras-vacio { align-content: start; }
+/* El botón de la tarjeta negra baja con `margin-top: auto`; cuando el texto
+   llena la tarjeta, ese auto vale cero y el botón se pega al renglón. */
+.sai-diag .sai-tarjeta-noche-sub,
+.sai-fallado .sai-tarjeta-noche-sub { margin-bottom: var(--sai-e-4); }
+/* «Repasar lo de Sangre y hemostasia» no cabe en 390: que parta renglón en
+   vez de salirse de la tarjeta. */
+.sai-fallado-toca .btn { max-width: 100%; height: auto; padding-block: var(--sai-e-2); min-height: var(--sai-tactil); white-space: normal; text-align: left; }
+.sai-diag-salida { display: flex; justify-content: flex-end; margin-top: var(--sai-e-5); }
+
+/* ── La cabeza de la lista: «12 temas» ──────────────────────────────────── */
+.sai-diag-cabeza {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sai-e-2) var(--sai-e-5);
+  margin: var(--sai-e-8) 0 var(--sai-e-4);
+}
+.sai-diag-cifra {
+  font-size: var(--sai-txt-2xl);
+  font-weight: var(--sai-peso-semi);
+  letter-spacing: var(--sai-track-display);
+  font-variant-numeric: var(--sai-cifras);
+}
+.sai-diag-cifra span { color: var(--sai-tinta-3); font-weight: var(--sai-peso-medio); }
+.sai-diag-nota { font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); max-width: 52ch; }
+
+/* ── Las filas de resultado: cifra en degradado, tema, barra y botón ─────── */
+.sai-diag-filas {
+  margin: 0;
+  padding: 0 var(--sai-e-5);
+  list-style: none;
+  border-radius: var(--sai-r-xl);
+  background: var(--sai-marco);
+}
+.sai-diag-fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sai-e-4);
+  padding: var(--sai-e-4) 0;
+}
+.sai-diag-fila + .sai-diag-fila { border-top: 1px solid var(--sai-filete); }
+/* La cifra en el color de su estado: letra blanca, únicamente en el color. */
+.sai-diag-fila-pct {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--sai-r-md);
+  background: var(--sai-tono);
+  color: var(--sai-sobre-degradado);
+  font-size: var(--sai-txt-md);
+  font-weight: var(--sai-peso-medio);
+  font-variant-numeric: var(--sai-cifras);
+}
+.sai-diag-fila-txt { display: flex; flex-direction: column; min-width: 0; }
+.sai-diag-fila-t { font-size: var(--sai-txt-md); font-weight: var(--sai-peso-semi); color: var(--sai-tinta); }
+.sai-diag-fila-sub { font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); }
+.sai-diag-fila-barra {
+  display: block;
+  height: 4px;
+  margin-top: var(--sai-e-2);
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-crema-honda);
+  overflow: hidden;
+}
+.sai-diag-fila-barra i {
+  display: block;
+  width: calc(var(--sai-avance, 0) * 1%);
+  height: 100%;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-tono);
+  transition: width 1s var(--sai-curva);
+}
+
+/* ── El panel de la derecha ─────────────────────────────────────────────── */
+.sai-diag-panel-p {
+  margin: 0 0 var(--sai-e-4);
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+.sai-diag-panel-p:last-child { margin-bottom: 0; }
+
+/* ── El diagnóstico en curso y su cierre ───────────────────────────────── */
+/* La píldora «falló» del cierre y de Lo fallado: filete, en el tono del error. */
+.sai-pildora-borde.sai-diag-falla { flex: none; color: var(--sai-error-texto); }
+.sai-diag-cierre .sai-cifras-oscuras { margin-top: var(--sai-e-6); }
+
+/* ── LO FALLADO ──────────────────────────────────────────────────────────── */
+.sai-fallado-toca { margin-top: var(--sai-e-7); }
+.sai-fallado-casos { display: grid; gap: var(--sai-e-3); margin: var(--sai-e-6) 0 0; padding: 0; list-style: none; }
+/* Cada caso, una hoja clara: píldoras arriba, la pregunta, el porqué y su
+   botón. La pregunta trae la viñeta y el reactivo separados por un renglón
+   en blanco, y `pre-line` lo respeta. */
+.sai-fallado-caso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sai-e-3);
+  padding: var(--sai-e-5);
+  border-radius: var(--sai-r-xl);
+  background: var(--sai-marco);
+}
+.sai-fallado-pildoras { display: flex; flex-wrap: wrap; gap: var(--sai-e-2); }
+.sai-fallado-pregunta {
+  margin: 0;
+  font-size: var(--sai-txt-md);
+  font-weight: var(--sai-peso-semi);
+  line-height: var(--sai-alto-normal);
+  white-space: pre-line;
+  color: var(--sai-tinta);
+}
+.sai-fallado-porque {
+  margin: 0;
+  font-size: var(--sai-txt-sm);
+  line-height: var(--sai-alto-normal);
+  color: var(--sai-tinta-2);
+}
+.sai-fallado-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--sai-e-3); }
+.sai-fallado-fecha { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+
+/* ── El ancho de laptop chica y el teléfono ─────────────────────────────── */
+@media (max-width: 1100px) {
+  .sai-diag,
+  .sai-fallado { grid-template-columns: minmax(0, 1fr); }
+  .sai-diag-panel,
+  .sai-fallado-panel { position: static; }
+}
+
+@media (max-width: 639px) {
+  .sai-diag-destacadas { grid-template-columns: 1fr; }
+  .sai-diag-filas { padding: 0 var(--sai-e-4); }
+  .sai-diag-fila { grid-template-columns: auto minmax(0, 1fr); gap: var(--sai-e-2) var(--sai-e-3); }
+  .sai-diag-fila-pct { width: 48px; height: 48px; }
+  .sai-diag-fila .btn { grid-column: 2; justify-self: start; }
+  .sai-fallado-caso { padding: var(--sai-e-4); }
+}

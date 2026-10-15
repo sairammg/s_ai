@@ -80,10 +80,10 @@ type Parada = {
  * hace `if (!abierto || !parada) return null`. El alumno pedía el recorrido y
  * no ocurría nada. Ni tarjeta, ni aviso, ni consola.
  *
- * Ahora el ancla es `data-zona`, puesta en `marco.tsx` sobre el riel Y sobre
- * la barra inferior. No depende de cómo se rotule el botón, y al escribirse
- * desde el mismo `LISTA_ZONAS` que dibuja la navegación, una zona que se borre
- * se lleva su parada por delante en vez de dejarla apuntando al vacío.
+ * Ahora el ancla es `data-destino`, puesta en `marco.tsx` sobre el riel Y
+ * sobre la barra inferior. No depende de cómo se rotule el botón. Desde el
+ * 14 de octubre de 2026 las paradas son los cinco DESTINOS y no las zonas:
+ * las zonas ya no tienen botón propio en la navegación.
  *
  * Los dos selectores por parada son a propósito: el primero es el riel, el
  * segundo la barra del teléfono. `buscarVisible` se queda con el que esté
@@ -91,53 +91,31 @@ type Parada = {
  */
 const PARADAS: Parada[] = [
   {
-    donde: ['.sai-riel-destino[data-zona="Casos"]', '.sai-movil-destino[data-zona="Casos"]'],
-    titulo: "Casos",
-    texto:
-      "El banco. Casos clínicos con incisos, y al responder viene el desglose: por qué la correcta lo es y por qué cada distractor no.",
-  },
-  {
-    donde: ['.sai-riel-destino[data-zona="Tutor"]', '.sai-movil-destino[data-zona="Tutor"]'],
+    donde: ['.sai-riel-destino[data-destino="Tutor"]', '.sai-movil-destino[data-destino="Tutor"]'],
     titulo: "Tutor",
     texto:
       "Cuando algo no cuadra, se lo preguntas. Tiene delante la explicación del banco, así que reformula en vez de inventar.",
   },
   {
-    donde: ['.sai-riel-destino[data-zona="Diagnóstico"]', '.sai-movil-destino[data-zona="Diagnóstico"]'],
-    titulo: "Diagnóstico",
+    donde: ['.sai-riel-destino[data-destino="Practicar"]', '.sai-movil-destino[data-destino="Practicar"]'],
+    titulo: "Practicar",
     texto:
-      "Veinte reactivos cronometrados que miden tus temas. No te dice si acertaste hasta el final: es una medición, no una práctica.",
+      "Todo lo que se contesta: casos clínicos, el diagnóstico, los exámenes simulacros, los juegos y lo que fallaste.",
   },
   {
-    donde: ['.sai-riel-destino[data-zona="Plan semanal"]', '.sai-movil-destino[data-zona="Plan semanal"]'],
-    titulo: "Plan semanal",
+    donde: ['.sai-riel-destino[data-destino="Mi avance"]', '.sai-movil-destino[data-destino="Mi avance"]'],
+    titulo: "Mi avance",
     texto:
-      "Qué te toca hoy. Lo arma tu diagnóstico, y lo que fallas vuelve a caer a los dos y a los siete días.",
+      "Tu dominio real por tema y tu plan de la semana. Los temas que más pesan en el examen cuentan ×1.6.",
   },
   {
-    donde: ['.sai-riel-destino[data-zona="Lo fallado"]', '.sai-movil-destino[data-zona="Lo fallado"]'],
-    titulo: "Lo fallado",
+    donde: ['.sai-riel-destino[data-destino="Estudio"]', '.sai-movil-destino[data-destino="Estudio"]'],
+    titulo: "Estudio",
     texto:
-      "La cola de lo que no te salió. Se vacía sola: un caso sale de aquí cuando lo vuelves a acertar.",
+      "Tus notas y tu mesa de estudio: el material que armas tú y el que comparte tu grupo.",
   },
   {
-    donde: ['.sai-riel-destino[data-zona="Progreso"]', '.sai-movil-destino[data-zona="Progreso"]'],
-    titulo: "Progreso",
-    texto:
-      "Tu dominio real y qué temas traes débiles. Los que más pesan en el examen cuentan ×1.6.",
-  },
-  {
-    donde: ['.sai-riel-destino[data-zona="Juegos"]', '.sai-movil-destino[data-zona="Juegos"]'],
-    titulo: "Juegos",
-    texto:
-      "Rondas cortas con tus propios temas. Cuentan para tu dominio igual que todo lo demás.",
-  },
-  {
-    /* `.sai-riel-cuenta` y `.sai-movil-cuenta` NO valen aquí: las dos clases
-       existen en el CSS y ninguna está puesta en el marcado. Habría cambiado
-       una parada muerta por otra. El botón real del riel es el que dice
-       «Ajustes», y en el teléfono el avatar de la barra, que está siempre. */
-    donde: ['.sai-riel-destino[data-zona="Cuenta"]', '.avatar[aria-label="Tu cuenta"]'],
+    donde: ['.sai-riel-destino[data-destino="Cuenta"]', '.sai-movil-destino[data-destino="Cuenta"]'],
     titulo: "Cuenta",
     texto:
       "Tu plan y tu acceso. Aquí se canjea el código que desbloquea el banco completo.",

@@ -14,17 +14,25 @@
 
 /* ══════════  JUEGOS  ══════════ */
 .games{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.game-card{border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg);padding:24px;text-align:left;display:flex;gap:18px;
-  align-items:flex-start;background:var(--sai-lienzo);transition:.3s var(--sai-curva)}
+/* ── LA TARJETA DE JUEGO, EN DEGRADADO OSCURO Y LETRA BLANCA ──────────────
+   14 de octubre de 2026 (ver `componentes/lenguaje.css`). La misma clase la
+   montan Juegos, los modos de Casos, Simulacros y la pregunta «¿Qué examen
+   preparas?», así que el cambio llega a las cuatro. El tono lo decide la
+   variante del icono que ya existía (`.ic.b`, `.c`, `.d`), con `:has()`:
+   no hubo que tocar el marcado. Los glifos trazan en `currentColor`. */
+.game-card{border:0;border-radius:var(--sai-r-xl);padding:24px;text-align:left;display:flex;gap:18px;
+  align-items:flex-start;background:var(--sai-degradado-bosque);color:var(--sai-sobre-degradado);transition:.3s var(--sai-curva)}
+.game-card:has(.ic.b){background:var(--sai-degradado-cielo)}
+.game-card:has(.ic.c){background:var(--sai-degradado-ambar)}
+.game-card:has(.ic.d){background:var(--sai-degradado-pizarra)}
 /* Los hover de esta hoja van bajo `(hover: hover)`: en un teléfono no hay
    puntero y el estado se quedaba pegado tras el toque (regla 7). */
-@media (hover: hover){.game-card:hover{border-color:var(--sai-filete-fuerte);box-shadow:var(--sai-sombra-2);transform:translateY(-2px)}}
+@media (hover: hover){.game-card:hover{box-shadow:var(--sai-sombra-3);transform:translateY(-2px)}}
 .game-card .ic{width:46px;height:46px;border-radius:var(--sai-r-md);display:grid;place-items:center;flex:none;
-  background:var(--sai-azulejo-sol)}
-.game-card .ic.b{background:var(--sai-azulejo-cielo)}
-.game-card .ic.c{background:var(--sai-azulejo-ambar)}
-.game-card .ic.d{background:var(--sai-azulejo-lila)}
-.game-card p{font-size: var(--sai-txt-sm);color:var(--sai-tinta-2);line-height:1.55;margin-top:7px}
+  background:var(--sai-vidrio-degradado);color:var(--sai-sobre-degradado)}
+.game-card .h-sm{color:var(--sai-sobre-degradado)}
+.game-card p{font-size: var(--sai-txt-sm);color:var(--sai-sobre-degradado-2);line-height:1.55;margin-top:7px}
+.game-card .pill{background:var(--sai-vidrio-degradado);border-color:transparent;color:var(--sai-sobre-degradado)}
 .game-stage{display:none}
 .game-stage.on{display:block}
 .game-top{display:flex;align-items:center;gap:14px;margin-bottom:24px}

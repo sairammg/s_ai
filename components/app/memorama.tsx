@@ -125,8 +125,10 @@ export function Memorama({ onSalir }: { onSalir: () => void }) {
           <div>
             {/* La misma cabecera que Farmadle y Caso del día: rótulo con el
                 nombre del juego, `h1.h-xl` y entradilla. Estaba en `h-lg`. */}
-            <div className="sai-eyebrow">memorama</div>
-            <h1 className="h-xl">Fármaco y mecanismo</h1>
+            <h1 className="sai-dos-tonos">
+              <span className="sai-dos-tonos-gris">Memorama,</span>
+              <span>fármaco y mecanismo.</span>
+            </h1>
             <p className="mute mem-sub">
               Destapa dos cartas. Si el mecanismo es el del fármaco, se quedan.
             </p>

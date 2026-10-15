@@ -232,8 +232,10 @@ export function Repaso({
     return (
       <div className="narrow">
         <div className="view-head">
-          <p className="sai-eyebrow casos-rotulo">repaso</p>
-          <h2 className="h-lg">Todo el temario, mezclado</h2>
+          <h2 className="sai-dos-tonos">
+            <span className="sai-dos-tonos-gris">Repaso,</span>
+            <span>todo el temario mezclado.</span>
+          </h2>
           <p>
             {LARGO_SESION} reactivos de temas distintos, de opción múltiple y de
             escribir el fármaco. No salen al azar: caen más los de lo que peor

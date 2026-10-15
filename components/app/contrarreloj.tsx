@@ -200,8 +200,10 @@ export function Contrarreloj({
     return (
       <div className="narrow">
         <div className="view-head">
-          <p className="sai-eyebrow casos-rotulo">contrarreloj</p>
-          <h2 className="h-lg">Noventa segundos</h2>
+          <h2 className="sai-dos-tonos">
+            <span className="sai-dos-tonos-gris">Contrarreloj,</span>
+            <span>noventa segundos.</span>
+          </h2>
           <p>
             Los que puedas, sin pensarle. No hay explicación entre reactivos: lo
             que falles lo revisas al final, junto.

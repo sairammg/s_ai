@@ -55,7 +55,7 @@ svg{display:block}
    dirección y se queda; en un párrafo de 15 px es lo que hace que el texto se
    lea desvaído — Sairam, usándolo: «que la letra no esté muy pegada y se
    distinga un poco lo que dice, en toda la app». */
-h1,h2,h3,h4{margin:0;font-weight:var(--sai-peso-ligero)}
+h1,h2,h3,h4{margin:0;font-weight:var(--sai-peso-semi)}
 p{margin:0;font-weight:var(--sai-peso-normal)}
 
 :focus-visible{outline:2px solid var(--sai-tinta);outline-offset:2px;border-radius:var(--sai-r-sm)}

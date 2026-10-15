@@ -181,18 +181,25 @@ con diferentes pesos y tamaños de letra».**
 
 Títulos, en `sistema/texto.css` y ningún otro sitio:
 
-    .h-xl        el título de la PANTALLA (h1). clamp(26–36) · 300
-    .h-lg        el título de un bloque (h2). 26 · 300
-    .h-md        el de una tarjeta grande. 19 · 400
-    .h-sm        el de una tarjeta o fila. 16 · 400
-    .sai-eyebrow el rótulo encima del título. 12.5 · 300 · tinta-3
+    .h-xl        el título de la PANTALLA (h1). clamp(26–36) · 400
+    .h-lg        el título de un bloque (h2). 26 · 400
+    .h-md        el de una tarjeta grande. 19 · 500
+    .h-sm        el de una tarjeta o fila. 16 · 500
+    .sai-eyebrow el rótulo encima del título. 12.5 · 400 · tinta-3
     .view-head p la entradilla bajo el título. base · tinta-2
 
 Ninguna pantalla define su propio título (`.sai-fd-titulo`, `.sai-dx-titulo`,
 `.sai-cambio-titulo`… se fueron por esto). Cuerpo de lectura: `txt-md` a
-400; secundario: `txt-sm` en tinta-2; metadato: `txt-xs` en tinta-3. Los
-únicos 500 son display de 26 px para arriba; las únicas cifras fuera de
-escala son las que se leen de lejos, y llevan el comentario que lo dice.
+400; secundario: `txt-sm` en tinta-2; metadato: `txt-xs` en tinta-3. Las
+únicas cifras fuera de escala son las que se leen de lejos, y llevan el
+comentario que lo dice.
+
+**Los pesos (14 de octubre de 2026, Sairam: «mejora los pesos, las
+letras»).** Todo lo que mide 16 px o menos va en 400: el 300 a 12–14 px
+sobre papel se deshacía, y el título de tarjeta en 400 encima de una
+descripción en 400 no se distinguía de ella. El 300 queda de 19 px para
+arriba —cifras grandes, cuerpo grande—; el 500 titula tarjetas y filas
+(`h-sm`, `h-md`) y el display; el 200 ya no se monta en ninguna regla.
 
 Botones, una familia:
 

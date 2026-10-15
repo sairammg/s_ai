@@ -84,16 +84,9 @@
 .sai-riel :focus-visible { outline-color: var(--sai-sobre-noche); }
 
 /* ── LA BARRA DEL TELÉFONO ────────────────────────────────────────────────
-   Se pintan CINCO destinos, no ocho.
-
-   Con ocho, cada celda mide 48 px en un teléfono de 390 y el rótulo del activo
-   —«Flashcards», «Calendario», «Progreso»— no cabe: se recortaba con puntos
-   suspensivos, que en una barra de cinco palabras se lee como un error.
-
-   Los tres que salen no desaparecen: viven en «Más», que es el quinto. Y los
-   que se quedan son los que se tocan a diario la semana antes del parcial. */
-.sai-movil-destino[data-secundario="si"] { display: none; }
-
+   Cinco destinos —Tutor, Practicar, Mi avance, Estudio y Cuenta— y ya no
+   «Más». Con cinco celdas de 75 px en un teléfono de 390 cabe el rótulo
+   entero de cada uno, y se pintan los cinco. */
 @media (max-width: 639px) {
   .sai-movil { padding-inline: var(--sai-e-2); }
   .sai-movil-destino {
@@ -154,59 +147,29 @@
   white-space: nowrap;
 }
 
-/* «Más» abre hacia arriba, con `<details>`: sin JavaScript, cerrable con
-   Escape por el navegador y accesible por teclado de serie. */
-.sai-movil-mas { flex: 1; min-width: 0; position: relative; display: flex; }
-.sai-movil-menu {
-  position: absolute;
-  bottom: calc(100% + var(--sai-e-2));
-  right: 0;
-  /* 240 y no 200: «Cambiar a Teoría · Farmacología» con su icono pide unos
-     236 px a 13.5, y a 200 se partía en dos renglones. El tope evita que en un
-     Android de 360 el menú se salga por la izquierda. */
-  min-width: 240px;
-  max-width: calc(100vw - var(--sai-e-4));
-  padding: var(--sai-e-2);
-  border-radius: var(--sai-r-lg);
-  background: var(--sai-lienzo);
-  box-shadow: var(--sai-filete-dentro), var(--sai-sombra-2);
+/* `.subnav.sai-subzonas` y no `.sai-subzonas` a secas: `.subnav` vive en
+   `pantallas/acceso.css`, que se importa DESPUÉS de esta hoja, y con la misma
+   especificidad su `flex-wrap: wrap` ganaba y partía las pestañas de Casos en
+   dos renglones. Medido en un ancho de 390. */
+/* ── LAS PESTAÑAS DE UN DESTINO ───────────────────────────────────────────
+   Practicar, Mi avance y Estudio juntan varias zonas; esta fila pasa de una a
+   otra. Es el `.subnav` de Ajustes (`pantallas/acceso.css`) con una sola
+   diferencia: en el teléfono no se parte en dos renglones —cinco pestañas en
+   390 px no caben— sino que se desliza de lado, sin barra visible. */
+.subnav.sai-subzonas {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  /* El filo de abajo pasa de borde a sombra interior: un contenedor que se
+     desliza recorta en su caja de relleno, así que el subrayado de la activa
+     —que se monta 1 px sobre el borde con `margin-bottom: -1px`— se cortaba
+     a la mitad. La sombra se pinta DEBAJO de los hijos, dentro de la caja. */
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--sai-filete);
 }
-.sai-movil-menu-fila {
-  display: flex;
-  align-items: center;
-  gap: var(--sai-e-3);
-  width: 100%;
-  min-height: var(--sai-tactil);
-  padding: 0 var(--sai-e-3);
-  border: 0;
-  border-radius: var(--sai-r-md);
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--sai-txt-sm);
-  color: var(--sai-tinta-2);
-  text-align: left;
-}
-.sai-movil-menu-fila[aria-current="page"] {
-  background: var(--sai-crema);
-  color: var(--sai-tinta);
-}
-@media (hover: hover) and (pointer: fine) {
-  .sai-movil-menu-fila:hover { background: var(--sai-crema-honda); }
-}
-
-/* La fila de materia, arriba del todo y separada de las zonas por un filo:
-   cambia de temario, no de pantalla, y no debe leerse como un destino más. */
-.sai-movil-menu-materia {
-  align-items: center;
-  padding-block: var(--sai-e-2);
-  margin-bottom: var(--sai-e-2);
-  border-radius: var(--sai-r-md) var(--sai-r-md) 0 0;
-  border-bottom: 1px solid var(--sai-filete);
-  color: var(--sai-tinta);
-}
-.sai-movil-menu-materia-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.sai-movil-menu-materia-k { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.subnav.sai-subzonas::-webkit-scrollbar { display: none; }
+.subnav.sai-subzonas button { flex: none; white-space: nowrap; margin-bottom: 0; }
 
 /* ── El panel de contexto: examen y materia ────────────────────────────────
    Un solo bloque en el riel oscuro, con dos filas tocables. El examen va

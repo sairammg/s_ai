@@ -41,6 +41,9 @@
   --sai-ancho-riel:264px;
   --sai-ancho-panel:320px;
   --sai-ancho-contenido:940px;
+  /* La portada de Practicar lleva su panel a la derecha y pide más ancho. */
+  --sai-ancho-portada:1180px;
+  --sai-ancho-panel-portada:320px;
   --sai-alto-barra-movil:64px;
 
   /* Cortes */

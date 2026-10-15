@@ -153,3 +153,166 @@
    revelado palabra por palabra, que trae sus propios márgenes de párrafo. */
 .msg .sai-hilo-respuesta p:first-child { margin-top: 0; }
 .msg .sai-hilo-respuesta p:last-child  { margin-bottom: 0; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TUTOR · el lenguaje de octubre de 2026 (referencia «Crack»)
+   ───────────────────────────────────────────────────────────────────────────
+   Sairam, 14 de octubre de 2026: rediseñar toda la app con el lenguaje de la
+   portada de Practicar. Las piezas —titular en dos tonos, tarjeta negra,
+   tarjetas de color, panel claro con filas— viven en
+   `componentes/lenguaje.css`; aquí va solo la disposición del Tutor y cómo
+   se viste la franja (`componentes/franja.css`, que también monta el Plan)
+   CUANDO está dentro del Tutor. Todo cuelga de `.stage.sai-tutor` para no
+   alcanzar la franja de otra pantalla.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* La columna deja de centrarse: el titular de la referencia va pegado al
+   margen, y todo lo de abajo se alinea con él. */
+.stage.sai-tutor { max-width: var(--sai-ancho-contenido); align-items: stretch; padding-top: var(--sai-e-3); }
+.sai-tutor-titular { margin: 0; }
+.stage.sai-tutor .sai-tutor-entrada { margin-top: var(--sai-e-4); text-align: left; max-width: 56ch; font-size: var(--sai-txt-md); }
+.stage.sai-tutor .composer { margin-top: var(--sai-e-7); }
+
+/* ── Las sugerencias de arranque: tarjetas de color ──────────────────────── */
+.sai-tutor-arranque {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sai-e-3);
+  margin-top: var(--sai-e-6);
+}
+.sai-tutor-sugerencia { min-height: 168px; }
+/* El título va al pie de la tarjeta, como en la referencia: icono arriba,
+   frase abajo, y el aire en medio. */
+.sai-tutor-sugerencia .sai-tarjeta-color-k { margin-top: auto; }
+.sai-tutor-sugerencia .sai-tarjeta-color-t { margin-top: var(--sai-e-1); }
+
+/* El aviso del plan free en la tarjeta negra. */
+.sai-tutor-cerrado { margin-top: var(--sai-e-7); min-height: 0; }
+.sai-tutor-cerrado .sai-tarjeta-noche-sub { margin-bottom: var(--sai-e-5); max-width: 52ch; }
+
+/* ── LA FRANJA, PARTIDA EN TRES TARJETAS ───────────────────────────────────
+   Dentro del Tutor deja de ser una caja con dos filetes verticales: el reloj
+   va en la tarjeta negra, la frase del minuto en la gris y el calendario en
+   la clara. Mismo componente y mismos datos; solo cambia la superficie. */
+.stage.sai-tutor .strip {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) 236px;
+  gap: var(--sai-e-3);
+  margin: var(--sai-e-6) 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.stage.sai-tutor .strip > div { padding: var(--sai-e-5); border-radius: var(--sai-r-xl); }
+.stage.sai-tutor .strip > div + div { border: 0; }
+.stage.sai-tutor .strip > .clock { background: var(--sai-noche); color: var(--sai-lienzo); }
+.stage.sai-tutor .strip .clock .t { font-weight: var(--sai-peso-semi); }
+.stage.sai-tutor .strip .clock .t small { color: var(--sai-sobre-noche-2); font-weight: var(--sai-peso-medio); }
+.stage.sai-tutor .strip .clock .d { color: var(--sai-sobre-noche-2); font-weight: var(--sai-peso-medio); }
+.stage.sai-tutor .strip > .phrase { background: var(--sai-crema-honda); }
+.stage.sai-tutor .strip .phrase .k { color: var(--sai-tinta-2); font-weight: var(--sai-peso-medio); }
+.stage.sai-tutor .strip .phrase .q { font-weight: var(--sai-peso-medio); color: var(--sai-tinta); }
+.stage.sai-tutor .strip > .cal { padding: var(--sai-e-4); background: var(--sai-marco); }
+.stage.sai-tutor .strip .cal-head .m { font-weight: var(--sai-peso-medio); }
+
+/* ── Los atajos: panel claro con filas ───────────────────────────────────── */
+.sai-tutor-atajos { margin-top: var(--sai-e-3); padding-top: var(--sai-e-5); padding-bottom: var(--sai-e-3); }
+.sai-tutor-atajos .sai-panel-claro-k { margin-top: 0; }
+
+/* Con conversación, nada de esto: el hilo y el compositor mandan. */
+.stage.chatting .sai-tutor-arranque,
+.stage.chatting .sai-tutor-atajos { display: none; }
+.stage.sai-tutor.chatting .composer { margin-top: var(--sai-e-2); }
+
+/* ── La conversación: mismas superficies que el resto ──────────────────────
+   Tu pregunta en la tarjeta negra, la respuesta en la gris cálida de `.card`
+   y sin filete; el compositor con el radio grande de las tarjetas. */
+.stage.sai-tutor .msg { border-radius: var(--sai-r-xl); }
+.stage.sai-tutor .msg.me { background: var(--sai-noche); color: var(--sai-lienzo); border-bottom-right-radius: var(--sai-r-sm); }
+.stage.sai-tutor .msg.ai { background: var(--sai-marco); border: 0; border-bottom-left-radius: var(--sai-r-sm); }
+
+/* La franja en una columna cuando no caben tres. Hace falta aquí además de en
+   `franja.css`: `.stage.sai-tutor .strip` le gana a `.stage .strip`. */
+@media (max-width: 1000px) {
+  .stage.sai-tutor .strip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stage.sai-tutor .strip > .cal { grid-column: 1 / -1; }
+  /* A todo el ancho, siete columnas cuadradas darían casillas de 80 px: el
+     mes se queda en el ancho del panel lateral, que es para el que se
+     midieron los 44 de cada día. */
+  .stage.sai-tutor .strip .cal-head,
+  .stage.sai-tutor .strip .cal-grid { max-width: var(--sai-ancho-panel); }
+}
+@media (max-width: 639px) {
+  .stage.sai-tutor .strip { grid-template-columns: minmax(0, 1fr); }
+  .sai-tutor-sugerencia { min-height: 0; }
+  .sai-tutor-sugerencia .sai-tarjeta-color-ic { margin-bottom: var(--sai-e-3); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NOTAS · `components/app/notas.tsx`, con el lenguaje de octubre de 2026
+   ───────────────────────────────────────────────────────────────────────────
+   Notas no tiene hoja propia —sus reglas viejas, `.notes`, `.note-list` y
+   `.nota-*`, viven en `pantallas/plan.css`—, y crear una obligaba a tocar
+   `global.css`. Vive aquí porque es la hermana del Tutor: el cuaderno al
+   que manda su tercer atajo. Prefijo `.sai-notas-`.
+
+   Siguen montándose `.nota-tema`, `.nota-titulo` y `.nota-cuerpo` de
+   `plan.css` para los campos; lo que cambia aquí es el armazón y los pesos.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sai-notas-cabeza { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--sai-e-4); }
+.sai-notas-cabeza .btn { margin-left: auto; flex: none; }
+.sai-notas-entrada { margin: var(--sai-e-3) 0 var(--sai-e-7); font-size: var(--sai-txt-md); color: var(--sai-tinta-2); }
+
+.sai-notas-vacio { min-height: 0; max-width: 560px; }
+.sai-notas-vacio .sai-tarjeta-noche-t { margin-bottom: 0; }
+.sai-notas-vacio .sai-tarjeta-noche-sub { margin-bottom: var(--sai-e-5); }
+
+.sai-notas-rejilla {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--sai-e-4);
+  align-items: start;
+}
+
+/* La lista: panel claro, filas con la inicial en el degradado de su nota. */
+.sai-notas-lista { padding: var(--sai-e-4) var(--sai-e-3); }
+.sai-notas-lista .sai-panel-claro-k { margin: 0 0 var(--sai-e-2); padding: 0 var(--sai-e-2); }
+.sai-notas-fila { padding: var(--sai-e-2); border-radius: var(--sai-r-lg); }
+.sai-notas-fila .sai-lista-fila-ic {
+  background: var(--sai-tono);
+  color: var(--sai-sobre-degradado);
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-semi);
+}
+.sai-notas-fila .sai-lista-fila-t,
+.sai-notas-fila .sai-lista-fila-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sai-notas-fila .sai-lista-fila-sub { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-notas-fila[data-activa="si"] { background: var(--sai-lienzo); }
+/* Junto a la activa no hace falta filete: la tarjeta blanca ya separa. */
+.sai-notas-lista .sai-lista-filas li + li { border-top: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .sai-notas-fila:hover { background: var(--sai-crema-honda); }
+  .sai-notas-fila[data-activa="si"]:hover { background: var(--sai-lienzo); }
+}
+
+/* El editor: un widget. Sin sombra en reposo; al escribir, el foco se ve en
+   la caja entera —los campos van sin borde para que la nota se lea como
+   nota—, con `outline` como pide la regla 6. */
+.sai-notas-editor { box-shadow: none; min-height: 480px; }
+.sai-notas-editor:focus-within { outline: 2px solid var(--sai-tinta); outline-offset: 2px; }
+.sai-notas-editor .nota-fila { display: flex; align-items: center; gap: var(--sai-e-3); margin-bottom: var(--sai-e-3); }
+.sai-notas-borrar { margin-left: auto; }
+.sai-notas-editor .sai-notas-titulo { font-weight: var(--sai-peso-semi); }
+.sai-notas-editor .nota-cuerpo { flex: 1; color: var(--sai-tinta); }
+
+@media (max-width: 1000px) {
+  .sai-notas-rejilla { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .sai-notas-cabeza .btn { margin-left: 0; }
+  .sai-notas-editor .nota-tema { flex: 1; min-width: 0; max-width: none; }
+}
+
+/* Sobre la tarjeta negra el anillo de foco en tinta no se ve. */
+.sai-tutor-cerrado :focus-visible,
+.sai-notas-vacio :focus-visible { outline-color: var(--sai-lienzo); }

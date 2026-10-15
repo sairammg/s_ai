@@ -23,10 +23,13 @@
    lectura de toda la app. */
 .view-head{margin-bottom:var(--sai-e-6)}
 .view-head p{margin-top:var(--sai-e-2);color:var(--sai-tinta-2);font-size: var(--sai-txt-base);max-width:var(--sai-medida)}
-.card{background:var(--sai-lienzo);border:1px solid var(--sai-filete);border-radius:var(--sai-r-lg)}
+/* La tarjeta del rediseño de octubre de 2026: gris cálido, sin filete y con
+   el radio grande de la referencia. Sobre el lienzo blanco se lee como
+   superficie por su tono, no por una línea. */
+.card{background:var(--sai-marco);border:0;border-radius:var(--sai-r-xl)}
 .soft{background:var(--sai-marco)}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--sai-r-pastilla);background:var(--sai-marco);
-  font-size: var(--sai-txt-xs);color:var(--sai-tinta-2);border:1px solid var(--sai-filete)}
+  font-size: var(--sai-txt-xs);font-weight:var(--sai-peso-medio);color:var(--sai-tinta-2);border:1px solid var(--sai-filete)}
 /* ── LOS COLORES QUE EL PROTOTIPO ESCRIBE A MANO ──────────────────────────
    El prototipo está pensado en modo claro y en varios sitios pone el hexadecimal
    directo: #3F6F38 para el verde de texto, #A56A2C para el ámbar. `nocturno.css`
@@ -52,7 +55,7 @@
    `white-space: nowrap` porque un rótulo partido en dos dentro de 44 px se
    sale por abajo; si una fila no cabe, la que se parte es la fila (`.btn-fila`). */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border:0;border-radius:var(--sai-r-md);
-  box-sizing:border-box;font-family:var(--sai-fuente);font-size: var(--sai-txt-base);white-space:nowrap;cursor:pointer;
+  box-sizing:border-box;font-family:var(--sai-fuente);font-size: var(--sai-txt-base);font-weight:var(--sai-peso-semi);white-space:nowrap;cursor:pointer;
   transition:background var(--sai-medio) var(--sai-curva),color var(--sai-medio) var(--sai-curva),
     border-color var(--sai-medio) var(--sai-curva),transform var(--sai-medio) var(--sai-curva)}
 .btn:active:not(:disabled){transform:scale(.98)}

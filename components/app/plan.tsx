@@ -223,13 +223,55 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
     : null;
   const porFallar = esActual && listo ? loQueEntroPorFallar(fallados, lista) : null;
 
+  /* El titular en dos tonos: de qué semana se habla, en gris, y cuánto lleva
+     hecho, en tinta. Mientras la red no contesta no se inventa un 0 %. */
+  const gris = esActual ? "Tu semana," : offset < 0 ? "Semana pasada," : "Semana por venir,";
+  const tinta = !listo ? "un momento." : r.total === 0 ? "sin nada planeado." : `${r.porcentaje} % hecha.`;
+
+  /* Las barras de la tarjeta gris: minutos planeados por día. */
+  const minutosPorDia = dias.map((d) => lista.filter((t) => t.dia === d).reduce((a, t) => a + t.minutos, 0));
+  const maxMin = Math.max(1, ...minutosPorDia);
+  const iHoy = dias.indexOf(hoy);
+
+  /** Las props de un día, para el widget grande y los compactos. */
+  const propsDia = (dia: string, i: number) => ({
+    dia,
+    nombre: DIAS[i],
+    fecha: new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i),
+    tono: dia === hoy ? "bosque" : TONOS_DIA[i],
+    tareas: lista.filter((t) => t.dia === dia),
+    editable: esActual,
+    primero: i === 0,
+    ultimo: i === dias.length - 1,
+    onPalomear: (t: Tarea) => tocar(t.id, { hecha: !t.hecha }, t.hecha ? undefined : "Hecha"),
+    onMover: (t: Tarea, n: number) => {
+      const destino = masDias(t.dia, n);
+      if (!dias.includes(destino)) return;
+      tocar(t.id, { dia: destino }, `Movida a ${DIAS[dias.indexOf(destino)]}`);
+    },
+    onAbrir: (t: Tarea) => abrir(t, onPracticar, onFallado, onDiagnostico),
+    onAgregar: () => setComponiendo(dia),
+  });
+
+  const compositor = componiendo && (
+    <Compositor
+      dia={componiendo}
+      dias={dias}
+      temas={temas}
+      onCancelar={() => setComponiendo(null)}
+      onAgregar={agregar}
+    />
+  );
+
   return (
-    <div className="wide plan-panel">
-      <header className="plan-cab">
-        {/* Título de bloque y entradilla con el vocabulario del catálogo. */}
-        <div className="view-head">
-          <h2 className="h-lg">Plan de la semana</h2>
-          <p>
+    <div className="sai-plan">
+      <header className="sai-plan-cab">
+        <div className="sai-plan-cab-txt">
+          <h1 className="sai-dos-tonos">
+            <span className="sai-dos-tonos-gris">{gris}</span>
+            <span>{tinta}</span>
+          </h1>
+          <p className="sai-plan-entrada">
             Lo arma tu diagnóstico y se reordena cuando fallas algo. Puedes mover
             las tareas de día o agregar las tuyas.
           </p>
@@ -239,7 +281,7 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
             <button type="button" className="plan-nav" onClick={() => setOffset((o) => o - 1)} aria-label="Semana anterior">
               <Flecha lado="izq" />
             </button>
-            <span className="plan-rango">{rango}</span>
+            <span className="sai-pildora-borde sai-plan-rango">{rango}</span>
             <button type="button" className="plan-nav" onClick={() => setOffset((o) => o + 1)} aria-label="Semana siguiente">
               <Flecha lado="der" />
             </button>
@@ -255,7 +297,14 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
                 <button type="button" className="btn btn-line btn-sm" onClick={archivar}>
                   Archivar hechas
                 </button>
-                <button type="button" className="btn btn-dark btn-sm" onClick={() => void cargar(dias, true)}>
+                {/* La acción con relleno de la pantalla (regla 9). Mientras el
+                    compositor está abierto, el relleno pasa a su «Agregar»: dos
+                    a la vez y no habría ninguna. */}
+                <button
+                  type="button"
+                  className={`btn btn-sm ${componiendo ? "btn-line" : "btn-dark"}`}
+                  onClick={() => void cargar(dias, true)}
+                >
                   Reordenar con mi diagnóstico
                 </button>
               </>
@@ -263,8 +312,6 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
           </div>
         </div>
       </header>
-
-      <Franja resumen={r} />
 
       {!esActual && (
         <p className="plan-aviso">
@@ -277,70 +324,61 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
       {tareas == null ? (
         <div className="plan-cargando"><Skeleton /><Skeleton /><Skeleton /></div>
       ) : (
-        <div className="plan-lista">
-          {dias.map((dia, i) => {
-            const delDia = lista.filter((t) => t.dia === dia);
-            const min = delDia.reduce((a, t) => a + t.minutos, 0);
-            const hechas = delDia.filter((t) => t.hecha).length;
-            const fecha = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
-            return (
-              <div className={`plan-fila${dia === hoy ? " hoy" : ""}`} key={dia}>
-                <div className="plan-dia">
-                  <div className="n">{DIAS[i]}</div>
-                  <div className="f">{fecha.getDate()} de {MESES[fecha.getMonth()].slice(0, 3)}</div>
-                  {dia === hoy && <span className="plan-hoy-et">hoy</span>}
-                </div>
+        <>
+          <div className="sai-plan-arriba">
+            {/* HOY, como el widget de recordatorios: franja de color con el
+                día, hoja clara con las tareas palomeables y el botón redondo
+                para agregar. Solo existe si hoy cae en la semana que se ve. */}
+            {iHoy >= 0 && <Dia {...propsDia(hoy, iHoy)} grande />}
 
-                <div className="plan-tareas">
-                  {delDia.map((t) => (
-                    <Tarjeta
-                      key={t.id}
-                      tarea={t}
-                      editable={esActual}
-                      onPalomear={() => tocar(t.id, { hecha: !t.hecha }, t.hecha ? undefined : "Hecha")}
-                      onMover={(n) => {
-                        const destino = masDias(t.dia, n);
-                        if (!dias.includes(destino)) return;
-                        tocar(t.id, { dia: destino }, `Movida a ${DIAS[dias.indexOf(destino)]}`);
-                      }}
-                      onAbrir={() => abrir(t, onPracticar, onFallado, onDiagnostico)}
+            <div className="sai-plan-lado">
+              {/* LA TARJETA GRIS: los minutos de cada día, en barras. */}
+              <div className="sai-tarjeta-gris sai-plan-gris">
+                <span className="sai-tarjeta-gris-t">{r.minutos}<br />minutos</span>
+                <span className="sai-pildora-borde">
+                  {r.hechas}/{r.total} {r.total === 1 ? "tarea hecha" : "tareas hechas"}
+                </span>
+                <span className="sai-plan-gris-pie">
+                  {r.total === 0
+                    ? "Todavía no hay nada planeado."
+                    : r.minutosPendientes
+                      ? `Te faltan ${r.minutosPendientes} min en ${r.total - r.hechas} ${r.total - r.hechas === 1 ? "tarea" : "tareas"}.`
+                      : "Semana terminada."}
+                </span>
+                <span className="sai-barras-mini" aria-hidden="true">
+                  {minutosPorDia.map((m, i) => (
+                    <span
+                      key={dias[i]}
+                      className="sai-barra-mini"
+                      data-hoy={dias[i] === hoy ? "si" : undefined}
+                      style={{ "--sai-alto": m / maxMin } as React.CSSProperties}
                     />
                   ))}
-                  {esActual && (
-                    <button type="button" className="plan-mas" onClick={() => setComponiendo(dia)}>
-                      <Mas /> Agregar
-                    </button>
-                  )}
-                </div>
+                </span>
+              </div>
 
-                <div className="plan-der">
-                  <div className="m">{min ? `${min} min` : "libre"}</div>
-                  {delDia.length > 0 && (
-                    <>
-                      <div className="plan-mini" role="progressbar" aria-valuenow={hechas}
-                        aria-valuemin={0} aria-valuemax={delDia.length}
-                        aria-label={`Tareas hechas el ${DIAS[i]}`}>
-                        {/* El avance llega como variable; la hoja lo vuelve ancho (regla 1). */}
-                        <i style={{ "--sai-avance": Math.round((hechas / delDia.length) * 100) } as React.CSSProperties} />
-                      </div>
-                      <div className="tiny">{hechas}/{delDia.length}</div>
-                    </>
-                  )}
+              <div className="sai-cifras-oscuras">
+                <div className="sai-cifra-oscura">
+                  <span className="sai-cifra-oscura-n">{r.auto}</span>
+                  <span className="sai-cifra-oscura-k">del sistema</span>
+                </div>
+                <div className="sai-cifra-oscura">
+                  <span className="sai-cifra-oscura-n">{r.total - r.auto}</span>
+                  <span className="sai-cifra-oscura-k">tuyas</span>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      )}
+            </div>
+          </div>
 
-      {componiendo && (
-        <Compositor
-          dia={componiendo}
-          dias={dias}
-          temas={temas}
-          onCancelar={() => setComponiendo(null)}
-          onAgregar={agregar}
-        />
+          {compositor}
+
+          <h2 className="sai-plan-seccion">
+            {iHoy >= 0 ? "El resto de la semana" : "Los siete días"}
+          </h2>
+          <div className="sai-plan-dias">
+            {dias.map((dia, i) => (dia === hoy ? null : <Dia key={dia} {...propsDia(dia, i)} />))}
+          </div>
+        </>
       )}
 
       <div className="plan-pie">
@@ -355,9 +393,14 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
                 Nada pendiente. Lo que fallaste ya lo volviste a acertar.
               </p>
             ) : (
-              <div className="plan-fallos">
-                {porFallar.map((e) => <FilaFallo key={e.clave} entrada={e} />)}
-              </div>
+              <>
+                <div className="plan-fallos">
+                  {porFallar.map((e) => <FilaFallo key={e.clave} entrada={e} />)}
+                </div>
+                <button type="button" className="btn btn-line btn-bloque boton-suelto" onClick={onFallado}>
+                  Ir a lo fallado
+                </button>
+              </>
             )}
           </div>
           )}
@@ -396,87 +439,157 @@ function abrir(
   return onPracticar(t.tema ?? undefined);
 }
 
-function Franja({ resumen }: { resumen: ReturnType<typeof resumenDe> }) {
-  const radio = 22;
-  const circ = 2 * Math.PI * radio;
+/* Los degradados de cada día (`--sai-degradado-*`, letra blanca encima). Hoy
+   va siempre en bosque, así que bosque no se repite en los demás. */
+const TONOS_DIA = ["cielo", "pizarra", "oliva", "ambar", "rosa", "cielo", "pizarra"] as const;
+
+/**
+ * UN DÍA, EN WIDGET.
+ *
+ * Franja de color con el nombre del día, la fecha y una píldora con lo hecho;
+ * hoja clara encima con las tareas. Cada tarea tiene DOS botones —palomear y
+ * abrir— y no uno con zonas: un control que hace una cosa u otra según dónde
+ * caiga el dedo falla justo en el teléfono. El botón redondo agrega.
+ */
+function Dia({ dia, nombre, fecha, tono, tareas, editable, primero, ultimo, grande, onPalomear, onMover, onAbrir, onAgregar }: {
+  dia: string;
+  nombre: string;
+  fecha: Date;
+  tono: string;
+  tareas: Tarea[];
+  editable: boolean;
+  primero: boolean;
+  ultimo: boolean;
+  grande?: boolean;
+  onPalomear: (t: Tarea) => void;
+  onMover: (t: Tarea, n: number) => void;
+  onAbrir: (t: Tarea) => void;
+  onAgregar: () => void;
+}) {
+  const hechas = tareas.filter((t) => t.hecha).length;
+  const min = tareas.reduce((a, t) => a + t.minutos, 0);
+  const fechaTxt = `${fecha.getDate()} de ${MESES[fecha.getMonth()]}`;
   return (
-    <div className="plan-franja">
-      <span className="plan-capa" aria-hidden />
-      <div className="plan-avance">
-        <svg className="plan-aro" viewBox="0 0 54 54" aria-hidden>
-          <circle className="f0" cx="27" cy="27" r={radio} />
-          <circle className="f1" cx="27" cy="27" r={radio} transform="rotate(-90 27 27)"
-            strokeDasharray={circ} strokeDashoffset={circ * (1 - resumen.porcentaje / 100)} />
-        </svg>
-        <div>
-          <div className="plan-pc">{resumen.porcentaje}% de la semana</div>
-          <p className="tiny">
-            {resumen.total === 0
-              ? "Todavía no hay nada planeado."
-              : resumen.minutosPendientes
-                ? `Te faltan ${resumen.minutosPendientes} minutos en ${resumen.total - resumen.hechas} ${resumen.total - resumen.hechas === 1 ? "tarea" : "tareas"}.`
-                : "Semana terminada."}
+    <section
+      className="sai-widget sai-plan-dia"
+      data-tono={tono}
+      data-grande={grande ? "si" : undefined}
+      aria-label={`${grande ? "Hoy, " : ""}${nombre} ${fechaTxt}`}
+    >
+      <div className="sai-widget-franja">
+        <span>
+          <span className="sai-widget-k">{grande ? `Hoy · ${nombre}` : nombre}</span>
+          <span className="sai-widget-meta">
+            {fechaTxt} · {min ? `${min} min` : "libre"}
+          </span>
+        </span>
+        {tareas.length > 0 && (
+          <span
+            className="sai-widget-pildora"
+            role="img"
+            aria-label={`${hechas} de ${tareas.length} hechas`}
+          >
+            {hechas}/{tareas.length}
+          </span>
+        )}
+      </div>
+      <div className="sai-widget-hoja">
+        {grande && (
+          <span className="sai-widget-t">
+            {tareas.length === 0
+              ? "Nada para hoy."
+              : hechas === tareas.length
+                ? "Terminaste lo de hoy."
+                : `${tareas.length - hechas} ${tareas.length - hechas === 1 ? "pendiente" : "pendientes"} hoy`}
+          </span>
+        )}
+        {tareas.length === 0 ? (
+          <p className="sai-plan-libre">
+            {grande && editable ? "Agrega una con el botón redondo, o reordena con tu diagnóstico." : "Día libre."}
           </p>
-        </div>
+        ) : (
+          <ul className="sai-plan-tareas">
+            {tareas.map((t) => (
+              <Tarjeta
+                key={t.id}
+                tarea={t}
+                editable={editable}
+                primero={primero}
+                ultimo={ultimo}
+                onPalomear={() => onPalomear(t)}
+                onMover={(n) => onMover(t, n)}
+                onAbrir={() => onAbrir(t)}
+              />
+            ))}
+          </ul>
+        )}
+        {/* Agregar: en HOY es el botón redondo del widget de referencia; en
+            los compactos, una fila más de la lista, para no reservarle al
+            redondo un renglón vacío en cada día. */}
+        {editable && (grande ? (
+          <button
+            type="button"
+            className="sai-widget-mas sai-plan-mas"
+            onClick={onAgregar}
+            aria-label={`Agregar una tarea el ${nombre}`}
+            data-dia={dia}
+          >
+            <Mas />
+          </button>
+        ) : (
+          <button type="button" className="sai-plan-agregar" onClick={onAgregar} aria-label={`Agregar una tarea el ${nombre}`}>
+            <span className="sai-plan-agregar-ic" aria-hidden="true"><Mas /></span>
+            Agregar
+          </button>
+        ))}
       </div>
-      <div className="plan-dato">
-        <span className="num">{resumen.minutos}</span><p className="tiny">minutos planeados</p>
-      </div>
-      <div className="plan-dato">
-        <span className="num">{resumen.hechas}/{resumen.total}</span><p className="tiny">tareas hechas</p>
-      </div>
-      <div className="plan-dato">
-        <span className="num">{resumen.auto}</span><p className="tiny">puestas por el sistema</p>
-      </div>
-    </div>
+    </section>
   );
 }
 
-function Tarjeta({ tarea, editable, onPalomear, onMover, onAbrir }: {
+function Tarjeta({ tarea, editable, primero, ultimo, onPalomear, onMover, onAbrir }: {
   tarea: Tarea;
   editable: boolean;
+  primero: boolean;
+  ultimo: boolean;
   onPalomear: () => void;
   onMover: (n: number) => void;
   onAbrir: () => void;
 }) {
   return (
-    <div className={`plan-tarea${tarea.hecha ? " hecha" : ""}`}>
-      {/* La palomita y el cuerpo son DOS botones y no uno con zonas: palomear y
-          abrir la tarea son dos acciones distintas, y un solo control que hace
-          una u otra según dónde caiga el dedo falla justo en el teléfono. */}
+    <li className="sai-plan-tarea" data-hecha={tarea.hecha ? "si" : undefined}>
       <button
         type="button"
-        className="plan-check"
+        className="sai-plan-check"
         onClick={onPalomear}
         disabled={!editable}
         aria-pressed={tarea.hecha}
         aria-label={`${tarea.hecha ? "Desmarcar" : "Marcar como hecha"}: ${tarea.titulo}`}
       >
-        <Palomita />
+        <Palomita hecha={tarea.hecha} />
       </button>
 
-      <button type="button" className="plan-cuerpo" onClick={onAbrir}>
-        <span className="t">{tarea.titulo}</span>
-        <span className="plan-meta">
+      <button type="button" className="sai-plan-cuerpo" onClick={onAbrir}>
+        <span className="sai-plan-t">{tarea.titulo}</span>
+        <span className="sai-plan-meta">
           <span className="plan-pt" style={{ "--sai-tono": tonoDe(tarea.tema) } as React.CSSProperties} aria-hidden />
-          <span className="min">{tarea.minutos} min</span>
-          <span className={`plan-origen${tarea.auto ? " auto" : ""}`}>
-            {tarea.auto ? "del sistema" : "tuya"}
-          </span>
+          <span>{tarea.minutos} min</span>
+          <span aria-hidden>·</span>
+          <span>{tarea.auto ? "del sistema" : "tuya"}</span>
         </span>
       </button>
 
       {editable && (
-        <span className="plan-mover">
-          <button type="button" onClick={() => onMover(-1)} aria-label={`Mover al día anterior: ${tarea.titulo}`}>
+        <span className="sai-plan-mover">
+          <button type="button" onClick={() => onMover(-1)} disabled={primero} aria-label={`Mover al día anterior: ${tarea.titulo}`}>
             <Flecha lado="izq" chica />
           </button>
-          <button type="button" onClick={() => onMover(1)} aria-label={`Mover al día siguiente: ${tarea.titulo}`}>
+          <button type="button" onClick={() => onMover(1)} disabled={ultimo} aria-label={`Mover al día siguiente: ${tarea.titulo}`}>
             <Flecha lado="der" chica />
           </button>
         </span>
       )}
-    </div>
+    </li>
   );
 }
 
@@ -606,18 +719,23 @@ function Flecha({ lado, chica }: { lado: "izq" | "der"; chica?: boolean }) {
   );
 }
 
-function Palomita() {
-  return (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="3" strokeLinecap="round" aria-hidden>
-      <path d="M4 12.5 9 17.5 20 6.5" />
+/** La palomita del widget: círculo lleno con la marca si está hecha, aro si no. */
+function Palomita({ hecha }: { hecha: boolean }) {
+  return hecha ? (
+    <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="10" fill="currentColor" />
+      <path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="var(--sai-lienzo)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ) : (
+    <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   );
 }
 
 function Mas() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth="1.9" strokeLinecap="round" aria-hidden>
       <path d="M12 5v14M5 12h14" />
     </svg>

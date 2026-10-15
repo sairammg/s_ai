@@ -41,7 +41,7 @@
   line-height: var(--sai-alto-normal);
   color: var(--sai-tinta-2);
 }
-.sai-fd-chico { font-weight: var(--sai-peso-ligero); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-fd-chico { font-weight: var(--sai-peso-normal); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 
 /* ── El punto de unidad: cinco acentos de la paleta, uno por unidad ─────── */
 .sai-fd-punto {
@@ -69,17 +69,19 @@
 .sai-fd-dif i[data-on="si"] { background: var(--sai-tinta); }
 
 /* ── El caso de hoy ─────────────────────────────────────────────────────── */
-/* Sobre la malla clara, con texto en TINTA: es la única superficie de acento
-   de la pantalla y la lleva la portada del juego, no una ficha cualquiera. */
+/* Desde el rediseño de octubre de 2026, en degradado oscuro con letra
+   blanca (antes, malla clara con tinta). Lleva `.sai-en-color` en el marcado,
+   que adapta sus píldoras y sus dos botones. */
 .sai-fd-hoy {
   position: relative;
   padding: var(--sai-e-7) var(--sai-e-7) var(--sai-e-7);
   border-radius: var(--sai-r-xl);
-  background: var(--sai-malla-clara), var(--sai-malla-clara-base);
-  color: var(--sai-tinta);
+  background: var(--sai-degradado-bosque);
+  color: var(--sai-sobre-degradado);
   margin-bottom: var(--sai-e-4);
 }
-.sai-fd-hoy-rotulo { font-weight: var(--sai-peso-ligero);
+.sai-fd-hoy .sai-fd-hoy-rotulo { color: var(--sai-sobre-degradado-2); }
+.sai-fd-hoy-rotulo { font-weight: var(--sai-peso-normal);
   display: inline-flex;
   align-items: center;
   gap: var(--sai-e-2);
@@ -105,7 +107,9 @@
   margin: 0;
   max-width: 34ch;
   font-size: var(--sai-txt-xl);
-  font-weight: var(--sai-peso-normal);
+  /* Medium y no semibold: es el texto del caso, se LEE. Sairam: «el peso
+     del caso de hoy debe ser medium; bold solo títulos y botones». */
+  font-weight: var(--sai-peso-medio);
   letter-spacing: var(--sai-track-cerrado);
   line-height: 1.3;
 }
@@ -120,18 +124,21 @@
 .sai-fd-unidades {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--sai-e-3);
+  gap: var(--sai-e-4);
   margin: var(--sai-e-5) 0 var(--sai-e-6);
 }
+/* LAS UNIDADES, en degradado oscuro y letra blanca desde el rediseño de
+   octubre de 2026 (`componentes/lenguaje.css`). Cada unidad tiene su tono,
+   por `data-unidad`, y la barra de avance pasa a vidrio con relleno blanco. */
 .sai-fd-unidad {
   display: flex;
   flex-direction: column;
   text-align: left;
   padding: var(--sai-e-5);
-  border: 1px solid var(--sai-filete);
-  border-radius: var(--sai-r-lg);
-  background: var(--sai-lienzo);
-  color: var(--sai-tinta);
+  border: 0;
+  border-radius: var(--sai-r-xl);
+  background: var(--sai-degradado-bosque);
+  color: var(--sai-sobre-degradado);
   font: inherit;
   cursor: pointer;
   transition:
@@ -140,14 +147,22 @@
     border-color var(--sai-medio) var(--sai-curva);
 }
 @media (hover: hover) {
-  .sai-fd-unidad:hover { transform: translateY(-2px); border-color: var(--sai-filete-fuerte); box-shadow: var(--sai-sombra-2); }
+  .sai-fd-unidad:hover { transform: translateY(-2px); box-shadow: var(--sai-sombra-3); }
 }
-.sai-fd-unidad[aria-pressed="true"] { border-color: var(--sai-tinta); }
-.sai-fd-unidad-n { font-weight: var(--sai-peso-ligero); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-unidad[data-unidad="2"] { background: var(--sai-degradado-cielo); }
+.sai-fd-unidad[data-unidad="3"] { background: var(--sai-degradado-pizarra); }
+.sai-fd-unidad[data-unidad="4"] { background: var(--sai-degradado-ambar); }
+.sai-fd-unidad[data-unidad="5"] { background: var(--sai-degradado-rosa); }
+/* La unidad puesta como filtro: un anillo blanco por dentro. No es el foco
+   —ese va en `outline`, regla 6—, es el estado «elegida». */
+.sai-fd-unidad[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--sai-sobre-degradado); }
+.sai-fd-unidad:focus-visible { outline-color: var(--sai-tinta); }
+.sai-fd-unidad-n { font-weight: var(--sai-peso-medio); font-size: var(--sai-txt-xs); color: var(--sai-sobre-degradado-2); }
 .sai-fd-unidad-t {
   margin-top: var(--sai-e-2);
   max-width: 20ch;
   font-size: var(--sai-txt-lg);
+  font-weight: var(--sai-peso-semi);
   letter-spacing: var(--sai-track-medio);
   line-height: 1.28;
 }
@@ -168,7 +183,9 @@
   background: var(--sai-fd-tono);
   transition: width var(--sai-lento) var(--sai-curva);
 }
-.sai-fd-unidad-pie { font-weight: var(--sai-peso-ligero); margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-fd-unidad-pie { font-weight: var(--sai-peso-medio); margin-top: var(--sai-e-2); font-size: var(--sai-txt-sm); color: var(--sai-sobre-degradado-2); }
+.sai-fd-unidad .sai-fd-barra { height: 4px; background: var(--sai-vidrio-degradado); }
+.sai-fd-unidad .sai-fd-barra i { background: var(--sai-sobre-degradado); }
 
 /* ── Buscador y chips ───────────────────────────────────────────────────── */
 .sai-fd-filtros {
@@ -183,27 +200,10 @@
 .sai-fd-buscar { position: relative; flex: 1; min-width: 210px; max-width: 300px; }
 .sai-fd-buscar svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--sai-tinta-3); pointer-events: none; }
 .sai-fd-buscar .field { padding-left: 38px; }
-.sai-fd-chips { display: flex; gap: var(--sai-e-2); flex-wrap: wrap; }
-/* El chip se ve de 36 y se toca a 44, como `.sai-chip`. */
-.sai-fd-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 var(--sai-e-4);
-  border: 1px solid var(--sai-filete);
-  border-radius: var(--sai-r-pastilla);
-  background: var(--sai-lienzo);
-  color: var(--sai-tinta);
-  font: inherit;
-  font-size: var(--sai-txt-sm);
-  cursor: pointer;
-  transition: background var(--sai-rapido) var(--sai-curva), border-color var(--sai-rapido) var(--sai-curva);
-}
-.sai-fd-chip::after { content: ""; position: absolute; inset: 50% 0 auto 0; height: var(--sai-tactil); transform: translateY(-50%); }
-@media (hover: hover) { .sai-fd-chip:hover { border-color: var(--sai-filete-fuerte); } }
-.sai-fd-chip[aria-pressed="true"] { background: var(--sai-tinta); color: var(--sai-lienzo); border-color: transparent; }
-.sai-fd-conteo { font-weight: var(--sai-peso-ligero); margin-left: auto; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
+/* El tema, en lista desplegable (antes, 24 fichas). Mismo `.field` que el
+   buscador de al lado; solo se le da medida para que no ocupe la fila. */
+.sai-fd-tema { flex: none; width: auto; min-width: 220px; max-width: 320px; }
+.sai-fd-conteo { font-weight: var(--sai-peso-normal); margin-left: auto; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
 
 /* ── Las fichas ─────────────────────────────────────────────────────────── */
 .sai-fd-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sai-e-4); }
@@ -214,9 +214,11 @@
   min-height: 220px;
   padding: var(--sai-e-5);
   text-align: left;
-  border: 1px solid var(--sai-filete);
-  border-radius: var(--sai-r-lg);
-  background: var(--sai-lienzo);
+  /* La ficha de caso, como las tarjetas del rediseño: gris cálido, sin
+     filete y con el radio grande. Son 200: en degradado pesarían de más. */
+  border: 0;
+  border-radius: var(--sai-r-xl);
+  background: var(--sai-marco);
   color: var(--sai-tinta);
   font: inherit;
   cursor: pointer;
@@ -226,11 +228,12 @@
     border-color var(--sai-medio) var(--sai-curva);
 }
 @media (hover: hover) {
-  .sai-fd-ficha:hover { transform: translateY(-3px); border-color: var(--sai-filete-fuerte); box-shadow: var(--sai-sombra-3); }
-  .sai-fd-ficha:hover .sai-fd-entrar { font-weight: var(--sai-peso-ligero); color: var(--sai-tinta); gap: var(--sai-e-2); }
+  .sai-fd-ficha:hover { transform: translateY(-3px); background: var(--sai-crema-honda); }
+  .sai-fd-ficha:hover .sai-fd-entrar { color: var(--sai-tinta); gap: var(--sai-e-2); }
 }
-.sai-fd-escena { font-weight: var(--sai-peso-ligero); display: flex; align-items: center; gap: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
-.sai-fd-g { font-size: var(--sai-txt-md); letter-spacing: var(--sai-track-medio); line-height: 1.4; }
+.sai-fd-escena { font-weight: var(--sai-peso-normal); display: flex; align-items: center; gap: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+/* El texto del caso en medium, como el caso de hoy: se lee, no es título. */
+.sai-fd-g { font-size: var(--sai-txt-md); font-weight: var(--sai-peso-medio); letter-spacing: var(--sai-track-medio); line-height: 1.4; }
 .sai-fd-ficha-pie { margin-top: auto; display: flex; align-items: center; gap: var(--sai-e-2); flex-wrap: wrap; }
 .sai-fd-entrar {
   margin-left: auto;
@@ -238,6 +241,7 @@
   align-items: center;
   gap: var(--sai-e-1);
   font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-semi);
   color: var(--sai-tinta-3);
   transition: color var(--sai-rapido) var(--sai-curva), gap var(--sai-rapido) var(--sai-curva);
 }
@@ -307,7 +311,7 @@
   to   { opacity: 1; transform: none; }
 }
 .sai-fd-num {
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   flex: none;
   width: var(--sai-e-6);
   height: var(--sai-e-6);
@@ -380,7 +384,7 @@
 /* ── El cierre: tres etiquetas de color fijo ────────────────────────────── */
 .sai-fd-cierre { margin-top: var(--sai-e-6); padding-top: var(--sai-e-5); border-top: 1px solid var(--sai-filete); }
 /* El título del cierre es `h2.h-lg`, sin clase propia. */
-.sai-fd-cierre-sub { font-weight: var(--sai-peso-ligero); margin: var(--sai-e-1) 0 var(--sai-e-4); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
+.sai-fd-cierre-sub { font-weight: var(--sai-peso-normal); margin: var(--sai-e-1) 0 var(--sai-e-4); font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 .sai-fd-etiquetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sai-e-3); align-items: stretch; }
 /* Paleta «tierra»: diagnóstico en pizarra, fármaco en oliva, familia en
    rosa. El relleno es el lavado —se lee como superficie, no como estado— y
@@ -419,7 +423,7 @@
   line-height: 0;
 }
 .sai-fd-etiqueta-txt { min-width: 0; padding-top: 1px; }
-.sai-fd-k { font-weight: var(--sai-peso-ligero); display: block; margin-bottom: var(--sai-e-1); font-size: var(--sai-txt-xs); line-height: 1.2; color: var(--sai-fd-texto); }
+.sai-fd-k { font-weight: var(--sai-peso-normal); display: block; margin-bottom: var(--sai-e-1); font-size: var(--sai-txt-xs); line-height: 1.2; color: var(--sai-fd-texto); }
 .sai-fd-v { display: block; font-size: var(--sai-txt-base); line-height: 1.3; overflow-wrap: anywhere; }
 .sai-fd-ir { width: 16px; height: 16px; margin-top: 11px; color: var(--sai-fd-texto); display: flex; align-items: center; justify-content: center; transition: transform var(--sai-rapido) var(--sai-curva); }
 @media (hover: hover) { .sai-fd-etiqueta:hover .sai-fd-ir { transform: translateX(3px); } }
@@ -456,9 +460,16 @@
 .sai-fd-ventana-cabeza {
   position: relative;
   padding: var(--sai-e-6) var(--sai-e-7) var(--sai-e-5);
-  background: var(--sai-malla-clara), var(--sai-malla-clara-base);
-  color: var(--sai-tinta);
+  background: var(--sai-degradado-bosque);
+  color: var(--sai-sobre-degradado);
 }
+/* La cabecera de la ventana toma el degradado de su tipo —diagnóstico en
+   pizarra, fármaco en oliva, familia en rosa—, los mismos tonos que ya la
+   distinguían, en su corte oscuro para que la letra vaya en blanco. */
+.sai-fd-ventana-cabeza[data-tipo="dx"]  { background: var(--sai-degradado-pizarra); }
+.sai-fd-ventana-cabeza[data-tipo="fx"]  { background: var(--sai-degradado-oliva); }
+.sai-fd-ventana-cabeza[data-tipo="fam"] { background: var(--sai-degradado-rosa); }
+.sai-fd-ventana-cabeza .sai-fd-ventana-meta { color: var(--sai-sobre-degradado-2); }
 .sai-fd-tag {
   display: inline-flex;
   align-items: center;
@@ -475,7 +486,7 @@
 /* El título de la ventana es `h2.h-lg`; esta clase solo le deja sitio al
    botón de cerrar, que va absoluto en la esquina. */
 .sai-fd-ventana-titulo { padding-right: var(--sai-e-8); }
-.sai-fd-ventana-meta { font-weight: var(--sai-peso-ligero); margin-top: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); }
+.sai-fd-ventana-meta { font-weight: var(--sai-peso-normal); margin-top: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); }
 .sai-fd-cerrar {
   position: absolute;
   top: var(--sai-e-4);
@@ -494,11 +505,11 @@
 .sai-fd-ventana-cuerpo { padding: var(--sai-e-6) var(--sai-e-7) var(--sai-e-7); max-height: 70vh; overflow-y: auto; }
 .sai-fd-bloque { margin-bottom: var(--sai-e-5); }
 .sai-fd-bloque:last-child { margin-bottom: 0; }
-.sai-fd-lbl { font-weight: var(--sai-peso-ligero); margin-bottom: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-lbl { font-weight: var(--sai-peso-normal); margin-bottom: var(--sai-e-2); font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
 .sai-fd-bloque p { margin: 0; font-size: var(--sai-txt-base); line-height: var(--sai-alto-lectura); color: var(--sai-tinta-2); }
 .sai-fd-puntos { margin: 0; display: grid; gap: var(--sai-e-2); }
 .sai-fd-punto-fila { display: flex; gap: var(--sai-e-3); padding: var(--sai-e-3) var(--sai-e-4); border-radius: var(--sai-r-md); background: var(--sai-crema); }
-.sai-fd-punto-fila dt { font-weight: var(--sai-peso-ligero); flex: none; width: 150px; padding-top: 2px; font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
+.sai-fd-punto-fila dt { font-weight: var(--sai-peso-normal); flex: none; width: 150px; padding-top: 2px; font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); }
 .sai-fd-punto-fila dd { margin: 0; font-size: var(--sai-txt-sm); line-height: 1.5; color: var(--sai-tinta); }
 /* La tabla se desplaza dentro de su marco: un cuadro de cuatro columnas en
    un teléfono no cabe y no se recorta; se desliza. */
@@ -509,7 +520,7 @@
   padding: var(--sai-e-2) var(--sai-e-2);
   border-bottom: 1px solid var(--sai-filete-fuerte);
   font-size: var(--sai-txt-xs);
-  font-weight: var(--sai-peso-ligero);
+  font-weight: var(--sai-peso-normal);
   color: var(--sai-tinta-3);
 }
 .sai-fd-tabla td { padding: var(--sai-e-2); border-bottom: 1px solid var(--sai-filete); vertical-align: top; color: var(--sai-tinta); }

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { TituloSeccion } from "@/components/app/titular";
 import {
   Badge,
   Banner,
@@ -76,6 +75,17 @@ const ANIOS = [
 
 const PESTANAS = ["Perfil", "Avisos", "Cuenta", "Estudio", "Plan", "Apariencia"] as const;
 type Pestana = (typeof PESTANAS)[number];
+
+/* Cada apartado en su fila: icono, nombre y lo que hay dentro. */
+const TRAZO = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const APARTADOS: Record<Pestana, { sub: string; icono: JSX.Element }> = {
+  Perfil: { sub: "Nombre, año y logros", icono: <svg {...TRAZO}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg> },
+  Avisos: { sub: "Lo que toca mirar", icono: <svg {...TRAZO}><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" /><path d="M10 21h4" /></svg> },
+  Cuenta: { sub: "Sesión y contraseña", icono: <svg {...TRAZO}><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg> },
+  Estudio: { sub: "Rutina y conversaciones", icono: <svg {...TRAZO}><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg> },
+  Plan: { sub: "Lo que tienes y precios", icono: <svg {...TRAZO}><path d="M4 7h16v12H4z" /><path d="M4 11h16M8 15h3" /></svg> },
+  Apariencia: { sub: "Modo nocturno y luz", icono: <svg {...TRAZO}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg> },
+};
 
 function Seccion({
   titulo,
@@ -259,66 +269,130 @@ export function Cuenta({
 
   if (!yo) return <div className="cuenta-cargando"><Skeleton /><Skeleton /></div>;
 
+  const anioTexto = ANIOS.find((a) => a.v === anio)?.t;
+
+  /* REDISEÑO DEL 14 DE OCTUBRE DE 2026 (referencia «Crack»).
+     Arriba, el titular en dos tonos con el plan; debajo, la tarjeta negra con
+     el CANJE —es como se paga: el código llega por WhatsApp y se mete aquí—
+     y las cifras oscuras de saldo, racha y temas. A la derecha, el panel
+     claro con los seis apartados como filas: son el submenú de antes, con
+     la misma lógica de pestañas. En el teléfono el panel baja entre la
+     cabecera y el apartado abierto. Disposición en `pantallas/cuenta.css`. */
   return (
-    <div className="wide">
+    <div className="sai-cuenta">
+      <div className="sai-cuenta-cabeza">
+        <h1 className="sai-dos-tonos">
+          <span className="sai-dos-tonos-gris">{nombre.trim() ? `${nombre.trim()},` : "Tu cuenta,"}</span>
+          <span>{yo.deep ? "plan semestral." : "plan gratis."}</span>
+        </h1>
+        <p className="sai-cuenta-correo">
+          {anioTexto ? `${anioTexto} · ` : ""}{yo.email ?? "Sin sesión"}
+        </p>
 
-      {/* El correo es el título de esta pantalla: es lo que identifica de quién
-          es la cuenta que se está mirando. El rótulo dice de qué va. */}
-      <TituloSeccion
-        rotulo="Cuenta y ajustes"
-        titulo={yo.email ?? "Sin sesión"}
-      />
+        {/* LA TARJETA NEGRA: el canje. Es la acción con relleno de Cuenta
+            (regla 9), por eso los botones de guardar de abajo van en línea. */}
+        {yo.auth && !yo.deep && (
+          <form onSubmit={canjear} className="sai-tarjeta-noche sai-cuenta-canje">
+            <span className="sai-tarjeta-noche-k">¿Ya tienes tu código?</span>
+            <h2 className="sai-tarjeta-noche-t">Canjéalo aquí</h2>
+            <p className="sai-tarjeta-noche-sub">
+              Lo pides por WhatsApp y te llega un código. Un código, un uso.
+            </p>
+            <label className="sai-solo-lector" htmlFor="sai-cuenta-codigo">Código</label>
+            <div className="sai-cuenta-canje-fila">
+              <input
+                id="sai-cuenta-codigo"
+                className="sai-cuenta-codigo"
+                value={codigo}
+                onChange={(e) => setCodigo(e.target.value)}
+                placeholder="SAI-XXXX"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+              />
+              <button type="submit" className="btn sai-btn-claro" disabled={enviando || !codigo.trim()}>
+                {enviando ? "Canjeando…" : "Canjear código"}
+              </button>
+            </div>
+            {resultado && (
+              <p className="sai-cuenta-resultado" role="status" data-ok={resultado.ok ? "si" : undefined}>
+                {resultado.mensaje}
+              </p>
+            )}
+            <button type="button" className="sai-cuenta-enlace" onClick={() => setPestana("Plan")}>
+              ¿No tienes código? Ver los planes
+            </button>
+          </form>
+        )}
+        {yo.deep && (
+          <div className="sai-tarjeta-noche sai-cuenta-canje">
+            <span className="sai-tarjeta-noche-k">Tu plan</span>
+            <h2 className="sai-tarjeta-noche-t">Tienes el banco completo</h2>
+            <p className="sai-tarjeta-noche-sub">
+              Las {PREGUNTAS} preguntas y los {masDe(CASOS_CLINICOS)} casos clínicos. El código ya se canjeó y no se puede volver a usar.
+            </p>
+          </div>
+        )}
 
-      {/* Sesión primero: es lo que la gente viene a buscar aquí. */}
-      {/* ── EL SUBMENÚ DEL CATÁLOGO ──────────────────────────────────────
-          Cuenta eran DIEZ secciones apiladas en una sola columna: 538 líneas
-          que había que recorrer enteras para llegar a «cerrar sesión». El
-          catálogo las reparte en pestañas, y las diez caben en cinco sin
-          inventar ninguna — solo «Notificaciones», que en el catálogo es una
-          pestaña más, se queda fuera: no hay notificaciones en esta app. */}
-      <div className="subnav" role="tablist" aria-label="Ajustes">
-        {PESTANAS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={pestana === t}
-            className={pestana === t ? "on" : undefined}
-            onClick={() => setPestana(t)}
-          >
-            {t}
-          </button>
-        ))}
+        <div className="sai-cifras-oscuras sai-cuenta-cifras">
+          {yo.auth && (
+            <div className="sai-cifra-oscura">
+              <span className="sai-cifra-oscura-n">{yo.explicaciones ?? 5}</span>
+              <span className="sai-cifra-oscura-k">
+                {yo.explicaciones == null ? "explicaciones de cortesía" : yo.explicaciones === 1 ? "explicación con IA" : "explicaciones con IA"}
+              </span>
+            </div>
+          )}
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{diasSeguidos}</span>
+            <span className="sai-cifra-oscura-k">{diasSeguidos === 1 ? "día seguido" : "días seguidos"}</span>
+          </div>
+          <div className="sai-cifra-oscura">
+            <span className="sai-cifra-oscura-n">{practicados}</span>
+            <span className="sai-cifra-oscura-k">{practicados === 1 ? "tema practicado" : "temas practicados"}</span>
+          </div>
+        </div>
       </div>
 
+      {/* ── LOS APARTADOS, COMO FILAS DEL PANEL CLARO ───────────────────────
+          Son las pestañas de antes —Cuenta eran diez secciones apiladas y el
+          catálogo las repartió en seis—, con la misma lógica: tocar una fila
+          abre su apartado. «Notificaciones» se queda fuera: no hay
+          notificaciones en esta app. */}
+      <aside className="sai-panel-claro sai-cuenta-panel">
+        <span className="sai-panel-claro-k" id="sai-cuenta-ajustes-k">Ajustes</span>
+        <ul className="sai-lista-filas" role="tablist" aria-labelledby="sai-cuenta-ajustes-k" aria-orientation="vertical">
+          {PESTANAS.map((t) => (
+            <li key={t} role="presentation">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={pestana === t}
+                className="sai-lista-fila sai-cuenta-fila"
+                data-activa={pestana === t ? "si" : undefined}
+                onClick={() => setPestana(t)}
+              >
+                <span className="sai-lista-fila-ic" aria-hidden="true">{APARTADOS[t].icono}</span>
+                <span className="sai-lista-fila-txt">
+                  <span className="sai-lista-fila-t">{t}</span>
+                  <span className="sai-lista-fila-sub">{APARTADOS[t].sub}</span>
+                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <div className="sai-cuenta-apartado" role="tabpanel" aria-label={pestana}>
 
       {pestana === "Perfil" && (
         <>
-          {/* LA CABECERA DE PERFIL del catálogo. El nombre es editable y se
-              guarda en los metadatos del usuario, que es donde lo dejó el alta.
-              La ESCUELA, el AÑO y «cambiar foto» del catálogo no están: ninguno
-              tiene dónde guardarse, y tres campos que se olvidan al recargar
-              son peor que ninguno. */}
-          <div className="perfil-cabeza">
-            <span className="orb" aria-hidden />
-            <div>
-              <span className="h-sm">{nombre.trim() || "Sin nombre"}</span>
-              {/* La línea que el catálogo pone bajo el nombre. Sin escuela: hay
-                  un solo temario, así que decirla no distingue a nadie. */}
-              <p className="tiny">
-                {ANIOS.find((a) => a.v === anio)?.t}
-                {anio ? " · " : ""}
-                {yo.email ?? "Sin sesión"}
-              </p>
-            </div>
-            {/* La racha a la derecha, como en el catálogo. Es el número que el
-                alumno viene a mirar, y estaba solo en el panel. */}
-            <div className="perfil-racha">
-              <span className="num">{diasSeguidos}</span>
-              <p className="tiny">{diasSeguidos === 1 ? "día seguido" : "días seguidos"}</p>
-            </div>
-          </div>
-
+          {/* La cabecera de perfil del catálogo se fue: el nombre es el
+              titular, el año y el correo van debajo y la racha está en las
+              cifras oscuras. Aquí queda lo que se edita. */}
           {ano && ano.r.sesiones > 0 && (
             <>
               <div className="card card-p22 tarjeta-ano">
@@ -390,7 +464,7 @@ export function Cuenta({
               {anioGuardado ? "Sale bajo tu nombre." : "Guardando…"}
             </p>
           </div>
-          <button type="button" className="btn btn-dark" disabled={guardandoNombre} onClick={guardarNombre}>
+          <button type="button" className="btn btn-line sai-cuenta-guardar" disabled={guardandoNombre} onClick={guardarNombre}>
             {guardandoNombre ? "Guardando…" : nombreGuardado ? "Guardado" : "Guardar cambios"}
           </button>
         </>
@@ -450,7 +524,7 @@ export function Cuenta({
             <div className="ajuste-acciones">
               <button
                 type="submit"
-                className="btn btn-dark"
+                className="btn btn-line"
                 disabled={guardandoClave || clave.length < MINIMO_CLAVE}
               >
                 {guardandoClave ? "Guardando…" : "Guardar contraseña"}
@@ -657,37 +731,8 @@ export function Cuenta({
           </div>
         )}
 
-        {!yo.deep && (
-          <>
-            <form onSubmit={canjear} className="ajuste-form">
-              <TextField
-                label="Código"
-                value={codigo}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCodigo(e.target.value)}
-                placeholder="SAI-XXXX"
-                help="Un código, un uso."
-                autoComplete="off"
-              />
-              {/* En línea y no en tinta: la acción con relleno de esta pestaña
-                  es «Pedirlo por WhatsApp» en el plan que manda, arriba. Es el
-                  mismo reparto que en el muro —comprar es lo primario, canjear
-                  lo secundario— y la regla 9: una por pantalla. */}
-              <div className="ajuste-acciones">
-                <button type="submit" className="btn btn-line" disabled={enviando || !codigo.trim()}>
-                  {enviando ? "Canjeando…" : "Canjear código"}
-                </button>
-              </div>
-            </form>
-            {resultado && (
-              <div className="ajuste-resultado">
-                <FeedbackState tone={resultado.ok ? "correcto" : "revisar"}>
-                  {resultado.mensaje}
-                </FeedbackState>
-              </div>
-            )}
-          </>
-        )}
-
+        {/* El canje subió a la tarjeta negra de arriba: es como se paga y
+            no puede quedar escondido dentro de una pestaña. */}
         {yo.deep && (
           <div className="ajuste-resultado">
             <Banner tone="info">
@@ -754,6 +799,7 @@ export function Cuenta({
         </>
       )}
 
+      </div>
     </div>
   );
 }
