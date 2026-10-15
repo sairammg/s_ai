@@ -12,17 +12,17 @@
      (Behance 174133993). Sairam: «tipografía la misma, pesos medium, bold,
      semi bold». La app dejó de ser ligera:
      · 400 el texto que se lee de corrido: párrafos y descripciones.
-     · 500 (medio) rótulos, botones, navegación y cifras grandes.
-     · 600 (semi) todos los títulos: de pantalla, de bloque, de tarjeta.
-     · 700 (negrita) solo el titular de portada y la cifra protagonista.
+     · 450 (medio) rótulos, botones, navegación y cifras grandes.
+     · 550 (semi) todos los títulos: de pantalla, de bloque, de tarjeta.
+     · 650 (negrita) solo el titular de portada y la cifra protagonista.
      · 200 y 300 ya no se montan. Los tokens se quedan para no romper a quien
-       los cite, pero `ligero` vale 500 —ver abajo— para que ninguna regla
+       los cite, pero `ligero` vale 450 —ver abajo— para que ninguna regla
        vieja vuelva a pintar delgado. */
-  --sai-peso-fino:500;
-  /* `ligero` APUNTA A 500 a propósito: lo citan ~40 reglas de cifras y
+  --sai-peso-fino:450;
+  /* `ligero` APUNTA A 450 a propósito: lo citan ~40 reglas de cifras y
      títulos grandes, y todas tenían que subir. Cambiar el valor aquí sube las
      cuarenta de una vez; el nombre queda como historia. */
-  --sai-peso-ligero:500;
+  --sai-peso-ligero:450;
   --sai-peso-normal:400;
   /* EL CUARTO PESO: DISPLAY GRANDE Y TÍTULOS DE TARJETA.
      Había cinco `font-weight: 500` sueltos en el CSS —el logotipo del pie, la
@@ -35,9 +35,15 @@
      trazo y el 400 se afina de más. Se le pone nombre, que es lo que faltaba.
      Desde el 14 de octubre de 2026 también titula tarjetas y filas
      (`h-sm`, `h-md`): ver `sistema/texto.css`. */
-  --sai-peso-medio:500;
-  --sai-peso-semi:600;
-  --sai-peso-negrita:700;
+  /* UN ESCALÓN MÁS LIGERO, el mismo 14 de octubre por la noche. Sairam, al
+     verlo en producción: «quiero que los pesos se reduzcan un poco». Se baja
+     medio escalón y no uno entero —600 a 550, no a 500— para que el título
+     siga separándose del rótulo. La letra del sistema es VARIABLE en Apple y
+     en Android recientes, así que 450 y 550 se pintan tal cual; donde no lo
+     es, el navegador redondea al peso más cercano y la jerarquía se queda. */
+  --sai-peso-medio:450;
+  --sai-peso-semi:550;
+  --sai-peso-negrita:650;
 
   /* escala */
   --sai-txt-xs:12.5px;

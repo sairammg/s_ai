@@ -321,3 +321,98 @@
   .bar .bar-bloques button { padding-left: 0; padding-right: 0; }
   .bar .bar-bloque-cola { display: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EL RIEL CLARO · 14 de octubre de 2026
+   ───────────────────────────────────────────────────────────────────────────
+   Sairam, con la barra lateral de ChatGPT delante: «quiero que se vea así el
+   panel de la izquierda». Angosto, claro, solo iconos, el activo sobre un gris
+   suave y el avatar al pie. El riel deja de ser la columna NEGRA del
+   prototipo: se pinta sobre el papel de la app con un filete a la derecha.
+
+   Va al FINAL de esta hoja y con `.sai-riel` delante a propósito: las reglas
+   de arriba son las del riel oscuro —`.side`, `.nav button`, `.new-chat`—, y
+   este bloque les gana por orden y especificidad sin tocarlas una por una.
+   Plegado es el estado de entrada; desplegado enseña los rótulos con el mismo
+   tratamiento claro.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sai-riel.side {
+  background: var(--sai-marco);
+  color: var(--sai-tinta);
+  border-right: 1px solid var(--sai-filete);
+}
+.sai-riel :focus-visible { outline-color: var(--sai-tinta); }
+
+/* La cabecera: el orbe y el botón de plegar. */
+.sai-riel .logo { color: var(--sai-tinta); font-weight: var(--sai-peso-medio); }
+.sai-riel .side-top .sai-riel-plegar { color: var(--sai-tinta-2); }
+@media (hover: hover) and (pointer: fine) {
+  .sai-riel .side-top .sai-riel-plegar:hover { background: var(--sai-crema-honda); color: var(--sai-tinta); }
+}
+
+/* Los destinos: tinta gris; el puesto, sobre crema honda. */
+.sai-riel .sai-riel-destino { color: var(--sai-tinta-2); }
+.sai-riel .sai-riel-destino[data-puesta="si"] { background: var(--sai-crema-honda); color: var(--sai-tinta); }
+@media (hover: hover) and (pointer: fine) {
+  .sai-riel .sai-riel-destino:hover { background: var(--sai-crema); color: var(--sai-tinta); }
+  .sai-riel .sai-riel-destino[data-puesta="si"]:hover { background: var(--sai-crema-honda); }
+}
+
+/* «Nueva sesión»: un botón claro con filete, como el de la referencia. */
+.sai-riel .new-chat {
+  background: var(--sai-lienzo);
+  border: 1px solid var(--sai-filete);
+  box-shadow: none;
+  color: var(--sai-tinta);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sai-riel .new-chat:hover { background: var(--sai-crema); }
+}
+
+/* El panel de contexto —examen y materia— en claro. */
+.sai-riel .sai-contexto { border-color: var(--sai-filete); background: var(--sai-lienzo); }
+.sai-riel .sai-contexto-examen,
+.sai-riel .sai-contexto-materia { color: var(--sai-tinta); }
+.sai-riel .sai-contexto-materia { border-top-color: var(--sai-filete); }
+.sai-riel .sai-contexto-ico { background: var(--sai-marco); color: var(--sai-tinta); }
+.sai-riel .sai-contexto-k,
+.sai-riel .sai-contexto-meta,
+.sai-riel .sai-contexto-chev,
+.sai-riel .sai-contexto-cambiar { color: var(--sai-tinta-3); }
+@media (hover: hover) and (pointer: fine) {
+  .sai-riel .sai-contexto-examen:hover,
+  .sai-riel .sai-contexto-materia:hover { background: var(--sai-crema); }
+}
+
+/* El pie: «Tu plan» con filete claro y el avatar en el lugar de Cuenta. */
+.sai-riel .started { border-top-color: var(--sai-filete); }
+.sai-riel .plan-btn { border-color: var(--sai-filete-fuerte); color: var(--sai-tinta); }
+@media (hover: hover) and (pointer: fine) {
+  .sai-riel .plan-btn:hover { background: var(--sai-crema); }
+}
+.sai-riel-avatar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--sai-r-pastilla);
+  background: var(--sai-esfera-avatar);
+}
+
+/* ── PLEGADO: la columna de iconos de la referencia ─────────────────────── */
+.sai-riel.side[data-cerrado="si"] { width: var(--sai-ancho-riel-plegado); padding-left: var(--sai-e-3); padding-right: var(--sai-e-3); }
+/* Los dos del contexto, sin caja: dos iconos sueltos como los demás. */
+.sai-riel[data-cerrado="si"] .sai-contexto { border: 0; background: none; gap: var(--sai-e-1); }
+.sai-riel[data-cerrado="si"] .sai-contexto-materia { border-top: 0; }
+.sai-riel[data-cerrado="si"] .sai-contexto-examen,
+.sai-riel[data-cerrado="si"] .sai-contexto-materia { padding: 0; min-height: var(--sai-tactil); border-radius: var(--sai-r-md); }
+.sai-riel[data-cerrado="si"] .sai-contexto-ico { background: none; color: var(--sai-tinta-2); }
+/* «Nueva sesión», plegado: el + suelto, sin caja, como el lápiz de la referencia. */
+.sai-riel[data-cerrado="si"] .new-chat {
+  min-height: var(--sai-tactil);
+  margin: var(--sai-e-2) 0 var(--sai-e-4);
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--sai-tinta-2);
+}
+.sai-riel[data-cerrado="si"] .sai-riel-destino { min-height: var(--sai-tactil); padding: 0; }

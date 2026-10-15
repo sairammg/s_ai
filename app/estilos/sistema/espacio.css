@@ -54,6 +54,9 @@
 
 :root{
   --sai-ancho-riel-abierto:264px;
+  /* El riel plegado, de iconos, como el de la referencia (ChatGPT): 68. Deja
+     44 de celda táctil con 12 de aire a cada lado. */
+  --sai-ancho-riel-plegado:68px;
   /* La separación entre una cifra y su unidad («18 temas»): más chica que
      un espacio normal, porque forman una sola pieza. */
   --sai-unidad-separacion:.18em;

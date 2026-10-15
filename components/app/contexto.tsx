@@ -45,6 +45,7 @@ export function PanelContexto({
         type="button"
         className="sai-contexto-examen"
         aria-label={`Estás preparando ${b.nombre}, ${fechaLarga(b.examen)}, ${cuenta}. Cambiar de examen`}
+        title={`${b.nombre} · ${cuenta}`}
         onClick={onElegirBloque}
       >
         <span className="sai-contexto-ico" aria-hidden>
@@ -66,6 +67,7 @@ export function PanelContexto({
         type="button"
         className="sai-contexto-materia"
         aria-label={`Materia: ${TEMARIO[materia].nombre}. Cambiar a ${TEMARIO[otra].nombre}`}
+        title={`Materia: ${TEMARIO[materia].nombre}`}
         onClick={() => { if (otra !== materia) onMateria(otra); }}
       >
         <span className="sai-contexto-ico" aria-hidden>

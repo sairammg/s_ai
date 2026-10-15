@@ -226,16 +226,20 @@ export function Marco({
   /* El riel colapsado. Vive aquí y no en `aplicacion.tsx` porque es una
      preferencia de la ventana, no del recorrido: cambiar de zona no debería
      reabrirlo. */
-  const [cerrado, setCerrado] = React.useState(false);
-  /* Se recuerda: quien pliega el riel para ganar pantalla lo quiere plegado
-     también mañana. Se lee al montar —no en el primer render— para no romper
-     la hidratación: el servidor no sabe qué guardó este navegador. */
+  /* PLEGADO DE ENTRADA, desde el riel claro del 14 de octubre de 2026: la
+     referencia de Sairam es una columna de iconos. Quien lo abre lo encuentra
+     abierto la próxima vez —se recuerda en `sai-riel`—. Se lee al montar, no
+     en el primer render, para no romper la hidratación; el servidor pinta el
+     de entrada, que es el plegado, así que no hay salto para casi nadie.
+     La llave es nueva a propósito: la anterior, `sai-riel-plegado`, guardaba
+     «no» para todos los que lo habían abierto una vez sin querer. */
+  const [cerrado, setCerrado] = React.useState(true);
   React.useEffect(() => {
-    try { if (localStorage.getItem("sai-riel-plegado") === "si") setCerrado(true); } catch {}
+    try { if (localStorage.getItem("sai-riel") === "abierto") setCerrado(false); } catch {}
   }, []);
   const plegar = React.useCallback(() => {
     setCerrado((v) => {
-      try { localStorage.setItem("sai-riel-plegado", v ? "no" : "si"); } catch {}
+      try { localStorage.setItem("sai-riel", v ? "abierto" : "plegado"); } catch {}
       return !v;
     });
   }, []);
@@ -355,13 +359,16 @@ export function Marco({
               data-destino="Cuenta"
               data-puesta={zona === "Cuenta" ? "si" : undefined}
               aria-current={zona === "Cuenta" ? "page" : undefined}
+              title="Cuenta"
               onClick={() => onZona("Cuenta")}
             >
-              <GlifoZona zona="Cuenta" size={20} />
+              {/* El avatar en vez del engrane, como el pie de la referencia:
+                  Cuenta es «tú», no un ajuste más. */}
+              <span className="sai-riel-avatar" aria-hidden />
               <span className="sai-riel-etiqueta">Cuenta</span>
             </button>
             {onAyuda && (
-              <button type="button" className="sai-riel-destino" onClick={onAyuda}>
+              <button type="button" className="sai-riel-destino" onClick={onAyuda} title="Ayuda">
                 <IconoAyuda size={20} />
                 <span className="sai-riel-etiqueta">Ayuda</span>
               </button>
