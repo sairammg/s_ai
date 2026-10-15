@@ -20,9 +20,14 @@
 .logo{display:flex;align-items:center;gap:10px;font-size: var(--sai-txt-md);letter-spacing:-.02em;font-weight: var(--sai-peso-normal)}
 .orb{width:22px;height:22px;border-radius:var(--sai-r-pastilla);flex:none;
   background:var(--sai-esfera)}
-.side-top .collapse{margin-left:auto;color:var(--sai-sobre-noche-2);padding:5px;border-radius:var(--sai-r-sm);transition:.25s var(--sai-curva)}
+/* `.sai-riel-plegar` y no `.collapse`, que era el nombre del prototipo:
+   Tailwind tiene una utilidad `.collapse` —`visibility: collapse`— y como el
+   nombre aparecía en `marco.tsx`, la generaba. El botón existía, ocupaba su
+   sitio y no se veía: nadie podía plegar el riel. Encontrado el 14 de octubre
+   de 2026, cuando Sairam pidió poder retraerlo. */
+.side-top .sai-riel-plegar{margin-left:auto;color:var(--sai-sobre-noche-2);padding:5px;border-radius:var(--sai-r-sm);transition:.25s var(--sai-curva)}
 @media (hover: hover) and (pointer: fine){
-  .side-top .collapse:hover{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
+  .side-top .sai-riel-plegar:hover{background:var(--sai-noche-2);color:var(--sai-sobre-noche)}
 }
 .workspace{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border-radius:var(--sai-r-md);
   border:1px solid var(--sai-filete-noche-fuerte);font-weight:var(--sai-peso-normal);font-size: var(--sai-txt-base);letter-spacing:-.01em;transition:.25s var(--sai-curva)}
@@ -159,7 +164,7 @@
    `margin-left:auto` lo mandaba al canto derecho mientras los iconos de abajo
    iban centrados: una columna de iconos y uno suelto a la derecha. Y el
    bloque «Tu plan» dejaba su filo y su relleno aunque el botón ya no estuviera. */
-.side[data-cerrado="si"] .collapse { margin-left: 0; }
+.side[data-cerrado="si"] .sai-riel-plegar { margin-left: 0; }
 .side[data-cerrado="si"] .started { display: none; }
 
 /* ── EL ÁREA TÁCTIL DE LOS CONTROLES CHICOS ───────────────────────────────
@@ -170,12 +175,12 @@
    No se agrandan: se les extiende el área con un pseudo-elemento invisible,
    que es lo mismo que ya hace el botón de tamaño chico. El dedo tiene su
    objetivo y la barra no se infla. */
-.collapse,
+.sai-riel-plegar,
 .icon-btn,
 .cal-head button {
   position: relative;
 }
-.collapse::after,
+.sai-riel-plegar::after,
 .icon-btn::after,
 .cal-head button::after {
   content: "";

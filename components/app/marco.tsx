@@ -227,6 +227,18 @@ export function Marco({
      preferencia de la ventana, no del recorrido: cambiar de zona no debería
      reabrirlo. */
   const [cerrado, setCerrado] = React.useState(false);
+  /* Se recuerda: quien pliega el riel para ganar pantalla lo quiere plegado
+     también mañana. Se lee al montar —no en el primer render— para no romper
+     la hidratación: el servidor no sabe qué guardó este navegador. */
+  React.useEffect(() => {
+    try { if (localStorage.getItem("sai-riel-plegado") === "si") setCerrado(true); } catch {}
+  }, []);
+  const plegar = React.useCallback(() => {
+    setCerrado((v) => {
+      try { localStorage.setItem("sai-riel-plegado", v ? "no" : "si"); } catch {}
+      return !v;
+    });
+  }, []);
 
   /* El destino encendido, y las pestañas de sus zonas si tiene más de una.
      La portada de Practicar no lleva pestañas: ya ES el índice de las cinco. */
@@ -275,10 +287,10 @@ export function Marco({
           <span className="logo"><span className="orb" aria-hidden />s_ai</span>
           <button
             type="button"
-            className="collapse"
+            className="sai-riel-plegar"
             aria-label={cerrado ? "Abrir el menú" : "Colapsar el menú"}
             aria-expanded={!cerrado}
-            onClick={() => setCerrado((v) => !v)}
+            onClick={plegar}
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
               <rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" />
@@ -299,11 +311,13 @@ export function Marco({
         {/* «Nueva sesión» lleva al Tutor con el hilo limpio. En el prototipo no
             hace nada; aquí es el gesto más frecuente de la pantalla de
             entrada, así que se cablea. */}
-        <button type="button" className="new-chat" onClick={onNuevaSesion}>
+        <button type="button" className="new-chat" onClick={onNuevaSesion} aria-label="Nueva sesión" title="Nueva sesión">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          Nueva sesión
+          {/* En `.sai-riel-etiqueta` para que el riel plegado lo esconda como a
+              los demás rótulos: suelto, se partía en dos renglones bajo el +. */}
+          <span className="sai-riel-etiqueta">Nueva sesión</span>
         </button>
 
         <nav className="sai-riel-zonas nav" aria-label="Secciones">
