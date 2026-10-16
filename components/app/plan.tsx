@@ -228,9 +228,9 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
   const gris = esActual ? "Tu semana," : offset < 0 ? "Semana pasada," : "Semana por venir,";
   const tinta = !listo ? "un momento." : r.total === 0 ? "sin nada planeado." : `${r.porcentaje} % hecha.`;
 
-  /* Las barras de la tarjeta gris: minutos planeados por día. */
+  /* Las barras del panel de tiempo: minutos planeados y hechos por día. */
   const minutosPorDia = dias.map((d) => lista.filter((t) => t.dia === d).reduce((a, t) => a + t.minutos, 0));
-  const maxMin = Math.max(1, ...minutosPorDia);
+  const minutosHechosPorDia = dias.map((d) => lista.filter((t) => t.dia === d && t.hecha).reduce((a, t) => a + t.minutos, 0));
   const iHoy = dias.indexOf(hoy);
 
   /** Las props de un día, para el widget grande y los compactos. */
@@ -325,50 +325,21 @@ export function Plan({ temas, onPracticar, onFallado, onDiagnostico }: {
         <div className="plan-cargando"><Skeleton /><Skeleton /><Skeleton /></div>
       ) : (
         <>
-          <div className="sai-plan-arriba">
-            {/* HOY, como el widget de recordatorios: franja de color con el
-                día, hoja clara con las tareas palomeables y el botón redondo
-                para agregar. Solo existe si hoy cae en la semana que se ve. */}
-            {iHoy >= 0 && <Dia {...propsDia(hoy, iHoy)} grande />}
+          {/* EL TIEMPO DE LA SEMANA, a lo ancho como el «Tiempo en pantalla»
+              de Apple: una barra por día, lo hecho en tinta encima de lo que
+              falta, y la línea punteada del promedio. */}
+          <Tiempo
+            dias={dias}
+            hoy={hoy}
+            planeados={minutosPorDia}
+            hechos={minutosHechosPorDia}
+            resumen={r}
+          />
 
-            <div className="sai-plan-lado">
-              {/* LA TARJETA GRIS: los minutos de cada día, en barras. */}
-              <div className="sai-tarjeta-gris sai-plan-gris">
-                <span className="sai-tarjeta-gris-t">{r.minutos}<br />minutos</span>
-                <span className="sai-pildora-borde">
-                  {r.hechas}/{r.total} {r.total === 1 ? "tarea hecha" : "tareas hechas"}
-                </span>
-                <span className="sai-plan-gris-pie">
-                  {r.total === 0
-                    ? "Todavía no hay nada planeado."
-                    : r.minutosPendientes
-                      ? `Te faltan ${r.minutosPendientes} min en ${r.total - r.hechas} ${r.total - r.hechas === 1 ? "tarea" : "tareas"}.`
-                      : "Semana terminada."}
-                </span>
-                <span className="sai-barras-mini" aria-hidden="true">
-                  {minutosPorDia.map((m, i) => (
-                    <span
-                      key={dias[i]}
-                      className="sai-barra-mini"
-                      data-hoy={dias[i] === hoy ? "si" : undefined}
-                      style={{ "--sai-alto": m / maxMin } as React.CSSProperties}
-                    />
-                  ))}
-                </span>
-              </div>
-
-              <div className="sai-cifras-oscuras">
-                <div className="sai-cifra-oscura">
-                  <span className="sai-cifra-oscura-n">{r.auto}</span>
-                  <span className="sai-cifra-oscura-k">del sistema</span>
-                </div>
-                <div className="sai-cifra-oscura">
-                  <span className="sai-cifra-oscura-n">{r.total - r.auto}</span>
-                  <span className="sai-cifra-oscura-k">tuyas</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* HOY, como el widget de recordatorios: franja de color con el
+              día, hoja clara con las tareas palomeables y el botón redondo
+              para agregar. Solo existe si hoy cae en la semana que se ve. */}
+          {iHoy >= 0 && <Dia {...propsDia(hoy, iHoy)} grande />}
 
           {compositor}
 
@@ -439,9 +410,93 @@ function abrir(
   return onPracticar(t.tema ?? undefined);
 }
 
+const INICIALES = ["L", "M", "M", "J", "V", "S", "D"];
+
+/**
+ * EL PANEL DE TIEMPO.
+ *
+ * Arriba la cifra y el desglose; abajo siete barras. Cada barra mide lo
+ * planeado ese día contra el día más cargado, y dentro lleva lo hecho en tinta:
+ * así se lee de un vistazo cuánto falta y dónde. La punteada es el promedio
+ * de los días que tienen algo, no de los siete: un domingo libre no debe
+ * bajar la vara de los demás.
+ */
+function Tiempo({ dias, hoy, planeados, hechos, resumen }: {
+  dias: string[];
+  hoy: string;
+  planeados: number[];
+  hechos: number[];
+  resumen: ReturnType<typeof resumenDe>;
+}) {
+  const max = Math.max(1, ...planeados);
+  const conAlgo = planeados.filter((m) => m > 0);
+  const promedio = conAlgo.length ? Math.round(conAlgo.reduce((a, m) => a + m, 0) / conAlgo.length) : 0;
+  const pendientes = resumen.total - resumen.hechas;
+  return (
+    <section className="sai-plan-tiempo" aria-label="Minutos de la semana">
+      <div className="sai-plan-tiempo-cab">
+        <div>
+          <span className="sai-eyebrow">Minutos de la semana</span>
+          <span className="sai-plan-tiempo-n">{resumen.minutos} min</span>
+          <span className="sai-plan-tiempo-sub">
+            {resumen.total === 0
+              ? "Todavía no hay nada planeado."
+              : resumen.minutosPendientes
+                ? `Te faltan ${resumen.minutosPendientes} min en ${pendientes} ${pendientes === 1 ? "tarea" : "tareas"}.`
+                : "Semana terminada."}
+          </span>
+        </div>
+        <dl className="sai-plan-tiempo-datos">
+          <div><dt>hechas</dt><dd>{resumen.hechas}/{resumen.total}</dd></div>
+          <div><dt>del sistema</dt><dd>{resumen.auto}</dd></div>
+          <div><dt>tuyas</dt><dd>{resumen.total - resumen.auto}</dd></div>
+        </dl>
+      </div>
+
+      <div className="sai-plan-tiempo-graf">
+        {promedio > 0 && (
+          <span
+            className="sai-plan-tiempo-prom"
+            style={{ "--sai-alto": promedio / max } as React.CSSProperties}
+            aria-hidden="true"
+          >
+            <span>prom. {promedio}</span>
+          </span>
+        )}
+        <ol className="sai-plan-tiempo-dias">
+          {dias.map((d, i) => (
+            <li
+              key={d}
+              className="sai-plan-tiempo-col"
+              data-hoy={d === hoy ? "si" : undefined}
+              aria-label={`${DIAS[i]}: ${planeados[i]} min planeados, ${hechos[i]} hechos`}
+            >
+              <span className="sai-plan-tiempo-pista" aria-hidden="true">
+                <span
+                  className="sai-plan-tiempo-barra"
+                  style={{
+                    "--sai-alto": planeados[i] / max,
+                    "--sai-hecho": planeados[i] ? hechos[i] / planeados[i] : 0,
+                  } as React.CSSProperties}
+                />
+              </span>
+              <span className="sai-plan-tiempo-dia" aria-hidden="true">{INICIALES[i]}</span>
+              <span className="sai-plan-tiempo-min" aria-hidden="true">{planeados[i] || "—"}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 /* Los degradados de cada día (`--sai-degradado-*`, letra blanca encima). Hoy
    va siempre en bosque, así que bosque no se repite en los demás. */
 const TONOS_DIA = ["cielo", "pizarra", "oliva", "ambar", "rosa", "cielo", "pizarra"] as const;
+
+/* Cuántas tareas se ven antes de desplegar: hoy tiene más sitio. */
+const LIMITE_HOY = 6;
+const LIMITE_DIA = 3;
 
 /**
  * UN DÍA, EN WIDGET.
@@ -468,6 +523,13 @@ function Dia({ dia, nombre, fecha, tono, tareas, editable, primero, ultimo, gran
 }) {
   const hechas = tareas.filter((t) => t.hecha).length;
   const min = tareas.reduce((a, t) => a + t.minutos, 0);
+  /* Un día con 40 tareas estiraba la página entera. Se enseñan las primeras y
+     el resto se despliega con la flecha. No se reordena por hecha: palomear
+     haría saltar la fila de debajo del dedo. */
+  const [abierto, setAbierto] = React.useState(false);
+  const limite = grande ? LIMITE_HOY : LIMITE_DIA;
+  const visibles = abierto ? tareas : tareas.slice(0, limite);
+  const ocultas = tareas.length - limite;
   const fechaTxt = `${fecha.getDate()} de ${MESES[fecha.getMonth()]}`;
   return (
     <section
@@ -508,8 +570,8 @@ function Dia({ dia, nombre, fecha, tono, tareas, editable, primero, ultimo, gran
             {grande && editable ? "Agrega una con el botón redondo, o reordena con tu diagnóstico." : "Día libre."}
           </p>
         ) : (
-          <ul className="sai-plan-tareas">
-            {tareas.map((t) => (
+          <ul className="sai-plan-tareas" id={`plan-tareas-${dia}`}>
+            {visibles.map((t) => (
               <Tarjeta
                 key={t.id}
                 tarea={t}
@@ -522,6 +584,18 @@ function Dia({ dia, nombre, fecha, tono, tareas, editable, primero, ultimo, gran
               />
             ))}
           </ul>
+        )}
+        {ocultas > 0 && (
+          <button
+            type="button"
+            className="sai-plan-desplegar"
+            onClick={() => setAbierto((a) => !a)}
+            aria-expanded={abierto}
+            aria-controls={`plan-tareas-${dia}`}
+          >
+            {abierto ? "Ver menos" : `Ver ${ocultas} más`}
+            <Chevron arriba={abierto} />
+          </button>
         )}
         {/* Agregar: en HOY es el botón redondo del widget de referencia; en
             los compactos, una fila más de la lista, para no reservarle al
@@ -715,6 +789,15 @@ function Flecha({ lado, chica }: { lado: "izq" | "der"; chica?: boolean }) {
     <svg width={n} height={n} viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth={chica ? 2 : 1.8} strokeLinecap="round" aria-hidden>
       <path d={lado === "izq" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"} />
+    </svg>
+  );
+}
+
+function Chevron({ arriba }: { arriba: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={arriba ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"} />
     </svg>
   );
 }

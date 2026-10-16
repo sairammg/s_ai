@@ -230,22 +230,99 @@
    es que viva en `planes.css`. */
 .plan-lista { margin-top: 14px; }
 
-/* ── 2 · arriba: hoy y la tarjeta gris ── */
-.sai-plan-arriba {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: var(--sai-e-4);
-  align-items: stretch;
+/* ── 2 · arriba: el panel de tiempo, a lo ancho ──
+   Como el «Tiempo en pantalla» de Apple: cifra y desglose arriba, siete
+   barras abajo. Lo hecho va en tinta desde el pie de cada barra y lo que falta
+   en filete; la punteada es el promedio. */
+.sai-plan-tiempo {
+  --sai-alto-pista: calc(var(--sai-tactil) * 3);
+  --sai-hueco-barras: var(--sai-e-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sai-e-5);
+  padding: var(--sai-e-5);
+  border-radius: var(--sai-r-xl);
+  background: var(--sai-crema-honda);
+  color: var(--sai-tinta);
 }
-/* Sin hoy en la semana que se ve, la gris no se estira sola a todo lo ancho. */
-.sai-plan-arriba > .sai-plan-lado:only-child { grid-column: 2; }
-.sai-plan-lado { display: flex; flex-direction: column; gap: var(--sai-e-4); min-width: 0; }
-.sai-plan-gris { flex: 1; }
-.sai-plan-gris-pie {
-  margin-top: auto;
-  padding-top: var(--sai-e-4);
-  max-width: 48%;
-  font-size: var(--sai-txt-sm);
+.sai-plan-tiempo-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sai-e-4);
+}
+.sai-plan-tiempo-cab > div:first-child { display: flex; flex-direction: column; gap: var(--sai-e-1); }
+.sai-plan-tiempo-n {
+  font-size: var(--sai-txt-xl);
+  font-weight: var(--sai-peso-semi);
+  letter-spacing: var(--sai-track-cerrado);
+  font-variant-numeric: var(--sai-cifras);
+}
+.sai-plan-tiempo-sub { font-size: var(--sai-txt-sm); color: var(--sai-tinta-2); }
+.sai-plan-tiempo-datos { display: flex; gap: var(--sai-e-5); margin: 0; }
+.sai-plan-tiempo-datos > div { display: flex; flex-direction: column-reverse; }
+.sai-plan-tiempo-datos dt { font-size: var(--sai-txt-xs); color: var(--sai-tinta-2); }
+.sai-plan-tiempo-datos dd {
+  margin: 0;
+  font-size: var(--sai-txt-lg);
+  font-weight: var(--sai-peso-semi);
+  font-variant-numeric: var(--sai-cifras);
+}
+
+.sai-plan-tiempo-graf { position: relative; }
+.sai-plan-tiempo-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sai-hueco-barras);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sai-plan-tiempo-col { display: flex; flex-direction: column; align-items: center; gap: var(--sai-e-1); min-width: 0; }
+.sai-plan-tiempo-pista {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: var(--sai-alto-pista);
+  border-bottom: 1px solid var(--sai-filete-fuerte);
+}
+.sai-plan-tiempo-barra {
+  width: 100%;
+  max-width: var(--sai-e-8);
+  height: calc(var(--sai-alto, 0) * 100%);
+  border-radius: var(--sai-r-xs) var(--sai-r-xs) 0 0;
+  background: linear-gradient(to top, var(--sai-tinta) calc(var(--sai-hecho, 0) * 100%), var(--sai-filete-fuerte) 0);
+}
+.sai-plan-tiempo-col[data-hoy] .sai-plan-tiempo-barra {
+  background: linear-gradient(to top, var(--sai-tinta) calc(var(--sai-hecho, 0) * 100%), var(--sai-tinta-3) 0);
+}
+.sai-plan-tiempo-dia { font-size: var(--sai-txt-xs); font-weight: var(--sai-peso-medio); color: var(--sai-tinta-2); }
+.sai-plan-tiempo-col[data-hoy] .sai-plan-tiempo-dia { color: var(--sai-tinta); font-weight: var(--sai-peso-semi); }
+.sai-plan-tiempo-min { font-size: var(--sai-txt-xs); color: var(--sai-tinta-3); font-variant-numeric: var(--sai-cifras); }
+
+/* La punteada del promedio: una capa del alto de la pista, encima de las
+   barras, con la línea a la altura que llega en `--sai-alto`. */
+.sai-plan-tiempo-prom {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--sai-alto-pista);
+  pointer-events: none;
+}
+.sai-plan-tiempo-prom::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--sai-alto, 0) * 100%);
+  border-top: 1px dashed var(--sai-tinta-3);
+}
+.sai-plan-tiempo-prom > span {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--sai-alto, 0) * 100% + var(--sai-e-1));
+  font-size: var(--sai-txt-xs);
   color: var(--sai-tinta-2);
 }
 
@@ -290,6 +367,24 @@
 .sai-plan-agregar-ic svg { width: 22px; height: 22px; padding: 3px; border-radius: var(--sai-r-pastilla); box-shadow: inset 0 0 0 1.4px var(--sai-filete-fuerte); }
 @media (hover: hover) {
   .sai-plan-agregar:hover { color: var(--sai-tinta); }
+}
+/* Desplegar el resto del día: texto con flecha, sin forma, tocable a 44. */
+.sai-plan-desplegar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sai-e-1);
+  min-height: var(--sai-tactil);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--sai-txt-sm);
+  font-weight: var(--sai-peso-medio);
+  color: var(--sai-tinta-2);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .sai-plan-desplegar:hover { color: var(--sai-tinta); }
 }
 .sai-plan-libre { margin: var(--sai-e-2) 0 0; font-size: var(--sai-txt-sm); color: var(--sai-tinta-3); }
 /* El botón redondo es un botón de verdad aquí: lleva cursor y foco. */
@@ -413,8 +508,7 @@
   .plan-pie { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .sai-plan-arriba { grid-template-columns: 1fr; }
-  .sai-plan-arriba > .sai-plan-lado:only-child { grid-column: auto; }
+  .sai-plan-tiempo { --sai-hueco-barras: var(--sai-e-1); padding: var(--sai-e-4); }
 }
 
 /* ── La rejilla del bloque y lo que entró por fallar ──────────────────────
