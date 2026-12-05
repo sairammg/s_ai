@@ -60,7 +60,7 @@ El esquema de la base vive en `supabase/`. Para producción, ver [README-DEPLOY.
 
 El **código** es [MIT](LICENSE): úsalo, cópialo y modifícalo.
 
-El **contenido educativo** (todo lo que hay en `data/`: preguntas, explicaciones, casos clínicos y simulacros) **no** es MIT: tiene todos los derechos reservados y no se puede copiar, redistribuir ni vender sin permiso por escrito. Los detalles están en [LICENSE](LICENSE).
+El **contenido educativo** (todo lo que hay en `data/`: preguntas, explicaciones, casos clínicos y simulacros) **no** es MIT: tiene todos los derechos reservados y no se puede copiar, redistribuir ni vender sin permiso por escrito. Los detalles están en [data/LICENSE](data/LICENSE).
 
 ---
 
